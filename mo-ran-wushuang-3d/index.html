@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨染无双 3D · 步骤1骨骼动画验证</title>
+<style>
+:root{--ink:#262a30;--paper:#ece7da;--red:#b03a2e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;background:var(--paper);color:var(--ink);overflow:hidden;height:100%}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.panel{position:absolute;background:rgba(240,236,224,.9);border:1.5px solid rgba(38,42,48,.7);padding:10px 14px;font-size:13.5px;line-height:1.9;border-radius:4px;max-width:330px}
+#tl{top:14px;left:14px}
+#tr{top:14px;right:14px;text-align:right}
+#tr b{color:var(--red);font-size:15px}
+kbd{border:1px solid rgba(38,42,48,.55);border-radius:3px;padding:0 5px;background:rgba(255,255,255,.6);font-family:inherit}
+#msg{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font-size:20px;letter-spacing:.15em;color:var(--red);opacity:0;transition:opacity .3s}
+#step{position:absolute;left:14px;bottom:14px;font-size:12px;color:rgba(38,42,48,.65)}
+#load{position:fixed;inset:0;background:var(--paper);display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:20;font-size:18px;letter-spacing:.2em}
+#load .bar{width:260px;height:10px;border:1.5px solid var(--ink);margin-top:14px}
+#load .bar i{display:block;height:100%;width:0;background:var(--red)}
+#err{display:none;margin-top:16px;font-size:13.5px;color:var(--red);letter-spacing:0;line-height:1.9;text-align:center}
+</style>
+<script type="importmap">
+{"imports":{"three":"./libs/three.module.js","three/addons/":"./libs/jsm/"}}
+</script>
+</head>
+<body>
+<div id="load">
+  <div>研墨中… <span id="pct"></span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="err"></div>
+</div>
+<div id="hud">
+  <div class="panel" id="tl">
+    <kbd>W A S D</kbd> 移动 · 镜头自动跟背（无需鼠标）· <kbd>Shift</kbd> 疾跑<br>
+    <kbd>J</kbd> 攻击动画 · <kbd>K</kbd> 死亡 · <kbd>Tab</kbd> 换角色 · <kbd>Q/E</kbd> 手动转视角<br>
+    <span style="color:rgba(38,42,48,.6)">渲染：卡通三段分色 + 反向壳描边 + 纸面雾</span>
+  </div>
+  <div class="panel" id="tr">角色 <b id="who">士兵</b><br>动画 <b id="clip">Idle</b></div>
+  <div id="msg"></div>
+  <div id="step">步骤 1 / 4 · 骨骼动画接入验证（正式玩法迁移在下一步，待确认后开始）</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const $=s=>document.querySelector(s);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xece7da);
+scene.fog=new THREE.Fog(0xece7da,26,70);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+
+/* 光照：纸面基调 */
+scene.add(new THREE.HemisphereLight(0xf5f1e6,0x8b8778,.9));
+const sun=new THREE.DirectionalLight(0xfff8e8,1.1);
+sun.position.set(-8,14,6);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-15;sun.shadow.camera.right=15;sun.shadow.camera.top=15;sun.shadow.camera.bottom=-15;
+scene.add(sun);
+
+/* 水墨渐变分色贴图（三段） */
+const grad=new Uint8Array([90,90,90,255, 170,170,170,255, 250,250,250,255, 255,255,255,255]);
+const gradTex=new THREE.DataTexture(grad,4,1,THREE.RGBAFormat);
+gradTex.minFilter=gradTex.magFilter=THREE.NearestFilter;gradTex.needsUpdate=true;
+
+/* 描边材质：反向壳 + 法线外推 */
+const outlineMat=new THREE.MeshBasicMaterial({color:0x22252a,side:THREE.BackSide});
+outlineMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed = vec3(position) + normal * 0.035;');};
+
+/* 纸面地面：程序生成宣纸纹理 */
+function paperTexture(){
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+  g.fillStyle='#ece7da';g.fillRect(0,0,1024,1024);
+  for(let i=0;i<2600;i++){g.fillStyle='rgba(60,55,45,'+(Math.random()*.05)+')';g.fillRect(Math.random()*1024,Math.random()*1024,1.5,1.5);}
+  g.strokeStyle='rgba(38,42,48,.12)';g.lineWidth=1.5;
+  for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,1024);g.stroke();g.beginPath();g.moveTo(0,i*128);g.lineTo(1024,i*128);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshToonMaterial({map:paperTexture(),gradientMap:gradTex}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+/* 远处墨山剪影（简单锥体群） */
+for(let i=0;i<10;i++){
+  const a=i/10*Math.PI*2+.4,r=44+Math.random()*8,h=6+Math.random()*7;
+  const m=new THREE.Mesh(new THREE.ConeGeometry(7+Math.random()*5,h,5),new THREE.MeshBasicMaterial({color:0x3a3f47,fog:true,transparent:true,opacity:.32}));
+  m.position.set(Math.sin(a)*r,h/2-1,Math.cos(a)*r);scene.add(m);}
+
+/* ---------- 角色 ---------- */
+const chars={};let cur=null;
+const normA=a=>{a=(a+Math.PI)%(Math.PI*2);if(a<0)a+=Math.PI*2;return a-Math.PI;};
+function toonify(root){
+  const meshes=[];
+  root.traverse(o=>{if(o.isMesh&&!o.userData.isOutline)meshes.push(o);});
+  for(const o of meshes){
+    const src=o.material;
+    o.material=new THREE.MeshToonMaterial({map:src.map||null,color:src.color||0xffffff,gradientMap:gradTex});
+    o.castShadow=true;
+    const out=o.clone();out.userData.isOutline=true;out.material=outlineMat;
+    out.castShadow=false;out.receiveShadow=false;out.name='outline';
+    o.parent.add(out);}}
+function makeChar(file,name,clipMap,faceOff){
+  return new Promise(res=>{
+    new GLTFLoader().load(file,gltf=>{
+      const root=gltf.scene;
+      toonify(root);
+      const mixer=new THREE.AnimationMixer(root);
+      const actions={};
+      for(const cl of gltf.animations){
+        const act=mixer.clipAction(cl);
+        actions[cl.name]=act;
+      }
+      const pivot=new THREE.Group();pivot.add(root);
+      pivot.rotation.y=faceOff||0;
+      scene.add(pivot);
+      const ch={pivot,mixer,actions,clips:gltf.animations.map(a=>a.name),map:clipMap,name,faceOff:faceOff||0,vel:new THREE.Vector3()};
+      pivot.visible=false;
+      chars[name]=ch;res(ch);
+    },xhr=>{
+      const pctEl=$('#pct');
+      if(xhr.total)ch_progress(name,xhr.loaded/xhr.total);
+    },err=>{fail(file,err);});});}
+let prog={};
+function ch_progress(n,f){prog[n]=f;const v=Object.values(prog).reduce((a,b)=>a+b,0)/Object.keys(prog).length;
+  $('#bar').style.width=Math.round(v*100)+'%';$('#pct').textContent=Math.round(v*100)+'%';}
+function fail(file,e){
+  $('#err').style.display='block';
+  $('#err').innerHTML='模型加载失败：'+file+'<br>请用 <b>start.bat</b> 启动（浏览器禁止 file:// 读取 glb），或确认 models/ 目录完整。';}
+
+function playClip(ch,slot,opts){
+  opts=opts||{};
+  const clipName=ch.map[slot];
+  if(!clipName){msg(name_slot(slot));return;}
+  const act=ch.actions[clipName];
+  if(act._cur&&act.isRunning()&&!opts.once)return;
+  act.reset();
+  act.setLoop(opts.once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);
+  act.clampWhenFinished=!!opts.once;
+  act.enabled=true;act._oneShot=!!opts.once;
+  act.setEffectiveWeight(1).fadeIn(opts.fade||.18).play();
+  act._cur=true;
+  const prev=ch.cur;ch.cur=act;
+  if(prev&&prev!==act)prev.fadeOut(.25);
+  $('#clip').textContent=clipName;}
+function name_slot(s){return s==='attack'?'（该角色暂无攻击动画 · 步骤2用 Mixamo 重定向接入）':'（该角色暂无此动画）';}
+
+const msgEl=$('#msg');let msgT=0;
+function msg(t){msgEl.textContent=t;msgEl.style.opacity=1;msgT=2.2;}
+
+/* ---------- 输入 ---------- */
+const keys={};let drag=null,dragged=0,camYaw=0,camYawT=0,dragLock=0;
+addEventListener('keydown',e=>{
+  if(e.code==='Tab'){e.preventDefault();switchChar();return;}
+  if(e.code==='Space')e.preventDefault();
+  keys[e.code]=1;
+  if(!cur)return;
+  if(e.code==='KeyJ'){
+    playClip(cur,'attack',{once:true});
+    if(!cur.map.attack)msg('士兵缺攻击动画 → 步骤2 接 Mixamo');
+    ring.pulse=1;}
+  if(e.code==='KeyK')playClip(cur,'death',{once:true,force:true});});
+addEventListener('keyup',e=>keys[e.code]=0);
+renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX};dragged=0;});
+addEventListener('pointermove',e=>{if(drag){const dx=e.clientX-drag.x;dragged+=Math.abs(dx);camYawT-=dx*.005;drag.x=e.clientX;if(dragged>6)dragLock=1.4;}});
+addEventListener('pointerup',()=>drag=null);
+
+function switchChar(){
+  const order=Object.keys(chars);if(order.length<2)return;
+  const i=(order.indexOf(cur.name)+1)%order.length;setChar(order[i]);}
+function setChar(name){
+  for(const k in chars)chars[k].pivot.visible=(k===name);
+  cur=chars[name];$('#who').textContent=cur.name;
+  playClip(cur,'idle',{force:true});
+  $('#clip').textContent=cur.map.idle||'—';}
+
+/* 脚下的斩击圆环（演示特效钩子） */
+const ring=new THREE.Mesh(new THREE.RingGeometry(.7,1.1,40),new THREE.MeshBasicMaterial({color:0xb03a2e,transparent:true,opacity:0,side:THREE.DoubleSide}));
+ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);ring.pulse=0;
+
+/* ---------- 主循环 ---------- */
+const clock=new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  const clockDt=Math.min(.05,clock.getDelta());
+  if(dragLock>0)dragLock-=clockDt;
+  camYaw=camYaw+normA(camYawT-camYaw)*(1-Math.exp(-clockDt*12));
+  if(keys.KeyQ)camYawT+=clockDt*3; if(keys.KeyE)camYawT-=clockDt*3;
+  camYawT=normA(camYawT);camYaw=normA(camYaw);
+  if(cur&&$('#load').style.display==='none'){
+    let mx=0,mz=0;
+    const cf=new THREE.Vector3(-Math.sin(camYaw),0,-Math.cos(camYaw));
+    const cr=new THREE.Vector3(cf.z,0,-cf.x);
+    if(keys.KeyW)mz+=1;if(keys.KeyS)mz-=1;if(keys.KeyA)mx+=1;if(keys.KeyD)mx-=1;
+    const wish=new THREE.Vector3().addScaledVector(cf,mz).addScaledVector(cr,mx);
+    const moving=wish.lengthSq()>.5;
+    const speed=moving?(keys.ShiftLeft?6.4:4.6):0;
+    wish.normalize().multiplyScalar(speed);
+    cur.vel.lerp(wish,1-Math.exp(-clockDt*12));
+    cur.pivot.position.addScaledVector(cur.vel,clockDt);
+    const r=cur.pivot.position.length();if(r>26)cur.pivot.position.multiplyScalar(26/r);
+    if(moving&&cur.vel.lengthSq()>.2){
+      const h=Math.atan2(cur.vel.x,cur.vel.z);
+      const tgt=h+cur.faceOff;
+      cur.pivot.rotation.y+=normA(tgt-cur.pivot.rotation.y)*(1-Math.exp(-clockDt*10));
+      if(dragLock<=0){
+        const want=normA(h+Math.PI);
+        const dd=normA(want-camYawT);
+        if(Math.abs(dd)>.12)camYawT+=dd*Math.min(1,clockDt*5);}
+    }
+    const v=cur.vel.length();
+    const slot=v>5.6?'run':v>.8?'walk':'idle';
+    if(cur.cur&&!cur.cur._oneShot&&cur.slot!==slot){cur.slot=slot;playClip(cur,slot);}
+    if(cur.cur&&cur.cur._oneShot&&cur.cur.time>=cur.cur.getClip().duration-.05){cur.cur._oneShot=false;cur.slot=null;}
+    ring.position.set(cur.pivot.position.x,.02,cur.pivot.position.z);
+    if(ring.pulse>0){ring.pulse-=clockDt*3;ring.material.opacity=ring.pulse*.8;const s=1+(1-ring.pulse)*2.4;ring.scale.set(s,1,s);}
+    const cp=new THREE.Vector3().copy(cur.pivot.position).add(new THREE.Vector3(0,1.6,0));
+    const off=new THREE.Vector3(Math.sin(camYaw)*8.2,4.6,Math.cos(camYaw)*8.2);
+    camera.position.lerp(cp.clone().add(off),1-Math.exp(-clockDt*5));
+    camera.lookAt(cp);
+    cur.mixer.update(clockDt);}
+  if(msgT>0){msgT-=clockDt;if(msgT<=0)msgEl.style.opacity=0;}
+  renderer.render(scene,camera);}
+tick();
+
+/* ---------- 启动 ---------- */
+Promise.all([
+  makeChar('models/Soldier.glb','士兵',{idle:'Idle',walk:'Walk',run:'Run',attack:null,death:null},Math.PI),
+  makeChar('models/RobotExpressive.glb','机器人',{idle:'Idle',walk:'Walking',run:'Running',attack:'Punch',death:'Death'},0),
+]).then(()=>{
+  $('#load').style.display='none';
+  setChar('士兵');
+  tick_anims_ready();
+}).catch(e=>{$('#err').style.display='block';$('#err').textContent='初始化失败：'+e;});
+function tick_anims_ready(){
+  for(const k in chars)for(const a in chars[k].actions){}
+}
+</script>
+</body>
+</html>
