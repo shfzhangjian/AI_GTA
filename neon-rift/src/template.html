@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050f15">
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23ff531d' d='M15 7h13l11 26 8-26h15L47 57H34L23 31l-8 26H0z'/%3E%3C/svg%3E">
+<title>霓虹裂隙 · NEON RIFT</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M5 2 22 12 5 22Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-arrows" viewBox="0 0 30 24"><path d="M2 2l9 10-9 10m11-20 9 10-9 10" stroke-width="3.6"/></symbol>
+<symbol id="i-pad" viewBox="0 0 28 24"><path stroke-linejoin="round" d="M10.5 16H18l3.4 3.25c2.4 2 5.25.1 4.55-3.6l-1.65-8C23.88 5.6 22.55 4 20.25 4H7.75c-2.3 0-3.63 1.6-4.05 3.65l-1.65 8c-.7 3.7 2.15 5.6 4.55 3.6Z"/><path d="M6.3 10.3h6M9.3 7.3v6M16.6 11.6h2.2m.45-2.8h2.2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path stroke-linejoin="round" d="m9.6 2-.4 2.5-2 .95-2.3-.8-2.4 4.4 2.1 1.55v2.8l-2.1 1.55 2.4 4.4 2.3-.8 2 .95.4 2.5h4.8l.4-2.5 2-.95 2.3.8 2.4-4.4-2.1-1.55v-2.8l2.1-1.55-2.4-4.4-2.3.8-2-.95-.4-2.5Z"/><circle cx="12" cy="12" r="3.7"/></symbol>
+<symbol id="i-audio" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M2 9h4l5-5v16l-5-5H2ZM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2Zm13 0 6 6m0-6-6 6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M4 4l16 16m0-16L4 20"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9m-17-3v13h5v-7h4v7h5V8"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 .5 6"/></symbol>
+</defs></svg>
+<main id="game">
+  <canvas id="scene" aria-label="第三人称战斗"></canvas>
+  <canvas id="hud"></canvas>
+  <section id="title">
+    <div id="art"><img src="@@ART@@" alt="" draggable="false" fetchpriority="high"></div>
+    <div class="shade"></div>
+    <canvas id="weather"></canvas>
+    <h1>@@TITLE@@</h1>
+    <nav class="menu" aria-label="主菜单">
+      <button class="action primary" id="start" data-act="start"><svg><use href="#i-play"/></svg><span>开始游戏</span><svg class="next"><use href="#i-arrows"/></svg></button>
+      <button class="action" data-act="guide"><svg><use href="#i-pad"/></svg><span>操作指南</span></button>
+      <button class="action" data-act="settings"><svg><use href="#i-gear"/></svg><span>系统设置</span></button>
+    </nav>
+    <div id="version"><i></i><b>VER. 1.0.0</b></div>
+    <div id="place"><div><svg viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 9a8 8 0 1 1 16 0c0 5-6 10-8 13Z"/><circle cx="12" cy="9" r="2.5"/></svg>新京市<span>//</span>第 07 区</div><small>SHIN-KYO &nbsp; · &nbsp; SECTOR 07</small></div>
+  </section>
+  <div id="utility">
+    <button id="sound" class="square" data-act="sound" aria-label="静音" title="静音"><svg><use href="#i-audio"/></svg></button>
+    <button id="full" class="square" data-act="full" aria-label="全屏" title="全屏"><svg><use href="#i-expand"/></svg></button>
+  </div>
+  <div id="playUi" hidden><button class="square" id="pause" data-act="pause" aria-label="暂停" title="暂停 (Esc)"><svg><use href="#i-pause"/></svg></button>
+    <div id="mobile">
+      <div id="stick"><i></i></div>
+      <button data-touch="jump">跳跃</button><button data-touch="dash">冲刺</button>
+      <button data-touch="shoot">射击</button><button data-touch="power">超频</button>
+    </div>
+  </div>
+  <div id="load" hidden><div>第 07 区 <b>//</b> 新京市</div><i></i><small>正在接入战区</small></div>
+  <div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section></div>
+</main>
+<script>@@CODE@@</script>
+<!--
+@@NOTICES@@
+-->
+</body>
+</html>

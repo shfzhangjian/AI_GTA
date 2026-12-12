@@ -1,0 +1,4 @@
+*.png binary
+*.webp binary
+*.mp4 binary
+index.html -diff -text linguist-generated=true

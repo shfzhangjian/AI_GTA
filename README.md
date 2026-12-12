@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`neon-rift/`](./neon-rift/) | **霓虹裂隙 · NEON RIFT**　在新京市的霓虹雨夜，冲刺撞碎灯箱，二段跳后重击地面。清除六台守卫，开启超频，迎战六足机甲「破城者」。第三人称射击，支持键鼠和触屏。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/neon-rift/) · [17 秒实录](https://shfzhangjian.github.io/AI_GTA/neon-rift/previews/gameplay.mp4) · [操作与截图](./neon-rift/README.md) |
 | [`pelagos/`](./pelagos/) | **潮境 · Pelagos**　随浪漂浮，看落日倒影被波纹打散。潜到约 5.9 米深的珊瑚礁，跟着鱼群游过沙床，再抬头看穿透海面的光束。可自动巡游或手动调整深度，需支持 WebGPU。 | 原生 WebGPU + WGSL + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pelagos/) · [从水下开始](https://shfzhangjian.github.io/AI_GTA/pelagos/?view=reef) · [42 秒实录](https://shfzhangjian.github.io/AI_GTA/pelagos/previews/dive.mp4) |
 | [`starfall/`](./starfall/) | **星野漫行 · Sidereal Drift**　从 19:15 的暮光到次日 05:05，观察银河随地球自转掠过雪峰。拖动时间轴寻找两颗流星，切换机位看星光倒映在河面。 | Vite + TypeScript + Three.js + WebGL 2 / GLSL | [立即试玩](https://shfzhangjian.github.io/AI_GTA/starfall/) · [20 秒预览](https://shfzhangjian.github.io/AI_GTA/starfall/previews/night.mp4) · [操作与截图](./starfall/README.md) |
 | [`rivercity/`](./rivercity/) | **澜江市 · 3D 城市规划**　沿澜江建住宅、铺路架桥，用地价和拥堵图层规划新区。调节税率与公共服务预算，处理供水检修、江水上涨等 22 类事件。支持三种开局和本地存档，推荐电脑键鼠。 | Blender 5.3 + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/) · [夜景试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/?view=night) · [操作与截图](./rivercity/README.md) |
@@ -73,6 +74,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- neon-rift → [操作与截图](./neon-rift/README.md) · [战斗与移动](./neon-rift/src/game.js) · [机甲动画](./neon-rift/src/mechs.js) · [霓虹街区](./neon-rift/src/city.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/neon-rift/index.html)
 - pelagos → [操作与截图](./pelagos/README.md) · [镜头控制](./pelagos/src/camera.js) · [海浪模拟](./pelagos/shaders/fft.wgsl) · [水体光照](./pelagos/shaders/light.wgsl) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/pelagos/Pelagos.html)
 - starfall → [操作与截图](./starfall/README.md) · [场景源码](./starfall/source/src/) · [银河着色器](./starfall/source/src/sky.frag.glsl) · [从暮光开始](https://shfzhangjian.github.io/AI_GTA/starfall/?start=19:15) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/starfall/index.html)
 - rivercity → [玩法与截图](./rivercity/README.md) · [城市模拟](./rivercity/src/sim.js) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/澜江市.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/index.html)
@@ -135,6 +137,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 霓虹裂隙可直接双击 neon-rift/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
+(cd neon-rift && npm ci && npm run build)
+
 # 潮境可直接双击 pelagos/Pelagos.html 游玩。修改源码后用 Node.js 重新打包离线版
 (cd pelagos && npm ci && npm run build)
 
@@ -297,6 +302,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 霓虹裂隙 · NEON RIFT
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/neon-rift/) · [17 秒实录](https://shfzhangjian.github.io/AI_GTA/neon-rift/previews/gameplay.mp4) · [操作与截图](./neon-rift/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/neon-rift/index.html)
+
+新京市第 07 区的街道尽头，六足机甲「破城者」正在等你。先打掉双足机兵和空中的无人机，解除首领的核心锁定。它的生命值降到一半时，新的无人机会从两翼赶来。
+
+用 `WASD` 移动，鼠标左键射击，按 `Shift` 冲破路边的灯箱和货箱。连续按两次空格腾空，再按一次就能砸向地面。击中发光独眼可以加快充能，蓄满后按 `Q` 进入五秒超频。支持手机横屏触控和桌面键鼠，需使用支持 WebGL 2 的浏览器。
+
+[![霓虹裂隙实机画面，点击挑战六足机甲破城者](./neon-rift/previews/boss.png)](https://shfzhangjian.github.io/AI_GTA/neon-rift/)
 
 ## 潮境 · Pelagos
 
