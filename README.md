@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`beat-shift/`](./beat-shift/) | **律动天台 · BEATSHIFT**　跟着音乐踢步、跑酷、翻板和跳街舞。四位 3D 角色，支持自选音乐、同屏双人、2–4 人房间及八拍编舞导出。 | Blender + Three.js + Web Audio + WebSocket + Swift | [立即试玩](https://shfzhangjian.github.io/AI_GTA/beat-shift/) · [玩法与截图](./beat-shift/README.md) |
 | [`jiang-jin-jiu/`](./jiang-jin-jiu/) | **将进酒 · 李白**。84 秒国风动画，15 个镜头从江月、飞鹤到举杯、天灯。含原创器乐和全诗字幕，支持点诗句跳转、按分镜选看 | Blender 5.2 · Cycles · Python · HTML5 Video | [▶ 在线观影](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/) |
 | [`riftline/`](./riftline/) | **裂境行动 · RIFTLINE**　4 对 4 第一人称团队竞技，六张原创地图、四位角色、再生护盾与滑铲。支持键鼠、手机触控和局域网房间 | Three.js + Web Audio + Blender，附 Node.js 联机服务与 Swift iOS 工程 | [单人试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [联机说明](./riftline/README.md#开始游戏) |
 | [`block-rush/`](./block-rush/) | **方块狂飙 · BLOCK RUSH**　像素落块生存赛。消行触发赛车飞驰、战机连射、忍者飞踢和全员合击。可与 98 名 AI 同场，支持手机横竖屏和电脑键盘 | Canvas 2D + Web Audio + Node.js / WebSocket + Swift / WebKit | [🏁 单人试玩](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [好友联机](./block-rush/README.md#好友联机) |
@@ -53,6 +54,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- beat-shift → [选曲与操作](./beat-shift/README.md) · [Blender 模型](./beat-shift/blender/) · [iOS 工程](./beat-shift/ios/) · [联机说明](./beat-shift/server/README.md) · [演示视频](https://shfzhangjian.github.io/AI_GTA/beat-shift/preview/BeatShift-Modes.mp4)
 - asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
 - block-rush → [玩法与操作](./block-rush/README.md) · [联机服务](./block-rush/README.md#好友联机) · [iOS 工程](./block-rush/iOS/) · [横屏对局截图](./block-rush/iOS/Preview/横屏对局.png)
 - riftline → [在线试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [操作与联机说明](./riftline/README.md) · [iOS 编译和签名](./riftline/iOS/README.md) · [Blender 工程](./riftline/blender/)
@@ -97,6 +99,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 律动天台可直接打开 beat-shift/BeatShift.html。多人开房用 Node.js 22+ 运行下行命令
+node beat-shift/server/index.mjs
+
 # 将进酒（无须构建，可直接双击打开；以下为 macOS 命令）
 open jiang-jin-jiu/index.html
 
@@ -202,6 +207,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 律动天台 · BEATSHIFT
+
+[节奏挑战](https://shfzhangjian.github.io/AI_GTA/beat-shift/) · [天台跑酷](https://shfzhangjian.github.io/AI_GTA/beat-shift/#run) · [滑板竞速](https://shfzhangjian.github.io/AI_GTA/beat-shift/#skate) · [街舞接力](https://shfzhangjian.github.io/AI_GTA/beat-shift/#street) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/beat-shift/BeatShift.html)
+
+选一位舞者，点播放键试听。音符滑入橙色框时按 **D、F、J、K** 或点同色舞步。想用自己的歌，点「选音乐」导入本地音频或支持跨域的 HTTPS 音频直链，游戏会检测速度与首拍，按重音生成谱面。用内置曲录一段八拍，还能把角色、动画和音乐一起带回 Blender。
+
+网页可直接单人游玩或[同屏双人](./beat-shift/preview/split.png)。点「多人对战」分别选角，左侧用字母键，右侧用方向键。2–4 人跨设备比赛需要[启动房间服务](./beat-shift/server/README.md)，每台设备各自加载同一份自选音乐。
+
+[![橘焰、霓猫、磁带和疾风在天台同场对战](./beat-shift/preview/party.png)](https://shfzhangjian.github.io/AI_GTA/beat-shift/)
 
 ## 风栖之屿 · Asterwind
 

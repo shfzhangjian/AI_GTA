@@ -1,0 +1,24 @@
+{
+  "name": "beat-shift",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --open /dev.html",
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.mjs",
+    "motion": "node tools/bake.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.2.5",
+    "@fontsource/barlow-condensed": "^5.2.5",
+    "@fontsource/rajdhani": "^5.2.5",
+    "fflate": "^0.8.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0",
+    "playwright-core": "^1.56.1",
+    "vite": "^7.2.0"
+  }
+}

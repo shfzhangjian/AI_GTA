@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070d22">
+<title>BEATSHIFT · 律动天台</title>
+<meta name="description" content="选一位 3D 舞者，跟着自己的音乐踢步、翻板、穿越天台。支持手机触屏、键盘、同屏双人和自建联机房间。">
+<meta property="og:title" content="律动天台 · BEATSHIFT">
+<meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/beat-shift/preview/party.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23060d1b'/%3E%3Cpath stroke='%23ff732d' stroke-width='5' d='M9 16v9M16 9v23M23 15v11M30 11v17'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body data-mode="home" data-kind="classic">
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+ <symbol id="ic-song" viewBox="0 0 24 24"><path d="M3 6h9M3 11h7M3 16h4M16 17V5l5-1v4l-5 1"/><ellipse cx="12.5" cy="18" rx="3.5" ry="2.8"/></symbol>
+ <symbol id="ic-file" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18"/></symbol>
+ <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M3 12h18M12 2.5q-8 9.5 0 19 8-9.5 0-19Z"/></symbol>
+ <symbol id="ic-multi" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1c0-6 13-6 13 0v1m0-15.5a3.5 3.5 0 0 1 0 7M18 15q4 1 4 5"/></symbol>
+ <symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.2 9a2.8 2.8 0 1 1 4.2 2.42c-1 .57-1.4 1-1.4 2.08M12 17h.01"/></symbol>
+ <symbol id="ic-full" viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M4 16v4h4m12-4v4h-4"/></symbol>
+ <symbol id="ic-small" viewBox="0 0 24 24"><path d="M4 8h4V4m12 4h-4V4M4 16h4v4m12-4h-4v4"/></symbol>
+ <symbol id="ic-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8.3a5.3 5.3 0 0 1 0 7.4M19 5a10 10 0 0 1 0 14"/></symbol>
+ <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM17 10l4.5 4.5m0-4.5L17 14.5"/></symbol>
+ <symbol id="ic-music" viewBox="0 0 24 24"><path d="m4 11 0 4m4-8v11m4-15v18m4-14v10m4-8v5" stroke-width="2.6"/></symbol>
+ <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+ <symbol id="ic-bpm" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 17 3-8h5"/></symbol>
+ <symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M7 3h10v6c0 3-2 6-5 6s-5-3-5-6zM7 5H3c0 3 0 6 4.6 6.5M17 5h4c0 3 0 6-4.6 6.5M12 15v5m-4 1h8"/></symbol>
+ <symbol id="ic-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+ <symbol id="ic-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+ <symbol id="ic-play" viewBox="0 0 24 24"><path fill="currentColor" stroke-width="2.8" d="m6.75 4.75 12 7.25-12 7.25z"/></symbol>
+ <symbol id="ic-pause" viewBox="0 0 24 24"><path stroke-width="4.2" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="ic-loop" viewBox="0 0 24 24"><path d="M3 11V9a4 4 0 0 1 4-4h13m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/></symbol>
+ <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="ic-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+ <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="ic-bin" viewBox="0 0 24 24"><path d="M4 6h16m-11 0V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+</svg>
+<div id="sky"></div>
+<canvas id="halo" aria-hidden="true"></canvas><canvas id="stage" aria-label="跟随节奏跳舞的 3D 角色"></canvas>
+<div id="shade"></div>
+<header>
+  <div class="logo" aria-label="BeatShift">
+   <svg viewBox="0 0 55 42" aria-hidden="true"><path fill="currentColor" d="M7 16h7l-4 13H3zm12-9h7l-9 29h-7zM31 1h7L25 41h-7zm7 11h7l-7 22h-7zm9 4h7l-4 13h-7z"/></svg>
+   <span>BEAT<em>SHIFT</em></span>
+  </div>
+  <div class="at-home" id="disciplines" role="group" aria-label="玩法选择">
+    <button data-kind="classic" aria-pressed="true"><svg><use href="#ic-music"/></svg>节奏挑战</button>
+    <button data-kind="run"><svg viewBox="0 0 24 24"><circle cx="16.5" cy="4" r="2"/><path d="m5 12 4-4 5 1 3 5h4M14 9l-4 6 5 2-2 5M10 15l-3 5H3"/></svg>天台跑酷</button>
+    <button data-kind="skate"><svg viewBox="0 0 24 24"><path d="M2 13c.7 2.4 2.1 3.1 5 3.1h10c2.8 0 4.4-1 5-3.1M3 6h8m-5 4h10"/><circle cx="7" cy="19.4" r="1.15"/><circle cx="17" cy="19.4" r="1.15"/></svg>滑板竞速</button>
+    <button data-kind="street"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="m2 6 4 5 6-2 6 2 4-5M12 9v6m-6 6 6-6 6 6"/></svg>街舞接力</button>
+  </div>
+  <div class="playing" id="brief"><span id="songTop"></span><span id="progress"><b></b></span><span id="timeLeft"></span></div>
+  <nav>
+    <button id="musicButton" class="at-home"><svg><use href="#ic-song"/></svg><span>选音乐</span></button>
+    <button id="help" class="at-home"><svg><use href="#ic-help"/></svg><span>玩法说明</span></button>
+    <i class="separator at-home"></i>
+    <button id="volume" class="round" aria-label="静音" title="静音 (M)"><svg><use href="#ic-volume"/></svg></button>
+    <button id="fullscreen" class="round" aria-label="全屏" title="全屏"><svg><use href="#ic-full"/></svg></button>
+    <button id="pause" class="round in-game" aria-label="暂停游戏" title="暂停 (Esc)"><svg><use href="#ic-pause"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section class="at-home song left flank">
+    <div class="caption"><svg><use href="#ic-music"/></svg>当前曲目 <span id="trackIndex">01 / 03</span></div>
+    <h1 id="trackName">OVERDRIVE</h1>
+    <div class="meta"><svg><use href="#ic-bpm"/></svg><b id="bpm">120</b> BPM<i></i><svg><use href="#ic-clock"/></svg><b id="length">01:04</b></div>
+    <div class="track-nav">
+      <button id="prev" class="round" aria-label="上一曲" title="上一曲 (←)"><svg><use href="#ic-left"/></svg></button>
+      <button id="listen" class="round" aria-label="试听" title="试听"><svg><use href="#ic-play"/></svg></button>
+      <button id="next" class="round" aria-label="下一曲" title="下一曲 (→)"><svg><use href="#ic-right"/></svg></button>
+    </div>
+  </section>
+  <section class="at-home records right flank">
+    <div class="caption"><svg><use href="#ic-trophy"/></svg><span id="bestCaption">最佳成绩</span></div>
+    <h2 id="best">000000</h2>
+    <div class="levels" role="group" aria-label="选择难度">
+      <button>简单</button><button aria-pressed="true">普通</button><button>困难</button>
+    </div>
+    <button class="miniHero" id="heroButton" data-player-select="0"><img alt=""><span>角色</span><b></b><svg><use href="#ic-right"/></svg></button>
+  </section>
+  <section class="playing left flank">
+    <div class="caption"><svg><use href="#ic-trophy"/></svg>得分</div>
+    <h2 id="score">000000</h2>
+    <div class="sub"><span id="levelText"></span> · <span id="speedText"></span> BPM</div>
+  </section>
+  <section class="playing right flank">
+    <div class="caption">连击</div><h2 id="combo">0</h2>
+    <div class="sub">准确率 <span id="acc">—</span></div>
+  </section>
+  <section class="jamming left flank"><div class="caption"><svg><use href="#ic-loop"/></svg><span id="jamCaption">自由演奏</span></div><h2 id="jamTitle"></h2><div class="sub" id="jamMeta"></div></section>
+  <section class="jamming right flank"><div class="caption" id="recTitle">循环录制中</div><h2 id="bar">01 / 08</h2><div class="sub" id="recHint">按键录入，再按同键取消</div></section>
+  <div id="relay">
+    <div class="relay-title"><b id="leader"></b><small id="phrase"></small></div>
+    <div id="sequence"></div>
+  </div>
+  <div id="dash">
+    <div class="dash-left">
+      <div id="dashTitle"></div><strong id="raceScore"></strong>
+      <div id="raceDetail"></div>
+    </div>
+    <div class="dash-right">
+      <div id="dashMetric"></div><strong id="raceNumber"></strong>
+      <div id="raceExtra"></div>
+    </div>
+    <div id="cue"></div>
+    <div id="meter"><i></i><i></i><strong>J</strong><i></i><i></i></div>
+  </div>
+  <div id="partyScores"></div><div id="splitLine"></div>
+  <div id="callout" aria-live="polite"></div>
+  <div class="playing" id="road"><div class="rail"></div><div id="beats"></div><div id="notes"></div><div id="target"></div></div>
+  <div class="jamming" id="loopGrid" aria-label="八拍循环"></div>
+  <div class="controls">
+    <div id="pads"></div><div id="pads2"></div>
+    <div class="at-home actions">
+      <button id="start" class="primary"><svg><use href="#ic-play"/></svg><span id="startLabel">开始游戏</span><kbd>SPACE</kbd></button>
+      <button id="multiButton" class="secondary"><svg><use href="#ic-multi"/></svg>多人对战</button>
+      <button id="how" class="secondary"><svg><use href="#ic-help"/></svg>操作指南</button>
+      <button id="jam" class="secondary"><svg><use href="#ic-loop"/></svg><span id="jamButton">自由演奏</span></button>
+    </div>
+    <div class="jamming actions">
+      <button id="jamExit" class="secondary"><svg><use href="#ic-back"/></svg>返回</button>
+      <button id="record" class="primary"><svg><use href="#ic-play"/></svg><span>只听回放</span></button>
+      <button id="export" class="secondary" title="导出 Blender 动画和 WAV 配乐"><svg><use href="#ic-download"/></svg><span>导出</span></button>
+      <button id="clear" class="secondary"><svg><use href="#ic-bin"/></svg>清空</button>
+    </div>
+  </div>
+</main>
+<dialog id="crewDialog" class="panel" aria-label="选择角色"><div class="sheet">
+  <button class="round sheetX" aria-label="关闭"><svg><use href="#ic-close"/></svg></button>
+  <div class="sheetTitle"><span class="micro">BEATSHIFT CREW</span><h2>选择角色</h2></div>
+  <div class="crewCards"></div></div></dialog>
+<dialog id="musicDialog" class="panel" aria-label="选择音乐"><div class="sheet">
+  <button class="round sheetX" aria-label="关闭"><svg><use href="#ic-close"/></svg></button>
+  <section></section></div></dialog>
+<dialog id="partyDialog" class="panel" aria-label="多人对战"><div class="sheet">
+  <button class="round sheetX" aria-label="关闭"><svg><use href="#ic-close"/></svg></button>
+  <section></section></div></dialog>
+<dialog id="overlay" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button id="close" class="round" aria-label="关闭"><svg><use href="#ic-close"/></svg></button>
+    <div id="modalBody"></div>
+  </div>
+</dialog>
+<div id="loading"><div class="loader"></div><span>正在准备舞台</span></div>
+<div id="message" role="status"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

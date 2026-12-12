@@ -1,0 +1,447 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0CE6593F3DA5CF6168059678 /* BeatShift.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F0675CF47C8763B888D1BED /* BeatShift.swift */; };
+		4ADEA02CDC1365F3ECA67C15 /* RoomLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 567D524421929555CA2E133E /* RoomLink.swift */; };
+		57DFAA83DD34826604CB37CC /* BeatShift.html in Resources */ = {isa = PBXBuildFile; fileRef = AA40971D8782517E88744F9F /* BeatShift.html */; };
+		748B762472A93081BA1940F5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1CCE426D49FACF37B344FC65 /* Assets.xcassets */; };
+		9E50DC8B2903408500F38676 /* GameBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B322A16C8E7F7F78E37292D7 /* GameBridge.swift */; };
+		A82E4D97B083892C4D72D4BE /* BeatShiftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6475CC18E675838101E67673 /* BeatShiftTests.swift */; };
+		D5F21241D85D4F18327705BF /* MusicImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B5C32EEC76400452AE07D2 /* MusicImport.swift */; };
+		F1686FEACFD28C3048ACEF6C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 39E990A7C90EFFC7782F5481 /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EEA74A33F9CAB3C23F654476 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 62CD2D38BCE175953CCCE2E0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6C96143EC0C23441748A3115;
+			remoteInfo = BeatShift;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1CCE426D49FACF37B344FC65 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1E4CB6C72869EA400C1D33A2 /* BeatShift.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BeatShift.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		39E990A7C90EFFC7782F5481 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		3FD867AC732C21DF102B3A39 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		567D524421929555CA2E133E /* RoomLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomLink.swift; sourceTree = "<group>"; };
+		6475CC18E675838101E67673 /* BeatShiftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatShiftTests.swift; sourceTree = "<group>"; };
+		745BA6714A7B01EB12201A51 /* BeatShiftTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BeatShiftTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7F0675CF47C8763B888D1BED /* BeatShift.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeatShift.swift; sourceTree = "<group>"; };
+		93B5C32EEC76400452AE07D2 /* MusicImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicImport.swift; sourceTree = "<group>"; };
+		AA40971D8782517E88744F9F /* BeatShift.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = BeatShift.html; sourceTree = "<group>"; };
+		B322A16C8E7F7F78E37292D7 /* GameBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameBridge.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0FC2E1C22A17A27D9F56A61D = {
+			isa = PBXGroup;
+			children = (
+				3FAC758E39801321C237A55B /* beat-shift */,
+				74B27F7076783FF8BF2E51FE /* BeatShift */,
+				B6DA3278992B3B679C4773D8 /* Tests */,
+				9E35D8EBA15E0EA1D282584B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3FAC758E39801321C237A55B /* beat-shift */ = {
+			isa = PBXGroup;
+			children = (
+				AA40971D8782517E88744F9F /* BeatShift.html */,
+			);
+			name = "beat-shift";
+			path = ..;
+			sourceTree = "<group>";
+		};
+		74B27F7076783FF8BF2E51FE /* BeatShift */ = {
+			isa = PBXGroup;
+			children = (
+				1CCE426D49FACF37B344FC65 /* Assets.xcassets */,
+				7F0675CF47C8763B888D1BED /* BeatShift.swift */,
+				B322A16C8E7F7F78E37292D7 /* GameBridge.swift */,
+				3FD867AC732C21DF102B3A39 /* Info.plist */,
+				93B5C32EEC76400452AE07D2 /* MusicImport.swift */,
+				39E990A7C90EFFC7782F5481 /* PrivacyInfo.xcprivacy */,
+				567D524421929555CA2E133E /* RoomLink.swift */,
+			);
+			path = BeatShift;
+			sourceTree = "<group>";
+		};
+		9E35D8EBA15E0EA1D282584B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1E4CB6C72869EA400C1D33A2 /* BeatShift.app */,
+				745BA6714A7B01EB12201A51 /* BeatShiftTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B6DA3278992B3B679C4773D8 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				6475CC18E675838101E67673 /* BeatShiftTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6C96143EC0C23441748A3115 /* BeatShift */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D41DF78BD7AA49069860BEBB /* Build configuration list for PBXNativeTarget "BeatShift" */;
+			buildPhases = (
+				1E1D6B807620DA95E88B2B05 /* Sources */,
+				01DF84BE4BEC9ECA6D491FE2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BeatShift;
+			packageProductDependencies = (
+			);
+			productName = BeatShift;
+			productReference = 1E4CB6C72869EA400C1D33A2 /* BeatShift.app */;
+			productType = "com.apple.product-type.application";
+		};
+		ACC9BE4320CED6EE2D2244D7 /* BeatShiftTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2FA167D1D094A763B9350D15 /* Build configuration list for PBXNativeTarget "BeatShiftTests" */;
+			buildPhases = (
+				C7B2A6D325CF338DF579F5E4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CC677272AB9C5E99D93ABEA2 /* PBXTargetDependency */,
+			);
+			name = BeatShiftTests;
+			packageProductDependencies = (
+			);
+			productName = BeatShiftTests;
+			productReference = 745BA6714A7B01EB12201A51 /* BeatShiftTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		62CD2D38BCE175953CCCE2E0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					6C96143EC0C23441748A3115 = {
+						ProvisioningStyle = Automatic;
+					};
+					ACC9BE4320CED6EE2D2244D7 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 676F7BB250F1D3A32DCB6E6F /* Build configuration list for PBXProject "BeatShift" */;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = 0FC2E1C22A17A27D9F56A61D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9E35D8EBA15E0EA1D282584B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6C96143EC0C23441748A3115 /* BeatShift */,
+				ACC9BE4320CED6EE2D2244D7 /* BeatShiftTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		01DF84BE4BEC9ECA6D491FE2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				748B762472A93081BA1940F5 /* Assets.xcassets in Resources */,
+				57DFAA83DD34826604CB37CC /* BeatShift.html in Resources */,
+				F1686FEACFD28C3048ACEF6C /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1E1D6B807620DA95E88B2B05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0CE6593F3DA5CF6168059678 /* BeatShift.swift in Sources */,
+				9E50DC8B2903408500F38676 /* GameBridge.swift in Sources */,
+				D5F21241D85D4F18327705BF /* MusicImport.swift in Sources */,
+				4ADEA02CDC1365F3ECA67C15 /* RoomLink.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C7B2A6D325CF338DF579F5E4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A82E4D97B083892C4D72D4BE /* BeatShiftTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CC677272AB9C5E99D93ABEA2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6C96143EC0C23441748A3115 /* BeatShift */;
+			targetProxy = EEA74A33F9CAB3C23F654476 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		18BBF575024E8126AE7B51B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 3.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		391B3D7D746DD339DEEA64B8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BeatShift/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.beatshift;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7E37C4E1D5BD90FB70702251 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.beatshift.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BeatShift.app/BeatShift";
+			};
+			name = Debug;
+		};
+		99FAC1235EF3949E50879460 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BeatShift/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.beatshift;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A179B4B1738D5C1BDB81F1A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.beatshift.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BeatShift.app/BeatShift";
+			};
+			name = Release;
+		};
+		D25DE0C57C2EFBEB74F5620B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 3.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2FA167D1D094A763B9350D15 /* Build configuration list for PBXNativeTarget "BeatShiftTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E37C4E1D5BD90FB70702251 /* Debug */,
+				A179B4B1738D5C1BDB81F1A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		676F7BB250F1D3A32DCB6E6F /* Build configuration list for PBXProject "BeatShift" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				18BBF575024E8126AE7B51B1 /* Debug */,
+				D25DE0C57C2EFBEB74F5620B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D41DF78BD7AA49069860BEBB /* Build configuration list for PBXNativeTarget "BeatShift" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				391B3D7D746DD339DEEA64B8 /* Debug */,
+				99FAC1235EF3949E50879460 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 62CD2D38BCE175953CCCE2E0 /* Project object */;
+}

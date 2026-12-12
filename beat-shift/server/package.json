@@ -1,0 +1,17 @@
+{
+  "name": "beatshift-rooms",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "vendor": "node build-vendor.mjs",
+    "test": "node --test ../test/rooms.mjs"
+  },
+  "devDependencies": {
+    "ws": "8.23.2"
+  }
+}
