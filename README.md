@@ -8,6 +8,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 
 | 目录 | 说明 | 技术栈 | 在线试玩 |
 | --- | --- | --- | --- |
+| [`asterwind/`](./asterwind/) | **风栖之屿 · Asterwind**　第三人称 3D 动作冒险。滑翔探索十座湖岛，挑战七名守卫，靠完美闪避和风压反击两阶段首领。支持键鼠、触屏和本地存档。 | Blender 5.2.1 + Three.js 0.180 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与截图](./asterwind/README.md) |
 | [`iron-dusk-battle/`](./iron-dusk-battle/) | **铁幕余烬 · 双桥村**：俯视像素射击、四波战斗和升级、随机补给、可破坏墙体与关卡编辑器 | 单文件 HTML + Canvas 2D + WebAudio | [进入双桥村](https://shfzhangjian.github.io/AI_GTA/iron-dusk-battle/) |
 | [`xiyou-blocks/`](./xiyou-blocks/) | **西游 · 补天方阵**：原创中国神话落块消除，五色神石、悟空剪纸与山水天宫；四阶消除特效、满蓄力金箍横扫、保留预览、幽灵落点、连消升级，支持键盘与手机触屏 | HTML + Three.js + WebAudio（本地依赖、零构建） | [🐒 启程补天](https://shfzhangjian.github.io/AI_GTA/xiyou-blocks/) |
 | [`canyon-railway/`](./canyon-railway/) | **峡谷铁路 · 西部铁道物语**：中文 3D 西部铁路经营游戏，六座车站、铺轨与跨河桥梁、蒸汽机车自动运货、三份合同、车队购买升级、自动存档及手机操作 | Three.js 0.185.1 + 原生 JavaScript + WebAudio（本地依赖、零构建） | [🚂 开始经营](https://shfzhangjian.github.io/AI_GTA/canyon-railway/) |
@@ -49,6 +50,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
 - canyon-railway → [在线试玩](https://shfzhangjian.github.io/AI_GTA/canyon-railway/) · [源码、玩法与启动说明](./canyon-railway/README.md) · [验证记录](./canyon-railway/VALIDATION.md)（中文西部铁路经营游戏）
 - digit-recognition → [动画、模型与操作说明](./digit-recognition/README.md) · [离线单文件版](https://shfzhangjian.github.io/AI_GTA/digit-recognition/digit-recognition.html)（由 Codex 协助开发）
 - relic-hunters → [源码、玩法与启动说明](./relic-hunters/README.md) · [游戏设计](./relic-hunters/docs/GAME_DESIGN.md) · [82 个内容条目](./relic-hunters/docs/CONTENT_CATALOG.md) · [验证记录](./relic-hunters/docs/QA.md)（由 Codex 协助开发）
@@ -89,6 +91,9 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 ## 本地运行
 
 ```bash
+# 风栖之屿（可直接打开 asterwind/index.html，也可在 http://127.0.0.1:8096/ 试玩）
+python3 -m http.server 8096 --bind 127.0.0.1 --directory asterwind
+
 # 仓流智控（Node.js 22.12+ 或 24+；http://127.0.0.1:5173）
 cd waretrack-3d
 npm ci
@@ -182,6 +187,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 风栖之屿 · Asterwind
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [查看源码与操作说明](./asterwind/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/asterwind/index.html)
+
+从风起原的石板路出发，按 **W** 接近赤羽风灵，按住 **J** 连击。等震击圈即将合拢时按 **K** 闪避，再按 **J** 反击。遇到围攻时，按 **L** 释放范围风压。
+
+击败守卫后，靠近风铃按 **E** 敲响，再按**空格**借风起飞。三座风铃指向长桥渡，半血后的风暴之主会发出五枚扇形灵弹。通关后可以继续收集八枚风晶，或在暂停菜单选择「再战守卫」保留探索进度。
+
+[![旅人在长桥前释放风压，迎战风暴之主](./asterwind/shots/boss.webp)](https://shfzhangjian.github.io/AI_GTA/asterwind/)
 
 ## 仓流智控 · 三维仓储指挥台
 

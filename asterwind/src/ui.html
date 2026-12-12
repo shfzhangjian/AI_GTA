@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#153d43">
+<meta name="description" content="在十座湖岛间乘风滑翔，击败风灵、敲响三座风铃，前往长桥挑战风暴之主。单人 3D 动作冒险，支持键鼠和触屏。">
+<meta property="og:title" content="风栖之屿 · 风灵之战">
+<meta property="og:description" content="从风起原出发，滑翔穿越群岛，用完美闪避和风压迎战风暴之主。">
+<meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/asterwind/shots/boss.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315343a'/%3E%3Cpath d='M16 3 25 16 16 29 7 16Z' fill='%2351e4d3' stroke='%23ffdb89' stroke-width='2'/%3E%3Cpath d='M16 5V16H9Z' fill='white'/%3E%3C/svg%3E">
+<title>风栖之屿 · 风灵之战</title><style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+:root{--ivory:#fff8dc;--honey:#ffdc7f;--jade:#8cfee4;--glass:#0b2528ac;--pad:max(24px,3.15vw)}
+body{margin:0;overflow:hidden;background:#326e7d;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-weight:550;color:var(--ivory);font-size:15px}
+#field,#hud,#load,#panel,#shade{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+#field{display:block;outline:0}
+#load{z-index:9;background:linear-gradient(#123139,#2e6063);display:grid;place-content:center;text-align:center;font-size:28px;letter-spacing:.22em}#load small{font-size:12px;margin-top:18px;color:#9ae4cf}
+#hud,#shade{pointer-events:none}
+#hud{background:linear-gradient(135deg,#0c202d4a,transparent 24%),linear-gradient(0deg,#071e2647,transparent 18%);text-shadow:0 2px 4px #102523c2}
+button{pointer-events:auto;cursor:pointer;font:inherit;outline-offset:4px;color:inherit;background:transparent;border:none;padding:0;transition:transform .15s,background .15s}
+button:hover{transform:scale(1.055)}button:active{transform:scale(.93)}
+#stats{position:absolute;top:max(23px,4vh);left:var(--pad)}
+#life{display:flex;align-items:center;height:31px;gap:4px;filter:drop-shadow(0 2px 2px #2038309c)}
+.heart{width:26px;height:26px}.heart.lost path:first-child{fill:#30464e;stroke:#e3dbb5}
+#gemcount{display:flex;align-items:center;gap:6px;border-left:1px solid #fff7d680;margin-left:10px;padding-left:15px;font-size:17px;line-height:19px;font-weight:650;letter-spacing:.04em}
+#quest{margin:15px 0 0 -10px;text-align:left;padding:10px 53px 11px 13px;display:flex;align-items:center;gap:11px;background:linear-gradient(90deg,#0a252acd 0%,#0f2b328e 62%,transparent);border-left:2px solid var(--honey);text-shadow:0 2px 3px #0b2425aa}
+#quest svg{width:32px}#mission{font-weight:650;letter-spacing:.11em;font-size:17px}#detail{font-size:13px;letter-spacing:.05em;color:#fce2a3;margin-top:3px}#quest i{font-family:Georgia,serif;font-style:normal;font-size:16px}
+#top{position:absolute;right:var(--pad);top:max(20px,4vh);display:flex;gap:12px}
+.circle{background:#0d292fab;box-shadow:0 3px 6px #14342b24,inset 0 0 0 1px #ffefb47a;border-radius:50%;display:flex;align-items:center;justify-content:center;width:42px;height:42px;backdrop-filter:blur(9px)}
+.circle:hover{background:#28474b}.circle svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.86;stroke-linecap:round;stroke-linejoin:round}
+#sound .muted,#sound.off .volume{display:none}#sound.off .muted{display:block}
+#minimap{position:absolute;right:var(--pad);bottom:4.7vh;width:clamp(132px,13vw,184px);aspect-ratio:1;filter:drop-shadow(0 4px 6px #16271f66)}
+#map{width:100%;height:100%;display:block}#maplabel{position:absolute;width:150%;bottom:-13px;left:-25%;font-weight:600;letter-spacing:.22em;text-shadow:0 2px 4px #081f27,0 0 9px #183730}
+#help{position:absolute;left:var(--pad);bottom:4.1vh;display:flex;align-items:center;gap:17px;flex-wrap:wrap;max-width:74vw;color:white;font-size:13px;transition:opacity .7s}
+#help span,#prompt{display:flex;align-items:center;gap:6px}
+kbd{display:inline-grid;place-content:center;padding:2px 6px;border-radius:5px;min-width:23px;height:23px;background:#0e2b31af;box-shadow:0 1px 3px #19322a44,inset 0 0 0 1px #fff4cbba;font:600 12px system-ui;color:#fff8e4;text-shadow:none}
+#way{position:absolute;top:0;left:0;will-change:transform;display:grid;justify-items:center;gap:1px;filter:drop-shadow(0 1px 2px #6345159c);font-size:13px;font-weight:700;text-shadow:0 1px 3px #362309,0 0 5px #382f15}
+#way svg{width:29px;height:34px}
+#way.lift{display:flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;background:#0d30389c}
+#way.lift svg{width:18px;height:19px;transform:rotate(180deg)}
+#way.lift span:before{content:"目标  ";font-size:12px}
+#prompt{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0c2b30dc 20%,#0c2b30dc 80%,transparent);padding:10px 38px;letter-spacing:.09em;white-space:nowrap;font-size:17px;gap:10px;color:#fffad9}
+#prompt kbd{height:29px;min-width:29px;font-size:15px;background:#fffad9;color:#123530;border-radius:50%}
+#toast{position:absolute;left:50%;top:13%;transform:translateX(-50%);text-align:center;letter-spacing:.15em;font-weight:650;font-size:clamp(15px,1.42vw,24px);text-shadow:0 1px 2px #163332,0 0 11px #244035;white-space:nowrap;transition:opacity .32s;opacity:0}
+#toast small{font-weight:500;font-size:13px;color:#fff7c7;display:block;letter-spacing:.1em;margin-top:7px}
+#energy{position:absolute;width:41px;height:41px;left:calc(50% - 105px);top:50%;border-radius:50%;background:#183e2d99;box-shadow:0 0 0 2px #173933a8;opacity:0;transition:opacity .28s;mask:radial-gradient(transparent 42%,#000 44%)}
+#shade{background:#bff4ff;opacity:0;transition:opacity .25s}
+[hidden]{display:none!important}
+#panel{z-index:7;display:flex;align-items:center;justify-content:center;background:#071e23b8;backdrop-filter:blur(10px)}
+#book{display:grid;grid-template-columns:1.27fr 1fr;gap:32px;max-height:94vh;width:min(770px,93vw);padding:31px 37px;border:1px solid #ddc68c66;border-radius:14px;background:linear-gradient(138deg,#102f34fa,#173b3eee);box-shadow:0 12px 80px #061c26aa;overflow:auto;touch-action:pan-y}
+#book *{touch-action:pan-y}
+#book h1{font-family:"Songti SC",serif;letter-spacing:.13em;font-size:31px;font-weight:650;margin:5px 0 8px}#book small{color:#edcd8c;font-size:11px;font-family:Georgia,serif;letter-spacing:.26em}
+#book p{line-height:1.76;font-size:14px;color:#c1dfd8;margin:15px 0}#book b{color:var(--honey);font-weight:600}
+#buttons{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#buttons button{color:#fff6d6;border:1px solid #e6cc886e;padding:9px 14px;font-size:14px;border-radius:24px}
+#buttons #resume{color:#183b39;background:#ffdf9d;border-color:transparent;font-weight:700}
+#binding{border-top:1px solid #d0d59e2e;border-bottom:1px solid #d0d59e2e;padding:8px 0;line-height:1.88;font-size:13px}
+#binding div{display:flex;justify-content:space-between;gap:16px}#binding em{font-style:normal;color:#afd6ce}
+#chart{width:100%;height:100%;max-height:60vh;object-fit:contain}
+#touch{display:none}.touch #touch{display:block}.touch #help{display:none}
+#stick{position:absolute;left:max(29px,6vw);bottom:max(21px,7vh);width:114px;height:114px;border-radius:50%;background:#1031364f;border:1px solid #fff6d477;pointer-events:auto}
+#knob{display:block;background:#fffae2b3;box-shadow:0 2px 5px #001d254f;border-radius:100%;height:44px;width:44px;margin:34px}
+#acts{position:absolute;right:max(22px,4vw);bottom:6vh;display:flex;gap:17px;align-items:flex-end}
+#acts button{width:58px;height:58px;font-size:14px}#acts button:nth-child(2){width:72px;height:72px}
+#acts #use{position:absolute;right:7px;bottom:89px;color:#ffefa8;background:#294942ed}
+.touch #minimap{right:calc(var(--pad) + 6px);bottom:auto;top:88px;width:113px}
+.touch #prompt{pointer-events:auto}
+@media(max-width:760px),(max-height:550px){
+:root{--pad:20px}#stats{top:16px}.heart{width:21px;height:21px}#quest{margin-top:6px;padding:6px 26px 6px 10px;gap:6px}
+#mission{font-size:14px}#quest svg{width:24px}#detail{font-size:11px}.circle{width:36px;height:36px}#top{top:14px;gap:7px}
+#minimap,.touch #minimap{width:95px;font-size:12px}.touch #minimap{top:55px}
+#stick{transform:scale(.83);transform-origin:bottom left}#acts{transform:scale(.82);transform-origin:bottom right}
+#maplabel{bottom:-9px;font-size:11px}#book{padding:17px;gap:13px}#book p{font-size:12px;margin:5px 0}#book h1{font-size:24px}#binding{font-size:12px;line-height:1.6}#buttons{margin-top:10px;gap:6px}#buttons button{font-size:12px;padding:7px 9px}#toast{top:24%;font-size:14px}#help{font-size:11px;gap:7px}
+}
+@media(max-width:580px){#book{grid-template-columns:1fr}#chart{height:31vh}#prompt{bottom:26%}#toast{top:25%}#quest{margin-top:13px}#minimap,.touch #minimap{width:90px}#maplabel{font-size:10px}}
+
+#danger,#battleHUD{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#danger{background:radial-gradient(ellipse,#b20b0900 38%,#c70d0da8);opacity:0}
+.enemy{position:absolute;text-align:center;transform:translate(-50%,-100%);width:96px;font-size:13px;letter-spacing:.06em;color:white;white-space:nowrap;text-shadow:0 1px 2px #1a2030,0 1px 5px #121921,0 2px 2px #362838}
+.hp{height:7px;position:relative;background:#2a1d2aeb;box-shadow:0 1px 4px #091a29ac,inset 0 0 0 1px #fcdeab8c;border-radius:5px;overflow:hidden;padding:1.5px;margin:4px 0}
+.hp b{display:block;height:100%;width:100%;border-radius:4px;transform-origin:left;background:linear-gradient(90deg,#ef4445,#ff925a);transition:transform .14s ease-out}
+.enemy i{height:10px;margin:auto;display:block;width:16px;clip-path:polygon(0 0,50% 45%,100% 0,50% 100%);background:#ffdf92}
+.enemy:not(.locked) i{display:none}
+.enemy.cast span{border-radius:3px;background:#892926e0;padding:2px 7px;color:#fff0c1;font-size:12px}
+.enemy.cast span:before{content:'!  ';color:#ffda89}
+.enemy.leader .hp,.enemy.leader:not(.cast) span{display:none}
+.hitScore{position:absolute;transform:translate(-50%,-50%) rotate(-7deg);color:#fffbcb;font:italic 800 26px Georgia,serif;-webkit-text-stroke:1px #52352d60;text-shadow:1px 2px #6f2926,0 2px 6px #5e2732}
+.hitScore.crit{font-size:36px;color:#ffd044}
+#boss{position:absolute;top:3.6vh;left:50%;transform:translateX(-50%);width:clamp(260px,34vw,560px);text-align:center;letter-spacing:.18em;font-size:18px;font-weight:650;text-shadow:0 2px 4px #102023,0 0 10px #200a22}
+#boss .hp{height:11px;padding:2px;margin:6px 0 2px;box-shadow:0 2px 7px #241e20ab,inset 0 0 0 1px #fed898}
+#boss .hp:after{content:'';position:absolute;top:0;left:50%;width:2px;height:100%;background:#fff5cd}
+#bossnum{letter-spacing:.06em;font:600 12px system-ui}
+#combat{display:flex;gap:9px;position:absolute;left:var(--pad);bottom:calc(4.1vh + 42px);align-items:center}
+#combat>div{display:flex;align-items:center;gap:6px;color:#fff5d7;font-size:13px;font-weight:600;text-shadow:0 1px 4px #172727;background:linear-gradient(100deg,#11262ee6,#10252bcc);border:1px solid #ffecb367;box-shadow:0 2px 6px #15252a32;border-radius:24px;padding:6px 10px 6px 7px}
+#combat kbd{font-weight:750;color:#fff4ce;border-radius:50%;font-size:13px}
+#combat svg{width:22px;height:22px;fill:none;stroke:#98f2df;stroke-linecap:round;stroke-width:1.7;stroke-linejoin:round}
+#hud:not(.inBattle).noHelp #combat{bottom:4.1vh}
+#combat #spell{--cd:100%;position:relative;overflow:hidden}
+#spell:after{content:'';position:absolute;height:2px;width:var(--cd);left:0;bottom:0;background:#92ffed}
+#streak{position:absolute;top:32%;left:var(--pad);transform:rotate(-6deg);color:#ffedb7;letter-spacing:.1em;text-shadow:0 2px 5px #163a3d;font-size:14px}#streak b{font:italic bold 38px Georgia;letter-spacing:0;margin-right:7px;color:#fffcef}
+#counter{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);font-size:19px;color:#9effed;white-space:nowrap;background:linear-gradient(90deg,transparent,#082c36bb 25%,#082c36bb 75%,transparent);padding:8px 43px;letter-spacing:.11em}
+.inBoss #toast{top:19%}.inBattle #help{display:none}.inBattle #combat{bottom:4.1vh}
+.touch #combat,.touch .flying #attack,.touch .flying #dash,.touch .flying #magic{display:none}
+#acts{width:202px;height:168px;pointer-events:none}
+#acts button{position:absolute;width:57px;height:57px;pointer-events:auto}
+#acts #fast{right:142px;bottom:0;width:50px;height:50px}
+#acts #jump{right:75px;bottom:0;width:59px;height:59px}
+#acts #use{right:74px;bottom:71px;width:55px;height:55px}
+#acts #attack{right:0;bottom:0;width:68px;height:68px;background:#07756ee8;border:1px solid #aaefdc}
+#acts #attack.ready{background:#b66b18;box-shadow:0 0 20px #faff8e}
+#acts #dash{right:0;bottom:78px}
+#acts #magic{right:138px;bottom:62px;background:#153b4ccf;color:#acffeb}
+#acts button.cooldown{opacity:.58}
+#book{width:min(832px,94vw)}#buttons{gap:7px}#buttons button{padding:9px 12px}
+@media(max-height:600px),(max-width:850px){
+#boss{width:32%;top:4%;font-size:14px}.enemy{font-size:11px;width:79px}#bossnum{font-size:10px}
+#streak b{font-size:27px}#counter{font-size:14px;bottom:17%}
+#help{gap:6px;font-size:11px}#combat{gap:5px;transform-origin:bottom left;transform:scale(.85);bottom:calc(4vh + 32px)}
+#acts{transform:scale(.8);bottom:4vh}#buttons button{padding:6px 9px}#book{max-height:97vh}
+#toast{top:11%}.touch #help{display:none}
+}
+@media(max-width:600px){
+#boss{width:53%;top:16%;left:38%}.inBoss #toast{top:25%}#toast{top:23%}
+#acts{right:3vw;bottom:4vh}#stick{bottom:5vh;left:4vw}.touch #prompt{bottom:22%;font-size:14px}
+#help{display:none}#streak{top:28%}#counter{bottom:30%}.hitScore{font-size:21px}
+}
+</style></head>
+<body>
+<canvas id="field" tabindex="0"></canvas>
+<div id="hud">
+<div id="danger"></div><div id="battleHUD"></div>
+<div id="boss" hidden><div id="bossname">风暴之主</div><div class="hp"><b id="bosshp"></b></div><div id="bossnum"></div></div>
+<div id="streak" hidden><b id="streakValue"></b>连击</div><div id="counter" hidden></div>
+<div id="combat">
+<div><kbd>J</kbd><svg viewBox="0 0 24 24"><path d="M3 18Q8 5 22 3 12 9 3 18ZM10 20q5-7 12-9"/></svg>连击</div>
+<div><kbd>K</kbd><svg viewBox="0 0 24 24"><path d="m12 4 8 8-8 8M6 5l7 7-7 7M2 12h5"/></svg>闪避</div>
+<div id="spell"><kbd>L</kbd><svg viewBox="0 0 24 24"><path d="M5 4q5-3 12 0 5 3 1 8-6 6-9 1-2-4 3-5M20 20Q5 24 3 13 2 8 6 6"/></svg><span id="burstTime">风压</span></div>
+</div>
+<div id="stats"><div id="life"></div>
+<button id="quest" title="查看旅途地图">
+<svg viewBox="0 0 36 43" fill="none" stroke="#fbd988" stroke-width="1.6"><path d="M18 1 34 21 18 41 2 21Z"/><path d="M18 8 27 21 18 34 9 21Z" fill="#FFD97B18"/><path d="m18 13 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffdc83"/><circle cx="18" cy="21" r="15"/></svg>
+<div><div id="mission"></div><div id="detail"></div></div></button></div>
+<div id="top">
+<button id="sound" class="circle" title="环境音" aria-label="环境音"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 8.6H2v6.8h3.8L11 20Z" fill="currentColor"/><path class="volume" d="M15 8q3.5 4 0 8M18 5q6 7 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="pause" class="circle" title="暂停及操作说明 (Esc)" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.4"/></svg></button></div>
+<button id="minimap" title="查看地图 (M)" aria-label="地图"><canvas id="map" width="400" height="400"></canvas><div id="maplabel"></div></button>
+<div id="help"><span><kbd>W A S D</kbd>移动</span><span><kbd>拖动</kbd>转向</span><span><kbd>空格</kbd>跳跃 · 滑翔</span><span><kbd>Shift</kbd>冲刺</span><span><kbd>E</kbd>互动</span><span><kbd>Q</kbd>锁定 / 导航</span></div>
+<div id="way"><svg viewBox="0 0 30 36"><path d="M15 2 26 15 15 28 4 15Z" fill="#59432991" stroke="#fffac5" stroke-width="1.7"/><path d="M15 7 21.5 15 15 23 8.5 15Z" fill="#ffcf4b"/><path d="m10 28 5 5 5-5" stroke="#fff5b7" stroke-width="2" fill="none"/></svg><span></span></div>
+<div id="toast"></div><div id="energy"></div><button id="prompt" hidden></button>
+<div id="touch"><div id="stick"><i id="knob"></i></div><div id="acts"><button id="fast" class="circle">冲刺</button><button id="jump" class="circle">跳跃</button><button id="use" class="circle">互动</button><button id="attack" class="circle">攻击</button><button id="dash" class="circle">闪避</button><button id="magic" class="circle">风压</button></div></div>
+</div>
+<div id="shade"></div>
+<div id="panel" hidden><div id="book"><section>
+<small>A S T E R W I N D</small><h1 id="title">风栖之屿</h1><p id="desc"></p>
+<div id="binding"></div>
+<div id="buttons"><button id="resume">继续探索</button><button id="return">返回安全点</button><button id="retry">再战守卫</button><button id="reset">重新出发</button></div>
+</section><canvas id="chart" width="520" height="840"></canvas></div></div>
+<div id="load">风栖之屿<small>正在唤醒风中的岛屿…</small></div>
+<!--SCRIPT-->
+</body></html>

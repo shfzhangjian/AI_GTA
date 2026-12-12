@@ -1,0 +1,7 @@
+/work/
+/node_modules/
+__pycache__/
+*.pyc
+/blender/*.blend*
+/blender/ambience.wav
+/blender/work/
