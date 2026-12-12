@@ -1,0 +1,17 @@
+落日飞驰 · SUNLINE
+原创城市洛汐市与街区建筑、人物服装、直升机、界面、任务和 Web Audio 乐曲 Glass Horizon 均为本项目制作。
+
+工作区已有素材
+NeonHarbor / Vanta K7 跑车模型，已调整驾驶位置、灯光、部件动画与涂装。
+Breakwater / 原创背景车辆、警车、厢式车、出租车。
+Frontline / 调色通道、附带字体与以下环境资源。
+
+Poly Haven, CC0 1.0
+Qwantani Dusk 2 Pure Sky
+https://polyhaven.com/a/qwantani_dusk_2_puresky
+Aerial Asphalt 01
+https://polyhaven.com/a/aerial_asphalt_01
+https://polyhaven.com/license
+
+Three.js and addons under MIT. Barlow Condensed under SIL Open Font License.
+See embedded notices in the game and assets/OFL.txt. Character asset details are in assets/people-credits.txt.

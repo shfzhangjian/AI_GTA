@@ -1,0 +1,10 @@
+@font-face{font-family:Barlow;src:url(type.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;user-select:none}
+html,body,canvas,#loader{width:100%;height:100%;margin:0;position:absolute;inset:0;overflow:hidden;touch-action:none}
+body{background:#0e1d27;color:#fff;font-family:Arial,"Microsoft Yahei",sans-serif}
+#loader{display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 127%,#fb5e34,transparent 57%),linear-gradient(#091721,#253444 73%,#6f3446)}
+#loader b{font:italic 900 clamp(60px,10vw,136px)/1 Barlow,Arial;letter-spacing:-.025em;color:#ffcf50}
+#loader h1{font-size:22px;letter-spacing:.56em;margin:4px 0 32px .56em}
+#loader p{font-size:13px;letter-spacing:.2em}
+#loader i{display:block;margin:auto;width:205px;height:2px;background:linear-gradient(90deg,transparent,#ffdd78,transparent);animation:pulse .9s infinite alternate}
+@keyframes pulse{from{opacity:.36;transform:scaleX(.45)}to{opacity:1;transform:scaleX(1)}}

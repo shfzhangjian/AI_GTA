@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.jpg binary
+*.mp4 binary
+*.glb binary
+*.bin binary
+*.woff2 binary
+*.hdr binary
+/index.html -diff

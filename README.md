@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`sunline/`](./sunline/) | **落日飞驰 · SUNLINE**　在洛汐市驾驶红色 K7 突破路障，躲开追车，下车迎战广场上的拦截者。可自由探索 64 个街区，驾驶直升机挑战六环航线。需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunline/) · [39 秒实录](https://shfzhangjian.github.io/AI_GTA/sunline/previews/gameplay.mp4) · [操作与截图](./sunline/README.md) |
 | [`titan-wake/`](./titan-wake/) | **重霄 · TITAN WAKE**　在 42 米高的机甲驾驶舱中飞越澜港，穿过三道校准环，横移躲开六足机械兽「裂颚」的攻击。第一人称短篇，支持键鼠与横屏触控。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/titan-wake/) · [23 秒实录](https://shfzhangjian.github.io/AI_GTA/titan-wake/previews/gameplay.mp4) · [操作与截图](./titan-wake/README.md) |
 | [`rift-drive/`](./rift-drive/) | **裂空引擎 · RIFT DRIVE**　在海港城驾驶超跑，展开 18 米高的机甲迎战巨像，再变为战机穿过楼群。341 栋建筑可破坏，通关后可自由探索、收集九枚核心。支持键鼠与触屏。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rift-drive/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/rift-drive/previews/gameplay.mp4) · [操作与截图](./rift-drive/README.md) |
 | [`frontline/`](./frontline/) | **裂城 · FRONTLINE**　跟随友军坦克穿越晴湾大道，在赤岩前哨与暮港码头争夺 A 点。支持第一、第三人称切换，低层建筑可破坏。单人作战，需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frontline/) · [20 秒实录](https://shfzhangjian.github.io/AI_GTA/frontline/previews/gameplay.mp4) · [操作与截图](./frontline/README.md) |
@@ -77,6 +78,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- sunline → [操作与截图](./sunline/README.md) · [驾驶与追逐](./sunline/src/game.js) · [城市建筑](./sunline/src/city.js) · [飞行挑战](./sunline/src/skyway.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunline/index.html)
 - titan-wake → [操作与截图](./titan-wake/README.md) · [飞行与战斗](./titan-wake/src/flight.js) · [全景座舱](./titan-wake/src/cockpit.js) · [机甲动画](./titan-wake/src/giants.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/titan-wake/index.html)
 - rift-drive → [操作与截图](./rift-drive/README.md) · [机械变形](./rift-drive/src/hero.js) · [战斗与飞行](./rift-drive/src/game.js) · [城市破坏](./rift-drive/src/city.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rift-drive/index.html)
 - frontline → [操作与截图](./frontline/README.md) · [战斗与占点](./frontline/src/battle.js) · [场景与建筑](./frontline/src/world.js) · [载具动画](./frontline/src/vehicles.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frontline/Frontline.html)
@@ -143,6 +145,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 落日飞驰可直接双击 sunline/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
+(cd sunline && npm ci && npm run build)
+
 # 重霄可直接双击 titan-wake/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
 (cd titan-wake && npm ci && npm run build)
 
@@ -317,6 +322,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 落日飞驰 · SUNLINE
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/sunline/) · [观看 39 秒实录](https://shfzhangjian.github.io/AI_GTA/sunline/previews/gameplay.mp4) · [操作与截图](./sunline/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunline/index.html)
+
+傍晚六点十七分，洛汐市的唱片店外停着一辆红色 K7。按 **F** 上车，按住 **W** 到海岸大道取件。撞开路障后右转，留意后视镜里的警车。到日落广场后停车下车，击退拦截者，再把急件送到东门。
+
+按 **G** 切换到自由漫游，按 **M** 在地图上找停机坪。登上蓝白色直升机，按住空格升到 30 米，飞过海滨第一道光圈。单人第三人称 3D 试玩版，需电脑键鼠和 WebGL 2。
+
+[![落日飞驰实机画面，点击进入洛汐市](./sunline/previews/start.jpg)](https://shfzhangjian.github.io/AI_GTA/sunline/)
 
 ## 重霄 · TITAN WAKE
 

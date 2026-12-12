@@ -1,0 +1,10 @@
+Sunline 人物模型
+
+主角的面部、发型与手部以 MakeHuman 的 CC0 资产为基础，调整形态、比例、关节与颜色后烘焙为游戏顶点数据。外衣、背印、配饰、裤装、鞋、路人和对手的模型及动作由本工程生成。
+Face and hands — MakeHuman Community hm08 base mesh, asian-male-young, caucasian-male-young and universal-male-young-maxmuscle-averageweight targets
+https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
+Hair and color sources — MakeHuman System Assets, short01 and young_asian_male
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
