@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`wildcat/`](./wildcat/) | **野猫 · 太平洋空战**　驾驶 F4F 野猫从航母甲板升空，切换座舱视角，在群岛上空拦截三架敌机。可带伤继续迎战或挑战返舰着陆，支持辅助与手动飞行。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/wildcat/) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [操作与截图](./wildcat/README.md) |
 | [`rifflab/`](./rifflab/) | **电吉他练习室 · RiffLab**　跟着滚动六线谱和发光指板弹奏 5 首原创曲目。支持键盘、触屏、真琴单音识别和本地音频转简化谱，可慢放、分段循环或等弹对后再继续。 | Canvas 2D + Web Audio + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rifflab/) · [试听](https://shfzhangjian.github.io/AI_GTA/rifflab/Midnight%20Drive.mp3) · [操作与曲目](./rifflab/README.md) |
 | [`steel-city/`](./steel-city/) | **钢城震场 · 马鞍山驾驶沙盒**　从湖南路开跑车到湖边，换快艇穿过雨山湖，再驾驶水上飞机从长江起飞。还可操控履带推土车拆除建筑。中文界面，城市布局为模拟场景。 | Three.js + WebGL | [立即试玩](https://shfzhangjian.github.io/AI_GTA/steel-city/) · [操作与截图](./steel-city/README.md) |
 | [`jiejiao/`](./jiejiao/) | **街坊飞车 · 十城巡回赛**　驾驶熊猫观光车、早茶餐车等城市专车，与 5 位电脑车手争夺十城奖杯。每城都有专属道具和乡音喊话，支持键盘和触屏。 | Blender 5.3 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/jiejiao/) · [广州车库](https://shfzhangjian.github.io/AI_GTA/jiejiao/?city=gz) · [十城实录](https://shfzhangjian.github.io/AI_GTA/jiejiao/previews/tour.mp4) |
@@ -69,6 +70,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- wildcat → [操作与截图](./wildcat/README.md) · [飞行模拟](./wildcat/src/flight.js) · [座舱与机体](./wildcat/src/aircraft.js) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/wildcat/index.html)
 - rifflab → [操作与曲目](./rifflab/README.md) · [原创曲谱](./rifflab/songs.js) · [音源程序](./rifflab/sound.js) · [试听《Midnight Drive》](https://shfzhangjian.github.io/AI_GTA/rifflab/Midnight%20Drive.mp3) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rifflab/RiffLab.html)
 - jiejiao → [赛道与操作](./jiejiao/README.md) · [游戏源码](./jiejiao/src/) · [Blender 城市车队](./jiejiao/models/cities/城市车队.blend) · [场景导出脚本](./jiejiao/tools/exportCities.mjs) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/jiejiao/index.html)
 - coralbound → [操作与截图](./coralbound/README.md) · [Blender 工程](./coralbound/潮生岛.blend) · [游戏源码](./coralbound/src/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/coralbound/index.html)
@@ -127,6 +129,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 野猫空战可直接双击 wildcat/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
+(cd wildcat && npm ci && npm run build)
+
 # 电吉他练习室可直接双击 rifflab/RiffLab.html 离线使用。修改源码后用 Node.js 重新打包
 (cd rifflab && node pack.cjs)
 
@@ -277,6 +282,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 野猫 · 太平洋空战
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/wildcat/) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [操作与截图](./wildcat/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/wildcat/index.html)
+
+从甲板上拉起野猫，越过护航舰，在海岛上空迎击来袭编队。首次试玩可选「辅助」并按住 **W** 把油门加满，按 **C** 切换到座舱观察仪表。击退第一批三架敌机后，可带伤迎战下一批，或沿蓝色引导圈返回航母。
+
+[![野猫战斗机在飞行甲板待命，点击进入太平洋空战](./wildcat/preview/menu.jpg)](https://shfzhangjian.github.io/AI_GTA/wildcat/)
+
+支持键鼠和触屏，推荐电脑或手机横屏游玩。任务为虚构设定，飞行和交战规则经过游戏化简化。
 
 ## 电吉他练习室 · RiffLab
 
