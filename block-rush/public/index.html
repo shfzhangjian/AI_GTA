@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#086bf2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="方块狂飙 BLOCK RUSH，和最多 98 名 AI 同场消行。赛车、战机和忍者随消行数登场，支持键盘和手机横竖屏触控。">
+<title>方块狂飙 · BLOCK RUSH</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" as="font" type="font/woff2" href="assets/pixel.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="arena.css">
+</head>
+<body>
+<main id="home">
+  <picture class="coast"><source media="(min-aspect-ratio: 58/100) and (max-aspect-ratio: 9/10)" srcset="assets/tablet.webp"><source media="(max-aspect-ratio: 9/10)" srcset="assets/mobile.webp"><img src="assets/coast.webp" alt="" fetchpriority="high"></picture>
+  <div class="glints" aria-hidden="true"></div>
+  <header>
+    <button id="profile" data-do="profile" aria-label="编辑玩家资料"></button>
+    <div class="tools">
+      <button class="tile volume" data-do="volume" aria-label="声音"></button>
+      <button class="tile fullscreen" data-do="full" aria-label="全屏" title="全屏" data-icon="full"></button>
+      <button class="tile" data-do="settings" aria-label="设置" title="设置" data-icon="gear"></button>
+    </div>
+  </header>
+  <section class="brand">
+    <h1><img src="assets/logo.webp" alt="BLOCK RUSH 方块狂飙" fetchpriority="high"></h1>
+    <nav aria-label="选择游戏模式">
+      <button class="race gold" data-do="solo"><span data-icon="game"></span><b>单人挑战</b><span data-icon="next"></span></button>
+      <button class="race blue" data-do="online"><span data-icon="users"></span><b>联机对战</b><span data-icon="next"></span></button>
+    </nav>
+  </section>
+  <footer>
+    <button data-do="help"><span data-icon="book"></span>玩法指南</button>
+    <button data-do="fx"><span data-icon="flash"></span>消除特效</button>
+    <button data-do="stats"><span data-icon="trophy"></span>我的战绩</button>
+  </footer>
+</main>
+<main id="arena" hidden>
+  <header class="game-head">
+    <div class="mode-wrap"><img src="assets/logo.webp" alt="方块狂飙"><span id="modeLabel"></span></div>
+    <div class="counter"><span data-icon="users"></span>剩余 <strong id="alive"></strong><span id="total"></span><time id="time"></time></div>
+    <div class="tools">
+      <button class="tile volume" data-do="volume" aria-label="声音"></button>
+      <button class="tile" id="pauseBtn" data-do="pause" aria-label="暂停" data-icon="pause"></button>
+    </div>
+  </header>
+  <section class="battle">
+    <div class="rivals" id="rivalsL"></div>
+    <div class="hud">
+      <aside class="side left">
+        <button class="panel stash" data-move="hold" aria-label="暂存方块"><label>暂存</label><canvas id="hold" width="160" height="100"></canvas><kbd>C</kbd></button>
+        <div class="panel scores">
+          <label>得分</label><strong id="score"></strong>
+          <label>消行</label><strong id="lines"></strong>
+          <label>击倒</label><strong id="kos"></strong>
+          <label>速度</label><strong id="level"></strong>
+        </div>
+        <div class="panel warn"><label>来袭</label><strong id="pending"></strong></div>
+      </aside>
+      <div id="playfield">
+        <canvas id="board" aria-label="我的方块棋盘" width="600" height="1200"></canvas>
+        <div id="alert"></div><div id="count" hidden></div>
+      </div>
+      <aside class="side right">
+        <div class="panel queue"><label>预告</label><canvas id="next" width="160" height="398"></canvas></div>
+        <button class="panel target" data-move="target" aria-label="切换攻击目标"><label><span data-icon="target"></span>目标</label><canvas id="victim" width="100" height="200"></canvas><span id="targetName"></span><kbd>Tab</kbd></button>
+      </aside>
+    </div>
+    <div class="rivals" id="rivalsR"></div>
+  </section>
+  <div class="keyboard"></div>
+  <div class="touchbar"></div>
+</main>
+<dialog id="dialog" aria-labelledby="headline"><header></header><section id="content"></section></dialog>
+<output id="toast" role="status" hidden></output>
+<script type="module" src="app.js"></script>
+</body></html>

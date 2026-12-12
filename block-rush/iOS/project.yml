@@ -1,0 +1,53 @@
+name: BlockRush
+options:
+  deploymentTarget:
+    iOS: '16.4'
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: '1.0.0'
+    CURRENT_PROJECT_VERSION: 3
+    SWIFT_VERSION: '5.0'
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  BlockRush:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Assets.xcassets
+        buildPhase: resources
+      - path: ../index.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.blockrush
+        INFOPLIST_FILE: App/Info.plist
+        TARGETED_DEVICE_FAMILY: '1,2'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+  BlockRushUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: BlockRush
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.blockrush.tests
+        TEST_TARGET_NAME: BlockRush
+schemes:
+  BlockRush:
+    build:
+      targets:
+        BlockRush: all
+    run:
+      config: Debug
+    test:
+      targets:
+        - BlockRushUITests
+    archive:
+      config: Release

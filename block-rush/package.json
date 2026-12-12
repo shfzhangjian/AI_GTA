@@ -1,0 +1,10 @@
+{
+  "name": "block-rush-arena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "方块狂飙 · 像素街机方块生存赛",
+  "scripts": { "start": "node server.js", "test": "node --test test/*.test.js", "build:offline": "node qa/build-offline.mjs" },
+  "dependencies": { "ws": "^8.18.3" },
+  "engines": { "node": ">=22" }
+}

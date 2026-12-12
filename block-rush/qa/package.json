@@ -1,0 +1,10 @@
+{
+  "name": "block-rush-qa",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.0",
+    "qrcode-generator": "2.0.4"
+  }
+}

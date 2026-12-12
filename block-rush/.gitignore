@@ -1,0 +1,12 @@
+node_modules/
+work/
+.DS_Store
+*.ipa
+*.mobileprovision
+*.p12
+*.xcarchive/
+xcuserdata/
+DerivedData/
+.env
+.env.*
+手机扫码.png

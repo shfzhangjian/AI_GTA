@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import qr from 'qrcode-generator'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+const local='http://localhost:'+(process.env.PORT||8796)
+const lan=(await(await fetch(local+'/lan.json')).json()).urls[0]||local
+const failures=[]
+const pages=[]
+async function fixture(mobile) {
+ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:900},deviceScaleFactor:mobile?2:1,isMobile:mobile,hasTouch:mobile})
+ page.setDefaultTimeout(6400)
+ pages.push(page)
+ page.act=async selector=>page.locator(selector)[mobile?'tap':'click']()
+ page.do=key=>page.act('[data-do="'+key+'"]:visible')
+ page.went=async id=>page.locator('dialog[open][data-id="'+id+'"]').waitFor()
+ page.words=selector=>page.locator(selector).textContent()
+ page.waitText=(selector,content)=>page.waitForFunction(([sel,s])=>document.querySelector(sel)?.textContent.includes(s),[selector,content])
+ page.screen=()=>page.evaluate(()=>document.querySelector('dialog[open]')?.dataset.id || (document.querySelector('#arena').hidden?'home':'game'))
+ page.messages=[]
+ page.moves=[]
+ page.signals=[]
+ page.on('pageerror',e=>failures.push('pageerror '+e.stack))
+ page.on('console',msg=>{if(msg.type()==='error')failures.push('console '+msg.text())})
+ page.on('requestfailed',r=>failures.push('network '+r.url()+' '+r.failure().errorText))
+ page.on('websocket',ws=>{
+  ws.on('framesent',({payload})=>{
+   const m=JSON.parse(payload)
+   if(m.type==='input')page.moves.push(m.action)
+  })
+  ws.on('framereceived',({payload})=>{
+   const m=JSON.parse(payload)
+   if(m.type==='state')page.messages.push(m.state)
+   if(m.type==='room')page.signals.push(m)
+  })
+  ws.on('socketerror',e=>failures.push('socket '+e))
+ })
+ // Exercise the page's copy handler without touching the user's system clipboard.
+ await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.testInvite=s}}))
+ page.name=async (name,index,edit='profile')=>{
+   await page.do(edit)
+   await page.locator('#username').fill(name)
+   await page.act('[data-do=avatar][data-value="'+index+'"]')
+   await page.do('saveProfile')
+ }
+ page.ready=async n=>{
+   await page.locator('#arena[data-size="'+n+'"]:visible').waitFor()
+   await page.locator('#count[hidden]').waitFor({state:'attached'})
+   await page.waitText('#total','/ '+n)
+   assert.equal(await page.locator('.mini').count(),n-1)
+ }
+ page.out=async()=>{
+   for(let i=0;i<24&&await page.screen()==='game';i++) {
+    if(mobile)await page.act('.touchbar [data-move=drop]')
+    else await page.keyboard.press('Space')
+    await page.waitForTimeout(45)
+   }
+   await page.went('results')
+   return +(await page.words('.placing strong'))
+ }
+ page.stats=()=>page.evaluate(()=>{const {games,wins}=JSON.parse(localStorage.getItem('rush-v1'));return [games,wins]})
+ page.invite=async () => {
+  const code=await page.words('.invite b')
+  await page.waitForFunction(()=>document.querySelector('#qr').width!==200)
+  assert.match(code,/^[0-9]{6}$/)
+  const href=lan+'/?room='+code
+  await page.do('copy')
+  await page.waitText('#toast','已复制邀请链接')
+  assert.equal(await page.evaluate(()=>window.testInvite),href)
+  const matrix=await page.evaluate(()=>{
+   const cv=document.querySelector('#qr')
+   const pix=cv.getContext('2d').getImageData(0,0,cv.width,cv.height)
+   const n=pix.width/6-8
+   return Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>pix.data[4*((r*6+27)*pix.width+c*6+27)]<128))
+  })
+  const expected=qr(0,'M')
+  expected.addData(href);expected.make()
+  assert.equal(expected.getModuleCount(),matrix.length)
+  assert.ok(matrix.every((row,i)=>row.every((bit,j)=>bit===expected.isDark(i,j))))
+  return {code,href}
+ }
+ page.choose=(key,val)=>page.act('[data-key='+key+'][data-value="'+val+'"]')
+ return page
+}
+try {
+ const desk=await fixture(false)
+ const mob=await fixture(true)
+ const both=cb=>Promise.all([desk,mob].map(cb))
+ const start=async (n,host=desk)=>{
+   const markers=pages.map(p=>p.messages.length)
+   await host.do('startNet')
+   await both(p=>p.locator('#count:visible').waitFor())
+   await both(p=>p.ready(n))
+   for(let i=0;i<2;i++){
+    const frame=pages[i].messages[markers[i]]
+    assert.equal(frame.total,n)
+    assert.equal(frame.opponents.filter(o=>o.bot).length,n-2)
+    assert.equal(frame.elapsed,0)
+   }
+ }
+ await desk.goto(local)
+ await desk.name('赤焰车手',4)
+ await desk.do('online')
+ await desk.choose('size',2)
+ await desk.do('create')
+ await desk.went('room')
+ assert.ok(await desk.locator('[data-do=startNet]').isDisabled())
+ const {code,href}=await desk.invite()
+ console.log('desktop QR + invite verified',href)
+ await mob.goto(href)
+ await mob.went('online')
+ assert.equal(await mob.locator('#code').inputValue(),code)
+ await mob.name('小蓝队长',5,'editOnline')
+ assert.equal(await mob.locator('#code').inputValue(),code)
+ await mob.do('join')
+ await both(p=>p.went('room'))
+ await both(p=>p.waitText('.members','小蓝队长'))
+ await both(p=>p.waitText('.members','赤焰车手'))
+ assert.deepEqual(await mob.invite(),{code,href})
+ assert.equal(await mob.locator('[data-do=startNet]').count(),0)
+ await desk.choose('size',9)
+ await mob.waitText('.summary','9 人场')
+ await desk.choose('difficulty',1)
+ await mob.waitText('.summary','标准')
+ await desk.choose('size',2)
+ await mob.waitText('.summary','2 人场')
+ console.log('LAN link -> mobile + names, permissions, host settings synchronize')
+ await start(2)
+ await desk.waitText('#targetName','小蓝队长')
+ await mob.waitText('#targetName','赤焰车手')
+ await desk.keyboard.press('c')
+ await desk.locator('.stash.used').waitFor()
+ await mob.act('.stash')
+ await mob.locator('.stash.used').waitFor()
+ for(const code of ['ArrowLeft','ArrowRight','ArrowUp','z','ArrowDown','Space'])await desk.keyboard.press(code)
+ for(const key of ['left','right','cw','ccw','soft','drop'])await mob.act('.touchbar [data-move='+key+']')
+ for(const p of pages){
+  await p.waitForFunction(()=>+document.querySelector('#score').textContent>0)
+  for(const key of ['hold','left','right','cw','ccw','soft','drop'])assert.ok(p.moves.includes(key))
+ }
+ await desk.waitForTimeout(150)
+ assert.ok(desk.messages.some(f=>f.opponents.some(o=>o.score>0&&o.board===mob.messages.at(-1).me.board)))
+ assert.ok(mob.messages.some(f=>f.opponents.some(o=>o.score>0&&o.board===desk.messages.at(-1).me.board)))
+ console.log('duel keyboard + touch confirmed, both observe identical opponent boards and score changes')
+ const loss=await mob.out()
+ assert.equal(loss,2)
+ await desk.went('results')
+ assert.equal(await desk.words('.placing strong'),'1')
+ assert.deepEqual(await desk.stats(),[1,1])
+ assert.deepEqual(await mob.stats(),[1,0])
+ assert.equal(await mob.locator('[data-do=startNet]').count(),0)
+ console.log('duel finish -> desktop #1, mobile #2, local stats correct')
+ await start(2)
+ assert.equal(await desk.out(),2)
+ await mob.went('results')
+ assert.deepEqual(await desk.stats(),[2,1])
+ assert.deepEqual(await mob.stats(),[2,1])
+ await both(p=>p.do('lobby'))
+ await both(p=>p.went('room'))
+ await desk.choose('size',99)
+ await mob.waitText('.summary','99 人场')
+ console.log('rematch reversed results -> lobby -> configured 99 players')
+ await start(99)
+ await desk.keyboard.press('Tab')
+ await desk.waitText('#targetName','AI-')
+ await desk.act('.mini[title="锁定 小蓝队长"]')
+ await desk.waitText('#targetName','小蓝队长')
+ await mob.act('.target')
+ await mob.waitText('#targetName','AI-')
+ await desk.keyboard.press('Space')
+ await mob.act('.touchbar [data-move=drop]')
+ await both(p=>p.waitForFunction(()=>+document.querySelector('#score').textContent>0))
+ await both(p=>p.waitText('#time','00:03'))
+ for(const p of pages)assert.ok(p.messages.some(f=>f.opponents.some(o=>o.bot&&o.score>0)))
+ console.log('99 players real game: all 98 rival boards, manual target switches, AI scoring and controls')
+ await desk.keyboard.press('Escape')
+ await desk.went('pause')
+ await desk.do('resume')
+ await desk.act('#pauseBtn')
+ await desk.went('pause')
+ await desk.do('leave')
+ assert.equal(await desk.screen(),'home')
+ await mob.waitText('#alive','98')
+ assert.equal(mob.signals.at(-1).host,mob.signals.at(-1).you)
+ const rank=await mob.out()
+ assert.ok(rank>1)
+ await mob.do('lobby')
+ await mob.went('room')
+ assert.equal(await mob.locator('[data-do=startNet]').isDisabled(),true)
+ console.log('in-game exit -> host migrated to mobile -> final human out with rank',rank)
+ await desk.do('online')
+ await desk.locator('#code').fill(code)
+ await desk.do('join')
+ await desk.went('room')
+ await mob.waitText('.members','赤焰车手')
+ await mob.choose('size',2)
+ await desk.waitText('.summary','2 人场')
+ await mob.do('startNet')
+ await both(p=>p.locator('#count:visible').waitFor())
+ await mob.act('#pauseBtn')
+ await mob.do('leave')
+ await desk.went('room')
+ assert.ok(await desk.locator('[data-do=startNet]').isDisabled())
+ await desk.do('leave')
+ assert.equal(await desk.screen(),'home')
+ assert.equal(await mob.screen(),'home')
+ console.log('room-code rejoin -> mobile starts match -> host leaves during countdown -> desktop lobby recovers')
+ assert.deepEqual(failures,[])
+ console.log('PASS, page errors / network failures:',failures.length)
+} catch(e){
+ for(const p of pages) console.log('STATE',await p.screen(),p.signals.at(-1),await p.locator('body').innerText(),p.moves.slice(-10))
+ console.log(failures)
+ throw e
+} finally {await browser.close()}

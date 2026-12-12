@@ -8,6 +8,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 
 | 目录 | 说明 | 技术栈 | 在线试玩 |
 | --- | --- | --- | --- |
+| [`block-rush/`](./block-rush/) | **方块狂飙 · BLOCK RUSH**　像素落块生存赛。消行触发赛车飞驰、战机连射、忍者飞踢和全员合击。可与 98 名 AI 同场，支持手机横竖屏和电脑键盘 | Canvas 2D + Web Audio + Node.js / WebSocket + Swift / WebKit | [🏁 单人试玩](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [好友联机](./block-rush/README.md#好友联机) |
 | [`asterwind/`](./asterwind/) | **风栖之屿 · Asterwind**　第三人称 3D 动作冒险。滑翔探索十座湖岛，挑战七名守卫，靠完美闪避和风压反击两阶段首领。支持键鼠、触屏和本地存档。 | Blender 5.2.1 + Three.js 0.180 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与截图](./asterwind/README.md) |
 | [`iron-dusk-battle/`](./iron-dusk-battle/) | **铁幕余烬 · 双桥村**：俯视像素射击、四波战斗和升级、随机补给、可破坏墙体与关卡编辑器 | 单文件 HTML + Canvas 2D + WebAudio | [进入双桥村](https://shfzhangjian.github.io/AI_GTA/iron-dusk-battle/) |
 | [`xiyou-blocks/`](./xiyou-blocks/) | **西游 · 补天方阵**：原创中国神话落块消除，五色神石、悟空剪纸与山水天宫；四阶消除特效、满蓄力金箍横扫、保留预览、幽灵落点、连消升级，支持键盘与手机触屏 | HTML + Three.js + WebAudio（本地依赖、零构建） | [🐒 启程补天](https://shfzhangjian.github.io/AI_GTA/xiyou-blocks/) |
@@ -51,6 +52,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
+- block-rush → [玩法与操作](./block-rush/README.md) · [联机服务](./block-rush/README.md#好友联机) · [iOS 工程](./block-rush/iOS/) · [横屏对局截图](./block-rush/iOS/Preview/横屏对局.png)
 - canyon-railway → [在线试玩](https://shfzhangjian.github.io/AI_GTA/canyon-railway/) · [源码、玩法与启动说明](./canyon-railway/README.md) · [验证记录](./canyon-railway/VALIDATION.md)（中文西部铁路经营游戏）
 - digit-recognition → [动画、模型与操作说明](./digit-recognition/README.md) · [离线单文件版](https://shfzhangjian.github.io/AI_GTA/digit-recognition/digit-recognition.html)（由 Codex 协助开发）
 - relic-hunters → [源码、玩法与启动说明](./relic-hunters/README.md) · [游戏设计](./relic-hunters/docs/GAME_DESIGN.md) · [82 个内容条目](./relic-hunters/docs/CONTENT_CATALOG.md) · [验证记录](./relic-hunters/docs/QA.md)（由 Codex 协助开发）
@@ -91,6 +93,9 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 ## 本地运行
 
 ```bash
+# 方块狂飙好友联机（Node.js 22+，http://localhost:8796/）
+cd block-rush && npm ci && npm start
+
 # 风栖之屿（可直接打开 asterwind/index.html，也可在 http://127.0.0.1:8096/ 试玩）
 python3 -m http.server 8096 --bind 127.0.0.1 --directory asterwind
 
@@ -197,6 +202,14 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 击败守卫后，靠近风铃按 **E** 敲响，再按**空格**借风起飞。三座风铃指向长桥渡，半血后的风暴之主会发出五枚扇形灵弹。通关后可以继续收集八枚风晶，或在暂停菜单选择「再战守卫」保留探索进度。
 
 [![旅人在长桥前释放风压，迎战风暴之主](./asterwind/shots/boss.webp)](https://shfzhangjian.github.io/AI_GTA/asterwind/)
+
+## 方块狂飙 · BLOCK RUSH
+
+[开始单人挑战](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [操作与规则](./block-rush/README.md#操作) · [配置多人房间](./block-rush/README.md#好友联机) · [在 iPhone 上运行](./block-rush/iOS/README.md)
+
+从双人对决到 99 人生存赛，消行可以抵消对方送来的障碍。一次消四行会让赛车、战机和忍者同时出击。手机横竖屏都把「直落」放在左、右移动键上方，电脑用空格直落。
+
+GitHub Pages 可直接挑战 AI。下载 `block-rush/index.html` 也能离线玩。好友联机由房主启动随项目提供的 Node.js 服务，2–8 名玩家通过邀请链接或二维码加入，其余位置由 AI 补齐。
 
 ## 仓流智控 · 三维仓储指挥台
 
