@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="裂境行动">
+<meta name="theme-color" content="#0a1016">
+<meta name="description" content="裂境行动是一款可在手机和电脑上游玩的 4 对 4 第一人称团队竞技游戏。选择四位角色之一，在六张原创地图上与 AI 对战。">
+<title>裂境行动 · RIFTLINE</title>
+<link rel="icon" href="assets/emblem.svg">
+<link rel="preload" href="assets/cover.png" as="image">
+<link rel="stylesheet" href="src/style.css">
+<link rel="stylesheet" href="src/layout.css">
+<link rel="stylesheet" href="src/workshop.css">
+<link rel="stylesheet" href="src/roleHud.css">
+<link rel="stylesheet" href="src/operators.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="lobby">
+<div class="art"></div><div class="veil"></div>
+<header>
+ <div class="brand"><img src="assets/emblem.svg" alt=""><b>RIFTLINE</b></div>
+ <nav><button class="current" id="home">作战大厅</button><button id="operatorBtn" data-open="roles" aria-label="选择角色"><span>角色</span><b id="roleName"></b></button><button data-open="arsenal">武器库</button><button data-open="history">生涯战绩</button></nav>
+ <aside>
+  <button id="profile" data-open="name" title="修改代号"><span class="avatar"><img src="assets/emblem.svg" alt=""></span><strong id="name"></strong><i data-i="pencil"></i></button>
+  <span class="separator"></span><button id="sound" title="开关声音" aria-label="开关声音"><i data-i="volume-2"></i></button>
+  <button data-open="settings" aria-label="设置" title="设置"><i data-i="settings"></i></button>
+  <button id="fullscreen" data-fullscreen aria-label="全屏" title="全屏"><i data-i="maximize"></i></button>
+ </aside>
+</header>
+<main>
+ <div class="banner">
+   <div class="eyebrow"><em></em>TACTICAL OPERATIONS</div>
+   <h1>裂境行动</h1>
+   <div class="meta"><b>4V4</b>团队竞技<span></span><i data-i="timer"></i>5 分钟<span></span><i data-i="crosshair"></i>30 击败</div>
+ </div>
+ <div class="setup">
+   <div class="modes"><button id="solo" class="active"><i data-i="user-round"></i>单人作战</button><button id="multi"><i data-i="users-round"></i>多人联机</button></div>
+   <div id="map">
+    <img id="mapImage" alt="">
+    <button id="mapPrev" aria-label="上一张地图"><i data-i="chevron-left"></i></button>
+    <button id="mapInfo" data-open="maps">
+     <small id="mapIndex">作战地图</small><b id="mapName"></b><div id="pager" aria-hidden="true"></div>
+    </button>
+    <button id="mapNext" aria-label="下一张地图"><i data-i="chevron-right"></i></button>
+   </div>
+   <div class="diff"><i data-i="chart-no-axes-column"></i>AI 难度<div><button data-d="0">新兵</button><button data-d="1">老兵</button><button data-d="2">精英</button></div></div>
+   <div class="launch"><button id="start" class="primary"><span id="startText">开始作战</span><svg viewBox="0 0 32 24"><path d="M1 2h8l9 10-9 10H1l9-10zM15 2h8l9 10-9 10h-8l9-10z"/></svg></button><button id="join" data-open="join" hidden>加入房间</button></div>
+ </div>
+</main>
+<button id="loadout" data-open="arsenal"><div><small>初始武器<span id="lobbyMods"></span></small><strong id="gunName"></strong></div><img id="preview" alt=""><i data-i="chevron-right"></i></button>
+<footer><button data-open="help"><i data-i="keyboard"></i>操作指南<kbd>F1</kbd></button><div><i data-i="signal"></i><span id="status">本地模式</span><span class="separator"></span><small>VER 1.5.0</small></div></footer>
+</div>
+<canvas id="viewport" hidden></canvas>
+<div id="hud" hidden>
+ <div id="top"><strong id="blue"></strong><div><b id="timer"></b><small>目标 30</small></div><strong id="red"></strong></div>
+ <div id="radar"><canvas width="410" height="324" id="minimap"></canvas><div><span id="location"></span><b id="room"></b></div></div>
+ <div id="feed"></div>
+ <div id="scope"><i></i></div><div id="cross"><u></u><u></u><u></u><u></u></div><div id="marker">×</div>
+ <div id="hurt"></div><div id="frag"></div>
+ <div id="notice"></div><div id="health"><b>+</b> <strong></strong><div><i></i></div></div>
+ <div id="ammo"><div id="grenade"><kbd>G</kbd><svg viewBox="0 0 32 40" fill="currentColor"><path d="M8 1H23L31 15L28 17L21 6H18V10H8ZM6 12H20L25 18H1ZM1 20H12V28H1ZM14 20H25V28H14ZM1 30H12V37H6ZM14 30H25L20 37H14Z"/></svg><b></b></div><div id="readout"><div><b id="held"></b><small id="mode"></small></div><strong id="rounds"></strong><span id="reserve"></span><span id="activeMods"></span></div></div>
+ <div id="hint"></div><div id="death" hidden></div><div id="viewControls">
+   <button id="gameFullscreen" data-fullscreen aria-label="全屏"><i data-i="maximize"></i></button>
+   <button id="pauseBtn" aria-label="暂停"><i data-i="pause"></i></button>
+ </div>
+ <div id="roleHud"></div>
+ <div id="touch"><div id="stick"><i></i></div><button data-key="fire">开火</button><button data-key="ads">瞄准</button><button data-key="reload">换弹</button><button data-key="jump">跳跃</button><button data-key="grenade">投掷</button><button data-key="weapon">切换</button><button data-key="skill" aria-label="特技">特技</button><button data-key="slide" aria-label="滑铲">滑铲</button></div>
+</div>
+<div id="loading" hidden><div><div class="eyebrow"><em></em>RIFTLINE</div><h2 id="loadingTxt">正在加载</h2><div class="bar"></div></div></div>
+<div id="overlay" hidden><section role="dialog" aria-modal="true" id="dialog"></section></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="src/main.js"></script>
+</body></html>

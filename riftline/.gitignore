@@ -1,0 +1,11 @@
+node_modules/
+*.blend[0-9]*
+*.log
+.DS_Store
+*.ipa
+*.p12
+*.mobileprovision
+xcuserdata/
+DerivedData/
+previews/lan.png
+previews/room-*.png

@@ -1,0 +1,173 @@
+/* Matching socket indicators in the lobby, roster, rack and game HUD. */
+.sockets{display:inline-flex;align-items:center;gap:3px;margin-left:8px;vertical-align:middle}
+.sockets i,.roster .sockets i{background:var(--gem);display:block;width:5px;height:10px;transform:skew(-16deg)}
+#activeMods .sockets{display:inline-grid;gap:3px;margin-top:-.55em}
+#activeMods .sockets i{width:.68em;height:.41em}
+
+#dialog[data-panel=arsenal]{
+  --gap:clamp(12px,1.25vw,22px);--trim:clamp(16px,2.2vw,34px);
+  --edge:1px solid #8da9bd3b;--muted:#afc2d2;
+  display:grid;grid-template-columns:minmax(0,1fr) 35%;grid-template-rows:auto minmax(0,1fr) 17%;gap:var(--gap);
+  padding:calc(var(--trim)*.62) var(--trim) var(--trim);
+  width:min(95vw,1220px);height:min(89dvh,760px);background:linear-gradient(118deg,#1a2a37,#101c27 55%,#0c151e);
+  font-size:clamp(13px,min(1.22vw,1.91dvh),17px);line-height:1.3
+}
+#dialog[data-panel=arsenal] button:focus-visible{outline-offset:-3px}
+.benchHead,.benchLabel,.modList button,.modToggle,.benchRack,.zoomTools,.viewHint{display:flex;align-items:center}
+.benchHead{grid-column:1/-1;gap:1.2em;white-space:nowrap}
+.benchHead h2{font-size:1.66em;letter-spacing:.09em}
+#itemName{border-left:1px solid #839cb366;padding-left:1.07em;color:var(--a2);font-weight:700;font-size:1.2em}
+#itemType{color:var(--muted);font-size:.88em}
+#saveNote{margin-left:auto;color:#a3bdc9;font-size:.84em;letter-spacing:.05em}
+.benchHead button{height:2.75em;width:2.75em;min-width:32px;min-height:32px;border:var(--edge);color:#cadce9}
+.benchHead button:hover{color:var(--a)}
+.benchView{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0c1720;border:var(--edge);min-height:0;min-width:0}
+#inspect{position:relative;cursor:grab;touch-action:none;overflow:hidden;min-height:0;background:
+  radial-gradient(ellipse at 52% 55%,#627c8c63,transparent 73%),
+  linear-gradient(#829eb40b 1px,transparent 1px),linear-gradient(90deg,#829eb40b 1px,transparent 1px),
+  linear-gradient(135deg,#142330,#0b141d);background-size:100% 100%,26px 26px,26px 26px,100% 100%}
+#inspect:active{cursor:grabbing}
+#inspect:before,#inspect:after{position:absolute;content:"";top:1em;width:1.2em;height:1.2em;color:#9ebcc368;border-top:1px solid}
+#inspect:before{left:1em;border-left:1px solid}#inspect:after{right:1em;border-right:1px solid}
+#inspect canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 17px 18px #0008)}
+.viewHint,.zoomTools{position:absolute;bottom:.85em;gap:.5em}
+.viewHint{left:1.3em;color:var(--muted);pointer-events:none;line-height:2.6em;font-size:.86em}
+.zoomTools{right:1em;gap:.25em}
+.zoomTools button{width:2em;height:2em;background:#0d1820bf;color:#c7dbe6;border:var(--edge);font:600 1.13em Arial}
+.zoomTools .icon{width:1.05em;height:1.05em}
+#benchStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:1em 0;border-top:var(--edge);background:#08131c94}
+#benchStats>div{padding:0 0 0 1.32em;white-space:nowrap}
+#benchStats>div+div{border-left:var(--edge)}
+#benchStats span{display:block;color:var(--muted);font-size:.85em;letter-spacing:.12em;margin-bottom:.24em}
+#benchStats strong{font:700 1.75em/1.05 var(--num)}
+#benchStats small{font:500 .52em var(--body);margin-left:.1em}
+#benchStats b{margin-left:.38em;font:700 1.13em var(--num);color:#7df2bd}
+.benchPanel{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:.76em;min-height:0;min-width:0}
+.benchLabel{gap:.65em;letter-spacing:.08em}
+.benchLabel h3{font-size:1.12em}
+#modCount{font:700 1.13em var(--num);color:var(--a2)}
+[data-clear-mods]{margin-left:auto;font-size:.88em;color:var(--muted);min-height:2.1em}
+[data-clear-mods]:disabled{cursor:default;opacity:.43}
+.modSlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
+.modSlots button{border:var(--edge);flex-direction:column;padding:.66em .12em;gap:.34em;background:#859eb10a}
+.modSlots button[aria-pressed=true]{background:linear-gradient(0deg,#ff802c25,#ff802c08);border-color:#ff9844a3;box-shadow:inset 0 -2px var(--a)}
+.modSlots button[aria-pressed=true] b{color:#ffa55d}
+.modSlots b{font-size:.95em;letter-spacing:.04em}
+.modSlots span{font-size:.8em;color:var(--gem)}
+.modSlots span:before{content:"";display:inline-block;vertical-align:.12em;margin-right:.52em;width:.45em;height:.45em;background:currentColor;transform:rotate(45deg)}
+.modList{min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:.52em}
+.modList button{border:var(--edge);gap:1.02em;padding:0 .92em;text-align:left;justify-content:start;background:#86abc00c;letter-spacing:.02em;min-width:0;isolation:isolate}
+.modList button[aria-pressed=true]{border-color:var(--gem);box-shadow:inset 3px 0 var(--gem)}
+.modList button[aria-pressed=true]:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--gem),transparent);opacity:.14;z-index:-1}
+.modGlyph{height:68%;max-height:3.75em;aspect-ratio:1/1;display:grid;place-items:center;position:relative;color:var(--gem)}
+.modGlyph:before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);opacity:.1}
+.modGlyph svg{width:68%;height:68%;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.9;fill:none;filter:drop-shadow(0 0 7px currentColor)}
+.modCopy{display:flex;flex-direction:column;gap:.31em}
+.modCopy b{font-size:1.1em;letter-spacing:.12em}
+.modCopy span{font-size:.88em;color:#c5d7e2;font-variant-numeric:tabular-nums}
+.modToggle{margin-left:auto;font-size:.9em;gap:.26em;color:#c6d6e4}
+.modToggle svg{width:1.16em;height:1.16em}
+.modList button[aria-pressed=true] .modToggle{color:var(--gem)}
+#dialog .benchPanel .primary{width:100%;height:3.1em;font-size:1.06em;font-weight:750;letter-spacing:.08em}
+.benchRack{grid-column:1/-1;display:grid;align-items:stretch;min-height:0;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));gap:.62em}
+.benchRack button{flex-direction:column;gap:0;padding:.35em .22em .6em;border:var(--edge);background:#7899b00e;color:#dbe5ec}
+.benchRack button.selected{border-color:var(--a);background:linear-gradient(10deg,#f27d3028,#f27d3003);color:var(--a2);outline:1px solid var(--a);outline-offset:-2px}
+.benchRack img{width:100%;height:0;flex:1;object-fit:contain;min-height:0}
+.benchRack span{font:700 1.15em var(--num);letter-spacing:.055em}
+.benchRack button>div{position:absolute;top:.38em;right:.5em;line-height:0}
+.benchRack .sockets i{width:4px;height:7px}
+@media(hover:hover){
+  .modSlots button:hover,.benchRack button:hover,.benchHead button:hover,.zoomTools button:hover{border-color:var(--a2)}
+  .modList button:hover{border-color:var(--gem);color:var(--paper);background-color:#91b8ce19}
+}
+@media(orientation:landscape) and (max-height:660px),(min-width:801px) and (max-width:980px){
+  #dialog[data-panel=arsenal]{--gap:clamp(5px,1.8dvh,10px);--trim:clamp(8px,1.5vw,18px);height:100%;width:100%;grid-template-columns:minmax(0,1fr) 38%;grid-template-rows:auto minmax(0,1fr) 17%;font-size:clamp(11px,min(1.58vw,3.11dvh),14px);padding-block:var(--gap)}
+  .benchHead{gap:.88em}.benchHead h2{font-size:1.36em}.benchHead button{height:2.1em;width:2.55em;min-height:28px}
+  #itemName{font-size:1.12em;padding-left:.84em}
+  .benchPanel{gap:var(--gap)}
+  .benchLabel h3{font-size:1.08em}
+  [data-clear-mods]{min-height:1.72em;font-size:.97em}
+  .modSlots button{padding:.3em 0;gap:.11em}
+  .modSlots span{font-size:.85em}.modSlots b{font-size:1em}
+  .modList{gap:.37em}
+  .modList button{gap:.7em;padding:0 .62em}
+  .modCopy{gap:.1em}.modCopy b{font-size:1.05em}.modCopy span{font-size:.91em}
+  .modToggle{font-size:.93em}
+  #dialog .benchPanel .primary{height:2.7em}
+  #benchStats{padding:.5em 0}
+  #benchStats>div{padding-left:.85em}
+  #benchStats span{margin-bottom:.12em;font-size:.9em}
+  #benchStats strong{font-size:1.43em}
+  .viewHint,.zoomTools{bottom:.45em}
+  .zoomTools{right:.5em}
+  .zoomTools button{width:2.36em;height:2.25em}
+  .benchRack{gap:.4em}
+  .benchRack button{padding:.12em .12em .26em}
+  .benchRack button>div{top:.25em;right:.3em}
+  .benchRack .sockets{gap:2px}.benchRack .sockets i{width:3px;height:5px}
+  .benchRack span{font-size:1.06em}
+}
+@media(orientation:landscape) and (max-height:335px),(orientation:landscape) and (max-width:690px){
+  #dialog[data-panel=arsenal]{--gap:4px;--trim:7px;grid-template-columns:minmax(0,1fr) 41%;font-size:10.5px}
+  .benchHead button{border:0;min-height:25px}
+  .benchRack img{max-height:100%}
+  .modSlots button{padding:.16em 0}
+  .modList button{gap:.4em;padding:0 .52em}
+  .modList{gap:3px}
+  .modToggle .icon,.viewHint{display:none}
+  .modCopy{line-height:1.17}
+  #dialog .benchPanel .primary{height:2.4em}
+  #benchStats{padding:.28em 0}
+  #benchStats>div{padding-left:.49em}
+  #benchStats strong{font-size:1.32em}
+  #benchStats b{font-size:1em;margin-left:.22em}
+}
+@media(orientation:portrait) and (max-width:800px){
+  #dialog[data-panel=arsenal]{--gap:clamp(6px,1.35dvh,14px);width:100%;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 10% minmax(245px,45%);font-size:clamp(12px,3.42vw,16px);padding:var(--gap)}
+  .benchHead{gap:.65em}.benchHead h2{font-size:1.34em}
+  .benchHead button{width:2.45em;height:2.45em}
+  #itemName{font-size:1.02em;padding-left:.65em}
+  #itemType{display:none}
+  #saveNote{letter-spacing:0;font-size:.79em}
+  .benchRack{grid-row:3;gap:.23em}
+  .benchRack button{padding:.1em 0 .36em}
+  .benchRack span{font-size:.9em}
+  .benchRack button>div{top:.21em;right:.3em}
+  .benchRack .sockets{gap:2px}.benchRack .sockets i{width:3px;height:5px}
+  .benchPanel{grid-row:4;gap:.45em}
+  .modSlots button{padding:.37em .1em;gap:.14em}
+  .modList{gap:.36em}.modList button{gap:.68em;padding:0 .68em}.modCopy{gap:.12em}
+  .modCopy b{font-size:1.04em}
+  #dialog .benchPanel .primary{height:2.7em}
+  #benchStats{padding:.56em 0}
+  #benchStats>div{padding-left:.6em}
+  #benchStats span{margin-bottom:.18em}
+  #benchStats strong{font-size:1.36em}
+  #benchStats b{font-size:1em;margin-left:.22em}
+  .zoomTools,.viewHint{bottom:.5em}
+}
+@media(orientation:portrait) and (max-width:365px){
+  #saveNote{font-size:9px}.benchHead{gap:.42em}.benchHead h2{font-size:1.2em}
+  #benchStats b{font-size:.86em}#benchStats strong{font-size:1.2em}
+  #inspect .viewHint{display:none}
+}
+@media(orientation:landscape) and (max-height:310px){
+  .modCopy{flex-direction:row;align-items:center;gap:.65em;line-height:1.4}
+  .modCopy span{font-size:.92em}
+  .modCopy b{letter-spacing:0}
+  .modList button{gap:.45em}
+  .modGlyph{height:82%}
+}
+@media(orientation:landscape) and (max-height:310px) and (max-width:530px){
+  .modGlyph{display:none}
+  .modCopy{gap:.4em}
+}
+
+@media(max-width:760px){
+  #benchStats>div{position:relative}
+  #benchStats b{position:absolute;top:0;right:.44em;margin:0;font-size:.95em}
+}
+@media(max-width:355px),(orientation:landscape) and (max-width:635px){
+  #benchStats b{font-size:.86em;right:.18em;top:.12em}
+  #benchStats span{letter-spacing:0}
+}

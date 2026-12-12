@@ -1,0 +1,89 @@
+#operatorBtn{gap:.46em}
+#roleName,.roleTag{color:var(--accent);font-size:.91em;letter-spacing:.06em}
+.roleTag{font-style:normal;font-weight:700;padding-right:.65em;white-space:nowrap;flex:none}
+.roster .roleTag{padding-right:0}
+#dialog[data-panel=roles]{
+  display:grid;width:min(95vw,1110px);height:min(91dvh,645px);
+  padding:clamp(16px,2.2vw,31px);grid-template-rows:auto minmax(0,1fr) auto;
+  gap:1.35em;--opLine:1px solid #8eaec142;
+  background:linear-gradient(132deg,#1a2a37,#0d1924 60%,#0c151e);
+}
+#dialog[data-panel=roles] .title{margin:0}
+#dialog[data-panel=roles] .title>div{display:flex;align-items:center;gap:1.35em}
+#dialog[data-panel=roles] .title small{margin:0;order:2}
+#dialog[data-panel=roles] .title button{width:2.7em;height:2.7em;min-width:32px;min-height:32px;border:var(--opLine)}
+#roleList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em}
+#roleList button{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch;isolation:isolate;overflow:hidden;border:var(--opLine);color:var(--paper);background:#0d1923}
+#roleList button[aria-pressed=true]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
+#roleList button[aria-pressed=true]:after{position:absolute;right:0;bottom:0;content:"";border:6px solid transparent;border-right-color:var(--accent);border-bottom-color:var(--accent)}
+#roleList button:focus-visible{outline:2px solid white;outline-offset:2px}
+.opPortrait{position:relative;overflow:hidden;background:linear-gradient(130deg,#152330,#0e151d)}
+.opPortrait:before,.opPortrait:after{content:"";position:absolute;inset:0}
+.opPortrait:before{background:radial-gradient(ellipse at 50% 78%,var(--accent) 0%,transparent 80%),repeating-linear-gradient(120deg,transparent 0 19px,#bcd1da42 19px 20px);opacity:.42}
+.opPortrait:after{background:linear-gradient(transparent 70%,#0c1823cc)}
+.opPortrait img{position:absolute;left:50%;bottom:0;height:98%;width:115%;transform:translateX(-50%);object-fit:contain;object-position:50% bottom;filter:drop-shadow(0 3px 14px #0004);transition:transform .25s}
+.opPortrait small{position:absolute;left:1.02em;top:.9em;font:700 .89em var(--num);letter-spacing:.15em;color:var(--accent);text-shadow:0 2px 5px #030911}
+.opLabel{padding:1.1em 1.2em;background:linear-gradient(135deg,#24344366,#07131d);border-top:var(--opLine)}
+.opLabel div{display:flex;align-items:center;gap:.74em}
+.opLabel div+div{justify-content:space-between;margin-top:.55em}
+.opLabel strong{font:900 1.58em var(--title);letter-spacing:.08em}
+.opLabel small,.opLabel span{font-weight:500;font-size:.92em;color:#c0d0da}
+.opLabel span{color:var(--accent);font-weight:700;letter-spacing:.1em}
+.opLabel b{display:flex;align-items:center;gap:.35em;font:700 1.24em var(--num);color:#92dfff}
+.opLabel .icon{width:.95em;height:.95em}
+.opFoot{display:flex;align-items:center;gap:1em;min-width:0}
+#roleDetail{display:grid;gap:.35em;color:#dce7ef;min-width:0;flex:1}
+#roleDetail>div{display:flex;align-items:center;gap:1.2em}
+#roleDetail b{color:var(--accent);font-size:1.2em;letter-spacing:.075em}
+#roleDetail small{display:inline-flex;align-items:center;gap:.4em;color:#c0d1df;font-size:.92em}
+#roleDetail .aiTrait{font-size:.89em;color:#a5b7c7}
+#dialog .opFoot .primary{flex:0 0 25%;height:3.45em;min-width:132px}
+@media(hover:hover){#roleList button:hover .opPortrait img{transform:translateX(-50%) scale(1.045)}#roleList button:hover{border-color:var(--accent)}}
+@media(orientation:landscape) and (max-height:625px){
+  #dialog[data-panel=roles]{height:100%;padding:.68em 1.15em .93em;gap:.65em}
+  #dialog[data-panel=roles] h2{font-size:1.45em}
+  #roleList{gap:.65em}
+  .opLabel{padding:.52em .85em}
+  .opLabel strong{font-size:1.33em}
+  .opLabel div+div{margin-top:.2em}
+  .opPortrait small{top:.55em;left:.66em;font-size:.79em}
+  #roleDetail{gap:.23em}
+  #roleDetail b{font-size:1.15em}
+}
+@media (orientation:landscape) and (max-height:350px){
+  #roleDetail .aiTrait,.opPortrait small{display:none}
+  #dialog[data-panel=roles]{padding:.4em .87em .55em;gap:.4em}
+  #roleList{gap:.46em}
+  .opLabel{padding:.26em .6em}
+  .opLabel strong{font-size:1.22em}
+  .opLabel div+div{margin-top:0}
+  #dialog .opFoot .primary{height:2.85em}
+}
+@media (max-width:760px){#roleName{display:none}}
+@media (orientation:portrait) and (max-width:800px){
+  .brand b{display:none}
+  header nav{gap:3.1vw}
+  #dialog[data-panel=roles]{height:100%;padding:.85em;gap:.84em}
+  #dialog[data-panel=roles] h2{font-size:1.43em}
+  #roleList{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:.6em}
+  .opPortrait small{font-size:.74em;top:.52em;left:.52em}
+  .opLabel{padding:.48em .6em}
+  .opLabel div+div{margin-top:.16em}
+  .opLabel strong{font-size:1.29em}
+  .opLabel b{font-size:1.14em}
+  .opFoot{flex-direction:column;align-items:stretch;gap:.73em}
+  #dialog .opFoot .primary{height:3em;flex:none}
+  #roleDetail{font-size:.95em;min-height:6.1em}
+  #roleDetail .aiTrait{font-size:.88em}
+}
+@media (orientation:portrait) and (max-height:720px){
+  #dialog[data-panel=roles]{padding:.55em;gap:.44em}
+  #dialog[data-panel=roles] .title small,.opPortrait small,#roleDetail .aiTrait{display:none}
+  #roleDetail{min-height:4.1em;font-size:.85em}
+  .opLabel{padding:.19em .55em}
+  .opLabel strong{font-size:1.06em}
+  .opLabel div+div{margin-top:0}
+  .opFoot{gap:.4em}
+  #dialog .opFoot .primary{height:2.65em}
+}
+@media (max-width:380px){header nav{gap:2vw}}

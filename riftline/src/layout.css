@@ -1,0 +1,32 @@
+#layoutEditor{position:absolute;inset:0;z-index:12;isolation:isolate;touch-action:none;-webkit-touch-callout:none;overflow:hidden;background:#08111a;--inset-t:max(8px,var(--safe-t));--inset-b:max(8px,var(--safe-b))}
+#layoutEditor .padBackground{position:absolute;inset:-3px;background:center/cover;filter:saturate(.76) brightness(.56) blur(1px);z-index:-2}
+#layoutEditor:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#c8e5ff10 1px,transparent 1px),linear-gradient(90deg,#c8e5ff10 1px,transparent 1px);background-size:28px 28px;z-index:-1}
+.padGuide{position:absolute;top:50%;left:50%;width:100%;text-align:center;transform:translate(-50%,-50%);pointer-events:none;text-shadow:0 1px 6px #000b}
+.padGuide span{font-size:24px;color:#ffffffcf}
+.padGuide b{position:absolute;bottom:125%;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.06em;font-weight:500;font-size:clamp(11px,2.7vmin,15px);padding:.5em 1em;background:#0b1928ab}
+#layoutEditor #touch{display:block;position:absolute;pointer-events:none}
+#layoutEditor #touch :is(button,#stick){cursor:grab;touch-action:none;pointer-events:auto}
+#layoutEditor #touch .editing{outline:2px solid var(--a);outline-offset:3px;z-index:2;background-color:#c6582277}
+#layoutEditor #touch :is(button,#stick):active{cursor:grabbing}
+.padBar{position:absolute;top:var(--inset-t);left:max(9px,var(--safe-l));right:max(9px,var(--safe-r));z-index:4;max-width:850px;margin:auto;background:linear-gradient(110deg,#1a2b39fa,#07131df7);border:var(--line);border-top:2px solid var(--a);padding:.6em .9em;display:flex;align-items:center;gap:1.2em;box-shadow:0 4px 18px #0004;font-size:clamp(11px,1.55vw,15px)}
+.lower .padBar{bottom:var(--inset-b);top:auto}
+.padBar strong{color:var(--a2);text-align:center;min-width:2.45em;font-size:1.12em;white-space:nowrap}
+.padBar label,.padBar>div{display:flex;align-items:center;gap:.6em;white-space:nowrap}
+.padBar label{flex:1;min-width:0}
+.padBar input[type=range]{padding:0;min-width:0;width:40px;height:32px;flex:1;touch-action:none}
+.padBar output{width:2.4em;font:700 1.1em var(--num);text-align:right}
+.padBar button{min-height:34px;padding:0 .85em;border:var(--line);font-weight:650;background-color:#ffffff09}
+.padBar [data-edit=dock]{font-size:1.4em;padding:0 .6em}
+.padBar [data-edit=save]{background:var(--a);color:#14110f;border-color:var(--a)}
+@media(max-width:720px){
+  .padBar{padding:.4em .7em;gap:.7em}.padBar label,.padBar>div{gap:.35em}
+  .padBar button{padding:0 .65em}
+}
+@media(max-width:600px){
+  .padBar{display:grid;grid-template-columns:auto 1fr;gap:2px .8em;font-size:12px}
+  .padBar>div{grid-column:2;grid-row:1;justify-content:end;gap:.6em}
+  .padBar label{grid-column:1/-1;gap:.6em}
+  .padBar label:first-of-type{padding-left:2em}
+  .padBar input[type=range]{height:28px}
+}
+@media(max-height:320px){.padGuide b{display:none}}

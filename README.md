@@ -8,6 +8,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 
 | 目录 | 说明 | 技术栈 | 在线试玩 |
 | --- | --- | --- | --- |
+| [`riftline/`](./riftline/) | **裂境行动 · RIFTLINE**　4 对 4 第一人称团队竞技，六张原创地图、四位角色、再生护盾与滑铲。支持键鼠、手机触控和局域网房间 | Three.js + Web Audio + Blender，附 Node.js 联机服务与 Swift iOS 工程 | [单人试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [联机说明](./riftline/README.md#开始游戏) |
 | [`block-rush/`](./block-rush/) | **方块狂飙 · BLOCK RUSH**　像素落块生存赛。消行触发赛车飞驰、战机连射、忍者飞踢和全员合击。可与 98 名 AI 同场，支持手机横竖屏和电脑键盘 | Canvas 2D + Web Audio + Node.js / WebSocket + Swift / WebKit | [🏁 单人试玩](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [好友联机](./block-rush/README.md#好友联机) |
 | [`asterwind/`](./asterwind/) | **风栖之屿 · Asterwind**　第三人称 3D 动作冒险。滑翔探索十座湖岛，挑战七名守卫，靠完美闪避和风压反击两阶段首领。支持键鼠、触屏和本地存档。 | Blender 5.2.1 + Three.js 0.180 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与截图](./asterwind/README.md) |
 | [`iron-dusk-battle/`](./iron-dusk-battle/) | **铁幕余烬 · 双桥村**：俯视像素射击、四波战斗和升级、随机补给、可破坏墙体与关卡编辑器 | 单文件 HTML + Canvas 2D + WebAudio | [进入双桥村](https://shfzhangjian.github.io/AI_GTA/iron-dusk-battle/) |
@@ -53,6 +54,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 
 - asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
 - block-rush → [玩法与操作](./block-rush/README.md) · [联机服务](./block-rush/README.md#好友联机) · [iOS 工程](./block-rush/iOS/) · [横屏对局截图](./block-rush/iOS/Preview/横屏对局.png)
+- riftline → [在线试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [操作与联机说明](./riftline/README.md) · [iOS 编译和签名](./riftline/iOS/README.md) · [Blender 工程](./riftline/blender/)
 - canyon-railway → [在线试玩](https://shfzhangjian.github.io/AI_GTA/canyon-railway/) · [源码、玩法与启动说明](./canyon-railway/README.md) · [验证记录](./canyon-railway/VALIDATION.md)（中文西部铁路经营游戏）
 - digit-recognition → [动画、模型与操作说明](./digit-recognition/README.md) · [离线单文件版](https://shfzhangjian.github.io/AI_GTA/digit-recognition/digit-recognition.html)（由 Codex 协助开发）
 - relic-hunters → [源码、玩法与启动说明](./relic-hunters/README.md) · [游戏设计](./relic-hunters/docs/GAME_DESIGN.md) · [82 个内容条目](./relic-hunters/docs/CONTENT_CATALOG.md) · [验证记录](./relic-hunters/docs/QA.md)（由 Codex 协助开发）
@@ -98,6 +100,9 @@ cd block-rush && npm ci && npm start
 
 # 风栖之屿（可直接打开 asterwind/index.html，也可在 http://127.0.0.1:8096/ 试玩）
 python3 -m http.server 8096 --bind 127.0.0.1 --directory asterwind
+
+# 裂境行动（Node.js 22，在仓库根目录执行，本机大厅 http://localhost:8790/）
+cd riftline && npm ci && npm start
 
 # 仓流智控（Node.js 22.12+ 或 24+；http://127.0.0.1:5173）
 cd waretrack-3d
@@ -210,6 +215,18 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 从双人对决到 99 人生存赛，消行可以抵消对方送来的障碍。一次消四行会让赛车、战机和忍者同时出击。手机横竖屏都把「直落」放在左、右移动键上方，电脑用空格直落。
 
 GitHub Pages 可直接挑战 AI。下载 `block-rush/index.html` 也能离线玩。好友联机由房主启动随项目提供的 Node.js 服务，2–8 名玩家通过邀请链接或二维码加入，其余位置由 AI 补齐。
+
+## 裂境行动 · RIFTLINE
+
+[单人试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [玩法与按键](./riftline/README.md#游戏操作) · [局域网开房](./riftline/README.md#开始游戏) · [iOS 工程](./riftline/iOS/README.md)
+
+从赤砂港的货柜区到霓雨城的楼顶，六张地图都能直接开局。选「闪狐」冲过路口，或用「青禾」为附近队友恢复生命。每局 5 分钟，先拿到 30 次击败的一队获胜。
+
+- **浏览器试玩**　点「开始作战」，与 3 名 AI 队友迎战另一支四人队伍。电脑上按 Q 释放特技、C 滑铲。手机横屏时可以同时移动和转向，在设置中调整按钮位置、大小和透明度。
+- **装备与角色**　七款游戏武器可组合九种科幻附件。四位角色各有特技和再生护盾，AI 也会根据战况使用技能。
+- **好友联机**　房主在电脑上启动 Node.js 服务，邀请同一局域网的玩家加入，最多 8 人，空位由 AI 补齐。GitHub Pages 提供单人模式。
+
+[![裂境行动实机画面，点击进入试玩](./riftline/previews/slide.jpg)](https://shfzhangjian.github.io/AI_GTA/riftline/)
 
 ## 仓流智控 · 三维仓储指挥台
 

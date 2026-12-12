@@ -1,0 +1,155 @@
+/* Health and armor share a baseline and track width. Spawn protection is
+   independent, and still uses the existing reticle message. */
+#hud:not(.withRoles) :is(#roleHud,.armorValue,.armorRail,.armorIcon,[data-key="skill"],[data-key="slide"]){display:none}
+#hud.withRoles #health{
+  --track:clamp(84px,9vw,185px);
+  --shield:#74e5ff;
+  display:grid;grid-template-columns:1.6em 3.7em var(--track);grid-template-rows:1.65em 2.35em;
+  gap:.1em .6em;background:linear-gradient(90deg,#071420bd,#07142085 70%,#07142025);
+  padding:.55em 1.12em .55em .85em;border-left:2px solid #bcd7e04f;
+}
+#hud.withRoles #health>b{grid-area:2 / 1;font-size:2.04em;text-align:center}
+#hud.withRoles #health>strong{grid-area:2 / 2;font-size:2.46em}
+#hud.withRoles #health>div{grid-area:2 / 3;width:100%;height:.62em}
+#health .armorIcon,#health .armorValue{color:var(--shield)}
+#health .armorIcon{display:flex;justify-content:center}
+#health .armorIcon svg,.operatorMark svg{fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round}
+#health .armorValue{font:700 1.77em/1 var(--num)}
+#health .armorRail{height:.46em;transform:skewX(-13deg);background:#06101dc9}
+#health .armorRail i{background:var(--shield);box-shadow:0 0 7px #65cffa66}
+#hud.withRoles #health.emptyArmor{--shield:#adc0ce}
+#roleHud{inset:0;pointer-events:none}
+#roleHud .roleDisplay{
+  display:flex;align-items:stretch;position:absolute;bottom:max(5%,var(--safe-b));
+  left:50%;transform:translateX(-50%);gap:.42em;white-space:nowrap;
+  font-size:clamp(12px,1.04vw,18px);line-height:1.12;
+}
+#roleHud.down .roleDisplay{opacity:.45}
+.operatorMark,.ability{background:linear-gradient(110deg,#071321db,#0e1b28af);border:1px solid #c2eaff38}
+.operatorMark{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;
+  min-width:4em;padding:.35em .75em;border-top:2px solid var(--hero);color:var(--hero);
+}
+.operatorMark b{letter-spacing:.08em;font-size:.93em}
+.operatorMark svg{display:block;width:1.68em;height:1.68em}
+#roleHud .ability{
+  --accent:var(--hero);
+  position:relative;display:grid;grid-template-columns:auto 4.8em;
+  grid-template-rows:auto auto;gap:.25em .7em;align-items:center;
+  padding:.61em .2em .75em .75em;
+}
+#roleHud .ability:last-child{--accent:#a6e9ff}
+#roleHud .ability:after{
+  content:"";position:absolute;height:3px;bottom:-1px;left:0;right:0;
+  background:linear-gradient(to right,var(--accent) var(--charge),#bfc7cc36 var(--charge));
+}
+#roleHud .ability kbd{
+  grid-row:1 / 3;display:grid;place-items:center;width:1.74em;height:1.74em;
+  padding:0;font:700 1.18em/1 var(--num);color:white;border-radius:3px;
+}
+#roleHud .ability b{font-size:1.08em;letter-spacing:.06em}
+#roleHud .ability span{color:var(--accent);font-size:.87em;font-weight:650}
+#roleHud .ability[data-phase="active"] kbd{background:var(--accent);border-color:transparent;color:#0a1a27;text-shadow:none}
+#roleHud .ability[data-phase="cooling"] span{color:white}
+#roleHud .ability[data-phase="cooling"] kbd{opacity:.7}
+#hud.withRoles #hint{bottom:calc(5% + 5.7em)}
+#roleHud .roleAlert{
+  position:absolute;left:50%;transform:translateX(-50%);
+  top:calc(max(2.6%,var(--safe-t)) + 4.9em);
+  white-space:pre;font-size:1em;font-weight:700;letter-spacing:.08em;
+  color:var(--hero);padding:.35em 1.35em;background:linear-gradient(90deg,transparent,#020f1ce6 19% 81%,transparent);
+}
+#roleHud .roleAlert:empty{display:none}
+#roleHud .roleAlert[data-tone="broken"]{color:#a1eeff}
+#roleHud .roleAlert[data-tone="slow"]{color:#dbc9ff}
+.shieldRim{
+  position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 8vmin 1.5vmin #38c6ff;
+  background:radial-gradient(ellipse closest-side,transparent 67%,#32d6ff26 100%,#4cb7ffad 172%);
+}
+.shieldRim.cracked:before,.shieldRim.cracked:after{
+  content:"";position:absolute;inset:0;background:linear-gradient(90deg,#93ebffbd,#abf5ff31 26%,transparent 36%);
+  clip-path:polygon(0 0,15% 0,5% 2%,24% 9%,6% 4%,2% 14%,9% 18%,1% 16%,0 29%,3% 35%,2% 44%,6% 51%,1% 47%,0 72%,3% 78%,13% 73%,2% 81%,1% 94%,16% 90%,5% 96%,28% 100%,0 100%);
+}
+.shieldRim.cracked:after{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){
+  .shieldRim{filter:opacity(.55)}
+  .shieldRim.cracked:before,.shieldRim.cracked:after{display:none}
+}
+@media(pointer:coarse),(max-width:760px){
+  /* Keep the original six action anchors. The new actions finish the
+     existing third column above the weapon selector. */
+  #touch [data-key="skill"],#touch [data-key="slide"]{right:calc(var(--column) + 1.28 * var(--unit))}
+  #touch [data-key="skill"]{bottom:calc(var(--deck) + 2.62 * var(--unit))}
+  #touch [data-key="slide"]{bottom:calc(var(--deck) + 1.31 * var(--unit))}
+  #hud #touch :is([data-key="skill"],[data-key="slide"]){
+    --accent:var(--hero);font-size:0;display:flex;flex-direction:column;gap:1px;
+    border:none;color:white;
+    background:radial-gradient(closest-side,#091625e8 86%,transparent 89%),
+      conic-gradient(var(--accent) var(--charge),#f2faff55 var(--charge));
+    box-shadow:0 1px 4px #06112140;
+  }
+  #hud #touch [data-key="slide"]{--accent:#adf0ff}
+  #hud #touch [data-phase="active"],#hud #touch :is([data-key="skill"],[data-key="slide"]).pressed{
+    box-shadow:0 0 10px var(--accent),inset 0 0 14px var(--accent);
+  }
+  #hud #touch [data-phase]:before{
+    content:attr(data-label);font-size:clamp(11px,calc(var(--unit) * .26),14px);font-weight:650;line-height:1.05;
+  }
+  #hud #touch [data-phase="active"]:before{color:var(--accent)}
+  #hud #touch [data-phase]:not([data-remaining=""]):after{
+    content:attr(data-remaining);font:700 clamp(10px,calc(var(--unit) * .245),15px)/1 var(--num);
+    color:var(--accent);letter-spacing:.03em;
+  }
+  #hud.withRoles #health{
+    --track:clamp(42px,10vw,112px);font-size:clamp(9px,1.3vw,12px);
+    gap:.04em .39em;grid-template-columns:1.5em 3.05em var(--track);
+    grid-template-rows:1.45em 1.83em;padding:.25em .65em .27em .42em;
+  }
+  #hud.withRoles #health>strong{font-size:1.98em}
+  #hud.withRoles #health>b{font-size:1.65em}
+  #health .armorValue{font-size:1.53em}
+  #roleHud .roleDisplay{
+    bottom:max(1.8%,var(--safe-b));gap:0;
+    font-size:clamp(10px,1.36vw,13px);line-height:1;
+  }
+  #roleHud .operatorMark{min-width:0;gap:.38em;padding:.3em .67em;flex-direction:row}
+  #roleHud .operatorMark svg{width:1.47em;height:1.47em}
+  #roleHud .operatorMark b{font-size:1.04em}
+  #roleHud .ability{padding:.44em .65em .58em;display:flex;gap:.58em;border-left:none}
+  #roleHud .ability kbd,#roleHud .ability:last-child{display:none}
+  #roleHud .ability b{font-size:1.02em}
+  #roleHud .ability span{min-width:2.2em}
+  #roleHud .roleAlert{font-size:clamp(10px,1.4vw,1em)}
+}
+@media(orientation:portrait) and (max-width:760px){
+  #roleHud .roleDisplay{flex-direction:column}
+  #roleHud .operatorMark{padding:.22em .56em}
+  #roleHud .operatorMark svg{width:1.15em;height:1.15em}
+  #roleHud .ability{justify-content:center;padding:.39em .28em .57em}
+  #roleHud .ability span{display:none}
+  #roleHud .roleAlert{top:calc(max(2.6%,var(--safe-t)) + 4em)}
+  #hud.withRoles #health{--track:clamp(36px,11vw,70px)}
+}
+@media(orientation:landscape) and (max-height:325px){
+  #hud.withRoles #health{font-size:8.5px}
+  #roleHud .roleAlert{top:calc(max(2.6%,var(--safe-t)) + 4.65em)}
+}
+#hud:not(.withRoles) #touch :is([data-key="skill"],[data-key="slide"]){display:none}
+@media(pointer:coarse) and (orientation:landscape),(max-width:760px) and (orientation:landscape){
+  /* Two-line reserve and socket readout fits the gap under the fire button
+     even with a fully upgraded 100-round magazine. */
+  #hud #ammo{right:calc(var(--safe-r) + min(1.35vw,12px));bottom:calc(var(--safe-b) + 1.8%);padding:.22em .3em}
+  #readout{display:grid;grid-template-columns:auto auto;gap:0 .35em;align-items:center}
+  #rounds{grid-row:1/3;font-size:2.62em}
+  #reserve{grid-row:1;grid-column:2;font-size:1.33em;margin:0;line-height:1.18}
+  #activeMods{grid-row:2;grid-column:2;line-height:1}
+  #activeMods .sockets{grid-auto-flow:column;margin:0;gap:.25em;vertical-align:top}
+  #activeMods .sockets i{width:.55em;height:.46em}
+  #activeMods:empty{display:none}
+}
+@media(orientation:landscape) and (max-width:640px){
+  #hud #ammo{font-size:8.5px}
+}
+@media(orientation:landscape) and (max-width:710px),(orientation:portrait) and (max-width:460px){
+  #radar>div{flex-direction:column;white-space:nowrap;font-size:10px;gap:.1em}
+}

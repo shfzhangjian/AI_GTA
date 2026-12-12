@@ -1,0 +1,61 @@
+name: Riftline
+options:
+  deploymentTarget:
+    iOS: '16.4'
+  createIntermediateGroups: true
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: '1.5.0'
+    CURRENT_PROJECT_VERSION: 5
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Riftline:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: ../assets
+        type: folder
+        buildPhase: resources
+      - path: ../src
+        type: folder
+        buildPhase: resources
+      - path: ../vendor
+        type: folder
+        buildPhase: resources
+      - path: ../index.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.riftline
+        TARGETED_DEVICE_FAMILY: '1,2'
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        INFOPLIST_FILE: App/Info.plist
+  RiftlineUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Riftline
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.riftline.tests
+        TEST_TARGET_NAME: Riftline
+schemes:
+  Riftline:
+    build:
+      targets:
+        Riftline: all
+    run:
+      config: Debug
+    test:
+      targets:
+        - RiftlineUITests
+    archive:
+      config: Release
