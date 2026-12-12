@@ -1,0 +1,21 @@
+{
+  "name": "jiejiao",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tools/cities.mjs && node tools/check.mjs",
+    "playtest": "node tools/inspectTour.mjs"
+  },
+  "dependencies": {
+    "lucide": "0.577.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0"
+  }
+}

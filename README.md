@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`jiejiao/`](./jiejiao/) | **街坊飞车 · 十城巡回赛**　驾驶熊猫观光车、早茶餐车等城市专车，与 5 位电脑车手争夺十城奖杯。每城都有专属道具和乡音喊话，支持键盘和触屏。 | Blender 5.3 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/jiejiao/) · [广州车库](https://shfzhangjian.github.io/AI_GTA/jiejiao/?city=gz) · [十城实录](https://shfzhangjian.github.io/AI_GTA/jiejiao/previews/tour.mp4) |
 | [`coralbound/`](./coralbound/) | **潮生岛 · Coralbound**　在白沙滩生火扎营，打捞沉船物资制成潜水装备，潜入珊瑚礁采珠。扎一艘竹筏，从球形海图选岛，迎着风浪探索五座岛屿。支持键鼠、触屏和本地存档。 | Blender 5.2 + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coralbound/) · [风暴试航](https://shfzhangjian.github.io/AI_GTA/coralbound/?demo=storm) · [操作与截图](./coralbound/README.md) |
 | [`dawnframe/`](./dawnframe/) | **极昼机兵 · DAWNFRAME**　驾驶救援机「隼·07」闯过 12 座浮岛。变为战车穿过航标，展开旋翼飞越掩体，再以机甲形态迎战 3 名首领。支持键鼠、触屏和本地存档。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/dawnframe/) · [三态变形演示](https://shfzhangjian.github.io/AI_GTA/dawnframe/previews/transform.mp4) · [操作与截图](./dawnframe/README.md) |
 | [`slipstream/`](./slipstream/) | **逐风 FPV · Slipstream**　驾驶可改装的四旋翼，沿峡谷穿过 12 道赛门，在海岸绕风机竞速，或飞进废城悬停投送补给。支持键盘、手柄、手机双摇杆和 2–6 人局域网同飞。 | Blender 5.2 + Three.js + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/slipstream/) · [海岸竞速](https://shfzhangjian.github.io/AI_GTA/slipstream/?scene=coast&mode=race) · [联机指南](./slipstream/README.md#局域网联机) |
@@ -66,6 +67,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- jiejiao → [赛道与操作](./jiejiao/README.md) · [游戏源码](./jiejiao/src/) · [Blender 城市车队](./jiejiao/models/cities/城市车队.blend) · [场景导出脚本](./jiejiao/tools/exportCities.mjs) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/jiejiao/index.html)
 - coralbound → [操作与截图](./coralbound/README.md) · [Blender 工程](./coralbound/潮生岛.blend) · [游戏源码](./coralbound/src/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/coralbound/index.html)
 - dawnframe → [玩法与实机截图](./dawnframe/README.md) · [剧情与关卡](./dawnframe/战役设计.md) · [游戏源码](./dawnframe/src/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/dawnframe/index.html)
 - slipstream → [操作与实机截图](./slipstream/README.md) · [Blender 工程](./slipstream/source/art/SL-01.blend) · [游戏源码](./slipstream/source/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/slipstream/slipstream-lan.zip)
@@ -122,6 +124,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 街坊飞车只需双击 jiejiao/index.html 即可离线玩。修改源码后使用 Node.js 22 重新打包
+(cd jiejiao && npm ci && npm run build)
+
 # 潮生岛可直接双击 coralbound/index.html。修改源码后用 Node.js 22.15+ 重新打包
 (cd coralbound && npm ci && npm run build)
 
@@ -266,6 +271,18 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 街坊飞车 · 十城巡回赛
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/jiejiao/) · [直达广州车库](https://shfzhangjian.github.io/AI_GTA/jiejiao/?city=gz) · [观看 62 秒十城实录](https://shfzhangjian.github.io/AI_GTA/jiejiao/previews/tour.mp4) · [赛道与操作](./jiejiao/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/jiejiao/index.html)
+
+在武汉早市，开着热干面摊车，用一根面条套住前车，借力冲出弯道。到了广州，换上早茶餐车，撞开金色问号箱，再放出三个叉烧包追赶对手。每座城市都能正跑或反跑，拿一次冠军就能点亮当地的奖杯。
+
+[![街坊飞车的十城选图画面，点击选择赛道](./jiejiao/shots/tour/cities.jpg)](https://shfzhangjian.github.io/AI_GTA/jiejiao/)
+
+按住 **W** 加速，用 **A / D** 转向。入弯时按住 **Shift** 漂移，看到火花后松手加速。捡到道具，等图标停下再按 **空格** 使用。手机横屏默认开启自动油门，点右上角的道具就能出招。
+
+[![熊猫观光车在成都「熊猫竹径」起跑，点击进入成都车库](./jiejiao/shots/tour/go.jpg)](https://shfzhangjian.github.io/AI_GTA/jiejiao/?city=cd)
 
 ## 潮生岛 · Coralbound
 

@@ -1,0 +1,10 @@
+node_modules/
+dev.html
+*.blend[0-9]*
+models/tracks/
+models/inspections/
+__pycache__/
+*.pyc
+shots/*
+!shots/tour/
+shots/tour/*-garage.jpg

@@ -1,0 +1,136 @@
+/* Touring season */
+#atlas{position:absolute;inset:0;z-index:6;background:
+radial-gradient(ellipse at 86% 13%,#19557880,transparent 52%),
+linear-gradient(116deg,transparent 0 6%,#0d365878 6% 19%,#21557c21 19% 21%,transparent 21% 80%,#1f548034 80% 90%,transparent 90%),
+linear-gradient(172deg,#113454,#0b213b 42%,#071427 87%);overflow:auto;touch-action:pan-y}
+#atlas:before,#atlas:after{content:"";pointer-events:none;position:absolute;right:0;top:0;width:44%;height:33%;background:conic-gradient(#69d2ff15 25%,transparent 0 50%,#69d2ff15 0 75%,transparent 0) 0 0/4.8em 4.8em;mask-image:linear-gradient(165deg,black,transparent 76%);transform:skew(-24deg);transform-origin:0 0}
+#atlas:after{top:auto;bottom:0;right:auto;left:0;transform:rotate(180deg);transform-origin:center;opacity:.48}
+.tour{position:relative;z-index:1;min-height:0;width:min(92.5vw,172vh);height:min(95dvh,66vw);margin:auto;display:flex;flex-direction:column;justify-content:center;gap:1.08em;top:50%;transform:translateY(-50%);font-size:min(1.19vw,2.2vh)}
+.tourHead,.guide,.brands,.cup,.chosenTrack>div:first-child{display:flex;align-items:center}
+.tourHead{gap:1.8em;padding:0 .12em;height:14%;align-items:center}
+.tourHead>div:first-child{display:flex;align-items:center;gap:1.25em;flex-direction:row-reverse}
+.brands{gap:.41em;transform:skew(-14deg);background:#ff5525;padding:.09em .75em .12em .6em;align-self:flex-end;margin-bottom:.26em}
+.brands span{font:900 1.22em var(--display);letter-spacing:.025em}
+.brands em{width:1.49em;height:.99em;background:conic-gradient(white 25%,#10223a 0 50%,white 0 75%,#10223a 0) 0 0/.5em .5em}
+.tourHead h2{margin:0;font:900 3.45em/1.25 var(--display);transform:skew(-12deg);color:#fffdf0;letter-spacing:-.035em;text-shadow:.025em .055em #041021}
+.tourHead h2 b{color:var(--gold)}
+.cup{gap:.84em;margin-left:auto}
+.cup i{width:2.08em;height:2.08em;color:var(--gold)}
+.cup span{font-size:.8em;color:#bfd0e0;letter-spacing:.1em}
+.cup strong{display:block;font:var(--number);font-size:2em;line-height:1.12;color:#fff}
+#atlasSound{height:2.9em;width:2.9em;background:#09162893;border:1px solid #ffffff54;border-radius:50%}
+#cities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1.07em .94em;flex:1;min-height:0}
+.post{display:block;text-align:left;position:relative;overflow:hidden;border-radius:.82em;background:#162f4a;box-shadow:0 .25em .6em #01081b63,0 0 0 .08em #779ab272;isolation:isolate;transition:transform .18s,box-shadow .18s}
+.post.current,.post:focus-visible{outline:0;transform:translateY(-.19em);box-shadow:0 0 0 .22em #ffdb23,0 .28em 0 .18em #b46e05,0 .64em 1em #010f28b5}
+.post:hover{filter:none}
+.pic{position:relative;width:100%;height:61%;background-color:#37678c;background-size:cover;background-position:center 42%;isolation:isolate}
+.pic:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#081b32cf,transparent 52%);z-index:-1}
+.postn{position:absolute;top:0;left:-.32em;padding:.22em .81em .25em 1em;border-bottom-right-radius:.47em;background:#041933c7;color:#fff;font:var(--number);font-size:1.1em;transform:skew(-13deg)}
+.current .postn{background:var(--gold);color:#051733}
+.post .routeLine{position:absolute;right:4%;top:6%;width:19%;height:auto;filter:drop-shadow(0 .08em .1em #0513239e)}
+.postname{position:absolute;bottom:5.5%;left:6.5%;font:900 2.04em/1.08 var(--display);letter-spacing:.012em;transform:skew(-10deg);color:white;text-shadow:.026em .06em .06em #00172d99}
+.postbody{height:39%;display:flex;position:relative;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:6.5%;gap:.15em;background:linear-gradient(115deg,#193a58,#0b243f)}
+.postbody:before{position:absolute;content:"";width:26%;height:.17em;top:0;left:6.5%;background:var(--accent);transform:skew(-20deg)}
+.postbody img{width:47%;height:77%;object-fit:contain;pointer-events:none;position:absolute;right:3.5%;top:9%;transform:rotate(-4deg);filter:drop-shadow(.05em .28em .22em #0006)}
+.posttrack{color:#fff;font:900 1.02em var(--display);letter-spacing:.052em}
+.postcar{font:700 .8em/1.35 'Microsoft YaHei',sans-serif;color:#c9d8e7}
+.power{display:flex;align-items:center;gap:.34em;margin-left:-.15em;font-weight:900;font-size:.81em;color:var(--accent)}
+.power svg{height:1.87em;width:1.87em}
+.medal{display:none;position:absolute;right:.57em;bottom:.36em;color:var(--gold);filter:drop-shadow(0 1px 2px #0009)}
+.won .medal{display:flex}
+.guide{min-height:12.7%;gap:1.2em;padding:0 .24em}
+.chosenTrack{flex:auto}
+.chosenTrack>div:first-child{gap:.62em;color:var(--gold)}
+.chosenTrack b{font:900 1.29em var(--display);color:white}
+.chosenTrack i{width:1.46em;height:1.46em}
+#length{font:var(--number);font-size:1.21em;letter-spacing:.025em;color:var(--gold)}
+#brief{font-size:.93em;letter-spacing:.025em;color:#bed1e1;margin-top:.34em}
+#listen{gap:.8em;font:900 1.03em var(--display);padding:.4em 1.15em;min-width:10.6em;background:#153757;border:1px solid #73b3ed83;border-radius:.47em;text-align:left;transform:skew(-6deg)}
+#listen small{display:block;font-weight:500;font-size:.75em;color:#b9ddf7}
+#listen i{color:#67e4ff;width:1.52em;height:1.52em}
+#leave{width:10.38em;height:2.46em;gap:.6em;font-size:1.53em;transform:skew(-8deg)}
+#leave:hover{transform:skew(-8deg) translateY(-.075em)}
+#leave svg{stroke-width:3.2}
+#controls #localVoice{padding:0 1em}
+#localVoice i{color:#7deaff}
+#voiceTip{position:absolute;right:4%;top:13.5%;border-radius:.66em;background:#071a33ec;font-size:.93em;padding:.7em 1.2em;text-align:right;line-height:1.6}
+#voiceTip b{color:#7deaff}
+#voiceTip div{font-size:.87em;color:#d9efff}
+#controls #maps{padding:0 .92em;background:#08223feb}
+#maps i,#placeName{color:var(--gold)}
+#maps span:last-child{font:700 .82em 'Microsoft YaHei';margin-left:.2em;padding-left:.72em;border-left:1px solid #ffffff6e}
+#specialInfo{display:flex;margin-top:.87em;align-items:center;gap:.52em;font-size:.94em;line-height:1.35;text-shadow:0 2px 3px #030f20}
+#specialInfo svg{width:2.75em;height:2.75em;filter:drop-shadow(0 .15em .15em #001a34)}
+#specialInfo b{color:var(--gold);font-family:var(--display)}
+#carName{font-size:2.8em}
+.spec{top:36.8%}
+.spec p{margin:.57em 0 .87em}
+#garage{right:32%;gap:.47em}
+.choice span{font-size:.84em}
+.choice:first-child:after{content:"本地";position:absolute;font-size:.6em;top:.26em;left:.26em;padding:.12em .36em;background:#e8481a;color:white;border-radius:.25em}
+.choice:first-child img{top:8%;height:64%}
+#course{font-size:.93em}
+#subtitle{pointer-events:none;position:absolute;display:flex;align-items:center;gap:.7em;bottom:13.8%;left:50%;transform:translateX(-50%);background:#081a31e0;border-radius:.53em;white-space:nowrap;z-index:2;padding:.51em .85em;font:700 .76em 'Microsoft YaHei';text-shadow:none}
+#subtitle b{color:var(--gold)}
+#subtitle strong{font:900 1.14em var(--display)}
+#subtitle span{font-weight:500;color:#dbeffa;border-left:1px solid #ffffff70;padding-left:.75em}
+#debuff{position:absolute;display:flex;align-items:center;gap:.5em;z-index:2;right:4.2%;top:34%;font-size:.85em;padding:.25em .75em .25em .15em;background:#04152dcf;border-radius:2em}
+#debuff svg{width:2.43em;height:2.43em}
+#area{font-size:.96em;white-space:nowrap;letter-spacing:.04em}
+#content .options{flex-wrap:wrap}
+#content .options button{font-size:.86em;white-space:nowrap}
+@media(max-aspect-ratio:13/10){
+ .tour{width:95vw;font-size:1.28vw;height:min(90dvh,76vw)}
+ .guide{min-height:11%}
+ .postbody img{width:45%}
+}
+@media(max-aspect-ratio:94/100){
+ #controls #localVoice{position:absolute;top:6.45em;right:0;width:max-content}
+ #voiceTip{top:22%;font-size:1.2em}
+ #controls #maps{position:absolute;top:3.3em;right:0;width:max-content}
+ #controls #maps span:last-child{font-size:.79em}
+ .tour{display:block;top:0;transform:none;width:91vw;height:auto;font-size:3.11vw;padding:1.7em 0 0;touch-action:pan-y}
+ .tourHead{height:auto;gap:1em;margin-bottom:1.6em}
+ .tourHead>div:first-child{gap:.62em}
+ .tourHead h2{font-size:2.3em}
+ .brands{display:none}
+ .cup{gap:.45em}
+ #cities{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,14.4em);gap:1em .85em;touch-action:pan-y}
+ #atlas *{touch-action:pan-y}
+ .postbody img{width:47%}
+ .guide{position:sticky;bottom:0;z-index:1;margin-top:1.5em;display:grid;grid-template-columns:1fr 1fr;background:#081b33fa;border-radius:.6em .6em 0 0;padding:.86em .63em;gap:.7em;box-shadow:0 -.52em 1.3em #02132366}
+ .chosenTrack{grid-column:1/-1}
+ #brief{font-size:.93em;min-height:1.45em}
+ #leave{width:100%;height:2.65em;font-size:1.31em}
+ #listen{width:100%;font-size:.95em}
+ .spec{top:auto;bottom:24.8%;font-size:1.09em}
+ #carName{font-size:2.15em}
+ #specialInfo{margin-top:.37em}
+ #specialInfo svg{width:2em;height:2em}
+ .choice span{font-size:.72em}
+ #garage{left:4.5%;right:4.5%;gap:.31em}
+ #subtitle{font-size:.82em;bottom:26%;white-space:normal;flex-wrap:wrap;width:72vw;justify-content:center;gap:.32em .65em}
+ #subtitle span{width:100%;border:0;text-align:center}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .spec{top:34%}
+ #specialInfo{margin-top:.35em}
+ #specialInfo svg{width:2.25em;height:2.25em}
+ #subtitle{font-size:.96em;bottom:7%}
+ #subtitle span{max-width:17em;white-space:normal}
+}
+@media(pointer:coarse){
+ #touch>div{display:flex}
+ #touch button{width:min(13.7vw,clamp(46px,7vw,80px))}
+ #touch #gas{background:#ffda26;color:#041529;border-color:#fff}
+ #touch #gas.down{background:#ff8e20}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ #subtitle{font-size:clamp(10px,1.23vw,16px);bottom:24%;max-width:56vw}
+ #subtitle span{max-width:19em;white-space:normal}
+ #km,#mapbox{bottom:26%}
+}
+@media(pointer:coarse) and (orientation:portrait){
+ #subtitle{bottom:calc(4% + clamp(50px,7vw,84px));font-size:1.07em}
+ #km,#mapbox{bottom:calc(6% + clamp(50px,7vw,84px) + 14vw)}
+}
