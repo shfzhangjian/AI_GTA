@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`frostline/`](./frostline/) | **巅峰速降 · Frostline**　与三名电脑选手穿旗门竞速，在暮光松谷挑战 360° 转体，或在风暴山脊逃离雪崩。三条雪道均支持键盘和多点触控。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostline/) · [雪崩逃生](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=avalanche&course=summit) · [15 秒实机视频](https://shfzhangjian.github.io/AI_GTA/frostline/previews/Frostline.mp4) |
 | [`astral-pinball/`](./astral-pinball/) | **星轨弹珠 · Astral Pinball**　在星穹圣殿、深海秘境和熔岩之心挑战双挡板弹珠。集齐五颗晶石引爆星核，争取 10 秒双倍得分。支持键盘、触屏和 Blender 内试玩。 | Blender 5.2.1 + Python + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/astral-pinball/) · [玩法与截图](./astral-pinball/README.md) · [实机视频](https://shfzhangjian.github.io/AI_GTA/astral-pinball/preview/gameplay.mp4) |
 | [`ember-tide/`](./ember-tide/) | **余烬之海 · EMBER TIDE**　追踪失踪姐姐的讯息，穿越十二座灯塔。用二段跳和冲刺跨越断桥，边跑边自动瞄准，也能手动射击、挥刀反弹，挑战 12 名首领。支持双人同屏与局域网合作。 | Canvas 2D + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [联机指南](./ember-tide/README.md#局域网联机) |
 | [`earth-online/`](./earth-online/) | **地球 Online · Earth Online**　转动三维地球选择战场，在同一局里往返全球战略、即时指挥和第一视角。建造基地，争夺海陆据点，接管舰船驶入港湾。 | Three.js + satellite.js + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/) · [全球战略](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global) · [双人联机](./earth-online/README.md#双人联机) |
@@ -62,6 +63,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- frostline → [玩法与实机截图](./frostline/README.md) · [游戏源码](./frostline/source/) · [滑雪者模型](./frostline/source/art/skier/skier.blend) · [雪道模型](./frostline/source/art/alpine/alpine.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frostline/index.html)
 - astral-pinball → [星穹圣殿](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=sky) · [深海秘境](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=sea) · [熔岩之心](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=lava) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/astral-pinball/index.html) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/astral-pinball/blender/AstralPinball.blend)
 - ember-tide → [操作与实机截图](./ember-tide/README.md) · [同屏闯关](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [局域网联机](./ember-tide/README.md#局域网联机) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html)
 - earth-online → [玩法与实机截图](./earth-online/README.md) · [陆战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=battle) · [海战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=naval) · [舰桥视角](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=bridge) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/earth-online/dist/index.html)
@@ -114,6 +116,11 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 巅峰速降可直接双击 frostline/index.html。macOS 也可用以下命令打开
+open frostline/index.html
+# 从源码开发，使用 Node.js 22
+(cd frostline/source && npm ci && npm run dev)
+
 # 星轨弹珠可直接双击 astral-pinball/index.html。macOS 也可用以下命令打开网页或进入 Blender 版
 open astral-pinball/index.html
 ./astral-pinball/启动Blender版.command
@@ -244,6 +251,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 巅峰速降 · Frostline
+
+[云顶雪峰竞速](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=race&course=summit) · [风暴山脊逃生](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=avalanche&course=storm) · [暮光松谷跳台](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=freestyle&course=sunset) · [操作与截图](./frostline/README.md) · [实机视频](https://shfzhangjian.github.io/AI_GTA/frostline/previews/Frostline.mp4)
+
+按住 **↑** 收身加速，用 **← →** 在蓝色旗门间切线。竞速时要抢在三名电脑对手之前冲线，雪崩逃生时可以按住 **C** 回头看雪浪。手机上按住后视窗也能回望。
+
+[![巅峰速降实机画面，点击进入高山竞速](./frostline/previews/race.jpg)](https://shfzhangjian.github.io/AI_GTA/frostline/)
+
+想练特技就选自由滑行。冲上跳台后，在上升时按左或右完成 360° 转体，连续落地可叠加至 5 倍得分。三条雪道均可切换模式，[单文件版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frostline/index.html)支持离线游玩。
 
 ## 星轨弹珠 · Astral Pinball
 

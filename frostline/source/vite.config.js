@@ -1,0 +1,8 @@
+import { defineConfig } from 'vite'
+import { viteSingleFile } from 'vite-plugin-singlefile'
+export default defineConfig({
+  base: './',
+  assetsInclude: ['**/*.glb'],
+  plugins: [viteSingleFile()],
+  build: { target: 'es2020', reportCompressedSize: false },
+})

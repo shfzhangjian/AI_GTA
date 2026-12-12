@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#092f5b" />
+    <title>巅峰速降 · FROSTLINE</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2307274c'/%3E%3Cpath fill='%23fff' d='M3 36 21 9l7 11 5-6 13 22H29l-8-13-9 13Z'/%3E%3Cpath fill='%23ff561c' d='M16 36l5-8 6 8Z'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="slope" hidden></canvas>
+      <section id="menu">
+        <div class="photo"></div>
+        <div class="shade"></div>
+        <canvas id="flurry" aria-hidden="true"></canvas>
+        <header>
+          <div class="brand">
+            <svg viewBox="0 0 64 40" aria-hidden="true">
+              <path fill="currentColor" d="M0 36 29 2 40 16 46 9 64 36H51L45 25 37 34 28 19 13 36Z" />
+              <path fill="#ff501b" d="M19 36 28 25 35 36Z" /></svg
+            >FROSTLINE
+          </div>
+          <nav>
+            <button class="circle" id="volume" title="音效" aria-label="音效"></button>
+            <button
+              class="circle"
+              id="settings"
+              title="游戏设置"
+              aria-label="游戏设置"
+              data-icon="settings"
+            ></button>
+            <button class="circle" id="expand" title="全屏" aria-label="全屏" data-icon="expand"></button>
+          </nav>
+        </header>
+        <div class="main-select">
+          <div class="wordmark">
+            <h1>巅峰速降</h1>
+            <svg viewBox="0 0 520 32" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                fill="#ff571e"
+                d="M0 24 38 12 24 11 109 6 91 5Q243 -3 516 7L435 8 473 10 311 13 354 14 127 21 164 22 19 30 33 25Z"
+              />
+              <path fill="#ff571e" d="M127 25 385 14 238 23 255 20Z" />
+            </svg>
+          </div>
+          <div class="actions">
+            <div id="modes" role="group" aria-label="滑雪模式"></div>
+            <button class="primary" id="start">
+              <span><b>开始比赛</b><i data-icon="double"></i></span>
+            </button>
+          </div>
+        </div>
+        <footer>
+          <div class="links">
+            <button id="guide"><i data-icon="pad"></i>操作指南</button>
+            <em></em>
+            <button id="records"><i data-icon="cup"></i>个人纪录</button>
+          </div>
+          <div class="course">
+            <button class="smallcircle" id="prev" data-icon="left" aria-label="上一条雪道"></button>
+            <button id="courseName" aria-label="选择雪道"></button>
+            <button class="smallcircle" id="next" data-icon="right" aria-label="下一条雪道"></button>
+          </div>
+        </footer>
+      </section>
+      <section id="hud" hidden>
+        <div class="hud-shade"></div>
+        <div id="hazard"></div>
+        <div class="info">
+          <div class="info-title">
+            <i id="hudIcon"></i><b id="hudMode"></b><em></em><span id="hudTrack"></span>
+          </div>
+          <div id="clock">00:00.00</div>
+        </div>
+        <div class="distance">
+          <div class="rail">
+            <div id="progress"></div>
+            <i class="me"></i><i class="op"></i><i class="op"></i><i class="op"></i>
+          </div>
+          <i data-icon="race"></i>
+          <span id="meters"></span>
+        </div>
+        <div class="rightHud">
+          <div id="stat"></div>
+          <button class="circle" id="pause" title="暂停 (Esc)" aria-label="暂停" data-icon="pause"></button>
+        </div>
+        <button id="mirror" aria-label="按住回头看" data-key="KeyC" hidden><span id="gap"></span></button>
+        <div class="speed">
+          <div><b id="speed">0</b> <span>KM/H</span></div>
+          <div id="speedBar"><i></i></div>
+        </div>
+        <div id="keys">
+          <kbd>←</kbd><kbd>→</kbd> 转弯 <kbd>↑</kbd> 加速 <kbd>↓</kbd> 制动 <kbd>空格</kbd> 跳跃
+        </div>
+        <div id="toast" role="status"></div>
+        <div id="count" hidden><b></b><span></span></div>
+        <div id="touch">
+          <div>
+            <button data-key="ArrowLeft" aria-label="左转" data-icon="left"></button
+            ><button data-key="ArrowRight" aria-label="右转" data-icon="right"></button>
+          </div>
+          <div>
+            <button data-key="Space">跳</button
+            ><button data-key="ArrowDown" aria-label="制动" data-icon="brake"></button
+            ><button data-key="ArrowUp" aria-label="加速" data-icon="boost"></button>
+          </div>
+        </div>
+      </section>
+      <div id="loading" hidden><i></i>正在准备雪道</div>
+      <dialog id="sheet"></dialog>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
