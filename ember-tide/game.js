@@ -24,17 +24,23 @@ const shapes={
 };
 function icon(name,cls='glyph'){return '<svg class="'+cls+'" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true" shape-rendering="crispEdges"><path d="'+shapes[name]+'"/></svg>'}
 const fileKey='ember-tide-1';
-let prefs={unlocked:0,last:0,best:{},music:true,sfx:true,muted:false,shake:true,difficulty:1};
+let prefs={unlocked:0,last:0,best:{},music:true,sfx:true,muted:false,shake:true,autoAim:true,aimArrows:true,difficulty:1};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(fileKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(fileKey,JSON.stringify(prefs))}catch{}}
 const title=s=>String(s+1).padStart(2,'0')+'　'+Sim.chapters[s][0];
 let stage=prefs.last,focus=0,state='home',mode='solo',dialog='',g=null,lastPanel=null,infoURLs=[],touch=navigator.maxTouchPoints>0,toastTimer;
 let remote=0,frames=[],pending=[],remoteTime=0,lastSent=0,lastInput=-1,lastPacket=0,gameStarted=false;
 const keyset=new Set(),touches=new Map(),autoFire=[false,false];
+const padAim=[null,null],tapAim=[null,null];
+let mouse=null,drag=null,remoteAim=null,remoteTap=null,lastAim=null;
+const screenCanvas=$('screen');
+
 let queuedRemote=0,pressed2=0,pressed=0,pad1=0,pad2=0,prevPad=0,prevNav=0;
 function resetKeys(){
+ mouse=drag=remoteAim=remoteTap=lastAim=null;padAim.fill(null);tapAim.fill(null);
+ $('pad').querySelector('[data-bit="8"]')?.style.removeProperty('--drag');
  keyset.clear();touches.clear();queuedRemote=pressed2=pressed=pad1=pad2=remote=0;
- if(g&&mode!=='guest')for(const p of g.ps){p.pending=0;p.prev=0;p.buffer=0}
+ if(g&&mode!=='guest')for(const p of g.ps){p.pending=0;p.prev=0;p.buffer=0;p.pendingAim=null;p.manualAim=false;p.lockDir=0;p.targetId=null}
  document.querySelectorAll('.pad.on').forEach(p=>p.classList.remove('on'));
 }
 function message(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
@@ -48,16 +54,46 @@ function select(i,audio=true){
  if(focus!==i&&audio)Sound.play('select');focus=i;
  for(let k=0;k<items.length;k++){items[k].classList.toggle('selected',i===k);items[k].tabIndex=i===k?0:-1}
 }
+function mouseAngle(){
+ const p=g.ps[mode==='guest'?1:0];
+ const dx=mouse.x-(p.x-g.cam),dy=mouse.y-(p.y-16);
+ return Math.hypot(dx,dy)<2?(p.shotDir<0?Math.PI:0):Math.atan2(dy,dx);
+}
+function pointAt(e){
+ const bounds=screenCanvas.getBoundingClientRect();
+ mouse={id:e.pointerId,x:(e.clientX-bounds.left)*640/bounds.width,
+        y:(e.clientY-bounds.top)*360/bounds.height};
+ tapAim[0]=mouseAngle();
+}
 function build(){
  menu.innerHTML=[['solo','单人冒险'],['duo','双人同屏'],['world','联机合作'],['map','章节选择']].map(([a,t])=>'<button class="option" data-action="'+a+'">'+icon(a)+'<span>'+t+'</span>'+icon('arrow','arrow')+'</button>').join('');
  [...menu.children].forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType!=='touch')select(i)};b.onfocus=()=>select(i,false)});
  select(0,false);tools();
+ screenCanvas.onpointerdown=e=>{
+  if(state!=='run'||e.pointerType==='touch'||e.button!==0)return;
+  e.preventDefault();screenCanvas.setPointerCapture(e.pointerId);pointAt(e);
+ };
+ screenCanvas.onpointermove=e=>{if(mouse?.id===e.pointerId&&state==='run')pointAt(e)};
+ screenCanvas.onpointerup=screenCanvas.onpointercancel=screenCanvas.onlostpointercapture=e=>{
+  if(mouse?.id===e.pointerId)mouse=null;
+ };
  $('pad').innerHTML=['left','right','jump','shoot','blade','arrow','burst'].map((s,i)=>'<button class="pad" tabindex="-1" aria-label="'+['左','右','跳跃','射击','挥刀','冲刺','爆发'][i]+'" data-bit="'+(1<<i)+'">'+icon(s)+'</button>').join('');
  for(const b of $('pad').children){
   b.onpointerdown=e=>{
    e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,+b.dataset.bit);pressed|=+b.dataset.bit;b.classList.add('on');
+   if(+b.dataset.bit===Sim.keys.shoot)drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle:null};
   };
-  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{touches.delete(e.pointerId);b.classList.remove('on')};
+  b.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return;
+   const x=e.clientX-drag.x,y=e.clientY-drag.y;
+   if(Math.hypot(x,y)<8){drag.angle=null;b.style.removeProperty('--drag');return}
+   tapAim[0]=drag.angle=Math.atan2(y,x);
+   b.style.setProperty('--drag','translate('+Math.round(10*Math.cos(drag.angle))+'px,'+Math.round(10*Math.sin(drag.angle))+'px)');
+  };
+  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{
+   touches.delete(e.pointerId);b.classList.remove('on');
+   if(drag?.id===e.pointerId){drag=null;b.style.removeProperty('--drag')}
+  };
  }
  document.body.classList.toggle('touch',touch);
 }
@@ -72,18 +108,23 @@ function modal(name,heading,content,wide=false,close=true){
 function hide(){dialog='';layer.hidden=true;layer.innerHTML='';home.inert=play.inert=false}
 function controls(){
  return '<table class="controls"><thead><tr><th>动作</th><th>1P　烬</th><th>2P　汐</th></tr></thead><tbody>'+
- [['移动','A / D','← / →'],['二段跳','W 或空格','↑'],['向下穿过平台','S','↓'],['射击 · 按住连发','J',','],['自动连射开关','F','N'],['挥刀 · 反弹弹幕','K','.'],['冲刺 · 短暂无敌','L','/'],['满能量爆发','U','M']].map(row=>'<tr>'+row.map(t=>'<td><kbd>'+t+'</kbd></td>').join('')+'</tr>').join('')+
+ [['移动','A / D','← / →'],['二段跳','W 或空格','↑'],['向下穿过平台','S','↓'],[prefs.autoAim?'自动瞄准射击':'锁定朝向射击','J',','],['向左 / 右射击','I / O','[ / ]'],['自动连射开关','F','N'],['挥刀 · 反弹弹幕','K','.'],['冲刺 · 短暂无敌','L','/'],['满能量爆发','U','M']].map(row=>'<tr>'+row.map((t,i)=>i?'<td><kbd>'+t+'</kbd></td>':'<td>'+t+'</td>').join('')+'</tr>').join('')+
  '</tbody></table>';
 }
 function settings(){
  const line=(attr,name)=>'<div class="line"><strong>'+name+'</strong><button class="choice '+(prefs[attr]?'current':'')+'" data-action="set-'+attr+'">'+(prefs[attr]?'开启':'关闭')+'</button></div>';
- modal('settings','游戏设置',line('music','背景音乐')+line('sfx','战斗音效')+line('shake','震屏与闪光')+
+ modal('settings','游戏设置',line('music','背景音乐')+line('sfx','战斗音效')+line('shake','震屏与闪光')+line('autoAim','自动瞄准')+
+ '<div class="line"><strong>单人 / 联机方向键</strong><button class="choice current" data-action="arrows">'+(prefs.aimArrows?'瞄准射击':'移动跳跃')+'</button></div>'+
  '<div class="line"><strong>难度</strong>'+['轻松','标准','挑战'].map((d,i)=>'<button data-action="diff-'+i+'" class="choice '+(prefs.difficulty===i?'current':'')+'">'+d+'</button>').join('')+'</div>'+
  '<div class="foot">'+btn('how','操作说明')+btn('back','完成',true)+'</div>');
 }
 function how(){
  lastPanel=dialog;
- modal('how','操作说明',controls()+'<p class="small">射击时自动瞄准前方敌人。击中敌人或收集金色碎片可积攒能量，满格后释放爆发，清除弹幕并造成范围伤害。每关集齐三枚碎片，全队回满生命和能量，通关后解锁一段记忆。</p><p class="small">Esc / P 暂停。手柄用左摇杆移动，A 跳跃、X 射击、Y 挥刀、B 冲刺、RB 爆发。联机双方各用 1P 键位。</p>'+btn('back','知道了',true),true);
+ const arrows=prefs.aimArrows?'方向键可朝八个方向射击。':'方向键用于移动跳跃，可在设置里切换为瞄准射击。';
+ modal('how','操作说明',controls()+
+ '<p class="small">'+(prefs.autoAim?'按住 J 或按 F 开启连射，自动瞄准附近敌人。':'按住 J 锁定朝向，反向跑也能持续射击。')+'按住鼠标左键或拖动触屏射击键可手动瞄准。单人和联机时，'+arrows+'同屏时，方向键留给 2P 移动。</p>'+
+ '<p class="small">手柄左摇杆移动，右摇杆瞄准并射击。A 跳跃、X 射击、Y 挥刀、B 冲刺、RB 爆发。Esc / P 暂停。联机双方使用 1P 键位。</p>'+
+ '<p class="small">击中敌人或收集金色碎片积攒能量，满格时可爆发清除弹幕。每关集齐三枚碎片，全队回满生命和能量，通关后解锁一段记忆。</p>'+btn('back','知道了',true),true);
 }
 function chapters(){
  let cards='';
@@ -99,7 +140,7 @@ function chapters(){
 let previousStage;
 function duo(){
  modal('duo','双人同屏','<div class="label">'+title(stage)+'</div>'+controls()+
- '<p class="small">共用键盘或接入手柄。倒下后，队友靠近可立即救援。若队友存活，5 秒后自动复起。触屏与单个手柄控制 1P。</p><div class="foot">'+btn('back','返回')+btn('duoStart','一起出发',true)+'</div>',true);
+ '<p class="small">1P 还可按住鼠标左键瞄准射击，2P 可用数字小键盘 4、6、8、5 向四周射击。倒下后，队友靠近可立即救援。若队友存活，5 秒后自动复起。触屏与单个手柄控制 1P。</p><div class="foot">'+btn('back','返回')+btn('duoStart','一起出发',true)+'</div>',true);
 }
 // The bundled room service serves the game at its origin root. A Pages
 // deployment has no WebSocket endpoint and should never offer a dead form.
@@ -155,8 +196,8 @@ function escape(){
  if(dialog)hide();else if(state==='run')pause();
 }
 function configureTips(){
- const labels=mode==='duo'?[['1P','A D 移动　W 跳跃　J K L U 战斗　F 自动'],['2P','← → 移动　↑ 跳跃　, . / M 战斗　N 自动']]:
- [['A D','移动'],['W / 空格','二段跳'],['J','射击'],['F','自动连射'],['K','挥刀'],['L','冲刺'],['U','爆发']];
+ const labels=mode==='duo'?[['1P','A D 移动　W 跳　J 射击　F 连射　K L U 战斗'],['2P','← → 移动　↑ 跳　, 射击　N 连射　. / M 战斗']]:
+ [['A D','移动'],['W / 空格','二段跳'],['J',prefs.autoAim?'自动瞄准':'锁向射击'],['F','连射'],[prefs.aimArrows?'方向键':'I / O','手动瞄准'],['K','挥刀'],['L','冲刺'],['U','爆发']];
  tips.innerHTML=labels.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+t+'</span>').join('');
 }
 let acc=0;
@@ -223,7 +264,7 @@ function action(a){
  }
  if(a.startsWith('set-')||a.startsWith('diff-')){
   if(a.startsWith('diff-'))prefs.difficulty=+a.slice(5);
-  else{let k=a.slice(4);prefs[k]=!prefs[k];if(prefs[k]&&k!=='shake')prefs.muted=false}
+  else{let k=a.slice(4);prefs[k]=!prefs[k];if(prefs[k]&&(k==='music'||k==='sfx'))prefs.muted=false}
   Sound.set(prefs);save();tools();settings();
   layer.querySelector('[data-action="'+a+'"]')?.focus();return;
  }
@@ -238,6 +279,7 @@ function action(a){
   case 'map':previousStage=stage;chapters();break;
   case 'use':hide();prefs.last=stage;save();select(0);message('已选择　'+title(stage));break;
   case 'settings':settings();break;
+  case 'arrows':prefs.aimArrows=!prefs.aimArrows;save();settings();layer.querySelector('[data-action="arrows"]').focus();break;
   case 'how':how();break;
   case 'back':escape();break;
   case 'full':fullscreen();break;
@@ -275,6 +317,9 @@ Link.onmessage=msg=>{
   if(state==='run'&&msg.kind==='input'&&Number.isInteger(msg.input)){
    const held=msg.input&255;
    queuedRemote|=(held&~remote)|(Number.isInteger(msg.pressed)?msg.pressed&255:0);
+   // A zero angle is a valid shot to the right. Never accept out-of-range vectors.
+   remoteAim=msg.aim==='auto'||msg.aim==='lock'||(Number.isFinite(msg.aim)&&Math.abs(msg.aim)<=Math.PI)?msg.aim:null;
+   if(Number.isFinite(remoteAim)||((held|msg.pressed)&Sim.keys.shoot&&remoteTap==null))remoteTap=remoteAim;
    remote=held;remoteTime=performance.now();
   }
   return;
@@ -302,12 +347,45 @@ function interpolate(now){
 }
 const keys1={KeyA:1,KeyD:2,KeyW:4,Space:4,KeyJ:8,KeyK:16,KeyL:32,KeyU:64,KeyS:128};
 const keys2={ArrowLeft:1,ArrowRight:2,ArrowUp:4,Comma:8,Period:16,Slash:32,KeyM:64,ArrowDown:128,Numpad1:8,Numpad2:16,Numpad3:32,Numpad0:64};
-function mask2(){let b=pad2|(autoFire[1]?Sim.keys.shoot:0);for(const k of keyset)b|=keys2[k]||0;return b}
+function arrowAim(){return mode!=='duo'&&prefs.aimArrows}
+function aimKey(code){
+ return code==='KeyI'||code==='KeyO'||(arrowAim()&&code.startsWith('Arrow'))||
+  (mode==='duo'&&['BracketLeft','BracketRight','Numpad4','Numpad6','Numpad8','Numpad5'].includes(code));
+}
+function keyboardAngle(id){
+ const down=k=>Number(keyset.has(k));
+ let x,y;
+ if(id===1){
+  x=down('BracketRight')-down('BracketLeft')||down('Numpad6')-down('Numpad4');
+  y=down('Numpad5')-down('Numpad8');
+ }else{
+  x=down('KeyO')-down('KeyI');y=0;
+  if(arrowAim()){x=x||down('ArrowRight')-down('ArrowLeft');y=down('ArrowDown')-down('ArrowUp')}
+ }
+ return x||y?Math.atan2(y,x):null;
+}
+function mask2(){
+ let b=pad2;
+ for(const k of keyset)if(!aimKey(k))b|=keys2[k]||0;
+ return b;
+}
 function mask1(){
- let a=pad1|(autoFire[0]?Sim.keys.shoot:0);
+ let a=pad1;
  for(const n of touches.values())a|=n;
  for(const k of keyset)a|=keys1[k]||0;
  return a|(mode==='duo'?0:mask2());
+}
+function controlsFor(id){
+ const held=id?mask2():mask1();
+ const pointer=id?null:mouse?mouseAngle():drag?.angle;
+ const angle=pointer??keyboardAngle(id)??padAim[id]??(mode==='duo'?null:padAim[1])??tapAim[id];
+ const input=held|(autoFire[id]||Number.isFinite(angle)?Sim.keys.shoot:0);
+ const fireKey=(held|(id?pressed2:pressed))&Sim.keys.shoot;
+ let aim=null;
+ if(Number.isFinite(angle))aim=angle;
+ else if(prefs.autoAim&&(fireKey||autoFire[id]))aim='auto';
+ else if(fireKey)aim='lock';
+ return {input,aim};
 }
 function recordPress(first,second){
  pressed|=first|(mode==='duo'?0:second);
@@ -359,6 +437,15 @@ window.addEventListener('keydown',e=>{
   message((mode==='duo'?((id+1)+'P　'):'')+'自动连射已'+(autoFire[id]?'开启':'关闭'));
   return;
  }
+ if(aimKey(c)){
+  e.preventDefault();
+  if(!e.repeat){
+   keyset.add(c);
+   const id=mode==='duo'&&c!=='KeyI'&&c!=='KeyO'?1:0;
+   tapAim[id]=keyboardAngle(id);
+  }
+  return;
+ }
  if(keys1[c]||keys2[c]){
   e.preventDefault();
   if(!e.repeat&&!keyset.has(c)){keyset.add(c);recordPress(keys1[c]||0,keys2[c]||0)}
@@ -376,10 +463,19 @@ function padMask(p){
  const b=i=>p.buttons[i]?.pressed;
  return (b(14)||p.axes[0]<-.35?1:0)|(b(15)||p.axes[0]>.35?2:0)|(b(0)?4:0)|(b(2)||b(7)?8:0)|(b(3)?16:0)|(b(1)?32:0)|(b(5)?64:0)|(b(13)||p.axes[1]>.65?128:0);
 }
+function stickAngle(pad){
+ const x=pad?.axes[2]||0,y=pad?.axes[3]||0;
+ return Math.hypot(x,y)>.3?Math.atan2(y,x):null;
+}
 function controllers(){
  let pads;try{pads=navigator.getGamepads?.()}catch{return}if(!pads)return;
  const a=pads[0],b=pads[1],next1=padMask(a),next2=padMask(b);
- if(state==='run')recordPress(next1&~pad1,next2&~pad2);
+ if(state==='run'){
+  recordPress(next1&~pad1,next2&~pad2);
+  padAim[0]=stickAngle(a);padAim[1]=stickAngle(b);
+  if(padAim[0]!=null)tapAim[0]=padAim[0];
+  if(padAim[1]!=null)tapAim[mode==='duo'?1:0]=padAim[1];
+ }
  pad1=next1;pad2=next2;
  const ok=a?.buttons[9]?.pressed||b?.buttons[9]?.pressed;
  const k=a?.buttons[12]?.pressed||a?.axes[1]<-.5?1:pad1&128?2:pad1&4?3:pad1&32?4:pad1&1?5:pad1&2?6:0;
@@ -411,18 +507,21 @@ function frame(now){
  if(!g)return;
  if(state==='run'){
   if(mode==='guest'){
-   const input=mask1();
-   if(pressed||input!==lastInput||now-lastSent>120){
-    if(Link.send({kind:'input',input,pressed})){pressed=0;lastInput=input;lastSent=now}
+   const {input,aim}=controlsFor(0);
+   if(pressed||input!==lastInput||aim!==lastAim||now-lastSent>120){
+    if(Link.send({kind:'input',input,pressed,aim})){pressed=0;lastInput=input;lastAim=aim;lastSent=now}
    }
+   tapAim[0]=null;
    interpolate(now);
   }else{
    acc+=dt;
    let boss=!!g.boss;
    while(acc>=1/60){
-    const partner=mode==='host'?(now-remoteTime>580?0:remote):mask2();
-    Sim.tick(g,[mask1(),partner],1/60,[pressed,mode==='host'?queuedRemote:pressed2]);
-    acc-=1/60;pressed=pressed2=queuedRemote=0;
+    const first=controlsFor(0);
+    const second=mode==='duo'?controlsFor(1):mode==='host'&&now-remoteTime<=580?{input:remote,aim:remoteTap??remoteAim}:null;
+    Sim.tick(g,[first.input,second?.input||0],1/60,[pressed,mode==='host'?queuedRemote:pressed2],
+      [first.aim,second?.aim]);
+    acc-=1/60;pressed=pressed2=queuedRemote=0;tapAim.fill(null);remoteTap=null;
    }
    if(g.boss&&!boss)Sound.scene('boss',stage);
    const ev=g.events.splice(0);View.effects(ev);

@@ -5,6 +5,7 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const uri = (name, mime) => 'data:' + mime + ';base64,' + fs.readFileSync(path.join(__dirname, name)).toString('base64');
 const code = input => input.replace(/<\/script/gi, '<\\/script');
 let html = read('index.html')
+ .replace(/(\.(?:js|css))\?v=[\d.]+"/g, '$1"')
  .replace(/<link rel="preload".*\n/g, '')
  .replace('<link rel="stylesheet" href="style.css">', () => '<style>\n'+read('style.css')+'\n</style>')
  .replaceAll('assets/pixel.woff2', uri('assets/pixel.woff2','font/woff2'))

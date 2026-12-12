@@ -14,7 +14,7 @@
     g.setTransform(1,0,0,1,128,166);
     g.clearRect(-w,-h,w*2,h+35);
   }
-  function stamp(ctx,o,w,h,alpha=1) {
+  function stamp(ctx,o,w,h,alpha=1,facing=o.dir) {
     if (o.hurt>0) {
       g.globalCompositeOperation='source-atop';
       g.globalAlpha=min(o.stage===undefined?.58:.31,max(0,(o.hurt-.055)*8));
@@ -25,7 +25,7 @@
     ctx.imageSmoothingEnabled=false;
     ctx.globalAlpha*=alpha;
     ctx.translate(R(o.x),R(o.y));
-    if(o.dir<0)ctx.scale(-1,1);
+    if(facing<0)ctx.scale(-1,1);
     ctx.drawImage(board,128-w,166-h,w*2,h+35,-w,-h,w*2,h+35);
     ctx.restore();
   }
@@ -123,15 +123,54 @@
     {'#':ink,w:'#fff9df',h:'#d6e7e8',s:'#97abc2',a:'#efab77',p:'#ffda9d',t:aqua,d:'#535773',r:'#aa1c36',f:'#ff4835',g:gold,b:hot,l:'#fff999'},
     {'#':ink,w:'#618bd0',h:'#3d5697',s:'#28345c',a:'#f5a97f',p:'#ffe5bd',t:'#afffff',d:'#1e2049',r:'#08688f',f:'#22dce6',g:aqua,b:'#23b7de',l:'#c2ffff'}
   ];
+  // Cache the hinged parts once. Nearest-neighbour rotation keeps the pixel grid crisp.
+  function part(draw){
+    start(24,24);
+    draw();
+    const img=document.createElement('canvas');
+    img.width=img.height=48;
+    img.getContext('2d').drawImage(board,104,142,48,48,0,0,48,48);
+    return img;
+  }
+  function pose(img,x,y,angle){
+    g.save();g.translate(R(x),R(y));g.rotate(angle);g.drawImage(img,-24,-24);g.restore();
+  }
+  const heads=heroPal.map((pal,alt)=>[false,true].map(blink=>part(()=>{
+    if(alt){
+      poly(ink,-3,-10,-9,-14,-15,-12,-12,-12,-15,-6,-10,-8,-11,-4,-4,-8);
+      line(-5,-9,-11,-11,2,pal.w);rect(-8,-11,2,3,pal.f);
+    }
+    pattern(hair,-9,-14,pal);
+    if(alt){
+      rect(-4,-10,4,1,'#91d1ee');rect(0,-11,2,1,'#91d1ee');rect(4,-10,2,1,'#88beea');
+    }
+    rect(-6,-1,6,2,pal.f);rect(-5,1,6,1,pal.r);
+    if(blink){rect(3,-5,2,3,pal.p);rect(3,-4,2,1,ink);}
+  })));
+  const blasters=heroPal.map(pal=>part(()=>pattern([
+    ' #######      ',
+    '#iiiiss#####  ',
+    '#sssssss#ii###',
+    '#sggbbbbbb#ff#',
+    '#sggddddd##ff#',
+    '#ddddddd#ss###',
+    ' ##########   ',
+    '  ###         '
+  ],3,-4,{...pal,i:ice,s:steel,d:slate})));
   function hero(ctx,p,t){
     start(52,60);
-    const alt=p.id===1, pal=heroPal[alt?1:0],run=abs(p.vx)>12,air=!p.ground,
-      dash=p.dash>0,slash=p.slash>0,hurt=p.hurt>.05,down=p.down>0,fire=p.fire>0;
-    const a=t*17.8, f=sin(a), lean=down?2:hurt?-3:dash?5:run?2:0;
-    let y=down?-6:dash?-10:hurt?-13:air?-15:run?-14-R(abs(cos(a))*2):-15+R(.65*sin(t*4.8));
-    const hx=lean+(dash?2:0);
+    const alt=p.id===1?1:0,pal=heroPal[alt],run=abs(p.vx)>12,air=!p.ground,
+      dash=p.dash>0,slash=p.slash>0,hurt=p.hurt>.05,down=p.down>0;
+    const aiming=(p.manualAim||p.fire>0)&&!dash&&!slash&&!down;
+    const facing=aiming?(p.shotDir||p.dir):p.dir, travel=run&&p.vx*facing<0?-1:1;
+    const aim=aiming?(p.aim||0):dash?.5:hurt?-.5:run?-.06:.25;
+    // Lean away from steep upward shots so the raised arm clears the face.
+    const lift=aiming?max(0,-sin(aim))**2:0;
+    const a=t*17.8*travel,f=sin(a),lean=down?2:hurt?-3:dash?5:min(run?2*travel:0,2-R(6*lift));
+    const y=down?-6:dash?-10:hurt?-13:air?-15:run?-14-R(abs(cos(a))*2):-15+R(.65*sin(t*4.8));
+    const hx=dash?lean+2:min(lean,3-R(11*lift));
     // Two independent cloth tips, changing drag and lift as the runner accelerates.
-    const scarfX=hx-5, scarfY=y-7;
+    const scarfX=hx-5*travel, scarfY=y-7;
     for(let k=1;k>=0;k--){
       const len=down?14:dash?41:run||air?28-k*6:21-k*6;
       const flutter=sin(t*(run?13:7)+k*1.2);
@@ -140,9 +179,10 @@
         let drag=down?9:dash?-4:air?max(-12,min(10,-p.vy*.046)):run?-3:3;
         const j=i/len,dy=R(scarfY+drag*j+sin(j*6-t*(run?12:7)+k)*j*(dash?1.5:4)+flutter*j*1.8+k*3*j);
         const width=max(1,R((k?3:5)-j*j*3));
-        rect(scarfX-i,min(dy,last)-1,1,width+abs(last-dy)+2,k?ink:pal.r);
-        rect(scarfX-i,min(dy,last),1,width+abs(last-dy),k?pal.r:pal.f);
-        if(!k&&i<len*.82)rect(scarfX-i,dy,1,1,alt?'#b2ffff':'#ff9160');
+        const x=scarfX-i*travel;
+        rect(x,min(dy,last)-1,1,width+abs(last-dy)+2,k?ink:pal.r);
+        rect(x,min(dy,last),1,width+abs(last-dy),k?pal.r:pal.f);
+        if(!k&&i<len*.82)rect(x,dy,1,1,alt?'#b2ffff':'#ff9160');
         last=dy;
       }
     }
@@ -175,18 +215,9 @@
     line(bx,y-3,dx,y+1,5,ink);line(bx,y-3,dx,y,3,slate);
     rect(bx-2,y-4,4,2,steel);rect(bx-1,y-4,3,1,ice);rect(bx-2,y-3,3,1,pal.b);
     rect(dx-2,y,3,1,pal.r);
-    if(alt){
-      poly(ink,hx-3,y-15,hx-9,y-19,hx-15,y-17,hx-12,y-17,hx-15,y-11,hx-10,y-13,hx-11,y-9,hx-4,y-13);
-      line(hx-5,y-14,hx-11,y-16,2,pal.w);rect(hx-8,y-16,2,3,pal.f);
-    }
-    const hy=y-(down?15:19)+R(.55*sin(t*5+.5));
-    pattern(hair,hx-9,hy,pal);
-    if(alt){
-      rect(hx-4,hy+4,4,1,'#91d1ee');rect(hx,hy+3,2,1,'#91d1ee');
-      rect(hx+4,hy+4,2,1,'#88beea');
-    }
-    rect(hx-6,hy+13,6,2,pal.f);rect(hx-5,hy+15,6,1,pal.r);
-    if((t+.75)%4.2<.12||down||hurt){rect(hx+3,hy+9,2,3,pal.p);rect(hx+3,hy+10,2,1,ink);}
+    const hy=y-(down?1:5)+R(.55*sin(t*5+.5));
+    const blink=(t+.75)%4.2<.12||down||hurt;
+    pose(heads[alt][blink?1:0],hx,hy,aiming?aim*.38:0);
     if(!down){
       if(slash){
         const u=max(0,min(1,(.22-p.slash)/.18)), cut=-1.1+u*(air?2.25:1.48);
@@ -198,22 +229,19 @@
         line(x-3*sin(cut),z+3*cos(cut),x+3*sin(cut),z-3*cos(cut),2,ink);
         rect(x-1,z-1,3,3,pal.g);
       } else {
-        const aim=dash?.5:fire?(p.aim||0):hurt?-.5:run?-.06:.25,co=cos(aim),si=sin(aim);
-        let x=lean+(fire?4:3),z=y-(fire?1:0);
-        const tip=fire?11:9;
-        line(lean-1,y-2,x+2*co,z+2*si,6,ink);line(lean-1,y-2,x+2*co,z+2*si,3,steel);
-        line(x,z,x+tip*co,z+tip*si,6,ink);
-        line(x,z,x+(tip-3)*co,z+(tip-3)*si,4,'#657891');
-        line(x+1,z-1,x+(tip-4)*co,z+(tip-4)*si-1,1,ice);
-        line(x+2,z,x+(tip-2)*co,z+(tip-2)*si,1,pal.b);
-        rect(x+1,z,2,2,pal.g);rect(x+tip*co-1,z+tip*si-1,2,2,pal.f);
-        if(p.fire>.085){
-          glow(x+(tip+3)*co,z+(tip+3)*si,7,pal.g,.24);
-          line(x+(tip+2)*co,z+(tip+2)*si,x+(tip+5)*co,z+(tip+5)*si,3,pal.l);
+        // Keep the muzzle at (0,-16) + 15 * aim, independent of the run cycle.
+        const co=cos(aim),si=sin(aim),x=aiming?0:lean-2,z=aiming?-16:y-3*si;
+        const wristX=x+6*co-2*si,wristY=z+6*si+2*co;
+        line(lean-1,y-2,wristX,wristY,6,ink);line(lean-1,y-2,wristX,wristY,3,steel);
+        line(lean-1,y-2,wristX,wristY,1,ice);
+        pose(blasters[alt],x,z,aim);
+        if(aiming&&p.fire>.085){
+          glow(18*co,-16+18*si,7,pal.g,.24);
+          line(16*co,-16+16*si,21*co,-16+21*si,3,pal.l);
         }
       }
     }
-    stamp(ctx,p,52,60,p.inv>0&&sin(t*34)<0?.53:1);
+    stamp(ctx,p,52,60,p.inv>0&&sin(t*34)<0?.53:1,facing);
   }
 
   // A pin of light and layered ceramic housings unify the corrupted machines.

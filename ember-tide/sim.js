@@ -22,7 +22,7 @@ function create(stage=0,players=1,difficulty=1) {
  const ps=[],es=[],pl=[],hz=[],loot=[],cp={x:0,y:288,active:false};
  const g={stage,difficulty,ps,es,pl,hz,loot,cp,cam:0,t:0,clock:0,boss:null,arena:0,limit:0,bullets:[],events:[],freeze:0,kills:0,shards:0,deaths:0,won:0,lost:0,outcome:'',sign:0,opening:1,serial:0};
  const health=[10,7,5][difficulty];
- for(let id=0;id<players;id++)ps.push({id,x:92+id*44,y:288,vx:0,vy:0,dir:1,ground:true,jumps:0,hp:health,maxHp:health,charge:25,aim:0,inv:0,hurt:0,dash:0,slash:0,fire:0,dashCD:0,slashCD:0,burst:0,coyote:.1,buffer:0,drop:0,prev:0,pending:0,down:0,revive:0,safeX:95,safeY:288});
+ for(let id=0;id<players;id++)ps.push({id,x:92+id*44,y:288,vx:0,vy:0,dir:1,ground:true,jumps:0,hp:health,maxHp:health,charge:25,aim:0,shotDir:1,manualAim:false,lockDir:0,targetId:null,pendingAim:null,inv:0,hurt:0,dash:0,slash:0,fire:0,dashCD:0,slashCD:0,burst:0,coyote:.1,buffer:0,drop:0,prev:0,pending:0,down:0,revive:0,safeX:95,safeY:288});
  let x=0;
  function tile(dx,w,y=288,type='ground',range=0,rate=0){
    const p={x:x+dx,w,y,h:type==='ground'?380-y:13,type};
@@ -218,10 +218,70 @@ function enemyStep(g,e,dt){
  }
  for(const q of g.ps)if(abs(q.x-e.x)<e.w*.41+6&&q.y>e.y-e.h+2&&q.y-27<e.y-2)harm(g,q,1,Math.sign(q.x-e.x)*154);
 }
+// A small distance bias keeps two nearby enemies from stealing focus every frame.
+// Only the ID travels in snapshots. Regular enemies start at 1, the guardian is 0.
+function autoTarget(g,p,targets){
+ let best=Infinity,target=null;
+ for(const e of targets){
+  if(e.hp<=0||e.x<g.cam||e.x>g.cam+640||e.y<0||e.y-e.h>360)continue;
+  const dist=hypot(e.x-p.x,e.y-e.h*.5-p.y+16);
+  if(dist>535+min(e.w,e.h)*.4)continue;
+  const score=dist-((e.id??0)===p.targetId?30:0);
+  if(score<best){best=score;target=e}
+ }
+ return target;
+}
+// Movement, melee and dashes keep using dir. Only the ranged attack reads
+// shotDir and aim. Explicit angles are world space, positive clockwise.
+function rangedStep(g,p,mask,press,command,targets){
+ p.manualAim=Number.isFinite(command);
+ const auto=command==='auto'&&!!(mask&keys.shoot);
+ const target=auto?autoTarget(g,p,targets):null;
+ p.targetId=target?(target.id??0):null;
+ if(p.manualAim){
+  const x=cos(command),y=sin(command);
+  if(abs(x)>.001)p.shotDir=x<0?-1:1;
+  p.aim=atan2(y,abs(x));
+  p.lockDir=0;
+ }else if(auto){
+  p.lockDir=0;
+  p.shotDir=p.dir;p.aim=0;
+  if(target){
+   let dx=target.x-p.x,dy=target.y-target.h*.5-p.y+16;
+   // Flyers bob on a fixed path. Aim at their position on arrival.
+   if(target.kind==='flyer'||target.kind==='wisp'){
+    const t=g.t+max(0,hypot(dx,dy)-13)/520;
+    dx=target.home+sin(t*1.45+target.id)*41-p.x;
+    dy=target.base+sin(t*2.7+target.id)*22-target.h*.5-p.y+16;
+   }
+   if(abs(dx)>.001)p.shotDir=dx<0?-1:1;
+   p.aim=atan2(dy,abs(dx));
+  }
+ }else if(command==='lock'&&(mask&keys.shoot)){
+  if(!p.lockDir||(press&keys.shoot))p.lockDir=p.dir;
+ }else p.lockDir=0;
+ if(!(mask&keys.shoot)||p.fire||p.slash||p.dash)return;
+ if(!p.manualAim&&!auto){
+  p.shotDir=p.lockDir||p.dir;
+  let best=480;
+  p.aim=0;
+  for(const e of targets){
+   const dx=e.x-p.x,dy=e.y-e.h*.51-p.y+16;
+   if(dx*p.shotDir<-e.w*.24||!e.hp||abs(dy)>192)continue;
+   const dist=hypot(dx,dy);if(dist>=best)continue;
+   p.aim=atan2(dy,max(6,abs(dx)));best=dist;
+  }
+ }
+ p.fire=.13;
+ const ux=p.shotDir*cos(p.aim),uy=sin(p.aim);
+ g.bullets.push({owner:p.id,x:p.x+ux*13,y:p.y-16+uy*13,vx:ux*520,vy:uy*520,r:3,life:1.02,gravity:0,power:1});
+ event(g,'fire',p.x+ux*15,p.y-16+uy*15,p.id);
+}
 function heroStep(g,p,dt,targets){
- const press=p.pending,mask=p.prev|press;
- p.pending=0;
+ const press=p.pending,mask=p.prev|press,command=p.pendingAim;
+ p.pending=0;p.pendingAim=null;
  if(p.down){
+  p.targetId=null;
   const friend=g.ps[1-p.id];
   if(!friend||friend.down)return;
   p.down-=dt;const near=hypot(p.x-friend.x,p.y-friend.y)<52;p.revive=near?p.revive+dt:0;
@@ -295,25 +355,17 @@ function heroStep(g,p,dt,targets){
  if(p.slash)for(const q of g.bullets)if(q.owner<0&&!q.beam&&hypot(q.x-p.x,q.y-p.y+15)<50){
    q.owner=p.id;q.vx=p.dir*360;q.vy=-q.vy*.22;q.gravity=0;q.power=5;event(g,'parry',q.x,q.y);
  }
- if(mask&8&&!p.fire&&!p.slash&&!p.dash){
-  let best=480,aim=0;
-  for(const e of targets){
-   let dx=e.x-p.x,dy=e.y-e.h*.51-p.y+16;
-   if(dx*p.dir<-e.w*.24||!e.hp||abs(dy)>192)continue;
-   let dist=hypot(dx,dy);if(dist>=best)continue;
-   aim=atan2(dy,max(6,abs(dx)));best=dist;
-  }
-  p.aim=aim;p.fire=.13;let ux=p.dir*cos(aim),uy=sin(aim);
-  g.bullets.push({owner:p.id,x:p.x+ux*13,y:p.y-16+uy*13,vx:ux*520,vy:uy*520,r:3,life:1.02,gravity:0,power:1});
-  event(g,'fire',p.x+ux*15,p.y-16+uy*15,p.id);
- }
+ rangedStep(g,p,mask,press,command,targets);
 }
-function tick(g,inputs,dt=1/60,pressed=[]){
+function tick(g,inputs,dt=1/60,pressed=[],aims=[]){
  if(g.outcome)return;
  // Track held state separately from physical presses. A key may be released
  // and pressed again between ticks, or while a hit briefly freezes movement.
  for(const p of g.ps){
-  const held=inputs[p.id]||0;
+  const command=aims[p.id]===undefined?'auto':aims[p.id];
+  const manual=Number.isFinite(command);
+  const held=(inputs[p.id]||0)|(manual?keys.shoot:0);
+  if(manual||((command==='lock'||command==='auto')&&((held|pressed[p.id])&keys.shoot)))p.pendingAim=command;
   p.pending|=(held&~p.prev)|(pressed[p.id]||0);
   p.prev=held;
  }

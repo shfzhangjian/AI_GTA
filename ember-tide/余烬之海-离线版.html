@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101327">
 <title>余烬之海 · EMBER TIDE</title>
-<meta name="description" content="收到失踪姐姐的讯息后，穿越十二座灯塔。二段跳、射击、挥刀反弹和冲刺，挑战十二名首领。支持单人和双人同屏。">
+<meta name="description" content="收到失踪姐姐的讯息后，穿越十二座灯塔。二段跳、自动瞄准、挥刀反弹和冲刺，挑战十二名首领。支持单人和双人同屏。">
 <meta property="og:title" content="余烬之海 · EMBER TIDE">
 <meta property="og:description" content="从落日港启程，在十二关像素横版冒险中寻找被黄昏困住的姐姐。">
 <meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/ember-tide/previews/title.png">
@@ -92,7 +92,11 @@ input:focus{border-color:var(--gold)}
 .line strong{font-weight:400;flex:1;text-align:left}
 .line .choice{font-size:.95em;min-height:2.28em;padding:.33em .85em}
 .controls{width:100%;border-collapse:collapse;margin:1em auto}
-.controls td{border-top:1px solid #49445b;padding:.42em .35em}
+.controls td{border-top:1px solid #49445b;padding:.28em .35em}
+@media(min-height:521px) and (min-width:730px){
+ .panel.wide:has(.controls){width:min(92vw,45em);font-size:clamp(15px,min(1.5vw,2.22dvh),24px);padding:1.2em 2em}
+ .panel:has(.controls) p.small{line-height:1.55}
+}
 .controls th{color:#ffcf79;font-weight:400;padding:.3em .5em}
 .controls th:last-child{color:var(--sea)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.68em}
@@ -164,6 +168,9 @@ input:focus{border-color:var(--gold)}
 @media (orientation:landscape) and (max-height:520px){
  .panel:has([data-action="duoStart"]) .foot{position:sticky;bottom:-1.22em;padding:.6em 0;background:#15192f;z-index:1;box-shadow:0 -6px 10px #15192f90}
 }
+#screen{cursor:crosshair;touch-action:none}
+.pad[data-bit="8"] svg{transform:var(--drag,none)}
+.pad[data-bit="8"].on{color:#251a31}
 
 </style>
 </head>
@@ -178,7 +185,7 @@ input:focus{border-color:var(--gold)}
    <nav id="mainMenu" aria-label="游戏模式"></nav>
   </div>
   <div class="home-tools tools"></div>
-  <footer><span class="hotkeys"><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>Enter</kbd> 确认</span><span class="ver">V 1.0.1</span></footer>
+  <footer><span class="hotkeys"><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>Enter</kbd> 确认</span><span class="ver">V 1.1.0</span></footer>
  </div>
  <section id="play" hidden>
   <canvas id="screen" width="640" height="360" aria-label="余烬之海游戏场景"></canvas>
@@ -1313,7 +1320,7 @@ for(const ch of 'EMBER TIDE'){
     g.setTransform(1,0,0,1,128,166);
     g.clearRect(-w,-h,w*2,h+35);
   }
-  function stamp(ctx,o,w,h,alpha=1) {
+  function stamp(ctx,o,w,h,alpha=1,facing=o.dir) {
     if (o.hurt>0) {
       g.globalCompositeOperation='source-atop';
       g.globalAlpha=min(o.stage===undefined?.58:.31,max(0,(o.hurt-.055)*8));
@@ -1324,7 +1331,7 @@ for(const ch of 'EMBER TIDE'){
     ctx.imageSmoothingEnabled=false;
     ctx.globalAlpha*=alpha;
     ctx.translate(R(o.x),R(o.y));
-    if(o.dir<0)ctx.scale(-1,1);
+    if(facing<0)ctx.scale(-1,1);
     ctx.drawImage(board,128-w,166-h,w*2,h+35,-w,-h,w*2,h+35);
     ctx.restore();
   }
@@ -1422,15 +1429,54 @@ for(const ch of 'EMBER TIDE'){
     {'#':ink,w:'#fff9df',h:'#d6e7e8',s:'#97abc2',a:'#efab77',p:'#ffda9d',t:aqua,d:'#535773',r:'#aa1c36',f:'#ff4835',g:gold,b:hot,l:'#fff999'},
     {'#':ink,w:'#618bd0',h:'#3d5697',s:'#28345c',a:'#f5a97f',p:'#ffe5bd',t:'#afffff',d:'#1e2049',r:'#08688f',f:'#22dce6',g:aqua,b:'#23b7de',l:'#c2ffff'}
   ];
+  // Cache the hinged parts once. Nearest-neighbour rotation keeps the pixel grid crisp.
+  function part(draw){
+    start(24,24);
+    draw();
+    const img=document.createElement('canvas');
+    img.width=img.height=48;
+    img.getContext('2d').drawImage(board,104,142,48,48,0,0,48,48);
+    return img;
+  }
+  function pose(img,x,y,angle){
+    g.save();g.translate(R(x),R(y));g.rotate(angle);g.drawImage(img,-24,-24);g.restore();
+  }
+  const heads=heroPal.map((pal,alt)=>[false,true].map(blink=>part(()=>{
+    if(alt){
+      poly(ink,-3,-10,-9,-14,-15,-12,-12,-12,-15,-6,-10,-8,-11,-4,-4,-8);
+      line(-5,-9,-11,-11,2,pal.w);rect(-8,-11,2,3,pal.f);
+    }
+    pattern(hair,-9,-14,pal);
+    if(alt){
+      rect(-4,-10,4,1,'#91d1ee');rect(0,-11,2,1,'#91d1ee');rect(4,-10,2,1,'#88beea');
+    }
+    rect(-6,-1,6,2,pal.f);rect(-5,1,6,1,pal.r);
+    if(blink){rect(3,-5,2,3,pal.p);rect(3,-4,2,1,ink);}
+  })));
+  const blasters=heroPal.map(pal=>part(()=>pattern([
+    ' #######      ',
+    '#iiiiss#####  ',
+    '#sssssss#ii###',
+    '#sggbbbbbb#ff#',
+    '#sggddddd##ff#',
+    '#ddddddd#ss###',
+    ' ##########   ',
+    '  ###         '
+  ],3,-4,{...pal,i:ice,s:steel,d:slate})));
   function hero(ctx,p,t){
     start(52,60);
-    const alt=p.id===1, pal=heroPal[alt?1:0],run=abs(p.vx)>12,air=!p.ground,
-      dash=p.dash>0,slash=p.slash>0,hurt=p.hurt>.05,down=p.down>0,fire=p.fire>0;
-    const a=t*17.8, f=sin(a), lean=down?2:hurt?-3:dash?5:run?2:0;
-    let y=down?-6:dash?-10:hurt?-13:air?-15:run?-14-R(abs(cos(a))*2):-15+R(.65*sin(t*4.8));
-    const hx=lean+(dash?2:0);
+    const alt=p.id===1?1:0,pal=heroPal[alt],run=abs(p.vx)>12,air=!p.ground,
+      dash=p.dash>0,slash=p.slash>0,hurt=p.hurt>.05,down=p.down>0;
+    const aiming=(p.manualAim||p.fire>0)&&!dash&&!slash&&!down;
+    const facing=aiming?(p.shotDir||p.dir):p.dir, travel=run&&p.vx*facing<0?-1:1;
+    const aim=aiming?(p.aim||0):dash?.5:hurt?-.5:run?-.06:.25;
+    // Lean away from steep upward shots so the raised arm clears the face.
+    const lift=aiming?max(0,-sin(aim))**2:0;
+    const a=t*17.8*travel,f=sin(a),lean=down?2:hurt?-3:dash?5:min(run?2*travel:0,2-R(6*lift));
+    const y=down?-6:dash?-10:hurt?-13:air?-15:run?-14-R(abs(cos(a))*2):-15+R(.65*sin(t*4.8));
+    const hx=dash?lean+2:min(lean,3-R(11*lift));
     // Two independent cloth tips, changing drag and lift as the runner accelerates.
-    const scarfX=hx-5, scarfY=y-7;
+    const scarfX=hx-5*travel, scarfY=y-7;
     for(let k=1;k>=0;k--){
       const len=down?14:dash?41:run||air?28-k*6:21-k*6;
       const flutter=sin(t*(run?13:7)+k*1.2);
@@ -1439,9 +1485,10 @@ for(const ch of 'EMBER TIDE'){
         let drag=down?9:dash?-4:air?max(-12,min(10,-p.vy*.046)):run?-3:3;
         const j=i/len,dy=R(scarfY+drag*j+sin(j*6-t*(run?12:7)+k)*j*(dash?1.5:4)+flutter*j*1.8+k*3*j);
         const width=max(1,R((k?3:5)-j*j*3));
-        rect(scarfX-i,min(dy,last)-1,1,width+abs(last-dy)+2,k?ink:pal.r);
-        rect(scarfX-i,min(dy,last),1,width+abs(last-dy),k?pal.r:pal.f);
-        if(!k&&i<len*.82)rect(scarfX-i,dy,1,1,alt?'#b2ffff':'#ff9160');
+        const x=scarfX-i*travel;
+        rect(x,min(dy,last)-1,1,width+abs(last-dy)+2,k?ink:pal.r);
+        rect(x,min(dy,last),1,width+abs(last-dy),k?pal.r:pal.f);
+        if(!k&&i<len*.82)rect(x,dy,1,1,alt?'#b2ffff':'#ff9160');
         last=dy;
       }
     }
@@ -1474,18 +1521,9 @@ for(const ch of 'EMBER TIDE'){
     line(bx,y-3,dx,y+1,5,ink);line(bx,y-3,dx,y,3,slate);
     rect(bx-2,y-4,4,2,steel);rect(bx-1,y-4,3,1,ice);rect(bx-2,y-3,3,1,pal.b);
     rect(dx-2,y,3,1,pal.r);
-    if(alt){
-      poly(ink,hx-3,y-15,hx-9,y-19,hx-15,y-17,hx-12,y-17,hx-15,y-11,hx-10,y-13,hx-11,y-9,hx-4,y-13);
-      line(hx-5,y-14,hx-11,y-16,2,pal.w);rect(hx-8,y-16,2,3,pal.f);
-    }
-    const hy=y-(down?15:19)+R(.55*sin(t*5+.5));
-    pattern(hair,hx-9,hy,pal);
-    if(alt){
-      rect(hx-4,hy+4,4,1,'#91d1ee');rect(hx,hy+3,2,1,'#91d1ee');
-      rect(hx+4,hy+4,2,1,'#88beea');
-    }
-    rect(hx-6,hy+13,6,2,pal.f);rect(hx-5,hy+15,6,1,pal.r);
-    if((t+.75)%4.2<.12||down||hurt){rect(hx+3,hy+9,2,3,pal.p);rect(hx+3,hy+10,2,1,ink);}
+    const hy=y-(down?1:5)+R(.55*sin(t*5+.5));
+    const blink=(t+.75)%4.2<.12||down||hurt;
+    pose(heads[alt][blink?1:0],hx,hy,aiming?aim*.38:0);
     if(!down){
       if(slash){
         const u=max(0,min(1,(.22-p.slash)/.18)), cut=-1.1+u*(air?2.25:1.48);
@@ -1497,22 +1535,19 @@ for(const ch of 'EMBER TIDE'){
         line(x-3*sin(cut),z+3*cos(cut),x+3*sin(cut),z-3*cos(cut),2,ink);
         rect(x-1,z-1,3,3,pal.g);
       } else {
-        const aim=dash?.5:fire?(p.aim||0):hurt?-.5:run?-.06:.25,co=cos(aim),si=sin(aim);
-        let x=lean+(fire?4:3),z=y-(fire?1:0);
-        const tip=fire?11:9;
-        line(lean-1,y-2,x+2*co,z+2*si,6,ink);line(lean-1,y-2,x+2*co,z+2*si,3,steel);
-        line(x,z,x+tip*co,z+tip*si,6,ink);
-        line(x,z,x+(tip-3)*co,z+(tip-3)*si,4,'#657891');
-        line(x+1,z-1,x+(tip-4)*co,z+(tip-4)*si-1,1,ice);
-        line(x+2,z,x+(tip-2)*co,z+(tip-2)*si,1,pal.b);
-        rect(x+1,z,2,2,pal.g);rect(x+tip*co-1,z+tip*si-1,2,2,pal.f);
-        if(p.fire>.085){
-          glow(x+(tip+3)*co,z+(tip+3)*si,7,pal.g,.24);
-          line(x+(tip+2)*co,z+(tip+2)*si,x+(tip+5)*co,z+(tip+5)*si,3,pal.l);
+        // Keep the muzzle at (0,-16) + 15 * aim, independent of the run cycle.
+        const co=cos(aim),si=sin(aim),x=aiming?0:lean-2,z=aiming?-16:y-3*si;
+        const wristX=x+6*co-2*si,wristY=z+6*si+2*co;
+        line(lean-1,y-2,wristX,wristY,6,ink);line(lean-1,y-2,wristX,wristY,3,steel);
+        line(lean-1,y-2,wristX,wristY,1,ice);
+        pose(blasters[alt],x,z,aim);
+        if(aiming&&p.fire>.085){
+          glow(18*co,-16+18*si,7,pal.g,.24);
+          line(16*co,-16+16*si,21*co,-16+21*si,3,pal.l);
         }
       }
     }
-    stamp(ctx,p,52,60,p.inv>0&&sin(t*34)<0?.53:1);
+    stamp(ctx,p,52,60,p.inv>0&&sin(t*34)<0?.53:1,facing);
   }
 
   // A pin of light and layered ceramic housings unify the corrupted machines.
@@ -4565,7 +4600,7 @@ function create(stage=0,players=1,difficulty=1) {
  const ps=[],es=[],pl=[],hz=[],loot=[],cp={x:0,y:288,active:false};
  const g={stage,difficulty,ps,es,pl,hz,loot,cp,cam:0,t:0,clock:0,boss:null,arena:0,limit:0,bullets:[],events:[],freeze:0,kills:0,shards:0,deaths:0,won:0,lost:0,outcome:'',sign:0,opening:1,serial:0};
  const health=[10,7,5][difficulty];
- for(let id=0;id<players;id++)ps.push({id,x:92+id*44,y:288,vx:0,vy:0,dir:1,ground:true,jumps:0,hp:health,maxHp:health,charge:25,aim:0,inv:0,hurt:0,dash:0,slash:0,fire:0,dashCD:0,slashCD:0,burst:0,coyote:.1,buffer:0,drop:0,prev:0,pending:0,down:0,revive:0,safeX:95,safeY:288});
+ for(let id=0;id<players;id++)ps.push({id,x:92+id*44,y:288,vx:0,vy:0,dir:1,ground:true,jumps:0,hp:health,maxHp:health,charge:25,aim:0,shotDir:1,manualAim:false,lockDir:0,targetId:null,pendingAim:null,inv:0,hurt:0,dash:0,slash:0,fire:0,dashCD:0,slashCD:0,burst:0,coyote:.1,buffer:0,drop:0,prev:0,pending:0,down:0,revive:0,safeX:95,safeY:288});
  let x=0;
  function tile(dx,w,y=288,type='ground',range=0,rate=0){
    const p={x:x+dx,w,y,h:type==='ground'?380-y:13,type};
@@ -4761,10 +4796,70 @@ function enemyStep(g,e,dt){
  }
  for(const q of g.ps)if(abs(q.x-e.x)<e.w*.41+6&&q.y>e.y-e.h+2&&q.y-27<e.y-2)harm(g,q,1,Math.sign(q.x-e.x)*154);
 }
+// A small distance bias keeps two nearby enemies from stealing focus every frame.
+// Only the ID travels in snapshots. Regular enemies start at 1, the guardian is 0.
+function autoTarget(g,p,targets){
+ let best=Infinity,target=null;
+ for(const e of targets){
+  if(e.hp<=0||e.x<g.cam||e.x>g.cam+640||e.y<0||e.y-e.h>360)continue;
+  const dist=hypot(e.x-p.x,e.y-e.h*.5-p.y+16);
+  if(dist>535+min(e.w,e.h)*.4)continue;
+  const score=dist-((e.id??0)===p.targetId?30:0);
+  if(score<best){best=score;target=e}
+ }
+ return target;
+}
+// Movement, melee and dashes keep using dir. Only the ranged attack reads
+// shotDir and aim. Explicit angles are world space, positive clockwise.
+function rangedStep(g,p,mask,press,command,targets){
+ p.manualAim=Number.isFinite(command);
+ const auto=command==='auto'&&!!(mask&keys.shoot);
+ const target=auto?autoTarget(g,p,targets):null;
+ p.targetId=target?(target.id??0):null;
+ if(p.manualAim){
+  const x=cos(command),y=sin(command);
+  if(abs(x)>.001)p.shotDir=x<0?-1:1;
+  p.aim=atan2(y,abs(x));
+  p.lockDir=0;
+ }else if(auto){
+  p.lockDir=0;
+  p.shotDir=p.dir;p.aim=0;
+  if(target){
+   let dx=target.x-p.x,dy=target.y-target.h*.5-p.y+16;
+   // Flyers bob on a fixed path. Aim at their position on arrival.
+   if(target.kind==='flyer'||target.kind==='wisp'){
+    const t=g.t+max(0,hypot(dx,dy)-13)/520;
+    dx=target.home+sin(t*1.45+target.id)*41-p.x;
+    dy=target.base+sin(t*2.7+target.id)*22-target.h*.5-p.y+16;
+   }
+   if(abs(dx)>.001)p.shotDir=dx<0?-1:1;
+   p.aim=atan2(dy,abs(dx));
+  }
+ }else if(command==='lock'&&(mask&keys.shoot)){
+  if(!p.lockDir||(press&keys.shoot))p.lockDir=p.dir;
+ }else p.lockDir=0;
+ if(!(mask&keys.shoot)||p.fire||p.slash||p.dash)return;
+ if(!p.manualAim&&!auto){
+  p.shotDir=p.lockDir||p.dir;
+  let best=480;
+  p.aim=0;
+  for(const e of targets){
+   const dx=e.x-p.x,dy=e.y-e.h*.51-p.y+16;
+   if(dx*p.shotDir<-e.w*.24||!e.hp||abs(dy)>192)continue;
+   const dist=hypot(dx,dy);if(dist>=best)continue;
+   p.aim=atan2(dy,max(6,abs(dx)));best=dist;
+  }
+ }
+ p.fire=.13;
+ const ux=p.shotDir*cos(p.aim),uy=sin(p.aim);
+ g.bullets.push({owner:p.id,x:p.x+ux*13,y:p.y-16+uy*13,vx:ux*520,vy:uy*520,r:3,life:1.02,gravity:0,power:1});
+ event(g,'fire',p.x+ux*15,p.y-16+uy*15,p.id);
+}
 function heroStep(g,p,dt,targets){
- const press=p.pending,mask=p.prev|press;
- p.pending=0;
+ const press=p.pending,mask=p.prev|press,command=p.pendingAim;
+ p.pending=0;p.pendingAim=null;
  if(p.down){
+  p.targetId=null;
   const friend=g.ps[1-p.id];
   if(!friend||friend.down)return;
   p.down-=dt;const near=hypot(p.x-friend.x,p.y-friend.y)<52;p.revive=near?p.revive+dt:0;
@@ -4838,25 +4933,17 @@ function heroStep(g,p,dt,targets){
  if(p.slash)for(const q of g.bullets)if(q.owner<0&&!q.beam&&hypot(q.x-p.x,q.y-p.y+15)<50){
    q.owner=p.id;q.vx=p.dir*360;q.vy=-q.vy*.22;q.gravity=0;q.power=5;event(g,'parry',q.x,q.y);
  }
- if(mask&8&&!p.fire&&!p.slash&&!p.dash){
-  let best=480,aim=0;
-  for(const e of targets){
-   let dx=e.x-p.x,dy=e.y-e.h*.51-p.y+16;
-   if(dx*p.dir<-e.w*.24||!e.hp||abs(dy)>192)continue;
-   let dist=hypot(dx,dy);if(dist>=best)continue;
-   aim=atan2(dy,max(6,abs(dx)));best=dist;
-  }
-  p.aim=aim;p.fire=.13;let ux=p.dir*cos(aim),uy=sin(aim);
-  g.bullets.push({owner:p.id,x:p.x+ux*13,y:p.y-16+uy*13,vx:ux*520,vy:uy*520,r:3,life:1.02,gravity:0,power:1});
-  event(g,'fire',p.x+ux*15,p.y-16+uy*15,p.id);
- }
+ rangedStep(g,p,mask,press,command,targets);
 }
-function tick(g,inputs,dt=1/60,pressed=[]){
+function tick(g,inputs,dt=1/60,pressed=[],aims=[]){
  if(g.outcome)return;
  // Track held state separately from physical presses. A key may be released
  // and pressed again between ticks, or while a hit briefly freezes movement.
  for(const p of g.ps){
-  const held=inputs[p.id]||0;
+  const command=aims[p.id]===undefined?'auto':aims[p.id];
+  const manual=Number.isFinite(command);
+  const held=(inputs[p.id]||0)|(manual?keys.shoot:0);
+  if(manual||((command==='lock'||command==='auto')&&((held|pressed[p.id])&keys.shoot)))p.pendingAim=command;
   p.pending|=(held&~p.prev)|(pressed[p.id]||0);
   p.prev=held;
  }
@@ -5364,11 +5451,39 @@ function warn(b,g){
   for(let i=52;i<500;i+=23)for(let j=0;j<4;j++)fill('#ffb250cc',b.x+d*(i+j),269+j,2,2),fill('#ffb250cc',b.x+d*(i+j),275-j,2,2);
  }
 }
+// When both players track the same foe each gets one side of the reticle.
+function targetMark(g,e){
+ const tracks=p=>p&&!p.down&&!p.dash&&!p.slash&&p.targetId===(e.id??0);
+ const first=tracks(g.ps[0]),second=tracks(g.ps[1]);
+ if(!first&&!second)return;
+ const w=R(e.w*.54)+4,h=R(e.h*.5)+3;
+ for(const dx of [-1,1]){
+  const color=tone[first&&(!second||dx<0)?0:1];
+  for(const dy of [-1,1]){
+   const x=R(e.x)+w*dx,y=R(e.y-e.h*.5)+h*dy;
+   const left=x-(dx>0?5:0),top=y-(dy>0?5:0);
+   fill(ink,left-1,y-1,8,3);fill(ink,x-1,top-1,3,8);
+   fill(color,left,y,6,1);fill(color,x,top,1,6);fill(cream,x,y,1,1);
+  }
+ }
+}
 function actor(p,t,dual){
  let x=R(p.x),y=R(p.y),c=tone[p.id];
  if(p.ground)fill('#0d102898',x-14,y-1,28,3);
  if(p.dash)for(let i=0;i<5;i++)fill(i%2?cream:c,x-p.dir*(10+i*6)-19,y-6-4*i,38,2);
  Art.hero(ctx,p,t);
+ // Two pixel brackets mark the line of fire, leaving the projectile visible.
+ if(!p.down&&!p.dash&&!p.slash&&(p.manualAim||p.lockDir)){
+  const dx=p.shotDir*cos(p.aim),dy=sin(p.aim);
+  const cx=x+dx*43,cy=y-16+dy*43;
+  for(const side of [-1,1]){
+   for(let k=0;k<4;k++){
+    const bx=cx-dx*k-dy*(4+k)*side,by=cy-dy*k+dx*(4+k)*side;
+    fill(ink,bx-1,by-1,3,3);
+   }
+   for(let k=0;k<4;k++)fill(c,cx-dx*k-dy*(4+k)*side,cy-dy*k+dx*(4+k)*side,1,1);
+  }
+ }
  if(p.slash){
   ctx.save();ctx.translate(x,y-17);ctx.scale(p.dir,1);ctx.rotate((.09-p.slash)*7);
   ctx.scale(1,.79);
@@ -5401,12 +5516,14 @@ function draw(g,dt,shakeOn,autoFire=[]){
  }
  for(const e of g.es)if(e.x>cam-45&&e.x<cam+690){
   Art.enemy(ctx,e,t);
+  targetMark(g,e);
   if(e.hp<e.maxHp){fill(ink,e.x-11,e.y-e.h-9,22,4);fill(red,e.x-10,e.y-e.h-8,20*e.hp/e.maxHp,2)}
  }
  const b=g.boss;
  if(b){
   warn(b,g);
   if(b.hp||g.won>1.14){ctx.save();if(!b.hp)ctx.globalAlpha=max(0,(g.won-1.14)*1.5);Art.boss(ctx,b,t);ctx.restore()}
+  if(b.hp)targetMark(g,b);
  }
  for(const p of g.ps)actor(p,t,g.ps.length>1);
  for(const q of g.bullets)shoot(q,t);
@@ -5481,17 +5598,23 @@ const shapes={
 };
 function icon(name,cls='glyph'){return '<svg class="'+cls+'" viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true" shape-rendering="crispEdges"><path d="'+shapes[name]+'"/></svg>'}
 const fileKey='ember-tide-1';
-let prefs={unlocked:0,last:0,best:{},music:true,sfx:true,muted:false,shake:true,difficulty:1};
+let prefs={unlocked:0,last:0,best:{},music:true,sfx:true,muted:false,shake:true,autoAim:true,aimArrows:true,difficulty:1};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(fileKey)||'{}'))}catch{}
 function save(){try{localStorage.setItem(fileKey,JSON.stringify(prefs))}catch{}}
 const title=s=>String(s+1).padStart(2,'0')+'　'+Sim.chapters[s][0];
 let stage=prefs.last,focus=0,state='home',mode='solo',dialog='',g=null,lastPanel=null,infoURLs=[],touch=navigator.maxTouchPoints>0,toastTimer;
 let remote=0,frames=[],pending=[],remoteTime=0,lastSent=0,lastInput=-1,lastPacket=0,gameStarted=false;
 const keyset=new Set(),touches=new Map(),autoFire=[false,false];
+const padAim=[null,null],tapAim=[null,null];
+let mouse=null,drag=null,remoteAim=null,remoteTap=null,lastAim=null;
+const screenCanvas=$('screen');
+
 let queuedRemote=0,pressed2=0,pressed=0,pad1=0,pad2=0,prevPad=0,prevNav=0;
 function resetKeys(){
+ mouse=drag=remoteAim=remoteTap=lastAim=null;padAim.fill(null);tapAim.fill(null);
+ $('pad').querySelector('[data-bit="8"]')?.style.removeProperty('--drag');
  keyset.clear();touches.clear();queuedRemote=pressed2=pressed=pad1=pad2=remote=0;
- if(g&&mode!=='guest')for(const p of g.ps){p.pending=0;p.prev=0;p.buffer=0}
+ if(g&&mode!=='guest')for(const p of g.ps){p.pending=0;p.prev=0;p.buffer=0;p.pendingAim=null;p.manualAim=false;p.lockDir=0;p.targetId=null}
  document.querySelectorAll('.pad.on').forEach(p=>p.classList.remove('on'));
 }
 function message(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
@@ -5505,16 +5628,46 @@ function select(i,audio=true){
  if(focus!==i&&audio)Sound.play('select');focus=i;
  for(let k=0;k<items.length;k++){items[k].classList.toggle('selected',i===k);items[k].tabIndex=i===k?0:-1}
 }
+function mouseAngle(){
+ const p=g.ps[mode==='guest'?1:0];
+ const dx=mouse.x-(p.x-g.cam),dy=mouse.y-(p.y-16);
+ return Math.hypot(dx,dy)<2?(p.shotDir<0?Math.PI:0):Math.atan2(dy,dx);
+}
+function pointAt(e){
+ const bounds=screenCanvas.getBoundingClientRect();
+ mouse={id:e.pointerId,x:(e.clientX-bounds.left)*640/bounds.width,
+        y:(e.clientY-bounds.top)*360/bounds.height};
+ tapAim[0]=mouseAngle();
+}
 function build(){
  menu.innerHTML=[['solo','单人冒险'],['duo','双人同屏'],['world','联机合作'],['map','章节选择']].map(([a,t])=>'<button class="option" data-action="'+a+'">'+icon(a)+'<span>'+t+'</span>'+icon('arrow','arrow')+'</button>').join('');
  [...menu.children].forEach((b,i)=>{b.onpointerenter=e=>{if(e.pointerType!=='touch')select(i)};b.onfocus=()=>select(i,false)});
  select(0,false);tools();
+ screenCanvas.onpointerdown=e=>{
+  if(state!=='run'||e.pointerType==='touch'||e.button!==0)return;
+  e.preventDefault();screenCanvas.setPointerCapture(e.pointerId);pointAt(e);
+ };
+ screenCanvas.onpointermove=e=>{if(mouse?.id===e.pointerId&&state==='run')pointAt(e)};
+ screenCanvas.onpointerup=screenCanvas.onpointercancel=screenCanvas.onlostpointercapture=e=>{
+  if(mouse?.id===e.pointerId)mouse=null;
+ };
  $('pad').innerHTML=['left','right','jump','shoot','blade','arrow','burst'].map((s,i)=>'<button class="pad" tabindex="-1" aria-label="'+['左','右','跳跃','射击','挥刀','冲刺','爆发'][i]+'" data-bit="'+(1<<i)+'">'+icon(s)+'</button>').join('');
  for(const b of $('pad').children){
   b.onpointerdown=e=>{
    e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,+b.dataset.bit);pressed|=+b.dataset.bit;b.classList.add('on');
+   if(+b.dataset.bit===Sim.keys.shoot)drag={id:e.pointerId,x:e.clientX,y:e.clientY,angle:null};
   };
-  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{touches.delete(e.pointerId);b.classList.remove('on')};
+  b.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return;
+   const x=e.clientX-drag.x,y=e.clientY-drag.y;
+   if(Math.hypot(x,y)<8){drag.angle=null;b.style.removeProperty('--drag');return}
+   tapAim[0]=drag.angle=Math.atan2(y,x);
+   b.style.setProperty('--drag','translate('+Math.round(10*Math.cos(drag.angle))+'px,'+Math.round(10*Math.sin(drag.angle))+'px)');
+  };
+  b.onpointercancel=b.onpointerup=b.onlostpointercapture=e=>{
+   touches.delete(e.pointerId);b.classList.remove('on');
+   if(drag?.id===e.pointerId){drag=null;b.style.removeProperty('--drag')}
+  };
  }
  document.body.classList.toggle('touch',touch);
 }
@@ -5529,18 +5682,23 @@ function modal(name,heading,content,wide=false,close=true){
 function hide(){dialog='';layer.hidden=true;layer.innerHTML='';home.inert=play.inert=false}
 function controls(){
  return '<table class="controls"><thead><tr><th>动作</th><th>1P　烬</th><th>2P　汐</th></tr></thead><tbody>'+
- [['移动','A / D','← / →'],['二段跳','W 或空格','↑'],['向下穿过平台','S','↓'],['射击 · 按住连发','J',','],['自动连射开关','F','N'],['挥刀 · 反弹弹幕','K','.'],['冲刺 · 短暂无敌','L','/'],['满能量爆发','U','M']].map(row=>'<tr>'+row.map(t=>'<td><kbd>'+t+'</kbd></td>').join('')+'</tr>').join('')+
+ [['移动','A / D','← / →'],['二段跳','W 或空格','↑'],['向下穿过平台','S','↓'],[prefs.autoAim?'自动瞄准射击':'锁定朝向射击','J',','],['向左 / 右射击','I / O','[ / ]'],['自动连射开关','F','N'],['挥刀 · 反弹弹幕','K','.'],['冲刺 · 短暂无敌','L','/'],['满能量爆发','U','M']].map(row=>'<tr>'+row.map((t,i)=>i?'<td><kbd>'+t+'</kbd></td>':'<td>'+t+'</td>').join('')+'</tr>').join('')+
  '</tbody></table>';
 }
 function settings(){
  const line=(attr,name)=>'<div class="line"><strong>'+name+'</strong><button class="choice '+(prefs[attr]?'current':'')+'" data-action="set-'+attr+'">'+(prefs[attr]?'开启':'关闭')+'</button></div>';
- modal('settings','游戏设置',line('music','背景音乐')+line('sfx','战斗音效')+line('shake','震屏与闪光')+
+ modal('settings','游戏设置',line('music','背景音乐')+line('sfx','战斗音效')+line('shake','震屏与闪光')+line('autoAim','自动瞄准')+
+ '<div class="line"><strong>单人 / 联机方向键</strong><button class="choice current" data-action="arrows">'+(prefs.aimArrows?'瞄准射击':'移动跳跃')+'</button></div>'+
  '<div class="line"><strong>难度</strong>'+['轻松','标准','挑战'].map((d,i)=>'<button data-action="diff-'+i+'" class="choice '+(prefs.difficulty===i?'current':'')+'">'+d+'</button>').join('')+'</div>'+
  '<div class="foot">'+btn('how','操作说明')+btn('back','完成',true)+'</div>');
 }
 function how(){
  lastPanel=dialog;
- modal('how','操作说明',controls()+'<p class="small">射击时自动瞄准前方敌人。击中敌人或收集金色碎片可积攒能量，满格后释放爆发，清除弹幕并造成范围伤害。每关集齐三枚碎片，全队回满生命和能量，通关后解锁一段记忆。</p><p class="small">Esc / P 暂停。手柄用左摇杆移动，A 跳跃、X 射击、Y 挥刀、B 冲刺、RB 爆发。联机双方各用 1P 键位。</p>'+btn('back','知道了',true),true);
+ const arrows=prefs.aimArrows?'方向键可朝八个方向射击。':'方向键用于移动跳跃，可在设置里切换为瞄准射击。';
+ modal('how','操作说明',controls()+
+ '<p class="small">'+(prefs.autoAim?'按住 J 或按 F 开启连射，自动瞄准附近敌人。':'按住 J 锁定朝向，反向跑也能持续射击。')+'按住鼠标左键或拖动触屏射击键可手动瞄准。单人和联机时，'+arrows+'同屏时，方向键留给 2P 移动。</p>'+
+ '<p class="small">手柄左摇杆移动，右摇杆瞄准并射击。A 跳跃、X 射击、Y 挥刀、B 冲刺、RB 爆发。Esc / P 暂停。联机双方使用 1P 键位。</p>'+
+ '<p class="small">击中敌人或收集金色碎片积攒能量，满格时可爆发清除弹幕。每关集齐三枚碎片，全队回满生命和能量，通关后解锁一段记忆。</p>'+btn('back','知道了',true),true);
 }
 function chapters(){
  let cards='';
@@ -5556,7 +5714,7 @@ function chapters(){
 let previousStage;
 function duo(){
  modal('duo','双人同屏','<div class="label">'+title(stage)+'</div>'+controls()+
- '<p class="small">共用键盘或接入手柄。倒下后，队友靠近可立即救援。若队友存活，5 秒后自动复起。触屏与单个手柄控制 1P。</p><div class="foot">'+btn('back','返回')+btn('duoStart','一起出发',true)+'</div>',true);
+ '<p class="small">1P 还可按住鼠标左键瞄准射击，2P 可用数字小键盘 4、6、8、5 向四周射击。倒下后，队友靠近可立即救援。若队友存活，5 秒后自动复起。触屏与单个手柄控制 1P。</p><div class="foot">'+btn('back','返回')+btn('duoStart','一起出发',true)+'</div>',true);
 }
 // The bundled room service serves the game at its origin root. A Pages
 // deployment has no WebSocket endpoint and should never offer a dead form.
@@ -5612,8 +5770,8 @@ function escape(){
  if(dialog)hide();else if(state==='run')pause();
 }
 function configureTips(){
- const labels=mode==='duo'?[['1P','A D 移动　W 跳跃　J K L U 战斗　F 自动'],['2P','← → 移动　↑ 跳跃　, . / M 战斗　N 自动']]:
- [['A D','移动'],['W / 空格','二段跳'],['J','射击'],['F','自动连射'],['K','挥刀'],['L','冲刺'],['U','爆发']];
+ const labels=mode==='duo'?[['1P','A D 移动　W 跳　J 射击　F 连射　K L U 战斗'],['2P','← → 移动　↑ 跳　, 射击　N 连射　. / M 战斗']]:
+ [['A D','移动'],['W / 空格','二段跳'],['J',prefs.autoAim?'自动瞄准':'锁向射击'],['F','连射'],[prefs.aimArrows?'方向键':'I / O','手动瞄准'],['K','挥刀'],['L','冲刺'],['U','爆发']];
  tips.innerHTML=labels.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+t+'</span>').join('');
 }
 let acc=0;
@@ -5680,7 +5838,7 @@ function action(a){
  }
  if(a.startsWith('set-')||a.startsWith('diff-')){
   if(a.startsWith('diff-'))prefs.difficulty=+a.slice(5);
-  else{let k=a.slice(4);prefs[k]=!prefs[k];if(prefs[k]&&k!=='shake')prefs.muted=false}
+  else{let k=a.slice(4);prefs[k]=!prefs[k];if(prefs[k]&&(k==='music'||k==='sfx'))prefs.muted=false}
   Sound.set(prefs);save();tools();settings();
   layer.querySelector('[data-action="'+a+'"]')?.focus();return;
  }
@@ -5695,6 +5853,7 @@ function action(a){
   case 'map':previousStage=stage;chapters();break;
   case 'use':hide();prefs.last=stage;save();select(0);message('已选择　'+title(stage));break;
   case 'settings':settings();break;
+  case 'arrows':prefs.aimArrows=!prefs.aimArrows;save();settings();layer.querySelector('[data-action="arrows"]').focus();break;
   case 'how':how();break;
   case 'back':escape();break;
   case 'full':fullscreen();break;
@@ -5732,6 +5891,9 @@ Link.onmessage=msg=>{
   if(state==='run'&&msg.kind==='input'&&Number.isInteger(msg.input)){
    const held=msg.input&255;
    queuedRemote|=(held&~remote)|(Number.isInteger(msg.pressed)?msg.pressed&255:0);
+   // A zero angle is a valid shot to the right. Never accept out-of-range vectors.
+   remoteAim=msg.aim==='auto'||msg.aim==='lock'||(Number.isFinite(msg.aim)&&Math.abs(msg.aim)<=Math.PI)?msg.aim:null;
+   if(Number.isFinite(remoteAim)||((held|msg.pressed)&Sim.keys.shoot&&remoteTap==null))remoteTap=remoteAim;
    remote=held;remoteTime=performance.now();
   }
   return;
@@ -5759,12 +5921,45 @@ function interpolate(now){
 }
 const keys1={KeyA:1,KeyD:2,KeyW:4,Space:4,KeyJ:8,KeyK:16,KeyL:32,KeyU:64,KeyS:128};
 const keys2={ArrowLeft:1,ArrowRight:2,ArrowUp:4,Comma:8,Period:16,Slash:32,KeyM:64,ArrowDown:128,Numpad1:8,Numpad2:16,Numpad3:32,Numpad0:64};
-function mask2(){let b=pad2|(autoFire[1]?Sim.keys.shoot:0);for(const k of keyset)b|=keys2[k]||0;return b}
+function arrowAim(){return mode!=='duo'&&prefs.aimArrows}
+function aimKey(code){
+ return code==='KeyI'||code==='KeyO'||(arrowAim()&&code.startsWith('Arrow'))||
+  (mode==='duo'&&['BracketLeft','BracketRight','Numpad4','Numpad6','Numpad8','Numpad5'].includes(code));
+}
+function keyboardAngle(id){
+ const down=k=>Number(keyset.has(k));
+ let x,y;
+ if(id===1){
+  x=down('BracketRight')-down('BracketLeft')||down('Numpad6')-down('Numpad4');
+  y=down('Numpad5')-down('Numpad8');
+ }else{
+  x=down('KeyO')-down('KeyI');y=0;
+  if(arrowAim()){x=x||down('ArrowRight')-down('ArrowLeft');y=down('ArrowDown')-down('ArrowUp')}
+ }
+ return x||y?Math.atan2(y,x):null;
+}
+function mask2(){
+ let b=pad2;
+ for(const k of keyset)if(!aimKey(k))b|=keys2[k]||0;
+ return b;
+}
 function mask1(){
- let a=pad1|(autoFire[0]?Sim.keys.shoot:0);
+ let a=pad1;
  for(const n of touches.values())a|=n;
  for(const k of keyset)a|=keys1[k]||0;
  return a|(mode==='duo'?0:mask2());
+}
+function controlsFor(id){
+ const held=id?mask2():mask1();
+ const pointer=id?null:mouse?mouseAngle():drag?.angle;
+ const angle=pointer??keyboardAngle(id)??padAim[id]??(mode==='duo'?null:padAim[1])??tapAim[id];
+ const input=held|(autoFire[id]||Number.isFinite(angle)?Sim.keys.shoot:0);
+ const fireKey=(held|(id?pressed2:pressed))&Sim.keys.shoot;
+ let aim=null;
+ if(Number.isFinite(angle))aim=angle;
+ else if(prefs.autoAim&&(fireKey||autoFire[id]))aim='auto';
+ else if(fireKey)aim='lock';
+ return {input,aim};
 }
 function recordPress(first,second){
  pressed|=first|(mode==='duo'?0:second);
@@ -5816,6 +6011,15 @@ window.addEventListener('keydown',e=>{
   message((mode==='duo'?((id+1)+'P　'):'')+'自动连射已'+(autoFire[id]?'开启':'关闭'));
   return;
  }
+ if(aimKey(c)){
+  e.preventDefault();
+  if(!e.repeat){
+   keyset.add(c);
+   const id=mode==='duo'&&c!=='KeyI'&&c!=='KeyO'?1:0;
+   tapAim[id]=keyboardAngle(id);
+  }
+  return;
+ }
  if(keys1[c]||keys2[c]){
   e.preventDefault();
   if(!e.repeat&&!keyset.has(c)){keyset.add(c);recordPress(keys1[c]||0,keys2[c]||0)}
@@ -5833,10 +6037,19 @@ function padMask(p){
  const b=i=>p.buttons[i]?.pressed;
  return (b(14)||p.axes[0]<-.35?1:0)|(b(15)||p.axes[0]>.35?2:0)|(b(0)?4:0)|(b(2)||b(7)?8:0)|(b(3)?16:0)|(b(1)?32:0)|(b(5)?64:0)|(b(13)||p.axes[1]>.65?128:0);
 }
+function stickAngle(pad){
+ const x=pad?.axes[2]||0,y=pad?.axes[3]||0;
+ return Math.hypot(x,y)>.3?Math.atan2(y,x):null;
+}
 function controllers(){
  let pads;try{pads=navigator.getGamepads?.()}catch{return}if(!pads)return;
  const a=pads[0],b=pads[1],next1=padMask(a),next2=padMask(b);
- if(state==='run')recordPress(next1&~pad1,next2&~pad2);
+ if(state==='run'){
+  recordPress(next1&~pad1,next2&~pad2);
+  padAim[0]=stickAngle(a);padAim[1]=stickAngle(b);
+  if(padAim[0]!=null)tapAim[0]=padAim[0];
+  if(padAim[1]!=null)tapAim[mode==='duo'?1:0]=padAim[1];
+ }
  pad1=next1;pad2=next2;
  const ok=a?.buttons[9]?.pressed||b?.buttons[9]?.pressed;
  const k=a?.buttons[12]?.pressed||a?.axes[1]<-.5?1:pad1&128?2:pad1&4?3:pad1&32?4:pad1&1?5:pad1&2?6:0;
@@ -5868,18 +6081,21 @@ function frame(now){
  if(!g)return;
  if(state==='run'){
   if(mode==='guest'){
-   const input=mask1();
-   if(pressed||input!==lastInput||now-lastSent>120){
-    if(Link.send({kind:'input',input,pressed})){pressed=0;lastInput=input;lastSent=now}
+   const {input,aim}=controlsFor(0);
+   if(pressed||input!==lastInput||aim!==lastAim||now-lastSent>120){
+    if(Link.send({kind:'input',input,pressed,aim})){pressed=0;lastInput=input;lastAim=aim;lastSent=now}
    }
+   tapAim[0]=null;
    interpolate(now);
   }else{
    acc+=dt;
    let boss=!!g.boss;
    while(acc>=1/60){
-    const partner=mode==='host'?(now-remoteTime>580?0:remote):mask2();
-    Sim.tick(g,[mask1(),partner],1/60,[pressed,mode==='host'?queuedRemote:pressed2]);
-    acc-=1/60;pressed=pressed2=queuedRemote=0;
+    const first=controlsFor(0);
+    const second=mode==='duo'?controlsFor(1):mode==='host'&&now-remoteTime<=580?{input:remote,aim:remoteTap??remoteAim}:null;
+    Sim.tick(g,[first.input,second?.input||0],1/60,[pressed,mode==='host'?queuedRemote:pressed2],
+      [first.aim,second?.aim]);
+    acc-=1/60;pressed=pressed2=queuedRemote=0;tapAim.fill(null);remoteTap=null;
    }
    if(g.boss&&!boss)Sound.scene('boss',stage);
    const ev=g.events.splice(0);View.effects(ev);

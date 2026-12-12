@@ -107,11 +107,39 @@ function warn(b,g){
   for(let i=52;i<500;i+=23)for(let j=0;j<4;j++)fill('#ffb250cc',b.x+d*(i+j),269+j,2,2),fill('#ffb250cc',b.x+d*(i+j),275-j,2,2);
  }
 }
+// When both players track the same foe each gets one side of the reticle.
+function targetMark(g,e){
+ const tracks=p=>p&&!p.down&&!p.dash&&!p.slash&&p.targetId===(e.id??0);
+ const first=tracks(g.ps[0]),second=tracks(g.ps[1]);
+ if(!first&&!second)return;
+ const w=R(e.w*.54)+4,h=R(e.h*.5)+3;
+ for(const dx of [-1,1]){
+  const color=tone[first&&(!second||dx<0)?0:1];
+  for(const dy of [-1,1]){
+   const x=R(e.x)+w*dx,y=R(e.y-e.h*.5)+h*dy;
+   const left=x-(dx>0?5:0),top=y-(dy>0?5:0);
+   fill(ink,left-1,y-1,8,3);fill(ink,x-1,top-1,3,8);
+   fill(color,left,y,6,1);fill(color,x,top,1,6);fill(cream,x,y,1,1);
+  }
+ }
+}
 function actor(p,t,dual){
  let x=R(p.x),y=R(p.y),c=tone[p.id];
  if(p.ground)fill('#0d102898',x-14,y-1,28,3);
  if(p.dash)for(let i=0;i<5;i++)fill(i%2?cream:c,x-p.dir*(10+i*6)-19,y-6-4*i,38,2);
  Art.hero(ctx,p,t);
+ // Two pixel brackets mark the line of fire, leaving the projectile visible.
+ if(!p.down&&!p.dash&&!p.slash&&(p.manualAim||p.lockDir)){
+  const dx=p.shotDir*cos(p.aim),dy=sin(p.aim);
+  const cx=x+dx*43,cy=y-16+dy*43;
+  for(const side of [-1,1]){
+   for(let k=0;k<4;k++){
+    const bx=cx-dx*k-dy*(4+k)*side,by=cy-dy*k+dx*(4+k)*side;
+    fill(ink,bx-1,by-1,3,3);
+   }
+   for(let k=0;k<4;k++)fill(c,cx-dx*k-dy*(4+k)*side,cy-dy*k+dx*(4+k)*side,1,1);
+  }
+ }
  if(p.slash){
   ctx.save();ctx.translate(x,y-17);ctx.scale(p.dir,1);ctx.rotate((.09-p.slash)*7);
   ctx.scale(1,.79);
@@ -144,12 +172,14 @@ function draw(g,dt,shakeOn,autoFire=[]){
  }
  for(const e of g.es)if(e.x>cam-45&&e.x<cam+690){
   Art.enemy(ctx,e,t);
+  targetMark(g,e);
   if(e.hp<e.maxHp){fill(ink,e.x-11,e.y-e.h-9,22,4);fill(red,e.x-10,e.y-e.h-8,20*e.hp/e.maxHp,2)}
  }
  const b=g.boss;
  if(b){
   warn(b,g);
   if(b.hp||g.won>1.14){ctx.save();if(!b.hp)ctx.globalAlpha=max(0,(g.won-1.14)*1.5);Art.boss(ctx,b,t);ctx.restore()}
+  if(b.hp)targetMark(g,b);
  }
  for(const p of g.ps)actor(p,t,g.ps.length>1);
  for(const q of g.bullets)shoot(q,t);
