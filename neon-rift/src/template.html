@@ -24,9 +24,10 @@
 <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 .5 6"/></symbol>
 </defs></svg>
 <main id="game">
+  <div id="load" role="status"><div>第 07 区 <b>//</b> 新京市</div><i></i><small>正在接入战区</small></div>
   <canvas id="scene" aria-label="第三人称战斗"></canvas>
   <canvas id="hud"></canvas>
-  <section id="title">
+  <section id="title" hidden>
     <div id="art"><img src="@@ART@@" alt="" draggable="false" fetchpriority="high"></div>
     <div class="shade"></div>
     <canvas id="weather"></canvas>
@@ -39,7 +40,7 @@
     <div id="version"><i></i><b>VER. 1.0.0</b></div>
     <div id="place"><div><svg viewBox="0 0 24 24"><path d="M12 22C10 19 4 14 4 9a8 8 0 1 1 16 0c0 5-6 10-8 13Z"/><circle cx="12" cy="9" r="2.5"/></svg>新京市<span>//</span>第 07 区</div><small>SHIN-KYO &nbsp; · &nbsp; SECTOR 07</small></div>
   </section>
-  <div id="utility">
+  <div id="utility" hidden>
     <button id="sound" class="square" data-act="sound" aria-label="静音" title="静音"><svg><use href="#i-audio"/></svg></button>
     <button id="full" class="square" data-act="full" aria-label="全屏" title="全屏"><svg><use href="#i-expand"/></svg></button>
   </div>
@@ -50,7 +51,6 @@
       <button data-touch="shoot">射击</button><button data-touch="power">超频</button>
     </div>
   </div>
-  <div id="load" hidden><div>第 07 区 <b>//</b> 新京市</div><i></i><small>正在接入战区</small></div>
   <div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section></div>
 </main>
 <script>@@CODE@@</script>

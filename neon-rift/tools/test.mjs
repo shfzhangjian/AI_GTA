@@ -73,10 +73,15 @@ try {
   // Exercise the actual simulation with a deterministic input driver. Nothing is
   // injected into the standalone game. Load the same source modules on a test page.
   const sim=await open(false,true)
+  // An HTML response can expose the menu before its inline script arrives.
+  assert.equal(await sim.isVisible('#load'),true)
+  assert.equal(await sim.isVisible('#start'),false)
+  assert.equal(await sim.isVisible('#utility'),false)
   await sim.evaluate(()=>{
     // Yield between simulated frames so the GPU can present the captured views.
     window.present=()=>new Promise(done=>requestAnimationFrame(()=>done()))
     document.querySelector('#scene').addEventListener('webglcontextlost',()=>console.error('Simulation lost the WebGL context'))
+    document.querySelector('#load').hidden=true
     document.querySelector('#title').hidden=true
     document.querySelector('#utility').hidden=true
     for(const id of ['scene','hud'])document.querySelector('#'+id).style.visibility='visible'
