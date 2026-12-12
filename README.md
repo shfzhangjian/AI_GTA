@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`melody-hop/`](./melody-hop/) | **星糖跑酷 · Melody Hop**　带小动物跑上钢琴、彩虹和果冻等六条赛道，跟着三首原创乐曲拾取星星，蓄力冲刺，躲开蝙蝠王。支持捏脸、键盘和触屏。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [玩法与截图](./melody-hop/README.md) |
 | [`beat-shift/`](./beat-shift/) | **律动天台 · BEATSHIFT**　跟着音乐踢步、跑酷、翻板和跳街舞。四位 3D 角色，支持自选音乐、同屏双人、2–4 人房间及八拍编舞导出。 | Blender + Three.js + Web Audio + WebSocket + Swift | [立即试玩](https://shfzhangjian.github.io/AI_GTA/beat-shift/) · [玩法与截图](./beat-shift/README.md) |
 | [`jiang-jin-jiu/`](./jiang-jin-jiu/) | **将进酒 · 李白**。84 秒国风动画，15 个镜头从江月、飞鹤到举杯、天灯。含原创器乐和全诗字幕，支持点诗句跳转、按分镜选看 | Blender 5.2 · Cycles · Python · HTML5 Video | [▶ 在线观影](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/) |
 | [`riftline/`](./riftline/) | **裂境行动 · RIFTLINE**　4 对 4 第一人称团队竞技，六张原创地图、四位角色、再生护盾与滑铲。支持键鼠、手机触控和局域网房间 | Three.js + Web Audio + Blender，附 Node.js 联机服务与 Swift iOS 工程 | [单人试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [联机说明](./riftline/README.md#开始游戏) |
@@ -54,6 +55,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- melody-hop → [在线试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [选曲与操作](./melody-hop/README.md) · [Blender 工程](./melody-hop/art/) · [六条赛道](./melody-hop/preview/Tracks.png)
 - beat-shift → [选曲与操作](./beat-shift/README.md) · [Blender 模型](./beat-shift/blender/) · [iOS 工程](./beat-shift/ios/) · [联机说明](./beat-shift/server/README.md) · [演示视频](https://shfzhangjian.github.io/AI_GTA/beat-shift/preview/BeatShift-Modes.mp4)
 - asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
 - block-rush → [玩法与操作](./block-rush/README.md) · [联机服务](./block-rush/README.md#好友联机) · [iOS 工程](./block-rush/iOS/) · [横屏对局截图](./block-rush/iOS/Preview/横屏对局.png)
@@ -99,6 +101,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 星糖跑酷可直接双击 melody-hop/index.html。macOS 也可以运行
+open melody-hop/index.html
+
 # 律动天台可直接打开 beat-shift/BeatShift.html。多人开房用 Node.js 22+ 运行下行命令
 node beat-shift/server/index.mjs
 
@@ -207,6 +212,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 星糖跑酷 · Melody Hop
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/melody-hop/index.html) · [玩法与截图](./melody-hop/README.md) · [Blender 工程](./melody-hop/art/)
+
+给奶糖兔、橘子喵或布丁熊换上喜欢的耳机，从云端钢琴、彩虹、键盘、手风琴、果冻和草莓蛋糕六条跑道中选一条出发。三首原创曲目各有一条旋律路线。拾取星星会奏出乐音，棒棒糖能更快蓄满能量，热气球让角色弹起并回复爱心。
+
+按 **← →** 换道、**空格** 跳跃。手机上左右滑动换道，轻点跳跃。能量满后自动冲刺八拍，吸附道具并获得双倍拾取分。每首歌有两次[蝙蝠王突袭](./melody-hop/preview/Boss.jpg)，看准紫色预警，跳过横杆或切到空道。
+
+[![星糖跑酷 · 点击进入云端钢琴赛道](./melody-hop/preview/Home.jpg)](https://shfzhangjian.github.io/AI_GTA/melody-hop/)
 
 ## 律动天台 · BEATSHIFT
 

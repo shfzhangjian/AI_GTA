@@ -1,0 +1,21 @@
+{
+  "name": "melody-hop",
+  "version": "1.0.0",
+  "description": "星糖跑酷 · Melody Hop | A three-lane musical runner with Blender characters",
+  "main": "src/main.js",
+  "scripts": {
+    "test": "node build-tools/check.mjs",
+    "build": "node build-tools/build.mjs",
+    "verify": "node build-tools/browser-test.mjs"
+  },
+  "keywords": [],
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "@fontsource/zcool-kuaile": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0",
+    "three": "^0.180.0"
+  },
+  "type": "module"
+}
