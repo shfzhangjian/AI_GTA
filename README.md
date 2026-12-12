@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`ember-tide/`](./ember-tide/) | **余烬之海 · EMBER TIDE**　追踪失踪姐姐的讯息，穿越十二座灯塔。用二段跳和冲刺跨越断桥，连射、挥刀反弹，挑战 12 名首领。支持双人同屏与局域网合作。 | Canvas 2D + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [联机指南](./ember-tide/README.md#局域网联机) |
 | [`earth-online/`](./earth-online/) | **地球 Online · Earth Online**　转动三维地球选择战场，在同一局里往返全球战略、即时指挥和第一视角。建造基地，争夺海陆据点，接管舰船驶入港湾。 | Three.js + satellite.js + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/) · [全球战略](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global) · [双人联机](./earth-online/README.md#双人联机) |
 | [`coast-gt/`](./coast-gt/) | **极岸 GT · Coast GT**　驾驶小米 SU7 Ultra 等七辆赛车，挑战海湾、马鞍山雨山湖和宁马线沿线等五条赛道。支持车辆改装、动态天气、分段计时和 2–6 人局域网竞速。 | Three.js + Web Audio + Node.js + Swift / WebKit | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [联机与 iOS](./coast-gt/README.md) |
 | [`ocean-atlas/`](./ocean-atlas/) | **远洋纪元 · Ocean Dynasty**　从广州驾红帆船出发，在 32 个港口买卖 8 种货物。跨越五个时代建造舰队，切换随船视角，指挥海空战役。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [玩法与截图](./ocean-atlas/README.md) |
@@ -60,6 +61,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- ember-tide → [操作与实机截图](./ember-tide/README.md) · [同屏闯关](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [局域网联机](./ember-tide/README.md#局域网联机) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html)
 - earth-online → [玩法与实机截图](./earth-online/README.md) · [陆战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=battle) · [海战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=naval) · [舰桥视角](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=bridge) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/earth-online/dist/index.html)
 - ocean-atlas → [在线试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [首航指南](./ocean-atlas/README.md#第一趟生意) · [舰船图鉴](./ocean-atlas/preview/舰船图鉴.png) · [Blender 工程](./ocean-atlas/game/blender/) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ocean-atlas/远洋纪元.html)
 - silicon-tycoon → [玩法与操作](./silicon-tycoon/README.md) · [工艺研发实景](./silicon-tycoon/release/工艺研发.png) · [Blender 工程](./silicon-tycoon/model/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/silicon-tycoon/release/%E8%8A%AF%E7%89%87%E5%A4%A7%E4%BA%A8.html)
@@ -110,6 +112,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 余烬之海可直接打开 ember-tide/index.html。局域网双人由房主运行，需 Node.js 18 或更新版本
+(cd ember-tide && node server.cjs)  # 打开 http://localhost:9186/
+
 # 地球 Online 可直接双击 earth-online/dist/index.html。双人局由房主在仓库根目录运行
 (cd earth-online && npm ci && HOST=0.0.0.0 npm start)  # 打开 http://127.0.0.1:4177/
 
@@ -233,6 +238,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 余烬之海 · EMBER TIDE
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [操作与截图](./ember-tide/README.md) · [局域网联机](./ember-tide/README.md#局域网联机)
+
+潮水停在黄昏，失踪三年的姐姐发来一条警告，千万别让十二座灯塔同时亮起。从落日港出发，跳上摇晃的升降梯，冲过断桥，挥刀把弹幕送回首领身上。每关集齐三枚记忆碎片，通关后就能听到一段隐藏的往事。
+
+[![余烬之海双人在落日港并肩战斗，点击进入同屏模式](./ember-tide/previews/coop.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo)
+
+网页可单人或双人同屏玩完 12 章。两台设备合作时，房主运行项目里的 Node.js 服务，队友连上同一局域网扫码加入。有人倒下时，靠近队友就能救援。
 
 ## 地球 Online · Earth Online
 

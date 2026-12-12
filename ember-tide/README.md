@@ -1,0 +1,80 @@
+# 余烬之海 · EMBER TIDE
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html) · [局域网联机](#局域网联机) · [作品索引](https://shfzhangjian.github.io/AI_GTA/)
+
+失踪三年的姐姐突然发来讯息，警告你别让十二座灯塔同时亮起。从落日港出发，跟随烬和汐穿过荧光林、月影庭院和星轨天梯，找回澜，赶上明早六点的船。
+
+[![余烬之海主界面，点击进入游戏](./previews/title.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/)
+
+这是一款像素横版动作冒险游戏。12 个章节各有一名守关首领。你可以跃过迎面袭来的冲击波，也可以贴近敌人，一刀将弹幕反送回去。每关都有三枚记忆碎片，藏在高台、升降梯和随时会塌落的栈桥上。
+
+## 开始游玩
+
+- **网页版**　[打开游戏](https://shfzhangjian.github.io/AI_GTA/ember-tide/) 后选择「单人冒险」，或直接打开 [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) 查看双方键位。网页可玩完整十二关。
+- **单人和同屏**　直接用浏览器打开「余烬之海-离线版.html」。可以单独复制这一个文件，也可以在完整目录中打开 index.html。进入「章节选择」选定起点后，再选模式。
+
+## 局域网联机
+
+两台设备一起玩的房间由房主的电脑提供。GitHub Pages 提供单人和同屏试玩。下载的单个 HTML 文件不包含房间服务。
+
+只取本项目时，可以使用 Git 稀疏检出。在空目录执行以下命令，已下载完整仓库的玩家可直接进入 `ember-tide` 目录。
+
+```sh
+git clone --depth 1 --filter=blob:none --sparse https://github.com/shfzhangjian/AI_GTA.git
+cd AI_GTA
+git sparse-checkout set ember-tide
+cd ember-tide
+node server.cjs
+```
+
+- **双人联机**　房主在 Mac 上双击「启动余烬之海.command」，或在本目录执行 `node server.cjs`，打开终端显示的本机地址。需要 Node.js 18 或更新版本，联机依赖已随包附上。默认端口为 9186，启动脚本会尝试复用现有游戏服务，遇到端口冲突会尝试后续端口。
+- 房主选择「联机合作」和「创建房间」。队友使用同一局域网，扫码后点击「加入房间」，也可打开房主画面中列出的地址，进入「联机合作」并手动输入四位房间号。由房主开始冒险、重试和推进章节。两端共享镜头、敌人、道具与暂停状态。
+- 保留房主浏览器和终端窗口。按 Control + C 可停止服务。连接中断后需重新组队。若扫码无法访问，检查两台设备是否在同一网络，路由器是否隔离访客，Mac 是否允许 Node 接受局域网连接。建议只在信任的局域网使用。未提供公共匹配服务。
+
+## 操作
+
+| 动作 | 1P 烬 | 本地 2P 汐 | 标准布局手柄 |
+| --- | --- | --- | --- |
+| 移动 | A / D | ← / → | 左摇杆 / 方向键 |
+| 跳跃、空中再跳 | W / 空格 | ↑ | A |
+| 下穿薄平台 | S | ↓ | 下 |
+| 持续射击 | J | 逗号 / 数字小键盘 1 | X / RT |
+| 挥刀反弹 | K | 句号 / 数字小键盘 2 | Y |
+| 无敌冲刺 | L | 斜杠 / 数字小键盘 3 | B |
+| 满能量爆发 | U | M / 数字小键盘 0 | RB |
+| 暂停 | Esc / P | Esc / P | Start |
+
+联机时双方都可以用 1P 键位。单人也支持方向键和本地 2P 键位。键盘可用上下键选菜单、回车确认、Esc 返回。若同一键盘无法识别多键同时按下，可接入手柄。手机推荐横屏。触屏按键控制本机玩家，双人同屏第二位需要键盘或第二只手柄。手柄支持取决于浏览器与设备，推荐本机地址或 HTTPS。
+
+## 战斗和存档
+
+- 面向敌人按住射击，自动调整仰角。近身挥刀伤害高，可以反弹普通弹幕。看清首领闪光、红线和地面预警，利用二段跳或冲刺躲开。能量满时释放爆发，可以清屏并伤害附近敌人。
+- 每关有三枚金色记忆碎片。集齐会恢复全队生命与能量，过关后解锁一段额外回忆。绿十字可回复三格生命。双人模式倒下后，队友靠近约一秒即可救援。队友存活时，五秒后也会自动复起。
+- 通过关中旗帜时自动回复。全队倒下可在起点、最近的旗帜或首领战重试。检查点仅在本次游玩中有效。通关会在当前浏览器保存解锁章节、最佳碎片数和时间。离线版、本机地址及不同设备的存档分别保存。
+- 右上角齿轮可切换轻松、标准、挑战三种难度，也可关闭音乐、音效或震屏。第一章从「落日港」出发，第十二章「日心之门」完成后选择「尾声」查看结局。
+
+## 实机画面
+
+| 落日港 · 同屏配合 | 荧光林 · 移动平台 |
+| --- | --- |
+| [![同屏射击和跳跃](./previews/coop.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) | ![荧光林跳跃](./previews/forest.png) |
+
+<details>
+<summary>查看全部章节和最终首领</summary>
+
+![十二章选择界面](./previews/chapters.png)
+
+![日心之门首领战](./previews/finale.png)
+
+</details>
+
+## 工程
+
+原生 Canvas 2D、Web Audio 和 WebSocket。逻辑以每秒 60 步运行。房主维护世界状态，队友端在相邻的网络帧之间插值。
+
+- `npm start` 启动服务。也可通过环境变量 PORT 设置端口。
+- `npm test` 运行全十二关的单人和双人模拟通关、三种重试路径及队友救援测试。
+- `npm run build` 重新生成独立离线文件。无需下载依赖。
+- sim.js 负责关卡、剧情与战斗。world.js 和 sprites.js 绘制分层环境和角色。view.js 绘制特效与界面。game.js 管理输入、菜单、存档与同步。audio.js 生成音乐和音效。server.cjs 和 net.js 负责双人房间。
+
+主视觉由图像生成工具创作，像素角色、首领、场景、标题字和音频为本作编写。Fusion Pixel 字体的许可见 assets/pixel-license.txt。二维码使用 Kazuhiko Arase 的 QR Code Generator，许可见 vendor/qrcode-LICENSE.txt。WebSocket 使用 ws，许可见 vendor/ws/LICENSE。
