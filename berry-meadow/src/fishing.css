@@ -1,0 +1,32 @@
+.fishing,.fishing canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.fishing canvas{cursor:pointer}
+.fishing header,.angler,.fish-result{position:absolute;display:flex;align-items:center}
+.fishing header{left:var(--pad);right:var(--pad);top:max(1.31rem,env(safe-area-inset-top));justify-content:space-between}
+.fishing header b,.fishing header span,.bait-hint,.fish-result{background:#fffcefef;border:.16rem solid #fffdf8;border-radius:2rem;box-shadow:0 .2rem 0 #b3734866,0 .49rem 1rem #2b4b5b1f}
+.fishing header b,.fishing header span,.bait-hint{padding:.51rem 1.12rem .58rem;text-align:center}
+.fishing header em{color:#ed5d7f}
+.angler,.fish-result{left:50%;translate:-50% 0;flex-direction:column;gap:.68rem}
+.angler{bottom:max(3.76vh,env(safe-area-inset-bottom));white-space:nowrap}
+.cast.primary{font-size:1.32rem;min-width:10rem;min-height:3.36rem;border:.16rem solid white;box-shadow:0 .236rem 0 #c63f63,0 .419rem .732rem #21435c39}
+#game .cast:disabled{filter:none;opacity:1;background:linear-gradient(#94e9dc,#53bfba);box-shadow:0 .23rem #309596;color:#fff;text-shadow:0 1px 2px #126b75}
+#game[data-phase=bite] .cast{animation:catchNow .55s infinite alternate}
+#game[data-phase=bite] .bait-hint{color:#e64162}
+.fish-result{top:44%;translate:-50% -50%;padding:1.15rem 2rem 1.48rem;min-width:min(18.5rem,88vw);background:linear-gradient(#fffdef,#ffefc9);gap:.1rem;animation:splashIn .41s cubic-bezier(.175,.885,.32,1.52)}
+.fish-result svg{width:min(12.5rem,35vh);filter:drop-shadow(0 .4rem .19rem #c9776233)}
+.fish-result small{color:#d74c74;font-size:1.24rem}
+.fish-result strong{font-size:1.51rem}
+.fish-result span{font-size:.98rem;line-height:1.7;color:#995f2d}
+@keyframes catchNow{to{box-shadow:0 .236rem #c63f63,0 0 0 .42rem #ffef978a,0 0 2rem #fff4b6;filter:brightness(1.13)}}
+@keyframes splashIn{from{scale:.58;opacity:.45}}
+@media(max-width:580px){
+ .fishing header{left:.65rem;right:.65rem}
+ .fishing header b,.fishing header span,.fishing header button{font-size:.864rem;padding:.45rem .64rem}
+ .angler{bottom:8vh}
+}
+@media(max-height:480px){
+ .fish-result{padding:.38rem 2rem;top:47%}
+ .fish-result svg{width:24vh}
+ .angler{gap:.26rem}
+ .cast.primary{min-height:2.44rem;padding:.3rem}
+ .bait-hint{font-size:.945rem;padding:.26rem .88rem}
+}

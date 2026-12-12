@@ -1,0 +1,22 @@
+{
+  "name": "berry-meadow",
+  "version": "1.0.0",
+  "description": "莓莓小农场 · Blender 场景和离线农场游戏",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "node build.mjs",
+    "layout": "node art/stage.mjs",
+    "start": "node --no-warnings net/run.cjs",
+    "test:network": "node net/check.mjs && node net/browser-check.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.55.0",
+    "qrcode": "^1.5.4",
+    "three": "^0.180.0",
+    "ws": "^8.23.2"
+  },
+  "type": "module"
+}

@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`berry-meadow/`](./berry-meadow/) | **莓莓小农场 · Berry Meadow**　自由布置三张 3D 农场，种菜、养动物、钓鱼和开卡丁车。用四至六年级英语和数学解锁奖励。支持好友串门、聊天、交易和 2–6 人小游戏。 | Blender + Three.js + Web Audio + Node.js / WebSocket / SQLite | [单人试玩](https://shfzhangjian.github.io/AI_GTA/berry-meadow/) · [好友联机](./berry-meadow/README.md#好友联机) |
 | [`melody-hop/`](./melody-hop/) | **星糖跑酷 · Melody Hop**　带小动物跑上钢琴、彩虹和果冻等六条赛道，跟着三首原创乐曲拾取星星，蓄力冲刺，躲开蝙蝠王。支持捏脸、键盘和触屏。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [玩法与截图](./melody-hop/README.md) |
 | [`beat-shift/`](./beat-shift/) | **律动天台 · BEATSHIFT**　跟着音乐踢步、跑酷、翻板和跳街舞。四位 3D 角色，支持自选音乐、同屏双人、2–4 人房间及八拍编舞导出。 | Blender + Three.js + Web Audio + WebSocket + Swift | [立即试玩](https://shfzhangjian.github.io/AI_GTA/beat-shift/) · [玩法与截图](./beat-shift/README.md) |
 | [`jiang-jin-jiu/`](./jiang-jin-jiu/) | **将进酒 · 李白**。84 秒国风动画，15 个镜头从江月、飞鹤到举杯、天灯。含原创器乐和全诗字幕，支持点诗句跳转、按分镜选看 | Blender 5.2 · Cycles · Python · HTML5 Video | [▶ 在线观影](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/) |
@@ -55,6 +56,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- berry-meadow → [玩法与实景](./berry-meadow/README.md) · [Blender 工程](./berry-meadow/art/) · [联机服务](./berry-meadow/net/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/berry-meadow/release/berry-meadow-party.zip)
 - melody-hop → [在线试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [选曲与操作](./melody-hop/README.md) · [Blender 工程](./melody-hop/art/) · [六条赛道](./melody-hop/preview/Tracks.png)
 - beat-shift → [选曲与操作](./beat-shift/README.md) · [Blender 模型](./beat-shift/blender/) · [iOS 工程](./beat-shift/ios/) · [联机说明](./beat-shift/server/README.md) · [演示视频](https://shfzhangjian.github.io/AI_GTA/beat-shift/preview/BeatShift-Modes.mp4)
 - asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
@@ -101,6 +103,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 莓莓小农场可直接打开 berry-meadow/index.html。好友联机由房主运行以下命令，再打开 http://127.0.0.1:8787/
+node berry-meadow/net/run.cjs    # Node.js 22.13+，需支持 node:sqlite
+
 # 星糖跑酷可直接双击 melody-hop/index.html。macOS 也可以运行
 open melody-hop/index.html
 
@@ -212,6 +217,18 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 莓莓小农场 · Berry Meadow
+
+[单人试玩](https://shfzhangjian.github.io/AI_GTA/berry-meadow/) · [操作与图鉴](./berry-meadow/README.md) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/berry-meadow/index.html) · [好友联机](./berry-meadow/README.md#好友联机)
+
+沿着木桥走进莓莓溪谷，收一篮草莓，给小兔喂胡萝卜。换到椰椰海湾或雪糖小镇，还能收集三地共 9 种鱼。喜欢自己设计的玩家可以从空地开始，逐棵移动树木，改铺小路，给小屋换一片新屋顶。
+
+用 **WASD、方向键或摇杆** 移动，也可以点地面让角色走过去。游乐园有软糖障碍赛、甜心卡丁车和水果翻翻乐。学习屋提供四至六年级数学与英语练习，答题可解锁蓝莓种子、玫瑰拱门和屋顶配色。
+
+GitHub Pages 可以直接单人游玩。想和朋友一起玩时，由一位房主[下载联机包](https://shfzhangjian.github.io/AI_GTA/berry-meadow/release/berry-meadow-party.zip)并启动服务。2–6 人可通过邀请链接或二维码加入，串门聊天、交换作物，或一起接水果、抢先配对。
+
+[![莓莓小农场中两位玩家在溪边见面，身后是果园、小屋和风车](./berry-meadow/release/好友串门.png)](https://shfzhangjian.github.io/AI_GTA/berry-meadow/)
 
 ## 星糖跑酷 · Melody Hop
 
