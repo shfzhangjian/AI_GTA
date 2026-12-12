@@ -1,7 +1,7 @@
 // 米、秒、弧度。车头朝 -Z，顺时针为正，赛道里程跨起点连续。
 import {clamp,mix,ang,mod,tracks} from './tracks.js'
 import {carSpec} from './garage.js'
-import {weatherAt,weatherMode,wetGrip,visibilityPace} from './weather.js'
+import {localWeather,weatherAt,weatherMode,wetGrip,visibilityPace} from './weather.js'
 export {clamp,mix,ang,mod} from './tracks.js'
 const {sin,cos,abs,sqrt,atan2,min,max,sign}=Math
 const coast=tracks[0],stockSpec=carSpec()
@@ -48,7 +48,8 @@ const steerRange=V=>min(.52, .014+48/(V*V+89))
 export function drive(c,u,dt){
  const {strip,grip:surface}=c.track,{power:engine,grip:tyres,braking,steer:handling,drag:aeroDrag,downforce,wheelbase,handGrip,wheelRadius,electric,rollScale}=c.spec
  const a=strip(c.s),v=c.v,V=abs(v),edge=abs(c.d)>5.88,kerb=edge&&abs(a.k)>.004
- const wet=wetGrip(c.spec,c.weather),grip=(edge?(kerb?.81:.59):1)*wet
+ const weather=localWeather(c.weather,c.track.shelter(c.s))
+ const wet=wetGrip(c.spec,weather),grip=(edge?(kerb?.81:.59):1)*wet
  c.ghost=max(0,c.ghost-dt);c.hit=max(0,c.hit-dt*2.5)
  let gas=+u.up,brake=+u.down,hand=+u.hand
  c.reverse=brake&&v<.45&&!gas?c.reverse+dt:0
@@ -82,7 +83,7 @@ export function drive(c,u,dt){
  const response=hand?10:!u.turn?27:steer*c.rack<0?21:12
  c.rack=mix(c.rack,steer,1-Math.exp(-dt*response))
  if(assist&&v>12&&abs(err)<.75){
-   let safe=speedPlan(c.s,.97*Math.sqrt(tyres),c.track,wet,c.weather)
+   let safe=speedPlan(c.s,.97*Math.sqrt(tyres),c.track,wet,weather)
    brake=max(brake,clamp((v-safe)*.31,0,.87));c.brake=max(c.brake,brake)
  }
  const clean=v>13&&!edge&&!c.hit&&c.skid<.22
@@ -153,7 +154,8 @@ export function bot(c,cars,skill=1){
  const s=c.s,V=max(c.v,0),lead=9+V*.5,a=strip(s)
  let diff=[1.02,1,.952,.925,.903,.88][c.id]*skill
  let line=strip(s+lead).line*.68
- let target=speedPlan(s,diff,c.track,wetGrip(c.spec,c.weather),c.weather)
+ const weather=localWeather(c.weather,c.track.shelter(s))
+ let target=speedPlan(s,diff,c.track,wetGrip(c.spec,weather),weather)
  if(s<50)line=mix(c.id%2?-2.25:2.25,line,clamp((s+4)/54,0,1))
  for(const b of cars){
   if(b===c||b.ghost||b.done||b.retired)continue

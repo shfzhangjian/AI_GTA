@@ -40,5 +40,15 @@ export function weatherDescription(state,track){
  return weatherLabel(state.id)
 }
 
+export function localWeather(weather,shelter){
+ if(!shelter)return weather
+ return {
+  id:weather.id,
+  rain:weather.rain*(1-shelter),
+  wet:weather.wet*(1-.86*shelter),
+  fog:weather.fog*(1-.94*shelter)
+ }
+}
+
 export const wetGrip=(spec,weather)=>mix(1,spec.wetGrip,weather.wet)
 export const visibilityPace=weather=>mix(1,.76,weather.fog)

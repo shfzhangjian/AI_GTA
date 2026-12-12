@@ -7,7 +7,7 @@ import {makeCar} from './car.js'
 import {buildWorld} from './island.js'
 import {fleet,carById,carSpec,normalizeBuild} from './garage.js'
 import {tracks,mapProjection} from './tracks.js'
-import {weatherAt} from './weather.js'
+import {localWeather,weatherAt} from './weather.js'
 
 const step=.01,go={up:1,down:0,turn:0,hand:0,assist:false},braking={...go,up:0,down:1}
 for(let i=0;i<L;i++){
@@ -156,6 +156,21 @@ assert.equal(weatherAt('dynamic',0).id,'clear')
 assert.equal(weatherAt('dynamic',38).id,'rain')
 assert.equal(weatherAt('dynamic',97).id,'wet')
 assert.equal(weatherAt('dynamic',143).id,'fog')
+const tunnel=tracks.find(track=>track.id==='tunnel')
+const bridge=tracks.find(track=>track.id==='bridge')
+const rain=weatherAt('rain',0)
+for(const {start,end} of tunnel.tunnels){
+ assert(tunnel.shelter(start-1)===0&&tunnel.shelter(end+1)===0)
+ const s=(start+end)/2
+ assert.equal(tunnel.shelter(s-tunnel.L),1)
+ assert(tunnel.shelter(start+4)>0&&tunnel.shelter(start+4)<1)
+ assert.deepEqual(localWeather(rain,tunnel.shelter(s)),{...rain,rain:0,wet:rain.wet*(1-.86),fog:rain.fog*(1-.94)})
+ assert.equal(localWeather(rain,tunnel.shelter(end+1)),rain)
+}
+for(const {start,end,towers} of bridge.bridges){
+ assert(bridge.strip(start).z*bridge.strip(end).z<0)
+ assert(towers.every(s=>s>start&&s<end&&bridge.strip(s).y>22))
+}
 function stoppingDistance(tyres,mode){
  const car=driver(0,true,tracks[0],carSpec(undefined,{tyres}))
  car.weather=weatherAt(mode,0);car.v=41;car.gear=3

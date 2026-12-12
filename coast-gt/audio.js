@@ -51,7 +51,7 @@ export function sound(){
   wind.frequency.setTargetAtTime(360+v*6,t,.094)
   tire.frequency.setTargetAtTime(1130+42*Math.sin(t*56)+c.skid*456,t,.022)
   tgain.gain.setTargetAtTime(c.skid*.43,t,.032)
-  rainGain?.gain.setTargetAtTime(c.weather.rain*.18,t,.15)
+  rainGain?.gain.setTargetAtTime(c.weather.rain*(1-c.track.shelter(c.s))*.18,t,.15)
   if(c.hit>prev+.04&&t-last>.23){tone(90,.38,.69,27);last=t}
   prev=c.hit
  }

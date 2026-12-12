@@ -5,6 +5,7 @@ import {clamp,ang,mix} from './tracks.js'
 import {atmospheres,skyFor} from './scenery.js'
 import {disposeTree} from './render-resources.js'
 import {rainEffects} from './rain-effects.js'
+import {localWeather} from './weather.js'
 const {sin,cos,abs,PI}=Math
 export async function setup(canvas,low){
  const renderer=new T.WebGLRenderer({canvas,antialias:!low,alpha:false,powerPreference:'high-performance'})
@@ -83,12 +84,10 @@ export async function setup(canvas,low){
   let c=game.cars[0],a=strip(c.s),speed=abs(c.v)
   const weather=game.weather
   scene.fog.color.copy(baseFog).lerp(overcast,weather.rain*.75).lerp(mist,weather.fog*.64)
-  scene.fog.density=fogDensity+.0041*weather.rain+.018*weather.fog
   scene.backgroundIntensity=1-.36*weather.rain-.13*weather.fog
   scene.environmentIntensity=.77*(1-.23*weather.rain)
   ambient.intensity=baseHemi*(1-.24*weather.rain)
   sun.intensity=baseSun*(1-.64*weather.rain-.28*weather.fog)
-  rain.draw(dt,weather.rain,speed)
   for(let i=0;i<cars.length;i++){
    const o=cars[i],b=game.cars[i]
    o.car.visible=!!b&&!b.retired&&(!i?!back:!b.done&&Math.hypot(b.x-c.x,b.z-c.z)<320&&(!b.ghost||Math.floor(game.t*10)%2===0))
@@ -107,6 +106,9 @@ export async function setup(canvas,low){
   const hit=c.hit**2,bumps=hit*.105+c.skid*.013+Math.min(.009,speed*.00015)
   let wide=clamp((1.46-cam.aspect)*1.55,0,1.62)
   const distance=back?-.3:first?-.966:((mode===0?6.45:8.85)+wide*1.15+speed*.008)
+  const sheltered=localWeather(weather,game.track.shelter(c.s-distance*cos(ang(a.yaw-yaw))))
+  scene.fog.density=fogDensity+.0041*sheltered.rain+.018*sheltered.fog
+  rain.draw(dt,sheltered.rain,speed)
   const X=c.x-sin(yaw)*distance,Y=c.y+(back?1.54:first?1.13:mode===0?2.57:4.42)-distance*pitch+sin(game.t*113)*bumps,Z=c.z+cos(yaw)*distance
   cam.position.set(X+bumps*sin(game.t*62),Y,Z)
   skyVeil.position.copy(cam.position)
@@ -122,7 +124,7 @@ export async function setup(canvas,low){
   sun.target.position.set(tx,c.y,tz);sun.position.set(tx+58,c.y+(game.track.id==='canyon'?35:72),tz+39)
   delta+=dt
   for(let o of smoke)if(o.visible){o.material.opacity-=dt*.64;o.scale.addScalar(dt*2.32);o.position.y+=dt*.54;if(o.material.opacity<=0)o.visible=false}
-  const spray=weather.wet*clamp((speed-10)/55,0,.67)
+  const spray=localWeather(weather,game.track.shelter(c.s)).wet*clamp((speed-10)/55,0,.67)
   const skidding=c.skid>.28
   if((skidding||spray>.07)&&speed>6&&delta>.029&&dt>0){
    for(let dir of [-1,1]){

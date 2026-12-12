@@ -2,7 +2,9 @@ import * as T from 'three'
 import {tracks,clamp} from './tracks.js'
 import {addScenery,atmospheres} from './scenery.js'
 import {buildCity} from './city.js'
-import {wetGrip,visibilityPace} from './weather.js'
+import {buildBridges,buildTunnels,tunnelRoadColor} from './structures.js'
+import {ribbon} from './render-resources.js'
+import {localWeather,wetGrip,visibilityPace} from './weather.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 const {cos,sin,abs,floor,PI}=Math
 let seed=1189
@@ -54,27 +56,14 @@ function tarmac(){
  })
 }
 const mtl=(map,other={})=>new T.MeshLambertMaterial({map,side:T.DoubleSide,...other})
-function ribbon(group,mat,steps,bands,fn,shadow=false){
- const pos=[],uv=[],rgb=[],idx=[]
- for(let i=0;i<=steps;i++)for(let j=0;j<=bands;j++){
-  let [p,u,v,c]=fn(i,j)
-  pos.push(p.x,p.y,p.z);uv.push(u,v)
-  if(c)rgb.push(...c)
-  if(i*j){let a=i*(bands+1)+j,b=a-1,d=b-bands-1,e=d+1;idx.push(d,e,b,b,e,a)}
- }
- let g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- if(rgb.length)g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- g.setIndex(idx);g.computeVertexNormals()
- let o=new T.Mesh(g,mat);o.receiveShadow=true;o.castShadow=shadow;group.add(o)
- return o
-}
 export function buildWorld(scene,trees,track=tracks[0]){
  const {L,strip,point}=track,coast=track.id==='coast',desert=track.id==='canyon'
  const urban=track.id==='city'||track.id==='metro'
+ const tunnel=track.tunnels.length>0,bridge=track.id==='bridge'
+ const rural=!urban&&!tunnel&&!bridge
  seed=coast?1189:desert?3947:6143
  let fixed=new T.Group();scene.add(fixed)
- const asphalt=mtl(tarmac()),rockTex=canvas(1024,1024,(c,w,h)=>grain(c,w,h,true))
+ const asphalt=mtl(tarmac(),{vertexColors:tunnel}),rockTex=canvas(1024,1024,(c,w,h)=>grain(c,w,h,true))
  const wetRoad=new T.Group();wetRoad.visible=false;fixed.add(wetRoad)
  const waterMask=canvas(128,256,(ctx,w,h)=>{
   ctx.fillStyle='#757575';ctx.fillRect(0,0,w,h)
@@ -86,7 +75,7 @@ export function buildWorld(scene,trees,track=tracks[0]){
  })
  const sheen=new T.MeshStandardMaterial({map:asphalt.map,alphaMap:waterMask,color:0x5d7180,roughness:.16,
   metalness:.53,envMapIntensity:1.48,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,
-  polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
+  vertexColors:tunnel,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})
 
  const rock=mtl(rockTex,{vertexColors:true,flatShading:true})
  const steel=mtl(canvas(32,128,(c,w,h)=>{
@@ -154,8 +143,22 @@ export function buildWorld(scene,trees,track=tracks[0]){
     part(forest,g,c)
    }
   }
-  const pavement=ribbon(block,asphalt,n,1,(i,j)=>[point(start+i,j?6.4:-6.4),j,(start+i)/25.6])
-  const wetSurface=new T.Mesh(pavement.geometry,sheen);wetSurface.receiveShadow=true;wetRoad.add(wetSurface)
+  const roadBands=tunnel?4:1
+  const pavement=ribbon(block,asphalt,n,roadBands,(i,j)=>{
+   const s=start+i,u=j/roadBands,d=12.8*u-6.4
+   return [point(s,d),u,s/25.6,tunnel?tunnelRoadColor(track,s,d):null]
+  })
+  let wetGeometry=pavement.geometry
+  if(tunnel){
+   wetGeometry=wetGeometry.clone()
+   const colors=pavement.geometry.getAttribute('color'),rgba=[]
+   for(let i=0;i<colors.count;i++){
+    const s=start+Math.floor(i/(roadBands+1))
+    rgba.push(colors.getX(i),colors.getY(i),colors.getZ(i),1-.86*track.shelter(s))
+   }
+   wetGeometry.setAttribute('color',new T.Float32BufferAttribute(rgba,4))
+  }
+  const wetSurface=new T.Mesh(wetGeometry,sheen);wetSurface.receiveShadow=true;wetRoad.add(wetSurface)
   for(let a of [-1,1]){
    ribbon(block,shoulder,n,1,(i,j)=>[point(start+i,a*(6.39+3.65*j),-.018-j*.08),j,i/5])
    ribbon(block,curb,n,2,(i,j)=>{
@@ -163,6 +166,10 @@ export function buildWorld(scene,trees,track=tracks[0]){
     return [point(s,a*(6.398+j*(.075+.31*v)),j===1?.055:.009),j/2,s/3.5]
    })
    ribbon(block,steel,n,1,(i,j)=>[point(start+i,a*8.28,.386+j*.492),i,j],true)
+   if(tunnel)ribbon(block,shoulder,n,2,(i,j)=>{
+    const s=start+i
+    return [point(s,a*[10,19,42][j],j===0?-.095:(11.8-strip(s).y)*[0,.72,1][j]),j,i/4]
+   })
    if(urban){
     ribbon(block,sidewalk,n,2,(i,j)=>[point(start+i,a*[8.67,11.2,14.75][j],j===2?-.21:.06),j,i*.42])
     ribbon(block,sidewalkEdge,n,1,(i,j)=>[point(start+i,a*8.67,j*.16-.10),j,i])
@@ -178,7 +185,7 @@ export function buildWorld(scene,trees,track=tracks[0]){
    if(desert)return 11+25*Math.abs(sin(3*d+.51))**2+8*cos(5*d)
    return 6+18*Math.abs(sin(2*d+.35))**2+7*Math.abs(sin(7*d))
   }
-  if(!urban){
+  if(rural){
   ribbon(block,rock,Math.ceil(n/3),9,(i,j)=>{
    let s=start+Math.min(n,i*3),h=cliff(s)
    let q=sin(s*1.37+j*72)*.55
@@ -217,12 +224,12 @@ export function buildWorld(scene,trees,track=tracks[0]){
     plane(light,s,dir*9.68,6.67,.77,.37,0,true)
     if(track.id==='city'||s%68===8)tree(s+8,dir*14,.02,range(5,9),s%3===0?0:1)
    }
-   if(!urban&&!desert&&s%5===0){
+   if(rural&&!desert&&s%5===0){
     tree(s+rand()*4,-range(15,19),cliff(s)*.87,range(6,15),rand()<.355?0:rand()<.6?3:1)
     if(rand()>.35)tree(s,-9.95,.23,range(1.22,2.64),2)
    }
-   if(!urban&&!desert&&s%6===0&&rand()<.61)tree(s,range(10.7,13),-.55,range(1.6,3.74),2)
-   if(!urban&&!desert&&s%11===0&&s>86&&s<L-64&&(sin(s*.039)>.4||rand()<.18)){
+   if(rural&&!desert&&s%6===0&&rand()<.61)tree(s,range(10.7,13),-.55,range(1.6,3.74),2)
+   if(rural&&!desert&&s%11===0&&s>86&&s<L-64&&(sin(s*.039)>.4||rand()<.18)){
     tree(s,range(12.5,15),-2.95,range(8,18),rand()<.5?0:1)
    }
    if(desert&&s%19===0&&rand()<.7){
@@ -233,7 +240,17 @@ export function buildWorld(scene,trees,track=tracks[0]){
     box(s,d-.32,h*.26,.58,.13,.16,green)
     box(s,d-.59,h*.36,.15,h*.24,.18,green)
    }
-   if((s<84||s>L-77||abs(s-L*.46)<58)&&s%(urban?24:12)===0){
+   if(tunnel&&s%8===4&&track.tunnels.every(({start,end})=>s<start-16||s>end+16)){
+    for(const side of [-1,1]){
+     tree(s+rand()*5,side*range(25,38),12-a.y,range(6,13),s%3===0?0:1)
+     if(rand()>.38)tree(s,side*range(11.5,17),-.75,range(1.6,3.6),2)
+    }
+   }
+   if(bridge&&s%12===4&&abs(a.z)>255){
+    tree(s,range(22,32),3.01-a.y,range(7,12),s%5===0?0:1)
+    tree(s,-range(21,42),3.01-a.y,range(7,13),s%3===0?3:0)
+   }
+   if((s<84||s>L-77||abs(s-L*.46)<58)&&s%(urban||bridge?24:12)===0){
     for(let dir of [-1,1]){
      box(s,dir*8.98,2.91,.067,6,.065,0xc2c2c5)
      plane(flag,s,dir*9.5,3.94,1.04,4,dir*-.85)
@@ -289,8 +306,9 @@ export function buildWorld(scene,trees,track=tracks[0]){
   ship.add(new T.Mesh(g,paint));ship.add(new T.Mesh(new T.BoxGeometry(h*.98,1.74,2.54),paint));ship.rotation.y=-t+1.57
   fixed.add(ship)
  }
- const animate=urban?buildCity(fixed,track):null
- if(!urban)addScenery(fixed,track)
+ const animate=urban?buildCity(fixed,track):bridge?buildBridges(fixed,track):null
+ if(tunnel)buildTunnels(fixed,track)
+ if(rural)addScenery(fixed,track)
  const line=new T.Group();scene.add(line)
  let arrowsGeo=new T.BufferGeometry()
  arrowsGeo.setAttribute('position',new T.Float32BufferAttribute([-.6,0,.53,0,0,-.26,-.6,0,-.04,0,0,-.26,0,0,-.87,-.6,0,-.04,.6,0,.53,.6,0,-.04,0,0,-.26,0,0,-.26,.6,0,-.04,0,0,-.87],3))
@@ -302,10 +320,11 @@ export function buildWorld(scene,trees,track=tracks[0]){
   wetRoad.visible=c.weather.wet>.02
   sheen.opacity=c.weather.wet*.85
   line.visible=show
-  const safePace=Math.sqrt(c.spec.grip*wetGrip(c.spec,c.weather))*visibilityPace(c.weather)
   for(let i=0;i<line.children.length&&show;i++){
    let s=Math.floor(c.s/4)*4+8+i*4,a=strip(s),p=point(s,a.line,.051),o=line.children[i]
    o.position.set(p.x,p.y,p.z);o.rotation.set(a.h,-p.yaw,a.bank,'YXZ')
+   const weather=localWeather(c.weather,track.shelter(s))
+   const safePace=Math.sqrt(c.spec.grip*wetGrip(c.spec,weather))*visibilityPace(weather)
    const limit=Math.min(a.limit,strip(s+10).limit,strip(s+20).limit)*safePace
    o.material.color.set(c.v>limit?0xff3620:c.v>limit*.845?0xffcf09:0x34efb1)
    o.material.opacity=.56*clamp((s-c.s-6)/9,0,1)*(1-i/24)**.42

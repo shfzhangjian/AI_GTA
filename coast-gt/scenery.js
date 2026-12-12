@@ -8,6 +8,10 @@ export const atmospheres={
   hemi:0xd9e6fa,ground:0x9d9692,sun:0xffdcc9,hemiPower:1.52,sunPower:2.20,shoulder:0x85888f},
  maanshan:{sky:['#769bb0','#c4dadd','#ebebd6','#718e87','#55746e'],fog:0xb9d1cf,density:.00265,
   hemi:0xd6edf2,ground:0x8ea285,sun:0xffead1,hemiPower:1.67,sunPower:2.19,shoulder:0x8a9074},
+ tunnel:{sky:['#607c97','#a9bbc3','#f1d7b5','#a0a78a','#5e735f'],fog:0xb7bfb1,density:.00182,
+  hemi:0xdce6ed,ground:0xa4a18d,sun:0xffecd0,hemiPower:1.64,sunPower:2.35,shoulder:0x929076},
+ bridge:{sky:['#5182a6','#9bbccf','#e3dec1','#84a5a9','#67848b'],fog:0xa6c4ce,density:.00145,
+  hemi:0xd8eeff,ground:0x85998e,sun:0xffedc2,hemiPower:1.64,sunPower:2.41,shoulder:0xa0a7a3},
  canyon:{sky:['#47354b','#966271','#ffce9b','#b78269','#8b584c'],fog:0xe8a47f,density:.0023,
   hemi:0xffddca,ground:0xc96848,sun:0xffbb8a,hemiPower:1.47,sunPower:2.84,shoulder:0xba805a}
 }

@@ -46,10 +46,10 @@ final class NavigationTests: XCTestCase {
         if !garageDone.isHittable { app.swipeUp() }
         garageDone.tap()
         button("选择赛道", in: app).tap()
-        let metro = button("马鞍山 · 宁马线沿线", in: app)
-        XCTAssertTrue(metro.waitForExistence(timeout: 5))
-        if !metro.isHittable { app.swipeUp() }
-        metro.tap()
+        let bridge = button("马鞍山 · 长江双桥", in: app)
+        XCTAssertTrue(bridge.waitForExistence(timeout: 5))
+        for _ in 0..<3 where !bridge.isHittable { app.swipeUp() }
+        bridge.tap()
         let tracksDone = app.buttons["完成"]
         if !tracksDone.isHittable { app.swipeUp() }
         tracksDone.tap()
@@ -81,6 +81,6 @@ final class NavigationTests: XCTestCase {
         offline.tap()
         XCTAssertTrue(start.waitForExistence(timeout: 12))
         XCTAssertFalse(offline.exists)
-        XCTAssertTrue(button("马鞍山 · 宁马线沿线", in: app).exists)
+        XCTAssertTrue(button("马鞍山 · 长江双桥", in: app).exists)
     }
 }

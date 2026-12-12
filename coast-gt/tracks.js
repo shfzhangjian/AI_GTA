@@ -35,6 +35,19 @@ const metro=[
  [304,2.95,200],[293,2.28,269],[234,1.77,303],[157,1.64,297],[82,1.57,243],[25,1.54,206],[0,1.54,161]
 ]
 
+const tunnel=[
+ [0,15,160],[0,15,43],[0,16,-100],[-5,19,-239],[-33,22,-328],[-106,22,-376],
+ [-205,24,-367],[-259,29,-300],[-264,33,-199],[-264,34,-65],[-264,31,65],
+ [-289,25,156],[-243,20,243],[-150,16,284],[-59,15,272],[-9,15,227]
+]
+
+const bridge=[
+ [100,5,350],[100,9,243],[100,22,140],[100,31,0],[100,22,-140],[100,9,-243],
+ [98,5,-340],[62,4.8,-406],[-20,4.7,-428],[-140,4.9,-414],[-209,5,-363],
+ [-224,9,-243],[-224,22,-140],[-224,31,0],[-224,22,140],[-224,9,243],
+ [-220,5,346],[-183,4.8,414],[-100,4.7,442],[10,4.8,444],[76,4.9,412]
+]
+
 function circuit(info,controls){
  const spline=new CatmullRomCurve3(controls.map(p=>new Vector3(...p)),true)
  spline.arcLengthDivisions=6500
@@ -68,7 +81,16 @@ function circuit(info,controls){
   const turn=abs(strip(s).k)
   if(turn>.007&&turn>=abs(strip(s-1).k)&&turn>=abs(strip(s+1).k)&&s-(apexes.at(-1)??0)>130)apexes.push(s)
  }
- return {...info,L,road,strip,point,bounds,apexes}
+ const tunnels=(info.tunnels??[]).map(([start,end])=>({start,end}))
+ function shelter(s){
+  if(!tunnels.length)return 0
+  const distance=mod(s,L)
+  for(const {start,end} of tunnels){
+   if(distance>start&&distance<end)return clamp(min(distance-start,end-distance)/9,0,1)
+  }
+  return 0
+ }
+ return {...info,L,road,strip,point,bounds,apexes,tunnels,shelter}
 }
 
 export const tracks=[
@@ -81,7 +103,13 @@ export const tracks=[
  circuit({id:'metro',name:'马鞍山 · 宁马线沿线',region:'安徽马鞍山',weather:'高架晨光',color:'#ff91a9',base:'#5b2b48',
   description:'与宁马线高架列车并行，从站台下方穿过，接上起伏的快速弯。',grip:1},metro),
  circuit({id:'canyon',name:'暮色峡谷',region:'红岩高原',weather:'日落',color:'#ffaf75',base:'#4d2d2a',
-  description:'沙岩峭壁、陡坡和收紧的弯心。越过垭口后有一段高速下坡。',grip:.95},canyon)
+  description:'沙岩峭壁、陡坡和收紧的弯心。越过垭口后有一段高速下坡。',grip:.95},canyon),
+ circuit({id:'tunnel',name:'峡岭隧道',region:'山地隧道',weather:'山间晨光',color:'#ffc786',base:'#443627',
+  description:'穿过两座带灯带的山岭隧道。下雨时洞外路面更湿，出洞前记得提前刹车。',grip:.985,
+  tunnels:[[103,406],[878,1143]]},tunnel),
+ circuit({id:'bridge',name:'马鞍山 · 长江双桥',region:'安徽马鞍山 · 虚构赛道',weather:'江面晴光',color:'#7bded9',base:'#214253',
+  description:'沿引桥爬上两座斜拉桥，在江心直道冲刺，再从两岸的回头弯折返。',grip:.995,
+  bridges:[{start:116,end:588,towers:[241,458]},{start:1194,end:1668,towers:[1321,1537]}]},bridge)
 ]
 export const trackById=id=>tracks.find(track=>track.id===id)??tracks[0]
 export const trackDistance=track=>(track.L/1000).toFixed(2)+' km'
@@ -100,4 +128,24 @@ export function traceMap(ctx,track,projection){
   ctx.lineTo(projection.x(p.x),projection.z(p.z))
  }
  ctx.closePath()
+}
+
+export function drawMapFeatures(ctx,track,projection){
+ const sections=track.bridges??track.tunnels
+ if(!sections.length)return
+ ctx.save()
+ ctx.lineWidth=5
+ ctx.strokeStyle=track.bridges?'#5bf0ea':'#ffc36e'
+ if(!track.bridges)ctx.setLineDash([8,5])
+ for(const {start,end} of sections){
+  const p=track.strip(start)
+  ctx.beginPath();ctx.moveTo(projection.x(p.x),projection.z(p.z))
+  for(let s=start+5;s<end;s+=5){
+   const p=track.strip(s)
+   ctx.lineTo(projection.x(p.x),projection.z(p.z))
+  }
+  const finish=track.strip(end)
+  ctx.lineTo(projection.x(finish.x),projection.z(finish.z));ctx.stroke()
+ }
+ ctx.restore()
 }

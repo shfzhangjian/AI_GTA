@@ -17,7 +17,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`astral-pinball/`](./astral-pinball/) | **星轨弹珠 · Astral Pinball**　在星穹圣殿、深海秘境和熔岩之心挑战双挡板弹珠。集齐五颗晶石引爆星核，争取 10 秒双倍得分。支持键盘、触屏和 Blender 内试玩。 | Blender 5.2.1 + Python + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/astral-pinball/) · [玩法与截图](./astral-pinball/README.md) · [实机视频](https://shfzhangjian.github.io/AI_GTA/astral-pinball/preview/gameplay.mp4) |
 | [`ember-tide/`](./ember-tide/) | **余烬之海 · EMBER TIDE**　穿越十二座灯塔，找回失踪的姐姐。移动时自动瞄准，或用方向键自由选择射击方向。二段跳、冲刺、挥刀反弹，挑战 12 名首领。支持双人同屏与局域网合作。 | Canvas 2D + Web Audio + Node.js / WebSocket | [单人试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [联机指南](./ember-tide/README.md#局域网联机) |
 | [`earth-online/`](./earth-online/) | **地球 Online · Earth Online**　转动三维地球选择战场，在同一局里往返全球战略、即时指挥和第一视角。建造基地，争夺海陆据点，接管舰船驶入港湾。 | Three.js + satellite.js + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/) · [全球战略](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global) · [双人联机](./earth-online/README.md#双人联机) |
-| [`coast-gt/`](./coast-gt/) | **极岸 GT · Coast GT**　驾驶小米 SU7 Ultra 等七辆赛车，挑战海湾、马鞍山雨山湖和宁马线沿线等五条赛道。支持车辆改装、动态天气、分段计时和 2–6 人局域网竞速。 | Three.js + Web Audio + Node.js + Swift / WebKit | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [联机与 iOS](./coast-gt/README.md) |
+| [`coast-gt/`](./coast-gt/) | **极岸 GT · Coast GT**　驾驶小米 SU7 Ultra 等七辆赛车，挑战峡岭隧道、马鞍山长江双桥、雨山湖和宁马线沿线等七条赛道。支持车辆改装、动态天气、分段计时和 2–6 人局域网竞速。 | Three.js + Web Audio + Node.js + Swift / WebKit | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [联机与 iOS](./coast-gt/README.md) |
 | [`ocean-atlas/`](./ocean-atlas/) | **远洋纪元 · Ocean Dynasty**　从广州驾红帆船出发，在 32 个港口买卖 8 种货物。跨越五个时代建造舰队，切换随船视角，指挥海空战役。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [玩法与截图](./ocean-atlas/README.md) |
 | [`silicon-tycoon/`](./silicon-tycoon/) | **芯片大亨 · Silicon Tycoon**　经营 3D 芯片园区，从设计到出货调度 23 道工序。安排班次、采购机台、验证新工艺，根据模拟行情采购硅料、选择订单。 | Blender 5.2 + Three.js + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/) · [工段与研发](./silicon-tycoon/README.md#工段管理与工艺研发) |
 | [`berry-meadow/`](./berry-meadow/) | **莓莓小农场 · Berry Meadow**　自由布置三张 3D 农场，种菜、养动物、钓鱼和开卡丁车。用四至六年级英语和数学解锁奖励。支持好友串门、聊天、交易和 2–6 人小游戏。 | Blender + Three.js + Web Audio + Node.js / WebSocket / SQLite | [单人试玩](https://shfzhangjian.github.io/AI_GTA/berry-meadow/) · [好友联机](./berry-meadow/README.md#好友联机) |
@@ -361,7 +361,7 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 ## 极岸 GT · Coast GT
 
-在海湾环线、采石矶、雨山湖、宁马线沿线和暮色峡谷参加六车竞速或单人计时。车库提供七辆可驾驶的赛车，包括小米 SU7 Ultra、小米 YU7 Max 和极氪 001 FR。动态天气会影响路面湿度、抓地力和视野，单圈纪录按赛道和天气保存。
+在海湾环线、采石矶、雨山湖、宁马线沿线、暮色峡谷、峡岭隧道和马鞍山长江双桥参加六车竞速或单人计时。峡岭隧道有两段带灯的穿山隧道，雨天进入洞内后路面湿度会下降。长江双桥以两座虚构斜拉桥和两岸引桥组成环线。车库提供七辆可驾驶的赛车，包括小米 SU7 Ultra、小米 YU7 Max 和极氪 001 FR。动态天气会影响路面湿度、抓地力和视野，单圈纪录按赛道和天气保存。
 
 [直接试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [操作指南、局域网联机与 iOS 工程](./coast-gt/README.md)
 

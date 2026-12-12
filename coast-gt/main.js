@@ -1,10 +1,10 @@
 import {race,multiplayerRace,order,tick,recover} from './physics.js'
-import {tracks,trackById,trackDistance,clamp,ang,mix,mod,mapProjection,traceMap} from './tracks.js'
+import {tracks,trackById,trackDistance,clamp,ang,mix,mod,mapProjection,traceMap,drawMapFeatures} from './tracks.js'
 import {carById,carSpec,normalizeBuild} from './garage.js'
 import {garageMarkup,tracksMarkup,bindGarage,bindTracks} from './paddock.js'
 import {setup} from './view.js'
 import {sound} from './audio.js'
-import {weatherChoices,weatherMode,weatherLabel,weatherDescription} from './weather.js'
+import {localWeather,weatherChoices,weatherMode,weatherLabel,weatherDescription} from './weather.js'
 import {lanHost,openRoom,entryMarkup,roomMarkup,htmlText} from './lan-client.js'
 const $=id=>document.getElementById(id)
 const set=(id,value)=>{if($(id).textContent!==value)$(id).textContent=value}
@@ -404,6 +404,7 @@ function makeMapRoute(track){
  traceMap(ctx,track,projection)
  ctx.lineJoin='round';ctx.strokeStyle='#080e16ad';ctx.lineWidth=17;ctx.stroke()
  ctx.lineWidth=8;ctx.strokeStyle='#ffffffcf';ctx.stroke()
+ drawMapFeatures(ctx,track,projection)
  for(const sector of [1,2]){
   const marker=track.strip(sector*track.L/3)
   ctx.save();ctx.translate(projection.x(marker.x),projection.z(marker.z));ctx.rotate(marker.yaw)
@@ -432,8 +433,8 @@ function hud(){
  if($('position').innerHTML!==pos)$('position').innerHTML=pos
  set('lap','第 '+Math.min(game.laps,c.laps.length+1)+' / '+game.laps+' 圈')
  set('clock',timer(c.begin===null?0:game.t-c.begin))
- const weather=game.weather
- set('weather-state',weatherDescription(weather,game.track)+(weather.wet>.24?' · 湿地 '+Math.round(weather.wet*100)+'%':''))
+ const shelter=game.track.shelter(c.s),weather=localWeather(game.weather,shelter)
+ set('weather-state',weatherDescription(weather,game.track)+(shelter>.5?' · 隧道内':'')+(weather.wet>.24?' · 湿地 '+Math.round(weather.wet*100)+'%':''))
  $('weather-state').classList.toggle('wet',weather.wet>.24)
  const electric=c.spec.electric
  set('speed',String(kph));set('gear',c.gear<0?'R':electric?'D':String(c.gear))

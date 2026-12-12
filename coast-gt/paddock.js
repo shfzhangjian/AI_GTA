@@ -1,5 +1,5 @@
 import {fleet,paintColors,parts,carSpec} from './garage.js'
-import {tracks,trackDistance,traceMap,mapProjection} from './tracks.js'
+import {tracks,trackDistance,traceMap,mapProjection,drawMapFeatures} from './tracks.js'
 import {showroom} from './showroom.js'
 
 const stageHeading='<div class="stage-caption"><div><span id="model-type"></span><h3 id="model-name"></h3></div><span class="swatch" id="model-color" aria-hidden="true"></span></div>'
@@ -77,7 +77,8 @@ export function bindTracks(content,getTrack,selectTrack,close){
   const track=tracks[index],canvas=button.querySelector('canvas'),ctx=canvas.getContext('2d')
   const projection=mapProjection(track,canvas.width,canvas.height,24),start=track.road[0]
   traceMap(ctx,track,projection);ctx.lineJoin='round';ctx.lineWidth=14;ctx.strokeStyle='#04070b8f';ctx.stroke()
-  ctx.lineWidth=5;ctx.strokeStyle=track.color;ctx.stroke()
+  ctx.lineWidth=5;ctx.strokeStyle=track.bridges||track.tunnels.length?'#cdd3d3':track.color;ctx.stroke()
+  drawMapFeatures(ctx,track,projection)
   ctx.translate(projection.x(start.x),projection.z(start.z));ctx.rotate(start.yaw)
   ctx.fillStyle='#fff';ctx.fillRect(-8,-2,16,4);ctx.fillStyle='#23292e'
   ctx.fillRect(-4,-2,4,2);ctx.fillRect(0,0,4,2)
