@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`coralbound/`](./coralbound/) | **潮生岛 · Coralbound**　在白沙滩生火扎营，打捞沉船物资制成潜水装备，潜入珊瑚礁采珠。扎一艘竹筏，从球形海图选岛，迎着风浪探索五座岛屿。支持键鼠、触屏和本地存档。 | Blender 5.2 + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coralbound/) · [风暴试航](https://shfzhangjian.github.io/AI_GTA/coralbound/?demo=storm) · [操作与截图](./coralbound/README.md) |
 | [`dawnframe/`](./dawnframe/) | **极昼机兵 · DAWNFRAME**　驾驶救援机「隼·07」闯过 12 座浮岛。变为战车穿过航标，展开旋翼飞越掩体，再以机甲形态迎战 3 名首领。支持键鼠、触屏和本地存档。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/dawnframe/) · [三态变形演示](https://shfzhangjian.github.io/AI_GTA/dawnframe/previews/transform.mp4) · [操作与截图](./dawnframe/README.md) |
 | [`slipstream/`](./slipstream/) | **逐风 FPV · Slipstream**　驾驶可改装的四旋翼，沿峡谷穿过 12 道赛门，在海岸绕风机竞速，或飞进废城悬停投送补给。支持键盘、手柄、手机双摇杆和 2–6 人局域网同飞。 | Blender 5.2 + Three.js + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/slipstream/) · [海岸竞速](https://shfzhangjian.github.io/AI_GTA/slipstream/?scene=coast&mode=race) · [联机指南](./slipstream/README.md#局域网联机) |
 | [`frostline/`](./frostline/) | **巅峰速降 · Frostline**　与三名电脑选手穿旗门竞速，在暮光松谷挑战 360° 转体，或在风暴山脊逃离雪崩。三条雪道均支持键盘和多点触控。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostline/) · [雪崩逃生](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=avalanche&course=summit) · [15 秒实机视频](https://shfzhangjian.github.io/AI_GTA/frostline/previews/Frostline.mp4) |
@@ -65,6 +66,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- coralbound → [操作与截图](./coralbound/README.md) · [Blender 工程](./coralbound/潮生岛.blend) · [游戏源码](./coralbound/src/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/coralbound/index.html)
 - dawnframe → [玩法与实机截图](./dawnframe/README.md) · [剧情与关卡](./dawnframe/战役设计.md) · [游戏源码](./dawnframe/src/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/dawnframe/index.html)
 - slipstream → [操作与实机截图](./slipstream/README.md) · [Blender 工程](./slipstream/source/art/SL-01.blend) · [游戏源码](./slipstream/source/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/slipstream/slipstream-lan.zip)
 - frostline → [玩法与实机截图](./frostline/README.md) · [游戏源码](./frostline/source/) · [滑雪者模型](./frostline/source/art/skier/skier.blend) · [雪道模型](./frostline/source/art/alpine/alpine.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frostline/index.html)
@@ -120,6 +122,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 潮生岛可直接双击 coralbound/index.html。修改源码后用 Node.js 22.15+ 重新打包
+(cd coralbound && npm ci && npm run build)
+
 # 极昼机兵可直接双击 dawnframe/index.html。修改源码后使用 Node.js 22 重新打包
 (cd dawnframe && npm ci && npm run build && npm start)  # 打开 http://127.0.0.1:5134/
 
@@ -261,6 +266,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 潮生岛 · Coralbound
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/coralbound/) · [风暴试航](https://shfzhangjian.github.io/AI_GTA/coralbound/?demo=storm) · [操作与截图](./coralbound/README.md) · [Blender 工程](./coralbound/潮生岛.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/coralbound/index.html)
+
+开局沿沙滩捡起漂流木和石块，搭建营火、庇护所和集水器。留两个椰子，游到红帆沉船旁打捞橙色物资箱，按 **B** 制作潜水装备。按 **Q** 潜入珊瑚礁，用 **V** 切换潜水镜和第三人称。观察七种海洋生物，采集珍珠点亮求救信标。
+
+[![驾驶竹筏穿过风暴驶向椰湾岛，点击进入风暴试航](./coralbound/previews/风暴.jpg)](https://shfzhangjian.github.io/AI_GTA/coralbound/?demo=storm)
+
+想先体验海上航行，可以直接进入**风暴试航**。用 **WASD** 或触屏摇杆操控竹筏，按 **G** 在球形海图选岛，按 **T** 自动航行，靠岸按 **E** 登岛。试航不会读取或覆盖求生存档，可从暂停菜单进入完整游戏。
 
 ## 极昼机兵 · DAWNFRAME
 

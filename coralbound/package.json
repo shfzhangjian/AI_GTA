@@ -1,0 +1,18 @@
+{
+  "name": "coralbound",
+  "version": "1.0.0",
+  "description": "潮生岛 · Coralbound — a single-player, offline island survival game",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/routes.mjs && node tests/trial.mjs && node tests/survival.mjs && node tests/views.mjs && node tests/journey.mjs && node tests/sailing.mjs && node tests/expedition.mjs",
+    "previews": "node tests/previews.mjs",
+    "layout": "node art/scene.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.25.11",
+    "playwright": "^1.55.0",
+    "three": "^0.180.0"
+  },
+  "private": true
+}
