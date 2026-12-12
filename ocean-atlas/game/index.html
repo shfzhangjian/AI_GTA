@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover,user-scalable=no"
+    />
+    <meta name="theme-color" content="#071321" />
+    <meta
+      name="description"
+      content="从广州扬帆，在 32 座港口买卖货物，穿越五个时代，指挥自己的舰队参加实时海空战役。"
+    />
+    <title>远洋纪元 · OCEAN DYNASTY</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <noscript>请启用 JavaScript 后再进入《远洋纪元》。</noscript>
+    <div id="chart-loading" role="status"><strong>远洋纪元</strong><span>正在加载地球与海图…</span></div>
+    <main id="atlas">
+      <canvas id="space"></canvas>
+      <div id="world"></div>
+      <canvas id="lanes"></canvas>
+      <div id="labels"></div>
+      <div id="interface">
+        <header></header>
+        <nav></nav>
+        <aside></aside>
+        <section id="bearing"></section>
+        <section id="tools"></section>
+        <footer></footer>
+        <div id="notice" role="status"></div>
+      </div>
+      <section id="dialog" hidden></section>
+    </main>
+    <div id="combat" hidden></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

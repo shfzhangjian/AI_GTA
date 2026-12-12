@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`ocean-atlas/`](./ocean-atlas/) | **远洋纪元 · Ocean Dynasty**　从广州驾红帆船出发，在 32 个港口买卖 8 种货物。跨越五个时代建造舰队，切换随船视角，指挥海空战役。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [玩法与截图](./ocean-atlas/README.md) |
 | [`silicon-tycoon/`](./silicon-tycoon/) | **芯片大亨 · Silicon Tycoon**　经营 3D 芯片园区，从设计到出货调度 23 道工序。安排班次、采购机台、验证新工艺，根据模拟行情采购硅料、选择订单。 | Blender 5.2 + Three.js + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/) · [工段与研发](./silicon-tycoon/README.md#工段管理与工艺研发) |
 | [`berry-meadow/`](./berry-meadow/) | **莓莓小农场 · Berry Meadow**　自由布置三张 3D 农场，种菜、养动物、钓鱼和开卡丁车。用四至六年级英语和数学解锁奖励。支持好友串门、聊天、交易和 2–6 人小游戏。 | Blender + Three.js + Web Audio + Node.js / WebSocket / SQLite | [单人试玩](https://shfzhangjian.github.io/AI_GTA/berry-meadow/) · [好友联机](./berry-meadow/README.md#好友联机) |
 | [`melody-hop/`](./melody-hop/) | **星糖跑酷 · Melody Hop**　带小动物跑上钢琴、彩虹和果冻等六条赛道，跟着三首原创乐曲拾取星星，蓄力冲刺，躲开蝙蝠王。支持捏脸、键盘和触屏。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [玩法与截图](./melody-hop/README.md) |
@@ -57,6 +58,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- ocean-atlas → [在线试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [首航指南](./ocean-atlas/README.md#第一趟生意) · [舰船图鉴](./ocean-atlas/preview/舰船图鉴.png) · [Blender 工程](./ocean-atlas/game/blender/) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ocean-atlas/远洋纪元.html)
 - silicon-tycoon → [玩法与操作](./silicon-tycoon/README.md) · [工艺研发实景](./silicon-tycoon/release/工艺研发.png) · [Blender 工程](./silicon-tycoon/model/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/silicon-tycoon/release/%E8%8A%AF%E7%89%87%E5%A4%A7%E4%BA%A8.html)
 - berry-meadow → [玩法与实景](./berry-meadow/README.md) · [Blender 工程](./berry-meadow/art/) · [联机服务](./berry-meadow/net/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/berry-meadow/release/berry-meadow-party.zip)
 - melody-hop → [在线试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [选曲与操作](./melody-hop/README.md) · [Blender 工程](./melody-hop/art/) · [六条赛道](./melody-hop/preview/Tracks.png)
@@ -105,6 +107,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 远洋纪元可双击离线文件。macOS 也可以运行
+open ocean-atlas/远洋纪元.html
+
 # 芯片大亨可直接双击离线版。以下为 macOS 打开命令
 open "silicon-tycoon/release/芯片大亨.html"
 
@@ -222,6 +227,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 远洋纪元 · Ocean Dynasty
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ocean-atlas/远洋纪元.html) · [玩法与操作](./ocean-atlas/README.md) · [源代码](./ocean-atlas/game/src/) · [Blender 模型](./ocean-atlas/game/blender/)
+
+1500 年，从广州港装满一船丝绸，驶向马尼拉。转动地球挑选下一座港口，比较运费和预计净利，或切换到[随船视角](./ocean-atlas/preview/航行预览.png)，看红帆掠过海面。
+
+用贸易收益和探索积累的科研点跨越五个时代。你可以造货轮扩充运力，也可以组建航母编队，迎战航路上的劫掠船。想直接体验[舰载机交战](./ocean-atlas/preview/海空战预览.jpg)，打开 **战役 → 海空演习** 即可，演习不会改变商会存档。
+
+[![远洋纪元的三维地球、广州港行情和首艘红帆商船，点击开始航行](./ocean-atlas/preview/海图预览.png)](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/)
 
 ## 芯片大亨 · Silicon Tycoon
 

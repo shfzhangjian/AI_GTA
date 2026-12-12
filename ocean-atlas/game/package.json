@@ -1,0 +1,24 @@
+{
+  "name": "ocean-atlas",
+  "version": "1.0.0",
+  "description": "远洋纪元，陆海地形、贸易发展与海空战役模拟。",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=./",
+    "offline": "npm run build && node tools/standalone.mjs",
+    "check-ui": "node tests/play.mjs",
+    "pages": "npm run offline && node tools/pages.mjs"
+  },
+  "dependencies": {
+    "lucide": "^1.91.0",
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "vite": "^7.3.8"
+  }
+}
