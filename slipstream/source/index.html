@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10181d">
+<link rel="icon" href="/icon.svg">
+<link rel="preload" href="/assets/ridge.jpg" as="image">
+<link rel="preload" href="/assets/drone.glb" as="fetch" crossorigin>
+<title>SLIPSTREAM · 逐风 FPV</title>
+</head>
+<body>
+<div id="backdrop"></div><div id="shade"></div>
+<canvas id="surface" aria-label="实时 3D 无人机"></canvas>
+<div id="menu"></div>
+<div id="hud" hidden></div>
+<dialog id="dialog"></dialog>
+<div id="loading" role="status"><span></span>正在载入飞行场景</div>
+<div id="notice" role="status"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

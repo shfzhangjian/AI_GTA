@@ -1,0 +1,64 @@
+#hud{overflow:hidden;touch-action:none;text-shadow:0 1px 5px #0008;background:linear-gradient(#0a192644,transparent 21%,transparent 76%,#07101866);--x:max(3.1vw,env(safe-area-inset-left));--y:calc(3.8vh + var(--top))}
+body[data-page=fly] #backdrop,body[data-page=fly] #shade{display:none}
+.flight-info,.tools,#compass,.meters,#hint,.stick,#boost,#feedback,#countdown,#ranking,#clue{position:absolute;display:flex;align-items:center}
+.flight-info,.meters,#hint,#ranking:not(:empty),#compass,.tools .tool,#boost,#clue:not(:empty){background:#0b1625ac;border:1px solid #ffffff2b;border-radius:5px}
+.flight-info{top:var(--y);left:var(--x);border-left:4px solid var(--accent);padding:12px 20px;gap:20px;white-space:nowrap}
+.flight-info span{display:block;font-size:13px;color:#dde6ec;letter-spacing:.05em;margin-bottom:2px}
+.flight-info strong,.meters strong{font:600 29px/1 var(--label);letter-spacing:.025em}
+.flight-info>div+div{border-left:1px solid #fff4;padding-left:20px}
+.tools{top:var(--y);right:var(--x);gap:10px}
+.tools .tool{width:45px;height:45px;border-radius:50%}
+#compass{top:calc(var(--y) + 64px);right:var(--x);border-radius:50%;width:clamp(97px,10vw,168px);height:auto}
+#ranking{left:var(--x);top:calc(var(--y) + 97px);font-size:14px}
+#ranking:not(:empty){padding:8px 14px}
+.meters{left:50%;transform:translateX(-50%);bottom:calc(11vh + var(--bottom));padding:12px 21px 17px;gap:28px;white-space:nowrap}
+.meters span{font-size:13px;margin-left:4px}
+.meters svg{margin-bottom:6px}
+.meters strong{font-size:24px}
+.energy{position:absolute;bottom:5px;left:6%;height:3px;width:88%;background:#fff2}
+.energy b{display:block;background:#ff712f;height:100%}
+#hint{bottom:calc(3vh + var(--bottom));left:50%;transform:translateX(-50%);font-size:12px;padding:6px 14px;white-space:nowrap}
+#hint kbd{font-size:11px;margin-right:5px}
+#pin,#tags>span{position:absolute;top:0;left:0;font:600 18px var(--label);padding:2px 9px;border-radius:3px}
+#tags>span{font:500 13px sans-serif;border-bottom:2px solid;background:#131f29c2}
+#clue,#countdown,#feedback{left:50%;transform:translate(-50%,-50%);white-space:nowrap;font-weight:600;pointer-events:none}
+#clue{font-size:14px;top:calc(10vh + var(--top));padding:6px 14px}
+#countdown{top:40%;font:italic 900 clamp(58px,8vw,112px) "Exo 2";text-shadow:0 2px #ff7838,0 3px 50px #121c26b5}
+#feedback{top:28%;font-size:20px;opacity:0;transition:opacity .2s}
+#feedback.show{opacity:1}
+.sight{width:7px;aspect-ratio:1;background:white;box-shadow:0 0 4px #000b;border-radius:50%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.stick{bottom:calc(var(--bottom) + 8vh);width:clamp(105px,29vmin,169px);aspect-ratio:1;border-radius:50%;justify-content:center;border:1px solid #fff9;background:radial-gradient(circle,#ffffff13 47%,#18222d66 48%);touch-action:none}
+.stick:before,.stick:after{content:"";width:92%;height:1px;background:#fffa;position:absolute;pointer-events:none}
+.stick:after{transform:rotate(90deg)}
+.stick i{position:absolute;width:39%;aspect-ratio:1;border-radius:50%;z-index:1;background:#fff9;border:2px solid #fffe;box-shadow:0 4px 9px #0004;pointer-events:none}
+.leftStick{left:max(7vw,env(safe-area-inset-left))}
+.rightStick{right:max(7vw,env(safe-area-inset-right))}
+.stick small{position:absolute;bottom:-24px;white-space:nowrap;font-size:12px}
+#boost{right:calc(max(7vw,env(safe-area-inset-right)) + clamp(105px,29vmin,169px) + 16px);bottom:calc(var(--bottom) + 9vh);border-radius:50%;width:63px;height:63px;justify-content:center;flex-direction:column;gap:0;font-size:12px;background:#ff6b21d9;touch-action:none}
+#boost:active{background:#fa8838}
+.desk .stick,.desk #boost,.touch #hint{display:none}
+.touch .meters{bottom:calc(var(--bottom) + 3vh)}
+@media(max-width:1024px),(max-height:600px){
+ .flight-info{gap:12px;padding:6px 12px}.flight-info strong,.meters strong{font-size:21px}.flight-info span,.meters span{font-size:11px}
+ .flight-info>div+div{padding-left:12px}
+ .tools{gap:6px}.tools .tool{width:36px;height:36px}.tools svg{width:17px}
+ #compass{top:calc(var(--y) + 44px);width:clamp(64px,20vmin,100px)}
+ #ranking{top:calc(var(--y) + 61px);font-size:12px}
+ .meters{gap:12px;padding:6px 13px 10px}.meters svg{width:12px}
+ #clue{font-size:12px}#pin{font-size:14px}
+ #boost{width:50px;height:50px;right:calc(6vw + clamp(105px,29vmin,169px) + 12px);bottom:calc(var(--bottom) + 21vh)}
+}
+@media(max-width:680px){
+ .flight-info{padding:7px;gap:8px}.flight-info>div+div{padding-left:8px}.flight-info span{font-size:10px}
+ .flight-info strong{font-size:19px}.tools{gap:4px}.tools .tool{width:33px;height:33px}
+ #compass{top:calc(var(--y) + 45px)}
+ #clue{top:calc(21vh + var(--top))}
+ .stick{bottom:calc(12vh + var(--bottom))}
+ #boost{bottom:calc(17vh + var(--bottom));right:50%;transform:translateX(50%);width:44px;height:44px}
+ .meters{bottom:calc(3vh + var(--bottom))}#hint{display:none}
+}
+@media(max-height:450px){
+ #hint{display:none}.meters{bottom:5vh}#clue{top:calc(8vh + var(--top))}
+ .stick{bottom:calc(9vh + var(--bottom)*.45)}.touch .meters{bottom:calc(3vh + var(--bottom)*.5)}
+ #feedback{top:22%;font-size:16px}
+}
