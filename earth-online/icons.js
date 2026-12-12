@@ -1,0 +1,53 @@
+const paths = {
+  advance:'<path d="m4 5 7 7-7 7m9-14 7 7-7 7"/>',
+  stop:'<path d="M5 5h14v14H5z"/>',
+  tank:'<path d="M2 14h20l-3 5H5zM5 14l1-4h11l2 4M9 10V6h5l2 4m-1-2h7"/>',
+  sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14"/>',
+  mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+  cross:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18 13 13 0 0 1 0-18Z"/>',
+  moon:'<path d="M20.6 14.4A8.7 8.7 0 0 1 9.6 3.4a9 9 0 1 0 11 11Z"/><path d="M17 3v6m-3-3h6"/>',
+  flag:'<path d="M5 21V4m0 1c5-5 9 4 15 0v11c-6 4-10-5-15 0"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+  locate:'<circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1"/>',
+  scan:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="3"/>',
+  'chevron-right':'<path d="m10 6 6 6-6 6"/>',
+  navigation:'<path d="m12 3 6 16-6-3-6 3 6-16Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  maximize:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>',
+  mouse:'<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 3v6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  pause:'<path d="M9 5v14m6-14v14" stroke-width="2.3"/>',
+  play:'<path d="m8 5 12 7-12 7V5Z" fill="currentColor" stroke="none"/>',
+  undo:'<path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  'arrow-left':'<path d="m10 5-7 7 7 7m-7-7h18"/>',
+  'arrow-right':'<path d="m14 5 7 7-7 7m7-7H3"/>',
+  'arrow-up-right':'<path d="M6 18 18 6M8 6h10v10"/>',
+  city:'<path d="M3 21h18M5 21V9h5v12m0-12V3h6v18m0-8h4v8M13 6v1m0 3v1m0 3v1"/>',
+  road:'<path d="M7 3 4 21M17 3l3 18M12 3v3m0 4v4m0 4v3"/>',
+  plane:'<path d="M22 2 9 15m13-13-4 18-5-8-8-5 17-5ZM9 15l-4 1-3 5 5-2 2-4Z"/>',
+  ship:'<path d="m3 13 9-4 9 4-3 5H6l-3-5Zm4-2V6h10v5m-5-5V3M3 21c3 0 3-2 6-2s3 2 6 2 3-2 6-2"/>',
+  orbit:'<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5.5" transform="rotate(-40 12 12)"/><circle cx="18" cy="5.6" r="2" fill="currentColor" stroke="none"/>',
+  shield:'<path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/>',
+  target:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/>',
+  pin:'<path d="M19 10a7 7 0 1 0-14 0c0 5 7 11 7 11s7-6 7-11Z"/><circle cx="12" cy="10" r="2.3"/>',
+  check:'<path d="m5 12 5 5L19 7"/>',
+  bolt:'<path d="m13 2-8 12h6l-1 8 9-12h-6l1-8Z"/>',
+  cube:'<path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9 9-4m-9 4L3 8m9 4v9"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v2"/>',
+  landmark:'<path d="m3 8 9-5 9 5M4 9h16M6 9v8m6-8v8m6-8v8M4 18h16M3 21h18"/>',
+  waves:'<path d="M2 7c3 0 3-2 6-2s3 2 6 2 3-2 8-2M2 13c3 0 3-2 6-2s3 2 6 2 3-2 8-2M2 19c3 0 3-2 6-2s3 2 6 2 3-2 8-2"/>',
+  binoculars:'<path d="M3 17v-4l4-8h3l1 8m10 4v-4l-4-8h-3l-1 8M9 17h6"/><circle cx="6.5" cy="16" r="3.5"/><circle cx="17.5" cy="16" r="3.5"/>',
+};
+export function icon(name, size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.target}</svg>`;
+}
+export function decorate(root = document) {
+  for (const element of root.querySelectorAll('[data-icon]')) element.innerHTML = icon(element.dataset.icon);
+  for (const element of root.querySelectorAll('[data-icon-prefix]')) element.insertAdjacentHTML('afterbegin', icon(element.dataset.iconPrefix));
+}

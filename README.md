@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`earth-online/`](./earth-online/) | **地球 Online · Earth Online**　转动三维地球选择战场，在同一局里往返全球战略、即时指挥和第一视角。建造基地，争夺海陆据点，接管舰船驶入港湾。 | Three.js + satellite.js + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/) · [全球战略](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global) · [双人联机](./earth-online/README.md#双人联机) |
 | [`coast-gt/`](./coast-gt/) | **极岸 GT · Coast GT**　驾驶小米 SU7 Ultra 等七辆赛车，挑战海湾、马鞍山雨山湖和宁马线沿线等五条赛道。支持车辆改装、动态天气、分段计时和 2–6 人局域网竞速。 | Three.js + Web Audio + Node.js + Swift / WebKit | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [联机与 iOS](./coast-gt/README.md) |
 | [`ocean-atlas/`](./ocean-atlas/) | **远洋纪元 · Ocean Dynasty**　从广州驾红帆船出发，在 32 个港口买卖 8 种货物。跨越五个时代建造舰队，切换随船视角，指挥海空战役。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [玩法与截图](./ocean-atlas/README.md) |
 | [`silicon-tycoon/`](./silicon-tycoon/) | **芯片大亨 · Silicon Tycoon**　经营 3D 芯片园区，从设计到出货调度 23 道工序。安排班次、采购机台、验证新工艺，根据模拟行情采购硅料、选择订单。 | Blender 5.2 + Three.js + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/) · [工段与研发](./silicon-tycoon/README.md#工段管理与工艺研发) |
@@ -59,6 +60,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- earth-online → [玩法与实机截图](./earth-online/README.md) · [陆战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=battle) · [海战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=naval) · [舰桥视角](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=bridge) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/earth-online/dist/index.html)
 - ocean-atlas → [在线试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [首航指南](./ocean-atlas/README.md#第一趟生意) · [舰船图鉴](./ocean-atlas/preview/舰船图鉴.png) · [Blender 工程](./ocean-atlas/game/blender/) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ocean-atlas/远洋纪元.html)
 - silicon-tycoon → [玩法与操作](./silicon-tycoon/README.md) · [工艺研发实景](./silicon-tycoon/release/工艺研发.png) · [Blender 工程](./silicon-tycoon/model/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/silicon-tycoon/release/%E8%8A%AF%E7%89%87%E5%A4%A7%E4%BA%A8.html)
 - berry-meadow → [玩法与实景](./berry-meadow/README.md) · [Blender 工程](./berry-meadow/art/) · [联机服务](./berry-meadow/net/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/berry-meadow/release/berry-meadow-party.zip)
@@ -108,6 +110,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 地球 Online 可直接双击 earth-online/dist/index.html。双人局由房主在仓库根目录运行
+(cd earth-online && npm ci && HOST=0.0.0.0 npm start)  # 打开 http://127.0.0.1:4177/
+
 # 远洋纪元可双击离线文件。macOS 也可以运行
 open ocean-atlas/远洋纪元.html
 
@@ -228,6 +233,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 地球 Online · Earth Online
+
+[探索地球](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/) · [全球战略与海战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global&field=naval) · [香港空投跟拍](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=battle&city=香港&demo=lift) · [第一视角](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=pilot) · [操作与联机](./earth-online/README.md)
+
+从上海出发，打开航线与卫星图层，沿海岸挑选一处港湾。进入海战后可以在俯视地图上建造基地、调度舰队，选中舰船按 **F** 走上舰桥，按 **M** 回到地球视角争夺轨道中继。切换镜头时，原战场仍在推进。
+
+[![地球 Online 的全球战略视角，点击进入全球战略与海战](./earth-online/preview/global.jpg)](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global&field=naval)
+
+网页支持单机探索与 AI 对战。双人对局由房主运行项目内的 Node.js 服务。地貌参考区域影像和高程生成，阵营、基地及轨道对战目标均为游戏设定。
 
 ## 极岸 GT · Coast GT
 

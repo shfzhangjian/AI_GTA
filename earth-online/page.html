@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="在三维地球上选址，从全球战略切入陆战或舰队海战。建造基地、争夺中继，切换第一视角接管部队。">
+<meta name="theme-color" content="#090e13">
+<link rel="icon" href="data:,">
+<title>地球 Online · 全球观测台</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header class="topbar">
+  <button id="brand" class="brand" aria-label="返回地球总览">
+    <span class="brand-mark" data-icon="globe"></span>
+    <span><strong>地球<span class="brand-online"> ONLINE</span></strong><small>PLANETARY SANDBOX</small></span>
+  </button>
+  <nav class="main-nav" aria-label="主导航">
+    <button class="nav-tab current" id="nav-earth" data-icon-prefix="globe">地球总览</button>
+    <button class="nav-tab" id="nav-moon" data-icon-prefix="moon">地月系统</button>
+    <button class="nav-tab" id="nav-global" data-icon-prefix="orbit" title="在当前区域开始全球战略 AI 对战 · M">全球战略</button>
+    <button class="nav-tab" id="nav-missions" data-icon-prefix="flag">探索任务</button>
+  </nav>
+  <div class="top-actions">
+    <button class="search-trigger" id="open-search" data-icon-prefix="search" aria-label="搜索地点"><span>搜寻地点</span><kbd>/</kbd></button>
+    <button class="top-status" id="open-rooms" title="多人房间"><i></i><span id="session-label">本地探索</span></button>
+    <button class="icon-button" id="open-help" data-icon="info" aria-label="帮助和数据来源" title="帮助和数据来源"></button>
+  </div>
+</header>
+<main class="atlas" id="atlas">
+  <div class="stage" id="stage" tabindex="0" aria-label="交互式地球仪，可拖动旋转和滚轮放大">
+    <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+    <div id="viewport"></div>
+    <canvas id="guides" class="guides" aria-hidden="true"></canvas>
+    <div id="markers"></div>
+    <div id="scene-message" class="scene-message" hidden></div>
+    <div class="scene-tag"><i></i><span id="view-mode">EARTH OBSERVATION</span></div>
+    <div id="scene-coords" class="scene-coords">24.000°N &nbsp; 108.000°E</div>
+  </div>
+  <aside class="left-rail">
+    <div class="intro">
+      <div class="kicker"><span></span> 全球探索沙盒</div>
+      <h1 id="page-heading">全球观测台</h1>
+      <p>从轨道探索地球，从地图进入战场。</p>
+    </div>
+    <section class="panel layers" aria-labelledby="layer-title">
+      <div class="panel-header"><h2 id="layer-title" data-icon-prefix="layers">图层控制</h2><small>LAYERS</small></div>
+      <div id="layer-list"></div>
+    </section>
+    <section class="panel navigator" aria-labelledby="locator-title">
+      <div class="panel-header"><h2 id="locator-title" data-icon-prefix="compass">全球定位</h2><small>WGS 84</small></div>
+      <canvas id="locator" width="360" height="145" aria-label="全球缩略图，点击旋转地球" role="button" tabindex="0"></canvas>
+      <div class="locator-foot"><span id="locator-coords">24.00°N / 108.00°E</span><button id="home-view" data-icon="locate" aria-label="复位视角" title="复位视角"></button></div>
+    </section>
+  </aside>
+  <aside class="right-rail">
+    <section class="panel detail" aria-labelledby="record-title">
+      <div class="panel-header"><h2 id="record-title" data-icon-prefix="scan">目标档案</h2><small id="record-id">CN · SHA</small></div>
+      <div id="record"></div>
+    </section>
+    <section class="panel journal">
+      <button id="journal-open" class="journal-open">
+        <span class="journal-icon" data-icon="flag"></span>
+        <span class="journal-title"><strong>探索日志</strong><small id="journal-progress">0 / 5 个目标已记录</small></span>
+        <span data-icon="chevron-right"></span>
+      </button>
+      <div class="journal-track" aria-hidden="true"><span id="journal-bar"></span></div>
+    </section>
+  </aside>
+  <div class="map-tools" aria-label="视角工具">
+    <button id="north" class="north" aria-label="将视角转向赤道" title="赤道视角"><small>N</small><span data-icon="navigation"></span></button>
+    <div>
+      <button id="zoom-in" data-icon="plus" aria-label="放大" title="放大"></button>
+      <button id="zoom-out" data-icon="minus" aria-label="缩小" title="缩小"></button>
+      <button id="expand" data-icon="maximize" aria-label="切换全屏" title="切换全屏"></button>
+    </div>
+  </div>
+  <div class="map-hint"><span data-icon="mouse"></span> 拖动旋转 <b></b> 滚轮缩放 <b></b> 点击地图选择目标</div>
+</main>
+<footer class="timebar" id="timebar">
+  <div class="time-label"><span data-icon="clock"></span><div><strong>模拟时钟</strong><small>SIMULATION TIME</small></div></div>
+  <div class="time-value"><time id="clock-value">12:00:00</time><div><span>UTC</span><small id="clock-date">2026.12.12</small></div></div>
+  <div class="time-controls" aria-label="时间控制">
+    <button id="pause-clock" data-icon="pause" title="暂停 / 继续" aria-label="暂停或继续模拟"></button>
+    <button class="speed current" data-speed="1">1×</button><button class="speed" data-speed="10">10×</button><button class="speed" data-speed="60">60×</button>
+    <button id="reset-clock" data-icon="undo" aria-label="复位模拟时间" title="复位模拟时间"></button>
+  </div>
+  <div class="system-status"><i></i><div><span id="system-value">模拟运行中</span><small id="system-data">离线数据 · UTC</small></div></div>
+</footer>
+<section id="battle" class="battle" hidden aria-label="即时战略战场">
+  <div id="battle-view">
+    <div id="terrain-view"></div>
+    <canvas id="battle-map" tabindex="0" aria-label="战术地图"></canvas>
+  </div>
+  <section id="strategy" aria-label="全球战略" hidden>
+    <div id="orbit-view" tabindex="0" aria-label="地球视角，拖动旋转，滚轮缩放"></div>
+    <div id="orbit-nodes"></div>
+    <div id="orbit-switch">
+      <button id="open-local" title="切换到本局的局部战场"><span data-icon="layers"></span><span></span><kbd>M</kbd></button>
+      <small id="local-status"></small>
+    </div>
+    <div id="orbit-feed"></div>
+    <div id="orbit-tools">
+      <button id="orbit-in" data-icon="plus" aria-label="放大"></button>
+      <button id="orbit-out" data-icon="minus" aria-label="缩小"></button>
+      <button id="orbit-home" data-icon="locate" aria-label="恢复全球视角" title="恢复全球视角"></button>
+    </div>
+    <div id="orbit-dock">
+      <button id="orbit-unfollow" hidden>退出跟拍 <kbd>T</kbd></button>
+      <div id="orbit-status" role="status"></div>
+      <div id="orbit-cards"></div>
+      <div id="orbit-guide">拖动旋转地球 · 滚轮缩放 · 点击光弹跟拍 <kbd>T</kbd></div>
+    </div>
+  </section>
+  <header class="battle-header">
+    <div class="battle-title">
+      <button id="leave-battle" data-icon="x" aria-label="退出对局" title="退出对局，返回地球总览"></button>
+      <div class="battle-location"><small id="battle-mode"></small><strong id="battle-name"></strong></div>
+    </div>
+    <div id="battle-score">
+      <span id="friendly-score"></span>
+      <div id="capture-tabs"></div>
+      <span id="hostile-score"></span>
+      <time id="battle-time"></time>
+    </div>
+    <div class="battle-utils">
+      <div id="resources"></div>
+      <button id="battle-sound" aria-label="切换音效" title="切换音效"></button>
+      <button id="battle-pause" aria-label="暂停对战" title="暂停对战"></button>
+      <button id="battle-help" data-icon="info" aria-label="战场操作" title="战场操作"></button>
+    </div>
+  </header>
+  <small id="terrain-credit" hidden>EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · Mapzen</small>
+  <button id="scene-source" title="查看区域影像与地形来源"></button>
+  <div id="camera-tools"><button id="base-watch" title="查看所选建筑或基地" aria-label="基地视角"><span>基地视角</span> <kbd>B</kbd></button><button id="flight-watch" hidden><span>跟拍</span> <kbd>T</kbd></button></div>
+  <div id="camera-strip" hidden><strong id="view-label"></strong><button id="side-watch">切换角度</button><button id="exit-watch">返回指挥 <kbd>Esc</kbd></button></div>
+  <div id="squads" aria-label="选择编队"></div>
+  <div id="battle-notice" role="status"></div>
+  <div id="combat-events"></div>
+  <div id="powers">
+    <div id="card-events" aria-label="支援倒计时"></div>
+    <div id="choose-point" hidden></div>
+    <div id="power-bar" aria-label="战略支援"></div>
+  </div>
+  <canvas id="mini-map" width="480" height="294" title="点击定位，右键派遣" aria-label="战场小地图"></canvas>
+  <div id="pilot-ui" hidden>
+    <div id="pilot-info"></div>
+    <div id="pilot-actions">
+      <button id="exit-pilot">返回指挥 <kbd>F</kbd></button>
+      <button id="follow-pilot" aria-pressed="false"><span>小队跟随</span> <kbd>G</kbd></button>
+    </div>
+    <div id="pilot-touch"></div>
+  </div>
+  <div class="battle-dock">
+    <div id="selection"></div>
+    <div id="orders"></div>
+    <div class="build-section"><div id="build-tabs"></div><div id="build-menu"></div></div>
+  </div>
+  <div id="match-result" hidden></div>
+</section>
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="modal-header"><div><small id="modal-kicker"></small><h2 id="modal-title"></h2></div><button class="icon-button" id="close-modal" data-icon="x" aria-label="关闭窗口"></button></div>
+  <div id="modal-body"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>/* SCRIPT */</script>
+</body>
+</html>

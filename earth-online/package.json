@@ -1,0 +1,19 @@
+{
+  "name": "earth-online",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test simulation.test.js",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "satellite.js": "7.2.0",
+    "three": "0.180.0",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

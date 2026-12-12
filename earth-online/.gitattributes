@@ -1,0 +1,2 @@
+dist/index.html -diff linguist-generated=true
+assets/*.json linguist-generated=true
