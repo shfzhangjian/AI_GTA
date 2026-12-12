@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="第一人称机甲短篇游戏。驾驶 42 米高的 TW–07 飞过澜港，穿过校准环，迎战六足机械兽。支持键鼠与横屏触控。">
+<title>重霄 · TITAN WAKE</title>
+<meta name="theme-color" content="#07131b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%2308141c' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23ffba40' d='M4 11l28 21 28-21v12L32 48 4 23zM20 9h24L32 21z'/%3E%3C/svg%3E">
+<style>/*theme*/</style>
+</head>
+<body><main id="stage">
+<canvas id="world"></canvas><canvas id="hud"></canvas>
+<div id="ui" hidden>
+  <div id="veil"></div>
+  <section id="home">
+    <div class="brand">
+      <div class="squad">
+       <svg viewBox="0 0 58 40"><path d="M0 1l29 18L58 1v9L29 32 0 10zM17 1h24L29 11zM8 21l21 15 21-15-21 19z" fill="currentColor"/></svg>
+       <span>澜港防卫军</span><em></em> TW – 07
+      </div>
+      <h1 aria-label="重霄 · TITAN WAKE">
+      <svg viewBox="0 0 469 191" aria-hidden="true">
+       <defs><linearGradient id="silver" x1="0" y1="0" x2="0.12" y2="1">
+        <stop stop-color="white"/><stop offset=".47" stop-color="#fbfcf9"/><stop offset=".5" stop-color="#c4d2dd"/><stop offset="1" stop-color="#f0f5f6"/>
+       </linearGradient></defs>
+       <g transform="translate(43 5) skewX(-12) scale(1.04 1)" fill="url(#silver)">
+        <path fill-rule="evenodd" d="M10 10L184 0 178 20 113 24V32H198L192 52H113V59H189V129H113V136H190L185 154H113V161H201L195 182H0L6 161H82V154H10L15 136H82V129H11V59H82V52H0L6 32H82V25L4 29ZM40 76V86H82V76ZM40 102V112H82V102ZM113 76V86H159V76ZM113 102V112H159V102Z"/>
+        <path d="M221 4H401L396 23H324V29H408V69L382 77V46H324V76H296V46H239V71H213V29H296V23H216Z"/>
+        <path d="M247 51H288L282 61H244ZM244 66H285L279 76H241ZM336 51H377L374 61H330ZM333 66H374L371 76H327Z"/>
+        <path d="M217 85L251 82 269 99H234ZM295 81H326V99H295ZM374 82H406L385 99H350Z"/>
+        <path d="M227 104H396V166L380 182H337L345 165H365V160H256V182H225L227 168ZM257 119V125H365V119ZM257 139V145H365V139Z" fill-rule="evenodd"/>
+        <path fill="#ffb43e" d="M0 161H44L36 182H-7ZM371 76H327L333 66H374ZM376 61H331L337 51H379Z"/>
+       </g>
+      </svg>
+      <span>TITAN WAKE</span></h1>
+    </div>
+    <div class="actions">
+     <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M12 1v11M7 4.7a9.2 9.2 0 1 0 10 0" /></svg>启动引擎<kbd>ENTER</kbd></button>
+     <button id="demo"><svg viewBox="0 0 24 24"><path d="M5 3L21 12L5 21Z"/></svg>观看演示<kbd>V</kbd></button>
+     <button id="helpButton" class="small"><svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zM5 9h2m2 0h2m2 0h2m2 0h2M5 12h2m2 0h2m2 0h2m2 0h2M8 15.5h8"/></svg>驾驶指南</button>
+    </div>
+  </section>
+  <section id="panel" hidden>
+    <div class="squad" id="stateLabel"></div>
+    <h2 id="panelTitle"></h2>
+    <p id="report"></p>
+    <div id="guide" hidden>
+     <p>自动前飞，穿过青色校准环，每环提升 14% 脉冲伤害。进入广场后自动悬停，瞄准机械兽胸前的橙色核心。收到红色预警时，立即移出锁定区。</p>
+     <dl id="keys"><dt>A / D</dt><dd>左右横移</dd><dt>W / S</dt><dd>上升与下降</dd><dt>SHIFT</dt><dd>加速推进</dd><dt>鼠标</dt><dd>飞行时环视，迎战时瞄准</dd><dt>左键 / 空格</dt><dd>连发 / 辅助锁定连发</dd><dt>P / ESC</dt><dd>暂停与继续</dd></dl>
+     <p id="touchGuide" hidden>左侧拖动摇杆控制方向，按住右侧加速键推进。迎战时按住右侧脉冲键自动瞄准核心。</p>
+    </div>
+    <div class="actions">
+     <button id="resume" class="primary">继续驾驶</button>
+     <button id="retry">重新出击</button>
+     <button id="back" class="small">返回主界面</button>
+    </div>
+  </section>
+  <div id="tools">
+   <button id="sound" title="切换声音 M" aria-label="切换声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 9q3 3 0 6M19 5q6 7 0 14"/><path id="mute" d="M16 9l6 6m0-6l-6 6"/></svg></button>
+   <button id="screen" title="全屏 F" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+   <button id="pause" hidden title="暂停 P" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16" stroke-width="4"/></svg></button>
+  </div>
+</div>
+<div id="wait"><b>TW–07</b><span>正在接入驾驶舱</span></div>
+</main>
+<div id="portrait">请横屏驾驶</div>
+<!--license-->
+<script>/*program*/</script>
+</body></html>

@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`titan-wake/`](./titan-wake/) | **重霄 · TITAN WAKE**　在 42 米高的机甲驾驶舱中飞越澜港，穿过三道校准环，横移躲开六足机械兽「裂颚」的攻击。第一人称短篇，支持键鼠与横屏触控。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/titan-wake/) · [23 秒实录](https://shfzhangjian.github.io/AI_GTA/titan-wake/previews/gameplay.mp4) · [操作与截图](./titan-wake/README.md) |
 | [`rift-drive/`](./rift-drive/) | **裂空引擎 · RIFT DRIVE**　在海港城驾驶超跑，展开 18 米高的机甲迎战巨像，再变为战机穿过楼群。341 栋建筑可破坏，通关后可自由探索、收集九枚核心。支持键鼠与触屏。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rift-drive/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/rift-drive/previews/gameplay.mp4) · [操作与截图](./rift-drive/README.md) |
 | [`frontline/`](./frontline/) | **裂城 · FRONTLINE**　跟随友军坦克穿越晴湾大道，在赤岩前哨与暮港码头争夺 A 点。支持第一、第三人称切换，低层建筑可破坏。单人作战，需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frontline/) · [20 秒实录](https://shfzhangjian.github.io/AI_GTA/frontline/previews/gameplay.mp4) · [操作与截图](./frontline/README.md) |
 | [`neon-rift/`](./neon-rift/) | **霓虹裂隙 · NEON RIFT**　在新京市的霓虹雨夜，冲刺撞碎灯箱，二段跳后重击地面。清除六台守卫，开启超频，迎战六足机甲「破城者」。第三人称射击，支持键鼠和触屏。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/neon-rift/) · [17 秒实录](https://shfzhangjian.github.io/AI_GTA/neon-rift/previews/gameplay.mp4) · [操作与截图](./neon-rift/README.md) |
@@ -76,6 +77,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- titan-wake → [操作与截图](./titan-wake/README.md) · [飞行与战斗](./titan-wake/src/flight.js) · [全景座舱](./titan-wake/src/cockpit.js) · [机甲动画](./titan-wake/src/giants.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/titan-wake/index.html)
 - rift-drive → [操作与截图](./rift-drive/README.md) · [机械变形](./rift-drive/src/hero.js) · [战斗与飞行](./rift-drive/src/game.js) · [城市破坏](./rift-drive/src/city.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rift-drive/index.html)
 - frontline → [操作与截图](./frontline/README.md) · [战斗与占点](./frontline/src/battle.js) · [场景与建筑](./frontline/src/world.js) · [载具动画](./frontline/src/vehicles.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frontline/Frontline.html)
 - neon-rift → [操作与截图](./neon-rift/README.md) · [战斗与移动](./neon-rift/src/game.js) · [机甲动画](./neon-rift/src/mechs.js) · [霓虹街区](./neon-rift/src/city.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/neon-rift/index.html)
@@ -141,6 +143,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 重霄可直接双击 titan-wake/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
+(cd titan-wake && npm ci && npm run build)
+
 # 裂空引擎可直接双击 rift-drive/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
 (cd rift-drive && npm ci && npm run build)
 
@@ -312,6 +317,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 重霄 · TITAN WAKE
+
+[进入驾驶舱](https://shfzhangjian.github.io/AI_GTA/titan-wake/) · [观看 23 秒实录](https://shfzhangjian.github.io/AI_GTA/titan-wake/previews/gameplay.mp4) · [操作与截图](./titan-wake/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/titan-wake/index.html)
+
+按 **Enter** 启动 42 米高的 TW–07，越过高架列车，在澜港的摩天楼之间穿过三道校准环。每穿过一道环，脉冲伤害提升 14%。机体自动前飞，用 **A / D** 横移，**W / S** 升降，按住 **Shift** 加速。
+
+进入广场后，瞄准「裂颚」胸前的橙色核心，按住左键连发，或按住空格辅助锁定。警报响起时及时移开。核心熄灭后，抬头看最后三秒。主菜单按 **V** 可观看完整演示，手机请横屏游玩。
+
+[![重霄实机画面，点击进入驾驶舱迎战机械兽](./titan-wake/previews/battle.jpg)](https://shfzhangjian.github.io/AI_GTA/titan-wake/)
 
 ## 裂空引擎 · RIFT DRIVE
 
