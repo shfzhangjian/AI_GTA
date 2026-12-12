@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101c23">
+<title>钢城震场 · 马鞍山 ｜ 海陆空驾驶版</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" tabindex="0" aria-label="马鞍山三维城市"></canvas>
+<div id="front">
+  <div class="brand"><svg viewBox="0 0 58 36" fill="currentColor"><path d="M0 34 18 2h10L10 34zm15 0L33 2h9L24 34zm15 0 14-25 14 25H47l-3-6-3 6z"/></svg>安徽<span>/</span>马鞍山</div>
+  <main>
+    <div class="kicker"><i></i>三维城市破坏沙盒</div>
+    <h1><span>钢城</span><em>震场</em></h1>
+    <div class="under"><b></b><s></s><s></s><s></s><s></s><s></s><s></s></div>
+    <nav>
+      <button data-do="go" class="cta"><i data-ico="play"></i>进入沙盒<kbd>Enter</kbd></button>
+      <button data-do="garage"><i id="garageIco"></i>载具驾驶<kbd>G</kbd></button>
+      <button data-do="jobs"><i data-ico="flag"></i>限时挑战<small id="stars">0 / 3</small></button>
+      <button data-do="map"><i data-ico="map"></i>城区地图<kbd>M</kbd></button>
+    </nav>
+  </main>
+  <footer><button data-do="help"><i data-ico="pad"></i>操作指南</button><b></b><button data-do="info"><i data-ico="info"></i>关于城市</button></footer>
+  <section id="scenes">
+    <div class="scap"><i data-ico="pin"></i>出发地点 <span id="siteNo"></span></div>
+    <div class="sloc"><button data-do="prev" aria-label="上一个地点"><i data-ico="prev"></i></button><strong id="siteName"></strong><button data-do="next" aria-label="下一个地点"><i data-ico="next"></i></button></div>
+    <div id="pip"></div>
+  </section>
+</div>
+<div id="garage" hidden>
+ <div class="gTitle"><b></b>载具驾驶</div><button id="gClose" data-do="garageClose" aria-label="返回"></button>
+ <section id="catalog">
+  <div id="gLoc"></div><div class="modelLine"><strong id="gName"></strong><span id="gTag"></span></div>
+  <p id="gDesc"></p>
+  <div class="gStat"><span>最高速度</span><b id="gSpeed"></b></div>
+  <div class="gStat"><span>推荐路线</span><b id="gCourse"></b></div>
+  <div id="gKeys"></div>
+  <div class="gButtons"><button data-do="take" class="cta">直接驾驶</button><button data-do="beside">到载具旁</button></div>
+ </section>
+ <div id="gTabs"></div>
+</div>
+<div id="options"><button title="声音" data-do="sound" aria-label="声音"><i data-ico="sound"></i></button><button title="设置" data-do="settings" aria-label="设置"><i data-ico="gear"></i></button><button title="全屏" data-do="fullscreen" aria-label="全屏"><i data-ico="full"></i></button></div>
+<div id="hud" hidden>
+  <div id="corner"><button id="radar" data-do="map" title="地图 M"><canvas id="mini" width="320" height="320"></canvas></button><div id="district"></div></div>
+  <div id="score"><b id="points">0</b><small>积分</small><button data-do="pause" title="暂停"><i data-ico="pause"></i></button></div>
+  <div id="task"></div>
+  <div id="cross"><b></b></div><div id="focus"></div><div id="float"></div>
+  <div id="motion"></div><div id="equipped"><div id="toolName"></div><div id="slots"></div></div>
+  <div id="hints"></div><div id="buildbar"><div></div></div>
+  <button id="restoreBtn" data-do="capture">点击锁定视角</button>
+  <div id="ridePrompt" hidden></div>
+ <div id="rideHud" hidden>
+  <div id="vRoute"></div>
+  <div id="vMeter"><div id="vType"></div>
+   <div class="vMain"><b id="vSpeed"></b><span>公里/时</span><em id="vMode"></em></div>
+   <div id="vGauge"><b id="vBar"></b></div><div class="vSmall"><span id="vRate"></span><b id="vHead"></b></div>
+  </div>
+  <div id="flightHud">
+    <div class="artH"><div id="horizon"></div><b></b></div>
+    <div class="alt"><small>高度</small><b id="vAlt"></b><span id="vPitch"></span></div>
+  </div>
+  <div id="vActions"><button data-do="viewRide"><kbd>V</kbd>视角</button><button data-do="restartRide"><kbd>R</kbd>复位</button><button data-do="garage"><kbd>G</kbd>换车</button><button data-do="drive"><kbd>B</kbd>离开</button></div>
+  <div id="rideTouch"><button data-hold="Space" id="touchUp">上升</button><button data-hold="KeyC" id="touchDown">下降</button><button data-hold="KeyW" id="touchGas">加速</button><button data-hold="KeyS" id="touchBrake">减速</button><button data-hold="Space" id="touchStop">手刹</button></div>
+ </div>
+  <div id="mobile"><div id="stick"><div></div></div>
+    <button id="blast" data-hold="shot" aria-label="使用工具"><i data-ico="pulse"></i></button>
+    <button id="jump" data-hold="Space">跳</button><button id="hook" data-hold="hook">钩</button>
+    <button id="fly" data-do="fly">飞行</button><button id="act" data-do="act">互动</button>
+    <button id="drive" data-do="drive">驾驶</button><button id="undo" data-hold="KeyX">重建</button>
+  </div>
+</div>
+<div id="screenFx"></div><div id="toast"></div>
+<div id="shade" hidden><article><header><h2></h2><button data-do="back" aria-label="返回"><i data-ico="close"></i></button></header><section id="body"></section></article></div>
+<div id="load"><div><strong>钢城<span>震场</span></strong><p>正在准备马鞍山街区与载具…</p><div class="line"></div></div></div>
+<script src="three.js"></script>
+<script src="engine.js"></script>
+<script src="city.js"></script>
+<script src="action.js"></script>
+<script src="vehicles.js"></script>
+<script src="game.js"></script>
+</body></html>

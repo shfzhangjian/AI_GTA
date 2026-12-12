@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`steel-city/`](./steel-city/) | **钢城震场 · 马鞍山驾驶沙盒**　从湖南路开跑车到湖边，换快艇穿过雨山湖，再驾驶水上飞机从长江起飞。还可操控履带推土车拆除建筑。中文界面，城市布局为模拟场景。 | Three.js + WebGL | [立即试玩](https://shfzhangjian.github.io/AI_GTA/steel-city/) · [操作与截图](./steel-city/README.md) |
 | [`jiejiao/`](./jiejiao/) | **街坊飞车 · 十城巡回赛**　驾驶熊猫观光车、早茶餐车等城市专车，与 5 位电脑车手争夺十城奖杯。每城都有专属道具和乡音喊话，支持键盘和触屏。 | Blender 5.3 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/jiejiao/) · [广州车库](https://shfzhangjian.github.io/AI_GTA/jiejiao/?city=gz) · [十城实录](https://shfzhangjian.github.io/AI_GTA/jiejiao/previews/tour.mp4) |
 | [`coralbound/`](./coralbound/) | **潮生岛 · Coralbound**　在白沙滩生火扎营，打捞沉船物资制成潜水装备，潜入珊瑚礁采珠。扎一艘竹筏，从球形海图选岛，迎着风浪探索五座岛屿。支持键鼠、触屏和本地存档。 | Blender 5.2 + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coralbound/) · [风暴试航](https://shfzhangjian.github.io/AI_GTA/coralbound/?demo=storm) · [操作与截图](./coralbound/README.md) |
 | [`dawnframe/`](./dawnframe/) | **极昼机兵 · DAWNFRAME**　驾驶救援机「隼·07」闯过 12 座浮岛。变为战车穿过航标，展开旋翼飞越掩体，再以机甲形态迎战 3 名首领。支持键鼠、触屏和本地存档。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/dawnframe/) · [三态变形演示](https://shfzhangjian.github.io/AI_GTA/dawnframe/previews/transform.mp4) · [操作与截图](./dawnframe/README.md) |
