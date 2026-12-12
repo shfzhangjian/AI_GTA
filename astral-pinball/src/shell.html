@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050e26">
+<meta name="description" content="星轨弹珠是一款用 Blender 制作球台的双挡板街机游戏。挑战星穹圣殿、深海秘境和熔岩之心，集齐五颗晶石引爆星核。支持键盘与触屏。">
+<title>星轨弹珠 · Astral Pinball</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+ <symbol id="star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 0Q13 11 23 12Q13 13 12 24Q11 13 1 12Q11 11 12 0"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q3.8 4 0 8M19 5q6.3 7 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6m0-6l-6 6"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><path stroke-width="2" d="M7.8 8a4.2 4.2 0 1 1 7.3 2.5c-1.4 1.4-3.1 1.7-3.1 4M12 19v.2"/></symbol>
+ <symbol id="wide" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+ <symbol id="trophy" viewBox="0 0 24 24"><path d="M6.5 4h11v4c0 4-2.1 7-5.5 7s-5.5-3-5.5-7zM6 6H3v1.5q0 4.5 5 5M18 6h3v1.5q0 4.5-5 5M12 15v4m-4 1h8"/></symbol>
+ <symbol id="up" viewBox="0 0 24 24"><path d="M4 13l8-8 8 8M7 18l5-5 5 5" stroke-width="2.3"/></symbol>
+ <symbol id="left" viewBox="0 0 24 24"><path d="M4 12h16M10 6l-6 6 6 6" stroke-width="2"/></symbol>
+ <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6" stroke-width="2"/></symbol>
+ <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+</defs></svg>
+<div id="sky" aria-hidden="true"><div class="sky" id="s0"></div><div class="sky" id="s1"></div><div class="sky" id="s2"></div><div id="vignette"></div></div>
+<canvas id="dust"></canvas>
+<main>
+ <div id="rig"><img id="table" alt="星穹圣殿弹珠台" draggable="false"><canvas id="effects" aria-label="弹珠游戏区"></canvas></div>
+ <aside class="info">
+  <header class="logo">
+   <svg viewBox="0 0 300 110" class="orbit" aria-hidden="true">
+    <defs><linearGradient id="gleam"><stop stop-color="#d39e55"/><stop offset=".5" stop-color="#ffeaac"/><stop offset="1" stop-color="#fff3d2"/></linearGradient></defs>
+    <g fill="none" stroke="url(#gleam)"><path d="M39 91C-39 92 139 13 223 12C289 10 233 38 215 42" opacity=".85"/><path d="M17 86Q23 65 163 21" opacity=".65" stroke-width=".6"/></g>
+    <g fill="url(#gleam)"><circle cx="201" cy="13.8" r="3"/><circle cx="35" cy="72" r="2.8"/><circle cx="265" cy="28" r="1.6"/></g>
+    <use href="#star" x="228" y="0" width="28" height="28"/><use href="#star" x="7" y="76" width="17" height="17"/><use href="#star" x="54" y="24" width="9" height="9"/>
+   </svg>
+   <h1>星轨弹珠</h1>
+   <div class="english">ASTRAL PINBALL</div>
+  </header>
+  <div id="hud">
+   <div class="scoreBox">
+    <div class="gilded label"><span>本局得分</span></div>
+    <div id="score">000000</div>
+    <div class="best"><svg><use href="#trophy"/></svg><span>最高分</span><b id="best">000000</b></div>
+   </div>
+   <div class="lives">
+    <div class="gilded label"><span>剩余弹珠</span></div>
+    <div id="balls"><i></i><i></i><i></i></div>
+   </div>
+   <div id="streak"></div>
+  </div>
+  <div class="keys">
+    <button type="button" data-action="left"><kbd><svg><use href="#left"/></svg></kbd><span>左挡板</span></button>
+    <button type="button" data-action="right"><kbd><svg><use href="#right"/></svg></kbd><span>右挡板</span></button>
+  </div>
+ </aside>
+ <aside class="menu">
+  <nav aria-label="游戏设置">
+    <button type="button" id="audio" title="音效和音乐 (M)" aria-label="静音"><svg><use href="#sound"/></svg></button>
+    <button type="button" id="how" title="玩法说明" aria-label="玩法说明"><svg><use href="#help"/></svg></button>
+    <button type="button" id="full" title="全屏 (F)" aria-label="全屏"><svg><use href="#wide"/></svg></button>
+    <button type="button" id="stop" title="暂停 (P)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+  </nav>
+  <section id="worlds" aria-label="选择场景">
+   <div class="gilded label"><span>选择场景</span></div>
+   <button class="realm" data-scene="0"><i>Ⅰ</i><span>星穹圣殿</span><svg><use href="#star"/></svg></button>
+   <button class="realm" data-scene="1"><i>Ⅱ</i><span>深海秘境</span><svg><use href="#star"/></svg></button>
+   <button class="realm" data-scene="2"><i>Ⅲ</i><span>熔岩之心</span><svg><use href="#star"/></svg></button>
+  </section>
+  <div class="mainAction">
+   <button id="launch" data-action="action"><span class="fill"></span><svg><use href="#up"/></svg><strong>蓄力发射</strong><kbd>空格</kbd></button>
+   <div id="tip">按住蓄力，松开发射</div>
+  </div>
+ </aside>
+</main>
+<div id="message" role="status" aria-live="polite"></div>
+<dialog id="modal">
+ <button id="close" aria-label="关闭"><svg><use href="#cross"/></svg></button>
+ <div class="gilded"><svg><use href="#star"/></svg></div>
+ <h2 id="heading"></h2>
+ <div id="description"></div>
+ <div class="choices"><button id="proceed">继续游戏</button><button id="reset">重新开局</button></div>
+</dialog>
+<script>const art=/*ASSETS*/;/*GAME*/</script>
+</body></html>

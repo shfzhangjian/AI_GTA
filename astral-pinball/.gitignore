@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+*.blend1
+blender/Test.blend
+art/probe*.png
+# These originals are embedded in the Blender file or reproducible.
+art/audio/
+art/*.png
