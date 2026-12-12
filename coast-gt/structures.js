@@ -96,6 +96,11 @@ export function buildTunnels(group,track){
    const color=stone?[.27,.24,.19]:[.13,.224,.114]
    return {s,d,y,color:color.map(c=>c*shade)}
   }
+  function crest(row,d){
+   const side=Math.sign(d),distance=Math.abs(d)
+   const center=ridge(row,7).y,shoulder=ridge(row,7+side).y,edge=ridge(row,7+2*side).y
+   return distance<8?mix(center,shoulder,distance/8):mix(shoulder,edge,(distance-8)/5)
+  }
   ribbon(segment,hill,ridgeSteps,offsets.length-1,(i,j)=>{
    const {s,d,y,color}=ridge(i,j)
    return [point(s,d,y),j/3,s/12,color]
@@ -117,18 +122,16 @@ export function buildTunnels(group,track){
   batch(segment,bulbs,lamp)
   batch(segment,markers,reflector)
   for(const [s,out,row] of [[start,-1,0],[end,1,ridgeSteps]]){
-   for(const side of sides)ribbon(segment,hill,5,4,(i,j)=>{
-    const edge=i===0?{d:side*10.8,y:ridge(row,7+side*2).y}:ridge(row,7+side*(i+2))
-    const y=mix(11.4-strip(s).y,edge.y,j/4)
+   for(const side of sides)ribbon(segment,hill,6,4,(i,j)=>{
+    const edge=i===0?{d:side*10.8,y:crest(row,side*10.8)}:ridge(row,7+side*(i+1))
+    const y=mix(11.4-strip(s).y,edge.y+.28,j/4)
     const cut=(.79+.16*sin(i*6.22+j*2.65)**2)*(j===4?.91:1)
     return [point(s+out*(j===4?0:.9*sin(j*.93)),edge.d,y),i/5,j/4,[.25*cut,.23*cut,.19*cut]]
    })
    ribbon(segment,hill,1,14,(i,j)=>{
     const [edge,y]=arch(j+1)
-    const d=edge*1.09,k=Math.abs(d)
-    const near=ridge(row,7),middle=ridge(row,7+Math.sign(d)*1),outer=ridge(row,7+Math.sign(d)*2)
-    const height=k<8?mix(near.y,middle.y,k/8):mix(middle.y,outer.y,(k-8)/5)
-    return [point(s,d,i?height:y*1.10),j/14,i,[.22,.20,.16]]
+    const d=edge*1.09
+    return [point(s,d,i?crest(row,d)+.28:y*1.10),j/14,i,[.22,.20,.16]]
    })
    ribbon(segment,frame,2,16,(i,j)=>{
     const [d,y]=arch(j)
