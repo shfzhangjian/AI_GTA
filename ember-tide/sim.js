@@ -22,7 +22,7 @@ function create(stage=0,players=1,difficulty=1) {
  const ps=[],es=[],pl=[],hz=[],loot=[],cp={x:0,y:288,active:false};
  const g={stage,difficulty,ps,es,pl,hz,loot,cp,cam:0,t:0,clock:0,boss:null,arena:0,limit:0,bullets:[],events:[],freeze:0,kills:0,shards:0,deaths:0,won:0,lost:0,outcome:'',sign:0,opening:1,serial:0};
  const health=[10,7,5][difficulty];
- for(let id=0;id<players;id++)ps.push({id,x:92+id*44,y:288,vx:0,vy:0,dir:1,ground:true,jumps:0,hp:health,maxHp:health,charge:25,aim:0,inv:0,hurt:0,dash:0,slash:0,fire:0,dashCD:0,slashCD:0,burst:0,coyote:.1,buffer:0,drop:0,prev:0,down:0,revive:0,safeX:95,safeY:288});
+ for(let id=0;id<players;id++)ps.push({id,x:92+id*44,y:288,vx:0,vy:0,dir:1,ground:true,jumps:0,hp:health,maxHp:health,charge:25,aim:0,inv:0,hurt:0,dash:0,slash:0,fire:0,dashCD:0,slashCD:0,burst:0,coyote:.1,buffer:0,drop:0,prev:0,pending:0,down:0,revive:0,safeX:95,safeY:288});
  let x=0;
  function tile(dx,w,y=288,type='ground',range=0,rate=0){
    const p={x:x+dx,w,y,h:type==='ground'?380-y:13,type};
@@ -218,7 +218,9 @@ function enemyStep(g,e,dt){
  }
  for(const q of g.ps)if(abs(q.x-e.x)<e.w*.41+6&&q.y>e.y-e.h+2&&q.y-27<e.y-2)harm(g,q,1,Math.sign(q.x-e.x)*154);
 }
-function heroStep(g,p,mask,dt,targets){
+function heroStep(g,p,dt,targets){
+ const press=p.pending,mask=p.prev|press;
+ p.pending=0;
  if(p.down){
   const friend=g.ps[1-p.id];
   if(!friend||friend.down)return;
@@ -227,18 +229,18 @@ function heroStep(g,p,mask,dt,targets){
    p.x=friend.x;p.y=friend.y;p.hp=near?p.maxHp:Math.ceil(p.maxHp/2);p.down=p.revive=0;p.inv=2;p.jumps=0;event(g,'heal',p.x,p.y-16);
   }return;
  }
- const press=mask&~p.prev;p.prev=mask;
  reduce(p,dt,['inv','dash','slash','fire','dashCD','slashCD','burst','coyote','buffer','drop','hurt']);
  let dir=(mask&2?1:0)-(mask&1?1:0);
  if(dir&&!p.dash&&!p.slash)p.dir=dir;
- if(press&4)p.buffer=.135;
- if(mask&128&&p.ground&&p.y<288){
+ if(press&keys.jump)p.buffer=.17;
+ if((mask&keys.drop)&&!p.buffer&&p.ground&&p.y<288){
   if(g.pl.some(b=>b.type!=='ground'&&abs(b.y-p.y)<3&&p.x>b.x-6&&p.x<b.x+b.w+6)){p.drop=.22;p.ground=false;p.coyote=0}
  }
  if((press&32)&&!p.dashCD){
-  p.dash=.155;p.dashCD=.7;p.hurt=0;p.vy=0;event(g,'dash',p.x,p.y-16,p.dir);
+  // Dash carries an existing ascent. Flat dashes still arrest a fall.
+  p.dash=.155;p.dashCD=.7;p.hurt=0;p.vy=min(0,p.vy);event(g,'dash',p.x,p.y-16,p.dir);
  }
- if(p.buffer>0&&(p.coyote||p.ground||p.jumps<2)&&!p.dash){
+ if(p.buffer>0&&(p.coyote||p.ground||p.jumps<2)){
   p.jumps=p.coyote||p.ground?1:2;p.vy=p.jumps===1?-351:-318;p.buffer=p.coyote=0;p.ground=false;
   event(g,'jump',p.x,p.y,p.jumps);
  }
@@ -248,7 +250,7 @@ function heroStep(g,p,mask,dt,targets){
   p.vx+=clamp(dir*163-p.vx,-accel,accel);
   p.vx=clamp(p.vx,-182,182);
  }
- if(!p.dash)p.vy=min(492,p.vy+dt*(p.vy<0&&!(mask&4)?1580:895));
+ if(!p.dash||p.vy!==0)p.vy=min(492,p.vy+dt*(p.vy<0&&!(mask&keys.jump)?1580:895));
  let x0=g.boss?g.arena:g.cp.active?g.cp.x-102:0;
  p.x=clamp(p.x+p.vx*dt,x0+10,g.limit-10);
  const last=p.y;p.y+=p.vy*dt;p.ground=false;
@@ -306,8 +308,15 @@ function heroStep(g,p,mask,dt,targets){
   event(g,'fire',p.x+ux*15,p.y-16+uy*15,p.id);
  }
 }
-function tick(g,inputs,dt=1/60){
+function tick(g,inputs,dt=1/60,pressed=[]){
  if(g.outcome)return;
+ // Track held state separately from physical presses. A key may be released
+ // and pressed again between ticks, or while a hit briefly freezes movement.
+ for(const p of g.ps){
+  const held=inputs[p.id]||0;
+  p.pending|=(held&~p.prev)|(pressed[p.id]||0);
+  p.prev=held;
+ }
  g.clock+=dt;
  if(g.freeze>0){g.freeze-=dt;return}
  g.t+=dt;g.sign=max(0,g.sign-dt);
@@ -323,7 +332,7 @@ function tick(g,inputs,dt=1/60){
  }
  for(const h of g.hz)if(h.type==='laser'){const cycle=(g.t+h.x*.005)%3.4;h.active=cycle<1.5;h.warn=cycle>2.85}
  const targets=g.boss?[g.boss]:g.es;
- for(const p of g.ps)heroStep(g,p,inputs[p.id]||0,dt,targets);
+ for(const p of g.ps)heroStep(g,p,dt,targets);
  let alive=g.ps.filter(p=>!p.down);
  if(!alive.length){g.lost=.93;return}
  if(alive.length===2){

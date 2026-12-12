@@ -33,12 +33,13 @@ function heart(x,y,r,on){
  for(let j=1;j<5;j++)fill(c,x+r*j,y+(3+j)*r,(9-2*j)*r,r);
  if(on)fill('#ffeaac',x+r,y+r,2*r,r);
 }
-function hud(g){
+function hud(g,autoFire){
  const dual=g.ps.length>1;
  for(const p of g.ps){
   const x=12,y=10+(p.id?32:0),c=tone[p.id];
   plate(x,y,148,30,p.hurt?red:'#85778c');
   fill('#343146',x+4,y+4,23,22);label((p.id+1)+'P',x+16,y+15,c);
+  if(autoFire[p.id]){plate(164,y+6,33,18,c);label('连射',180,y+15,c,11)}
   if(p.down)label('靠近救援  '+Math.ceil(p.down)+'s',x+85,y+15,red);
   else {
    for(let i=0;i<p.maxHp;i++)heart(x+32+11*i,y+5,1,i<p.hp);
@@ -129,7 +130,7 @@ function actor(p,t,dual){
  if(p.down||p.dashCD){fill(ink,x-11,y-38,22,4);fill(c,x-10,y-37,20*(p.down?p.revive/.85:1-p.dashCD/.7),2)}
  if(p.charge>=99.99)sparkle(x+12,y-32,3+R(sin(t*11)),gold);
 }
-function draw(g,dt,shakeOn){
+function draw(g,dt,shakeOn,autoFire=[]){
  const t=g.t,stage=g.stage,cam=R(g.cam);
  shake=max(0,shake-dt*26);white=max(0,white-dt*2);redFlash=max(0,redFlash-2*dt);noticeLeft-=dt;
  ctx.save();
@@ -161,7 +162,7 @@ function draw(g,dt,shakeOn){
  ctx.restore();World.front(ctx,stage,cam,t);ctx.restore();
  if(white>0&&shakeOn){ctx.globalAlpha=white;fill('#fff3cd',0,0,640,360);ctx.globalAlpha=1}
  if(redFlash>0){ctx.globalAlpha=redFlash;fill('#ff2446',0,0,640,360);ctx.globalAlpha=1}
- hud(g);
+ hud(g,autoFire);
 }
 function effects(list){
  for(const {type,x,y,n} of list){

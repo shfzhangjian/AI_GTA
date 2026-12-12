@@ -30,9 +30,13 @@ function save(){try{localStorage.setItem(fileKey,JSON.stringify(prefs))}catch{}}
 const title=s=>String(s+1).padStart(2,'0')+'　'+Sim.chapters[s][0];
 let stage=prefs.last,focus=0,state='home',mode='solo',dialog='',g=null,lastPanel=null,infoURLs=[],touch=navigator.maxTouchPoints>0,toastTimer;
 let remote=0,frames=[],pending=[],remoteTime=0,lastSent=0,lastInput=-1,lastPacket=0,gameStarted=false;
-const keyset=new Set(),touches=new Map();
+const keyset=new Set(),touches=new Map(),autoFire=[false,false];
 let queuedRemote=0,pressed2=0,pressed=0,pad1=0,pad2=0,prevPad=0,prevNav=0;
-function resetKeys(){keyset.clear();touches.clear();queuedRemote=pressed2=pressed=pad1=pad2=remote=0;document.querySelectorAll('.pad.on').forEach(p=>p.classList.remove('on'))}
+function resetKeys(){
+ keyset.clear();touches.clear();queuedRemote=pressed2=pressed=pad1=pad2=remote=0;
+ if(g&&mode!=='guest')for(const p of g.ps){p.pending=0;p.prev=0;p.buffer=0}
+ document.querySelectorAll('.pad.on').forEach(p=>p.classList.remove('on'));
+}
 function message(msg){$('toast').hidden=false;$('toast').textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3300)}
 function tool(a,shape,name){return '<button class="tool" data-action="'+a+'" title="'+name+'" aria-label="'+name+'">'+icon(shape)+'</button>'}
 function tools(){
@@ -68,7 +72,7 @@ function modal(name,heading,content,wide=false,close=true){
 function hide(){dialog='';layer.hidden=true;layer.innerHTML='';home.inert=play.inert=false}
 function controls(){
  return '<table class="controls"><thead><tr><th>动作</th><th>1P　烬</th><th>2P　汐</th></tr></thead><tbody>'+
- [['移动','A / D','← / →'],['二段跳','W 或空格','↑'],['向下穿过平台','S','↓'],['射击 · 按住连发','J',','],['挥刀 · 反弹弹幕','K','.'],['冲刺 · 短暂无敌','L','/'],['满能量爆发','U','M']].map(row=>'<tr>'+row.map(t=>'<td><kbd>'+t+'</kbd></td>').join('')+'</tr>').join('')+
+ [['移动','A / D','← / →'],['二段跳','W 或空格','↑'],['向下穿过平台','S','↓'],['射击 · 按住连发','J',','],['自动连射开关','F','N'],['挥刀 · 反弹弹幕','K','.'],['冲刺 · 短暂无敌','L','/'],['满能量爆发','U','M']].map(row=>'<tr>'+row.map(t=>'<td><kbd>'+t+'</kbd></td>').join('')+'</tr>').join('')+
  '</tbody></table>';
 }
 function settings(){
@@ -140,7 +144,7 @@ async function connect(host){
 function enterHome(){
  if(dialog==='chapters')stage=previousStage;
  if(g?.outcome==='clear')stage=prefs.last;
- Link.leave();gameStarted=false;state='home';mode='solo';g=null;resetKeys();hide();home.hidden=false;play.hidden=true;Sound.scene('home',stage);View.clear();
+ autoFire.fill(false);Link.leave();gameStarted=false;state='home';mode='solo';g=null;resetKeys();hide();home.hidden=false;play.hidden=true;Sound.scene('home',stage);View.clear();
 }
 function escape(){
  if(dialog==='how'){if(lastPanel==='settings')settings();else pausedUI();return}
@@ -151,8 +155,8 @@ function escape(){
  if(dialog)hide();else if(state==='run')pause();
 }
 function configureTips(){
- const labels=mode==='duo'?[['1P','A D 移动　W 跳跃　J K L U 战斗'],['2P','← → 移动　↑ 跳跃　, . / M 战斗']]:
- [['A D','移动'],['空格','二段跳'],['J','连射'],['K','挥刀'],['L','冲刺'],['U','爆发']];
+ const labels=mode==='duo'?[['1P','A D 移动　W 跳跃　J K L U 战斗　F 自动'],['2P','← → 移动　↑ 跳跃　, . / M 战斗　N 自动']]:
+ [['A D','移动'],['W / 空格','二段跳'],['J','射击'],['F','自动连射'],['K','挥刀'],['L','冲刺'],['U','爆发']];
  tips.innerHTML=labels.map(([k,t])=>'<span><kbd>'+k+'</kbd>'+t+'</span>').join('');
 }
 let acc=0;
@@ -267,7 +271,14 @@ Link.onmessage=msg=>{
  if(!msg||typeof msg!=='object')return;
  if(msg.kind==='pause')return pause(false);
  if(msg.kind==='resume')return resume(false);
- if(Link.host){if(msg.kind==='input'&&Number.isInteger(msg.input)){queuedRemote|=(msg.input&255)&~remote;remote=msg.input&255;remoteTime=performance.now()}return}
+ if(Link.host){
+  if(state==='run'&&msg.kind==='input'&&Number.isInteger(msg.input)){
+   const held=msg.input&255;
+   queuedRemote|=(held&~remote)|(Number.isInteger(msg.pressed)?msg.pressed&255:0);
+   remote=held;remoteTime=performance.now();
+  }
+  return;
+ }
  const a=msg.snap;
  if(!a||!Number.isInteger(a.stage)||!Sim.chapters[a.stage]||a.ps?.length!==2||
    !Number.isInteger(a.kills)||!Number.isInteger(a.shards)||!Number.isFinite(a.clock)||
@@ -291,12 +302,16 @@ function interpolate(now){
 }
 const keys1={KeyA:1,KeyD:2,KeyW:4,Space:4,KeyJ:8,KeyK:16,KeyL:32,KeyU:64,KeyS:128};
 const keys2={ArrowLeft:1,ArrowRight:2,ArrowUp:4,Comma:8,Period:16,Slash:32,KeyM:64,ArrowDown:128,Numpad1:8,Numpad2:16,Numpad3:32,Numpad0:64};
-function mask2(){let b=pad2;for(const k of keyset)b|=keys2[k]||0;return b}
+function mask2(){let b=pad2|(autoFire[1]?Sim.keys.shoot:0);for(const k of keyset)b|=keys2[k]||0;return b}
 function mask1(){
- let a=pad1|pressed;
+ let a=pad1|(autoFire[0]?Sim.keys.shoot:0);
  for(const n of touches.values())a|=n;
  for(const k of keyset)a|=keys1[k]||0;
  return a|(mode==='duo'?0:mask2());
+}
+function recordPress(first,second){
+ pressed|=first|(mode==='duo'?0:second);
+ if(mode==='duo')pressed2|=second;
 }
 function nav(key){
  if(dialog){
@@ -321,8 +336,14 @@ function nav(key){
   }
  }
 }
+function physicalKey(e){
+ if(e.code&&e.code!=='Unidentified')return e.code;
+ if(e.key===' '||e.key==='Spacebar'||e.keyCode===32)return 'Space';
+ if(/^[a-z]$/i.test(e.key))return 'Key'+e.key.toUpperCase();
+ return e.key;
+}
 window.addEventListener('keydown',e=>{
- const c=e.code;if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const c=physicalKey(e);if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(!e.repeat)Sound.unlock();
  if(c==='Escape'||c==='KeyP'&&state!=='home'){e.preventDefault();if(!e.repeat)escape();return}
  if(state!=='run'){
@@ -331,11 +352,19 @@ window.addEventListener('keydown',e=>{
    e.preventDefault();if(!e.repeat)nav(c==='KeyW'?'ArrowUp':c==='KeyS'?'ArrowDown':c);
   }return;
  }
+ if(c==='KeyF'||(c==='KeyN'&&mode==='duo')){
+  e.preventDefault();if(e.repeat)return;
+  const id=c==='KeyN'?1:0;
+  autoFire[id]=!autoFire[id];
+  message((mode==='duo'?((id+1)+'P　'):'')+'自动连射已'+(autoFire[id]?'开启':'关闭'));
+  return;
+ }
  if(keys1[c]||keys2[c]){
-  e.preventDefault();if(!e.repeat){keyset.add(c);pressed|=keys1[c]||(mode!=='duo'?keys2[c]:0)||0;pressed2|=keys2[c]||0}
+  e.preventDefault();
+  if(!e.repeat&&!keyset.has(c)){keyset.add(c);recordPress(keys1[c]||0,keys2[c]||0)}
  }
 });
-window.addEventListener('keyup',e=>keyset.delete(e.code));
+window.addEventListener('keyup',e=>keyset.delete(physicalKey(e)));
 window.addEventListener('blur',()=>{resetKeys();if(state==='run'&&!Link.ready)pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run')pause()});
 document.addEventListener('pointerdown',e=>{
@@ -349,7 +378,9 @@ function padMask(p){
 }
 function controllers(){
  let pads;try{pads=navigator.getGamepads?.()}catch{return}if(!pads)return;
- const a=pads[0],b=pads[1];pad1=padMask(a);pad2=padMask(b);
+ const a=pads[0],b=pads[1],next1=padMask(a),next2=padMask(b);
+ if(state==='run')recordPress(next1&~pad1,next2&~pad2);
+ pad1=next1;pad2=next2;
  const ok=a?.buttons[9]?.pressed||b?.buttons[9]?.pressed;
  const k=a?.buttons[12]?.pressed||a?.axes[1]<-.5?1:pad1&128?2:pad1&4?3:pad1&32?4:pad1&1?5:pad1&2?6:0;
  if(ok&&!prevPad){if(state==='home'&&!dialog)nav('Enter');else escape()}
@@ -380,20 +411,18 @@ function frame(now){
  if(!g)return;
  if(state==='run'){
   if(mode==='guest'){
-   let input=mask1();pressed=0;
-   if(input!==lastInput||now-lastSent>120){
-    Link.send({kind:'input',input});lastInput=input;lastSent=now;
+   const input=mask1();
+   if(pressed||input!==lastInput||now-lastSent>120){
+    if(Link.send({kind:'input',input,pressed})){pressed=0;lastInput=input;lastSent=now}
    }
    interpolate(now);
   }else{
    acc+=dt;
    let boss=!!g.boss;
    while(acc>=1/60){
-    Sim.tick(g,[mask1(),mode==='host'?(now-remoteTime>580?0:(remote|queuedRemote)):(mask2()|pressed2)]);
-    acc-=1/60;
-    if(g.freeze<=0||g.ps[0].prev===mask1())pressed=0;
-    if(g.freeze<=0||g.ps[1]?.prev===(mask2()|pressed2))pressed2=0;
-    if(g.freeze<=0||g.ps[1]?.prev===(remote|queuedRemote))queuedRemote=0;
+    const partner=mode==='host'?(now-remoteTime>580?0:remote):mask2();
+    Sim.tick(g,[mask1(),partner],1/60,[pressed,mode==='host'?queuedRemote:pressed2]);
+    acc-=1/60;pressed=pressed2=queuedRemote=0;
    }
    if(g.boss&&!boss)Sound.scene('boss',stage);
    const ev=g.events.splice(0);View.effects(ev);
@@ -406,7 +435,7 @@ function frame(now){
   if(!g)return;
   tips.style.opacity=g.t<12&&!g.boss?'1':'0';
   if(touch)$('pad').lastElementChild.classList.toggle('charged',g.ps[mode==='guest'?1:0].charge>=99.99);
-  View.draw(g,dt,prefs.shake);
+  View.draw(g,dt,prefs.shake,mode==='guest'?[false,autoFire[0]]:autoFire);
  }
 }
 Sound.set(prefs);Sound.scene('home',0);build();requestAnimationFrame(frame);

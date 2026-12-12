@@ -1,11 +1,11 @@
 {
   "name": "ember-tide",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "余烬之海 · 横版动作冒险",
   "scripts": {
     "start": "node server.cjs",
-    "test": "node tests/playthrough.cjs",
+    "test": "node tests/jump.cjs && node tests/playthrough.cjs",
     "build": "node build.cjs"
   },
   "engines": {
