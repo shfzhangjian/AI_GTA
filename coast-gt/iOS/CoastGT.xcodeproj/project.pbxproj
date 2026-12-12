@@ -1,0 +1,440 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2EBB49C8262C89D774AAD08F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 3D1E86E50AF38752BDD5BB3B /* PrivacyInfo.xcprivacy */; };
+		4154FA177AA439374CD2C5ED /* NavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7021FF2F22068326C5562CAD /* NavigationTests.swift */; };
+		420E03EF9B68962A612B165B /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = 705B060FB398C8B50740F2DD /* index.html */; };
+		4C4882BCE13AA99FCDD91BA0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 354CBD766FFCFE9E769CE225 /* Assets.xcassets */; };
+		738CC5496A2D27C7E29133A6 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B4449E5AA71E7E63CE4F911 /* App.swift */; };
+		747AB3FA92E8FEDE4E18D2AA /* LANAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = CED2DC5C9B334C5CCFC3E0FF /* LANAddress.swift */; };
+		95DA2AA7AA58948F2CCDEE30 /* GameViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6B4256EDB2A4090795BDF6A /* GameViewController.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3A84531E02E91E828D46ADB1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6FDD0A7FA433076218C1A824 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 788D16C126E0E875C3972D86;
+			remoteInfo = CoastGT;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2B4449E5AA71E7E63CE4F911 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		354CBD766FFCFE9E769CE225 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3D1E86E50AF38752BDD5BB3B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		572CA3A710147BE8835CB6AD /* CoastGTUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CoastGTUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7021FF2F22068326C5562CAD /* NavigationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationTests.swift; sourceTree = "<group>"; };
+		705B060FB398C8B50740F2DD /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = index.html; sourceTree = "<group>"; };
+		75CCB804DF557D2AC5B2D4A8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		ABB27D42BF80334E0571EA44 /* CoastGT.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CoastGT.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CED2DC5C9B334C5CCFC3E0FF /* LANAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LANAddress.swift; sourceTree = "<group>"; };
+		E6B4256EDB2A4090795BDF6A /* GameViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameViewController.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		71615A3602F059E93CCD3ABC /* dist */ = {
+			isa = PBXGroup;
+			children = (
+				705B060FB398C8B50740F2DD /* index.html */,
+			);
+			name = dist;
+			path = ../dist;
+			sourceTree = "<group>";
+		};
+		966DD1E0AFE02A829B68ADBA /* CoastGT */ = {
+			isa = PBXGroup;
+			children = (
+				2B4449E5AA71E7E63CE4F911 /* App.swift */,
+				354CBD766FFCFE9E769CE225 /* Assets.xcassets */,
+				E6B4256EDB2A4090795BDF6A /* GameViewController.swift */,
+				75CCB804DF557D2AC5B2D4A8 /* Info.plist */,
+				CED2DC5C9B334C5CCFC3E0FF /* LANAddress.swift */,
+				3D1E86E50AF38752BDD5BB3B /* PrivacyInfo.xcprivacy */,
+			);
+			path = CoastGT;
+			sourceTree = "<group>";
+		};
+		982277ABF5627965090A03D4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ABB27D42BF80334E0571EA44 /* CoastGT.app */,
+				572CA3A710147BE8835CB6AD /* CoastGTUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F05B63D5495E33EA4B13F90A = {
+			isa = PBXGroup;
+			children = (
+				966DD1E0AFE02A829B68ADBA /* CoastGT */,
+				FB8BE47637C9205B839FA104 /* CoastGTUITests */,
+				71615A3602F059E93CCD3ABC /* dist */,
+				982277ABF5627965090A03D4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FB8BE47637C9205B839FA104 /* CoastGTUITests */ = {
+			isa = PBXGroup;
+			children = (
+				7021FF2F22068326C5562CAD /* NavigationTests.swift */,
+			);
+			path = CoastGTUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		788D16C126E0E875C3972D86 /* CoastGT */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1DB58426393A5D45694ED7CD /* Build configuration list for PBXNativeTarget "CoastGT" */;
+			buildPhases = (
+				495470B9CD2B60B7457F7995 /* Sources */,
+				332BE350F3AA5F33102CF796 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CoastGT;
+			packageProductDependencies = (
+			);
+			productName = CoastGT;
+			productReference = ABB27D42BF80334E0571EA44 /* CoastGT.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D8BC42D286EC5C63712E1207 /* CoastGTUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 465C0B82350BFD66B5345C72 /* Build configuration list for PBXNativeTarget "CoastGTUITests" */;
+			buildPhases = (
+				AF539F65DD0EB66BAB2E58D0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				05FC9A92ABCAA6C2B70FFAF8 /* PBXTargetDependency */,
+			);
+			name = CoastGTUITests;
+			packageProductDependencies = (
+			);
+			productName = CoastGTUITests;
+			productReference = 572CA3A710147BE8835CB6AD /* CoastGTUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6FDD0A7FA433076218C1A824 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					788D16C126E0E875C3972D86 = {
+						DevelopmentTeam = BW62QFTAW2;
+						ProvisioningStyle = Automatic;
+					};
+					D8BC42D286EC5C63712E1207 = {
+						DevelopmentTeam = BW62QFTAW2;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 788D16C126E0E875C3972D86;
+					};
+				};
+			};
+			buildConfigurationList = 04CBE623809AB74125195593 /* Build configuration list for PBXProject "CoastGT" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F05B63D5495E33EA4B13F90A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 982277ABF5627965090A03D4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				788D16C126E0E875C3972D86 /* CoastGT */,
+				D8BC42D286EC5C63712E1207 /* CoastGTUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		332BE350F3AA5F33102CF796 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C4882BCE13AA99FCDD91BA0 /* Assets.xcassets in Resources */,
+				2EBB49C8262C89D774AAD08F /* PrivacyInfo.xcprivacy in Resources */,
+				420E03EF9B68962A612B165B /* index.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		495470B9CD2B60B7457F7995 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				738CC5496A2D27C7E29133A6 /* App.swift in Sources */,
+				95DA2AA7AA58948F2CCDEE30 /* GameViewController.swift in Sources */,
+				747AB3FA92E8FEDE4E18D2AA /* LANAddress.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AF539F65DD0EB66BAB2E58D0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4154FA177AA439374CD2C5ED /* NavigationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		05FC9A92ABCAA6C2B70FFAF8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 788D16C126E0E875C3972D86 /* CoastGT */;
+			targetProxy = 3A84531E02E91E828D46ADB1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3AADCFAABFA73BFFC1EA520D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 6;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 2.3.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		572A633291C56FC8ABD116BC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = CoastGT/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coastracing.coastgt;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		5EF39A7AE0CC1C0E32893E47 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coastracing.coastgt.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CoastGT;
+			};
+			name = Debug;
+		};
+		D19E3333CB3AAA7C0C6F5C13 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = CoastGT/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coastracing.coastgt;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		D5EAF9B2596525A57996C62B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.coastracing.coastgt.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CoastGT;
+			};
+			name = Release;
+		};
+		FFE1D19D112037E43E9B242E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 6;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 2.3.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		04CBE623809AB74125195593 /* Build configuration list for PBXProject "CoastGT" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3AADCFAABFA73BFFC1EA520D /* Debug */,
+				FFE1D19D112037E43E9B242E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		1DB58426393A5D45694ED7CD /* Build configuration list for PBXNativeTarget "CoastGT" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D19E3333CB3AAA7C0C6F5C13 /* Debug */,
+				572A633291C56FC8ABD116BC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		465C0B82350BFD66B5345C72 /* Build configuration list for PBXNativeTarget "CoastGTUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5EF39A7AE0CC1C0E32893E47 /* Debug */,
+				D5EAF9B2596525A57996C62B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6FDD0A7FA433076218C1A824 /* Project object */;
+}

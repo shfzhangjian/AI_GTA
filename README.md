@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`coast-gt/`](./coast-gt/) | **极岸 GT · Coast GT**　驾驶小米 SU7 Ultra 等七辆赛车，挑战海湾、马鞍山雨山湖和宁马线沿线等五条赛道。支持车辆改装、动态天气、分段计时和 2–6 人局域网竞速。 | Three.js + Web Audio + Node.js + Swift / WebKit | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [联机与 iOS](./coast-gt/README.md) |
 | [`ocean-atlas/`](./ocean-atlas/) | **远洋纪元 · Ocean Dynasty**　从广州驾红帆船出发，在 32 个港口买卖 8 种货物。跨越五个时代建造舰队，切换随船视角，指挥海空战役。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [玩法与截图](./ocean-atlas/README.md) |
 | [`silicon-tycoon/`](./silicon-tycoon/) | **芯片大亨 · Silicon Tycoon**　经营 3D 芯片园区，从设计到出货调度 23 道工序。安排班次、采购机台、验证新工艺，根据模拟行情采购硅料、选择订单。 | Blender 5.2 + Three.js + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/) · [工段与研发](./silicon-tycoon/README.md#工段管理与工艺研发) |
 | [`berry-meadow/`](./berry-meadow/) | **莓莓小农场 · Berry Meadow**　自由布置三张 3D 农场，种菜、养动物、钓鱼和开卡丁车。用四至六年级英语和数学解锁奖励。支持好友串门、聊天、交易和 2–6 人小游戏。 | Blender + Three.js + Web Audio + Node.js / WebSocket / SQLite | [单人试玩](https://shfzhangjian.github.io/AI_GTA/berry-meadow/) · [好友联机](./berry-meadow/README.md#好友联机) |
@@ -227,6 +228,12 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 极岸 GT · Coast GT
+
+在海湾环线、采石矶、雨山湖、宁马线沿线和暮色峡谷参加六车竞速或单人计时。车库提供七辆可驾驶的赛车，包括小米 SU7 Ultra、小米 YU7 Max 和极氪 001 FR。动态天气会影响路面湿度、抓地力和视野，单圈纪录按赛道和天气保存。
+
+[直接试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [操作指南、局域网联机与 iOS 工程](./coast-gt/README.md)
 
 ## 远洋纪元 · Ocean Dynasty
 

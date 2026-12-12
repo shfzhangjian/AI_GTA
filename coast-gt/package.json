@@ -1,0 +1,1 @@
+{"name":"coast-gt","type":"module","private":true,"scripts":{"build":"node build.mjs","lan":"node lan-server.mjs","test":"node test.mjs && node lan-test.mjs"},"dependencies":{"three":"0.180.0"},"devDependencies":{"esbuild":"0.25.12"}}

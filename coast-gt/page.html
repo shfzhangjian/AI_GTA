@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10141a"><title>极岸 GT · 动态天气 v2.3</title>
+<link rel="icon" href="data:,">
+<style>/* STYLE */</style>
+</head><body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 21V4c6-5 10 4 17-1v11c-7 5-11-4-17 1"/><path d="M4 9c6-5 10 4 17-1M10 3v11m5-9v10"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v3m5.5 2.5L20 5m-8 9 3-4"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 3h12v5q0 8-6 8T6 8ZM6 5H2c0 4 1 7 6 7m10-7h4c0 4-1 7-6 7m-4 4v5m-4 0h8"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M7 5h10c3 0 4 4 5 11 0 4-3 4-5 1l-1-2H8l-1 2c-2 3-5 3-5-1C3 9 4 5 7 5Z"/><path d="M6 10h4M8 8v4m7-1h.1M18 9h.1"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="m9.7 2-.6 2.4-2 .98-2.5-.7L2.2 9l1.9 1.8v2.4L2.2 15l2.4 4.3 2.5-.7 2 .98.6 2.42h4.6l.6-2.42 2-.98 2.5.7 2.4-4.3-1.9-1.8v-2.4L21.8 9l-2.4-4.32-2.5.7-2-.98-.6-2.4Z"/><circle cx="12" cy="12" r="3.35"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M8 5h8l1 3h5v12H2V8h5Z"/><circle cx="12" cy="14" r="3.4"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+</defs></svg>
+<canvas id="road"></canvas><canvas id="weather-fx" aria-hidden="true" hidden></canvas><img id="sky" src="__SKY__" alt="" hidden><img id="leaves" src="__LEAVES__" alt="" hidden>
+<main id="home">
+ <img class="poster" src="__COVER__" alt="">
+ <div class="shade"></div>
+ <header>
+  <div class="brand"><i></i><i></i><i></i><b>COAST <em>RACING</em></b></div>
+  <nav><button id="sound" class="icon" title="声音" aria-label="声音"><svg><use href="#i-sound"/></svg></button>
+  <button id="settings" class="icon" title="比赛设置" aria-label="比赛设置"><svg><use href="#i-gear"/></svg></button>
+  <button id="native-offline" class="icon" aria-label="返回本地游戏" title="返回本地游戏" hidden><svg><use href="#i-reset"/></svg></button>
+  <button id="full" class="icon" title="全屏" aria-label="全屏"><svg><use href="#i-full"/></svg></button></nav>
+ </header>
+ <section class="hero">
+  <h1>极岸<span>GT</span></h1>
+  <div class="entry-grid">
+   <button class="entry" id="open-garage" aria-haspopup="dialog"><svg><use href="#i-gear"/></svg><span><small>车库与改装</small><b id="current-car">极岸 GT</b></span><i aria-hidden="true">›</i></button>
+   <button class="entry" id="open-tracks" aria-haspopup="dialog"><svg><use href="#i-pin"/></svg><span><small>选择赛道</small><b id="current-track">海湾环线</b><span id="track-info">2.52 km · 晴</span></span><i aria-hidden="true">›</i></button>
+  </div>
+  <div class="tabs"><button id="race" aria-pressed="true"><svg><use href="#i-flag"/></svg>竞速赛</button><button id="solo" aria-pressed="false"><svg><use href="#i-time"/></svg>计时赛</button><button id="open-lan" aria-haspopup="dialog"><svg><use href="#i-game"/></svg>局域网</button></div>
+  <div id="intro">6 辆赛车　/　2 圈　/　标准难度</div>
+  <div class="go"><button class="primary" id="start"><svg viewBox="0 0 24 24" class="play"><path d="M5 2 22 12 5 22Z"/></svg>开始比赛</button><button id="help"><svg><use href="#i-game"/></svg>操作指南</button></div>
+ </section>
+ <footer><div class="keys"><span><kbd>W</kbd> 油门</span><span><kbd>S</kbd> 刹车</span><span><kbd>A</kbd><kbd>D</kbd> 转向</span><span><kbd>空格</kbd> 手刹</span><span><kbd>C</kbd> 视角</span></div><div class="touchTip">支持触屏驾驶 · 建议横屏</div><div class="record"><svg><use href="#i-trophy"/></svg>最佳单圈<b id="record">--:--.---</b></div></footer>
+</main>
+<section id="hud" hidden>
+ <div class="timing"><div id="position"></div><div><b id="lap"></b><span id="clock"></span><span id="race-track"></span><span id="weather-state"></span><span id="split" hidden></span></div></div>
+ <nav><button class="icon" id="reset" aria-label="赛道复位" title="复位 R"><svg><use href="#i-reset"/></svg></button><button class="icon" id="camera" aria-label="切换视角" title="视角 C"><svg><use href="#i-cam"/></svg></button><button class="icon" id="pause" aria-label="暂停" title="暂停 Esc"><svg><use href="#i-pause"/></svg></button></nav>
+ <canvas id="mini" width="480" height="390"></canvas>
+ <div class="dash"><div class="nitro"><span id="boost-name">氮气</span><div id="nitro-meter" role="meter" aria-label="氮气余量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i></i></div></div><div class="rev"><div id="rpm"></div></div><div class="speedrow"><b id="gear">1</b><strong id="speed">0</strong><span>km/h</span></div></div>
+ <div id="count"></div><div id="notice" role="status"></div>
+ <button id="nitro-touch" data-key="ShiftLeft" aria-label="氮气加速">氮气</button>
+ <div id="pedals"><div><button data-key="KeyA" aria-label="左转"><svg viewBox="0 0 24 24"><path d="M16 4 8 12l8 8"/></svg></button><button data-key="KeyD" aria-label="右转"><svg viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></svg></button></div><div><button data-key="Space">手刹</button><button data-key="KeyS">刹车</button><button data-key="KeyW">油门</button></div></div>
+</section>
+<div id="modal" hidden><article role="dialog" aria-modal="true" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close" class="icon" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><div id="content"></div></article></div>
+<div id="load" hidden><div class="brand"><i></i><i></i><i></i><b>COAST <em>RACING</em></b></div>正在准备赛道</div>
+<script>/* SCRIPT */</script>
+<!-- LICENSE --></body></html>

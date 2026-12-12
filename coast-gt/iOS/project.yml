@@ -1,0 +1,82 @@
+name: CoastGT
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 2.3.0
+    CURRENT_PROJECT_VERSION: 6
+    SWIFT_VERSION: "5.0"
+targets:
+  CoastGT:
+    type: application
+    platform: iOS
+    sources:
+      - path: CoastGT
+      - path: ../dist/index.html
+        buildPhase: resources
+    info:
+      path: CoastGT/Info.plist
+      properties:
+        CFBundleDisplayName: 极岸 GT
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Game
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).GameScene
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationLandscapeLeft
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationLandscapeLeft
+        NSLocalNetworkUsageDescription: 极岸 GT 连接同一局域网里的房主，加入或创建多人竞速房间。
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            "10.0.0.0/8":
+              NSExceptionAllowsInsecureHTTPLoads: true
+            "127.0.0.0/8":
+              NSExceptionAllowsInsecureHTTPLoads: true
+            "169.254.0.0/16":
+              NSExceptionAllowsInsecureHTTPLoads: true
+            "172.16.0.0/12":
+              NSExceptionAllowsInsecureHTTPLoads: true
+            "192.168.0.0/16":
+              NSExceptionAllowsInsecureHTTPLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coastracing.coastgt
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+  CoastGTUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CoastGTUITests]
+    dependencies:
+      - target: CoastGT
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.coastracing.coastgt.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  CoastGT:
+    build:
+      targets:
+        CoastGT: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [CoastGTUITests]
+    archive:
+      config: Release
