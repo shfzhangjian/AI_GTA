@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>RiffLab · 电吉他练习室</title>
+<link rel="icon" href="assets/pick.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="shell top">
+    <div class="nameplate"><img src="assets/pick.svg" alt=""><span>RiffLab</span></div>
+    <nav aria-label="导航">
+      <button id="studio" class="nav active"><i data-i="guitar"></i>练习室</button>
+      <button id="library" class="nav"><i data-i="library"></i>曲库</button>
+      <button id="history" class="nav"><i data-i="chart"></i>练习记录</button>
+    </nav>
+    <div class="tools">
+      <button id="upload" title="导入本地音乐" aria-label="导入本地音乐"><i data-i="upload"></i><span>导入音乐</span></button>
+      <button id="guide" title="操作指南" aria-label="操作指南"><i data-i="help"></i><span>操作指南</span></button>
+      <b class="vline"></b>
+      <button id="prefs" class="icon" title="练习设置" aria-label="练习设置"><i data-i="settings"></i></button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <section class="song-row">
+    <button id="cover" class="art" title="选择曲目" aria-label="选择曲目"></button>
+    <div class="song-info">
+      <button id="select-song" title="切换曲目"><h1 id="title">Midnight Drive</h1><i data-i="down"></i></button>
+      <div class="meta">
+        <span class="level" id="difficulty"></span><span id="genre">Melodic Rock</span><em></em>
+        <span><i data-i="tempo"></i><b id="tempo">96</b> BPM</span><em></em>
+        <span>4/4</span><em></em><span id="key">Em</span>
+      </div>
+    </div>
+    <div class="modes" role="group" aria-label="练习模式">
+      <button data-mode="learn" class="sel"><i data-i="playalong"></i>跟弹练习</button>
+      <button data-mode="demo"><i data-i="headphones"></i>示范演奏</button>
+      <button data-mode="free"><i data-i="guitar"></i>自由弹奏</button>
+    </div>
+  </section>
+  <section class="panel sheet" aria-label="滚动六线谱">
+    <div class="strip">
+      <h2><i data-i="music"></i>六线谱</h2>
+      <b class="vline"></b>
+      <div class="sub" id="section"></div>
+      <div id="bar"></div>
+      <div class="spacer"></div>
+      <span id="feedback" role="status"></span>
+      <div class="metrics" id="metrics">
+        <div><i data-i="target"></i><span>准确率</span><strong id="accuracy">--</strong></div>
+        <div><i data-i="flame"></i><span>连击</span><strong id="combo">0</strong></div>
+      </div>
+      <b class="vline"></b>
+      <button class="quiet" id="full-sheet" title="完整曲谱" aria-label="查看完整曲谱"><i data-i="book"></i><span>完整曲谱</span></button>
+    </div>
+    <div class="score-canvas">
+      <canvas id="staff" aria-label="六线谱，高音一弦在上，数字表示品位，按对应按键或点击音符跟弹"></canvas>
+      <div id="count" hidden></div>
+    </div>
+  </section>
+  <section class="panel instrument" aria-label="可弹奏电吉他">
+    <canvas id="board" aria-label="电吉他交互指板，0 至 12 品"></canvas>
+    <div class="strip guitar-info">
+      <h2><i data-i="guitar"></i>电吉他</h2>
+      <b class="vline"></b>
+      <button class="quiet" id="tone" aria-haspopup="true" title="电吉他音色"><i data-i="wave"></i><span id="tone-name">经典过载</span><i data-i="down"></i></button>
+      <div class="spacer"></div>
+      <span id="fret-info"></span>
+    </div>
+  </section>
+  <section class="player" aria-label="播放控制">
+    <div class="timeline">
+      <time id="position">00:00</time>
+      <canvas id="waveform" tabindex="0" role="slider" aria-label="播放进度" aria-valuemin="0"></canvas>
+      <time id="duration">01:10</time>
+    </div>
+    <div class="controls">
+      <div class="left">
+        <button id="speed" class="ctrl-text" title="播放速度"><i data-i="speed"></i><span id="rate">1.0×</span><i data-i="down"></i></button>
+        <b class="vline"></b>
+        <button id="input" class="ctrl-text" title="切换键盘或真琴输入"><i data-i="keyboard"></i><span id="input-name">键盘输入</span><i data-i="down"></i></button>
+      </div>
+      <div class="center">
+        <button class="icon" id="loop" aria-label="循环设置" title="循环设置"><i data-i="loop"></i></button>
+        <button class="icon skip" id="prev" aria-label="上一小节" title="上一小节 (←)"><i data-i="prev"></i></button>
+        <button id="play" title="播放 (空格)" aria-label="播放"><i data-i="play"></i></button>
+        <button class="icon skip" id="next" aria-label="下一小节" title="下一小节 (→)"><i data-i="next"></i></button>
+        <button class="icon" id="click" title="节拍器 (M)" aria-label="节拍器"><i data-i="metronome"></i></button>
+      </div>
+      <div class="right">
+        <button id="mute" class="icon" title="静音" aria-label="静音"><i data-i="volume"></i></button>
+        <input id="volume" type="range" min="0" max="100" value="84" aria-label="总音量">
+        <button id="mix" class="icon" title="混音器" aria-label="混音器"><i data-i="mix"></i></button>
+        <b class="vline"></b>
+        <button id="full" class="icon" title="全屏 (F)" aria-label="全屏"><i data-i="full"></i></button>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="modal-head"><h2 id="dialog-title"></h2><button class="icon" id="close" title="关闭" aria-label="关闭"><i data-i="close"></i></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="popover" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="songs.js"></script>
+<script src="peaks.js"></script>
+<script src="sound.js"></script>
+<script src="mic.js"></script>
+<script src="import.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
