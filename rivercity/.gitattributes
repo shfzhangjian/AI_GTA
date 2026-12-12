@@ -1,0 +1,4 @@
+*.blend binary
+*.bin binary
+*.jpg binary
+index.html -text -diff

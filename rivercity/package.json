@@ -1,0 +1,6 @@
+{
+ "name":"lanjiang-city","version":"1.0.0","private":true,"type":"module",
+ "scripts":{"build":"node build.mjs","test":"node tests/sim.mjs && node tests/saves.mjs","playtest":"node tests/play.mjs","check:offline":"node tests/release.mjs"},
+ "dependencies":{"three":"0.187.0","lucide":"^0.577.0"},
+ "devDependencies":{"esbuild":"0.28.2","playwright":"1.66.0"}
+}

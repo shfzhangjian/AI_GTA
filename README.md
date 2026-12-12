@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`rivercity/`](./rivercity/) | **澜江市 · 3D 城市规划**　沿澜江建住宅、铺路架桥，用地价和拥堵图层规划新区。调节税率与公共服务预算，处理供水检修、江水上涨等 22 类事件。支持三种开局和本地存档，推荐电脑键鼠。 | Blender 5.3 + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/) · [夜景试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/?view=night) · [操作与截图](./rivercity/README.md) |
 | [`wildcat/`](./wildcat/) | **野猫 · 太平洋空战**　驾驶 F4F 野猫从航母甲板升空，切换座舱视角，在群岛上空拦截三架敌机。可带伤继续迎战或挑战返舰着陆，支持辅助与手动飞行。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/wildcat/) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [操作与截图](./wildcat/README.md) |
 | [`rifflab/`](./rifflab/) | **电吉他练习室 · RiffLab**　跟着滚动六线谱和发光指板弹奏 5 首原创曲目。支持键盘、触屏、真琴单音识别和本地音频转简化谱，可慢放、分段循环或等弹对后再继续。 | Canvas 2D + Web Audio + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rifflab/) · [试听](https://shfzhangjian.github.io/AI_GTA/rifflab/Midnight%20Drive.mp3) · [操作与曲目](./rifflab/README.md) |
 | [`steel-city/`](./steel-city/) | **钢城震场 · 马鞍山驾驶沙盒**　从湖南路开跑车到湖边，换快艇穿过雨山湖，再驾驶水上飞机从长江起飞。还可操控履带推土车拆除建筑。中文界面，城市布局为模拟场景。 | Three.js + WebGL | [立即试玩](https://shfzhangjian.github.io/AI_GTA/steel-city/) · [操作与截图](./steel-city/README.md) |
@@ -70,6 +71,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- rivercity → [玩法与截图](./rivercity/README.md) · [城市模拟](./rivercity/src/sim.js) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/澜江市.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/index.html)
 - wildcat → [操作与截图](./wildcat/README.md) · [飞行模拟](./wildcat/src/flight.js) · [座舱与机体](./wildcat/src/aircraft.js) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/wildcat/index.html)
 - rifflab → [操作与曲目](./rifflab/README.md) · [原创曲谱](./rifflab/songs.js) · [音源程序](./rifflab/sound.js) · [试听《Midnight Drive》](https://shfzhangjian.github.io/AI_GTA/rifflab/Midnight%20Drive.mp3) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rifflab/RiffLab.html)
 - jiejiao → [赛道与操作](./jiejiao/README.md) · [游戏源码](./jiejiao/src/) · [Blender 城市车队](./jiejiao/models/cities/城市车队.blend) · [场景导出脚本](./jiejiao/tools/exportCities.mjs) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/jiejiao/index.html)
@@ -129,6 +131,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 澜江市可直接双击 rivercity/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
+(cd rivercity && npm ci && npm run build)
+
 # 野猫空战可直接双击 wildcat/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
 (cd wildcat && npm ci && npm run build)
 
@@ -282,6 +287,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 澜江市 · 3D 城市规划
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/) · [夜景试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/?view=night) · [操作与实机截图](./rivercity/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/index.html) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/澜江市.blend)
+
+接管拥有 6,098 位居民的滨江城区，或从市政厅旁的第一条街开始。在住宅区和工业园之间修桥，打开拥堵图层观察通勤变化。预算有限时，是先扩建净水厂，还是用节能改造给新住户腾出供水余量？
+
+选择「住宅 → 花园公寓」，在连通市政厅的道路旁建造，按 **N** 结算一个月。事件发生时，点击「定位现场」查看受影响的街区，再从三种方案中选择。按 **H** 打开操作手册。
+
+[![澜江市的两岸街区与跨江大桥，点击进入游戏](./rivercity/previews/day.jpg)](https://shfzhangjian.github.io/AI_GTA/rivercity/)
 
 ## 野猫 · 太平洋空战
 

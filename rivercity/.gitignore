@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
+assets/city.bin.gz
+assets/city.bin.tmp
+tests/*.png
+tests/*.jpg
