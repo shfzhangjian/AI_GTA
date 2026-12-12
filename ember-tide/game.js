@@ -150,8 +150,8 @@ function lobby(){
  if(hostedGame){
   modal('lobby','联机合作',
    '<p>同一台设备可以直接玩<b>双人同屏</b>。用两台设备一起闯关时，房主需要在电脑上启动联机服务。</p>'+
-   '<p class="small">下载完整工程，在游戏目录运行 <b>node server.cjs</b>，或在 Mac 上双击「启动余烬之海.command」。创建房间后，队友连上同一 Wi-Fi 扫码加入。</p>'+
-   '<div class="foot"><a class="action" href="https://github.com/shfzhangjian/AI_GTA/tree/main/ember-tide#局域网联机" target="_blank" rel="noopener noreferrer">联机指南 ↗</a>'+btn('duo','双人同屏',true)+'</div>');
+   '<p class="small">房主安装 Node.js 18 或更新版本，解压联机包，运行 <b>node server.cjs</b>。Mac 也可双击「启动余烬之海.command」。创建房间后，队友连上同一 Wi-Fi 扫码加入。<a href="https://github.com/shfzhangjian/AI_GTA/blob/main/ember-tide/README.md#局域网联机" target="_blank" rel="noopener noreferrer">联机指南 ↗</a></p>'+
+   '<div class="foot"><a class="action" download href="https://shfzhangjian.github.io/AI_GTA/ember-tide/ember-tide-lan.zip">下载联机包</a>'+btn('duo','双人同屏',true)+'</div>');
   return;
  }
  modal('lobby','联机合作',
@@ -547,5 +547,7 @@ if(!hostedGame&&invitation&&/^\d{4}$/.test(invitation)){
  history.replaceState(null,'',location.pathname);
 }else if(query.get('mode')==='duo'){
  select(1,false);duo();
+}else if(query.get('mode')==='solo'){
+ start('solo');
 }
 })();

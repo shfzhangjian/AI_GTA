@@ -11,7 +11,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`slipstream/`](./slipstream/) | **逐风 FPV · Slipstream**　驾驶可改装的四旋翼，沿峡谷穿过 12 道赛门，在海岸绕风机竞速，或飞进废城悬停投送补给。支持键盘、手柄、手机双摇杆和 2–6 人局域网同飞。 | Blender 5.2 + Three.js + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/slipstream/) · [海岸竞速](https://shfzhangjian.github.io/AI_GTA/slipstream/?scene=coast&mode=race) · [联机指南](./slipstream/README.md#局域网联机) |
 | [`frostline/`](./frostline/) | **巅峰速降 · Frostline**　与三名电脑选手穿旗门竞速，在暮光松谷挑战 360° 转体，或在风暴山脊逃离雪崩。三条雪道均支持键盘和多点触控。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostline/) · [雪崩逃生](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=avalanche&course=summit) · [15 秒实机视频](https://shfzhangjian.github.io/AI_GTA/frostline/previews/Frostline.mp4) |
 | [`astral-pinball/`](./astral-pinball/) | **星轨弹珠 · Astral Pinball**　在星穹圣殿、深海秘境和熔岩之心挑战双挡板弹珠。集齐五颗晶石引爆星核，争取 10 秒双倍得分。支持键盘、触屏和 Blender 内试玩。 | Blender 5.2.1 + Python + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/astral-pinball/) · [玩法与截图](./astral-pinball/README.md) · [实机视频](https://shfzhangjian.github.io/AI_GTA/astral-pinball/preview/gameplay.mp4) |
-| [`ember-tide/`](./ember-tide/) | **余烬之海 · EMBER TIDE**　追踪失踪姐姐的讯息，穿越十二座灯塔。用二段跳和冲刺跨越断桥，边跑边自动瞄准，也能手动射击、挥刀反弹，挑战 12 名首领。支持双人同屏与局域网合作。 | Canvas 2D + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [联机指南](./ember-tide/README.md#局域网联机) |
+| [`ember-tide/`](./ember-tide/) | **余烬之海 · EMBER TIDE**　穿越十二座灯塔，找回失踪的姐姐。移动时自动瞄准，或用方向键自由选择射击方向。二段跳、冲刺、挥刀反弹，挑战 12 名首领。支持双人同屏与局域网合作。 | Canvas 2D + Web Audio + Node.js / WebSocket | [单人试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [联机指南](./ember-tide/README.md#局域网联机) |
 | [`earth-online/`](./earth-online/) | **地球 Online · Earth Online**　转动三维地球选择战场，在同一局里往返全球战略、即时指挥和第一视角。建造基地，争夺海陆据点，接管舰船驶入港湾。 | Three.js + satellite.js + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/) · [全球战略](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=global) · [双人联机](./earth-online/README.md#双人联机) |
 | [`coast-gt/`](./coast-gt/) | **极岸 GT · Coast GT**　驾驶小米 SU7 Ultra 等七辆赛车，挑战海湾、马鞍山雨山湖和宁马线沿线等五条赛道。支持车辆改装、动态天气、分段计时和 2–6 人局域网竞速。 | Three.js + Web Audio + Node.js + Swift / WebKit | [立即试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [联机与 iOS](./coast-gt/README.md) |
 | [`ocean-atlas/`](./ocean-atlas/) | **远洋纪元 · Ocean Dynasty**　从广州驾红帆船出发，在 32 个港口买卖 8 种货物。跨越五个时代建造舰队，切换随船视角，指挥海空战役。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [玩法与截图](./ocean-atlas/README.md) |
@@ -67,7 +67,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - slipstream → [操作与实机截图](./slipstream/README.md) · [Blender 工程](./slipstream/source/art/SL-01.blend) · [游戏源码](./slipstream/source/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/slipstream/slipstream-lan.zip)
 - frostline → [玩法与实机截图](./frostline/README.md) · [游戏源码](./frostline/source/) · [滑雪者模型](./frostline/source/art/skier/skier.blend) · [雪道模型](./frostline/source/art/alpine/alpine.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frostline/index.html)
 - astral-pinball → [星穹圣殿](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=sky) · [深海秘境](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=sea) · [熔岩之心](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=lava) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/astral-pinball/index.html) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/astral-pinball/blender/AstralPinball.blend)
-- ember-tide → [操作与实机截图](./ember-tide/README.md) · [同屏闯关](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [局域网联机](./ember-tide/README.md#局域网联机) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html)
+- ember-tide → [游戏主页](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [操作与实机截图](./ember-tide/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/ember-tide/ember-tide-lan.zip) · [联机指南](./ember-tide/README.md#局域网联机)
 - earth-online → [玩法与实机截图](./earth-online/README.md) · [陆战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=battle) · [海战](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=naval) · [舰桥视角](https://shfzhangjian.github.io/AI_GTA/earth-online/dist/?mode=bridge) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/earth-online/dist/index.html)
 - ocean-atlas → [在线试玩](https://shfzhangjian.github.io/AI_GTA/ocean-atlas/) · [首航指南](./ocean-atlas/README.md#第一趟生意) · [舰船图鉴](./ocean-atlas/preview/舰船图鉴.png) · [Blender 工程](./ocean-atlas/game/blender/) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ocean-atlas/远洋纪元.html)
 - silicon-tycoon → [玩法与操作](./silicon-tycoon/README.md) · [工艺研发实景](./silicon-tycoon/release/工艺研发.png) · [Blender 工程](./silicon-tycoon/model/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/silicon-tycoon/release/%E8%8A%AF%E7%89%87%E5%A4%A7%E4%BA%A8.html)
@@ -289,13 +289,17 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 ## 余烬之海 · EMBER TIDE
 
-[在线试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [操作与截图](./ember-tide/README.md) · [局域网联机](./ember-tide/README.md#局域网联机)
+[单人试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [游戏主页](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/ember-tide/ember-tide-lan.zip) · [联机指南](./ember-tide/README.md#局域网联机)
 
-潮水停在黄昏，失踪三年的姐姐发来一条警告，千万别让十二座灯塔同时亮起。从落日港出发，跳上摇晃的升降梯，冲过断桥，挥刀把弹幕送回首领身上。每关集齐三枚记忆碎片，通关后就能听到一段隐藏的往事。
+黄昏停在落日港。失踪三年的姐姐发来警告，千万别让十二座灯塔同时亮起。跳过断桥，挥刀反弹弹幕，与 12 名首领交手。每关集齐三枚记忆碎片，过关后就能听到一段隐藏的往事。
 
-[![余烬之海双人在落日港并肩战斗，点击进入同屏模式](./ember-tide/previews/coop.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo)
+**边跑边射**　按 **F** 开启连射，角色会自动瞄准附近的敌人。用 **A / D** 移动，按 **空格** 二段跳。想边后退边射击，单人时试试同时按 **D + ←**。同屏时方向键留给 2P 移动，1P 可用 **I / O** 朝左或朝右射击。
 
-网页可单人或双人同屏玩完 12 章。两台设备合作时，房主运行项目里的 Node.js 服务，队友连上同一局域网扫码加入。有人倒下时，靠近队友就能救援。
+| [单人试玩 · 空中自动瞄准](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) | [双人同屏 · 落日港](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) |
+| --- | --- |
+| [![烬向左跳跃，瞄准右侧敌人](./ember-tide/previews/auto-aim.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) | [![烬和汐在落日港并肩战斗](./ember-tide/previews/coop.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) |
+
+网页可直接玩完十二章。两台设备合作时，只需房主下载联机包，解压后用 Node.js 18 或更新版本运行 `node server.cjs`。队友连上同一局域网，扫描房间二维码加入。详见[操作说明](./ember-tide/README.md#操作)。
 
 ## 地球 Online · Earth Online
 

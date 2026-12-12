@@ -1,6 +1,6 @@
 # 余烬之海 · EMBER TIDE
 
-[在线试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html) · [局域网联机](#局域网联机) · [作品索引](https://shfzhangjian.github.io/AI_GTA/)
+[单人试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) · [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) · [游戏主页](https://shfzhangjian.github.io/AI_GTA/ember-tide/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/ember-tide/余烬之海-离线版.html) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/ember-tide/ember-tide-lan.zip) · [作品索引](https://shfzhangjian.github.io/AI_GTA/)
 
 失踪三年的姐姐突然发来讯息，警告你别让十二座灯塔同时亮起。从落日港出发，跟随烬和汐穿过荧光林、月影庭院和星轨天梯，找回澜，赶上明早六点的船。
 
@@ -10,14 +10,19 @@
 
 ## 开始游玩
 
-- **网页版**　[打开游戏](https://shfzhangjian.github.io/AI_GTA/ember-tide/) 后选择「单人冒险」，或直接打开 [双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) 查看双方键位。网页可玩完整十二关。
+- **网页版**　[单人试玩](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo) 直接进入当前章节，首次从「落日港」开始。[双人同屏](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=duo) 先显示两人的按键，选择「一起出发」即可开始。两种模式都能玩完十二章。可从[游戏主页](https://shfzhangjian.github.io/AI_GTA/ember-tide/)选择已解锁的章节或调整设置。
 - **单人和同屏**　直接用浏览器打开「余烬之海-离线版.html」。可以单独复制这一个文件，也可以在完整目录中打开 index.html。进入「章节选择」选定起点后，再选模式。
 
 ## 局域网联机
 
 两台设备一起玩的房间由房主的电脑提供。GitHub Pages 提供单人和同屏试玩。下载的单个 HTML 文件不包含房间服务。
 
-只取本项目时，可以使用 Git 稀疏检出。在空目录执行以下命令，已下载完整仓库的玩家可直接进入 `ember-tide` 目录。
+**快速开始**　房主[下载联机包](https://shfzhangjian.github.io/AI_GTA/ember-tide/ember-tide-lan.zip)，解压并打开 EmberTide 文件夹。使用 Node.js 18 或更新版本在此处运行 `node server.cjs`。Mac 用户也可以双击「启动余烬之海.command」。队友只需浏览器。
+
+<details>
+<summary>从 GitHub 获取源码并启动</summary>
+
+只取本项目时，可以在空目录执行以下命令。已下载完整仓库的玩家可直接进入 `ember-tide` 目录。
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/shfzhangjian/AI_GTA.git
@@ -27,11 +32,15 @@ cd ember-tide
 node server.cjs
 ```
 
-- **双人联机**　房主在 Mac 上双击「启动余烬之海.command」，或在本目录执行 `node server.cjs`，打开终端显示的本机地址。需要 Node.js 18 或更新版本，联机依赖已随包附上。默认端口为 9186，启动脚本会尝试复用现有游戏服务，遇到端口冲突会尝试后续端口。
+</details>
+
+- 房主在浏览器打开终端显示的本机地址。默认端口为 9186，启动脚本会尝试复用现有游戏服务，遇到端口冲突会尝试后续端口。
 - 房主选择「联机合作」和「创建房间」。队友使用同一局域网，扫码后点击「加入房间」，也可打开房主画面中列出的地址，进入「联机合作」并手动输入四位房间号。由房主开始冒险、重试和推进章节。两端共享镜头、敌人、道具与暂停状态。
 - 保留房主浏览器和终端窗口。按 Control + C 可停止服务。连接中断后需重新组队。若扫码无法访问，检查两台设备是否在同一网络，路由器是否隔离访客，Mac 是否允许 Node 接受局域网连接。建议只在信任的局域网使用。未提供公共匹配服务。
 
 ## 操作
+
+[![向左跳跃时自动瞄准右侧的敌人，点击进入单人试玩](./previews/auto-aim.png)](https://shfzhangjian.github.io/AI_GTA/ember-tide/?mode=solo)
 
 | 动作 | 1P 烬 | 本地 2P 汐 | 标准布局手柄 |
 | --- | --- | --- | --- |
@@ -70,8 +79,6 @@ node server.cjs
 <details>
 <summary>查看全部章节和最终首领</summary>
 
-![向左跳跃时自动瞄准右侧的敌人](./previews/auto-aim.png)
-
 ![十二章选择界面](./previews/chapters.png)
 
 ![日心之门首领战](./previews/finale.png)
@@ -85,6 +92,7 @@ node server.cjs
 - `npm start` 启动服务。也可通过环境变量 PORT 设置端口。
 - `npm test` 验证自动瞄准、手动切换方向、跳跃组合键、连续射击、命中停顿，并运行十二关单人和双人模拟通关、三种重试路径及队友救援测试。
 - `npm run build` 重新生成独立离线文件。无需下载依赖。
+- `npm run pack:lan` 使用 Python 3 标准库生成 `ember-tide-lan.zip`。运行联机服务只需 Node.js。
 - sim.js 负责关卡、剧情与战斗。world.js 和 sprites.js 绘制分层环境和角色。view.js 绘制特效与界面。game.js 管理输入、菜单、存档与同步。audio.js 生成音乐和音效。server.cjs 和 net.js 负责双人房间。
 
 主视觉由图像生成工具创作，像素角色、首领、场景、标题字和音频为本作编写。Fusion Pixel 字体的许可见 assets/pixel-license.txt。二维码使用 Kazuhiko Arase 的 QR Code Generator，许可见 vendor/qrcode-LICENSE.txt。WebSocket 使用 ws，许可见 vendor/ws/LICENSE。
