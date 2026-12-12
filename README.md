@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`dawnframe/`](./dawnframe/) | **极昼机兵 · DAWNFRAME**　驾驶救援机「隼·07」闯过 12 座浮岛。变为战车穿过航标，展开旋翼飞越掩体，再以机甲形态迎战 3 名首领。支持键鼠、触屏和本地存档。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/dawnframe/) · [三态变形演示](https://shfzhangjian.github.io/AI_GTA/dawnframe/previews/transform.mp4) · [操作与截图](./dawnframe/README.md) |
 | [`slipstream/`](./slipstream/) | **逐风 FPV · Slipstream**　驾驶可改装的四旋翼，沿峡谷穿过 12 道赛门，在海岸绕风机竞速，或飞进废城悬停投送补给。支持键盘、手柄、手机双摇杆和 2–6 人局域网同飞。 | Blender 5.2 + Three.js + Web Audio + Node.js / WebSocket | [立即试玩](https://shfzhangjian.github.io/AI_GTA/slipstream/) · [海岸竞速](https://shfzhangjian.github.io/AI_GTA/slipstream/?scene=coast&mode=race) · [联机指南](./slipstream/README.md#局域网联机) |
 | [`frostline/`](./frostline/) | **巅峰速降 · Frostline**　与三名电脑选手穿旗门竞速，在暮光松谷挑战 360° 转体，或在风暴山脊逃离雪崩。三条雪道均支持键盘和多点触控。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostline/) · [雪崩逃生](https://shfzhangjian.github.io/AI_GTA/frostline/?mode=avalanche&course=summit) · [15 秒实机视频](https://shfzhangjian.github.io/AI_GTA/frostline/previews/Frostline.mp4) |
 | [`astral-pinball/`](./astral-pinball/) | **星轨弹珠 · Astral Pinball**　在星穹圣殿、深海秘境和熔岩之心挑战双挡板弹珠。集齐五颗晶石引爆星核，争取 10 秒双倍得分。支持键盘、触屏和 Blender 内试玩。 | Blender 5.2.1 + Python + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/astral-pinball/) · [玩法与截图](./astral-pinball/README.md) · [实机视频](https://shfzhangjian.github.io/AI_GTA/astral-pinball/preview/gameplay.mp4) |
@@ -64,6 +65,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- dawnframe → [玩法与实机截图](./dawnframe/README.md) · [剧情与关卡](./dawnframe/战役设计.md) · [游戏源码](./dawnframe/src/) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/dawnframe/index.html)
 - slipstream → [操作与实机截图](./slipstream/README.md) · [Blender 工程](./slipstream/source/art/SL-01.blend) · [游戏源码](./slipstream/source/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/slipstream/slipstream-lan.zip)
 - frostline → [玩法与实机截图](./frostline/README.md) · [游戏源码](./frostline/source/) · [滑雪者模型](./frostline/source/art/skier/skier.blend) · [雪道模型](./frostline/source/art/alpine/alpine.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frostline/index.html)
 - astral-pinball → [星穹圣殿](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=sky) · [深海秘境](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=sea) · [熔岩之心](https://shfzhangjian.github.io/AI_GTA/astral-pinball/?scene=lava) · [离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/astral-pinball/index.html) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/astral-pinball/blender/AstralPinball.blend)
@@ -118,6 +120,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 极昼机兵可直接双击 dawnframe/index.html。修改源码后使用 Node.js 22 重新打包
+(cd dawnframe && npm ci && npm run build && npm start)  # 打开 http://127.0.0.1:5134/
+
 # 逐风 FPV 单机可直接在线玩。局域网同飞由房主在 Node.js 22 或更高版本中运行
 (cd slipstream/source && npm ci && npm run build && npm start)  # 打开 http://127.0.0.1:5188/
 
@@ -256,6 +261,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 极昼机兵 · DAWNFRAME
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/dawnframe/) · [观看 9.6 秒变形演示](https://shfzhangjian.github.io/AI_GTA/dawnframe/previews/transform.mp4) · [操作与截图](./dawnframe/README.md) · [剧情与关卡](./dawnframe/战役设计.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/dawnframe/index.html)
+
+极昼节清晨，十二座浮岛相继断电。跟随塔台技师柚的呼叫，从晨曦货港追到白昼井。闯入碎星环道时，你要先驾驶战车穿过地面航标，再展开旋翼飞向空中航标。连通最后一座航标后，切回机甲，用刚充满的脉冲迎击拦截队。
+
+[![极昼机兵的橙白色救援机隼·07，点击进入游戏](./dawnframe/previews/hangar.png)](https://shfzhangjian.github.io/AI_GTA/dawnframe/)
+
+按 **1 / 2 / 3** 直接变形，或按 **F** 循环切换。驾驶战车时用 **W** 加速、**A / D** 转向、**S** 刹车和倒车，鼠标可独立瞄准。直升机用 **R / C** 升降。12 关共 36 星，击败三名首领可逐步解锁新涂装。
 
 ## 逐风 FPV · Slipstream
 

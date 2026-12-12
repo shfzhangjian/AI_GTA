@@ -1,0 +1,27 @@
+{
+  "name": "dawnframe",
+  "version": "1.0.0",
+  "description": "极昼机兵 · DAWNFRAME 原创体素变形射击游戏",
+  "main": "src/main.js",
+  "scripts": {
+    "test": "node tests/steering.mjs && node tests/campaign.mjs",
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "verify": "npm run build && npm test && npm run test:browser"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.2",
+    "@fontsource/oxanium": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0"
+  },
+  "type": "module"
+}
