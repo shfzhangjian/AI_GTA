@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#070e1c" />
+    <meta
+      name="description"
+      content="北纬 36° 的山居长夜。从余晖到黎明，实时观察银河随地球自转掠过山脊。"
+    />
+    <title>星野漫行 · 银河延时</title>
+    <link rel="icon" type="image/svg+xml" href="/orbit.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="北纬 36° 的山谷与旋转的银河，点击隐藏或恢复控件"></canvas>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol viewBox="0 0 24 24" id="loc">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 1v4m0 14v4M1 12h4m14 0h4" />
+        <circle cx="12" cy="12" r="2.3" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="wide"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+      <symbol viewBox="0 0 24 24" id="small"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5" /></symbol>
+      <symbol viewBox="0 0 24 24" id="camera">
+        <path
+          d="M3 8a2 2 0 0 1 2-2h2l1.6-2.3h6.8L17 6h2a2 2 0 0 1 2 2v10c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2Z"
+        />
+        <circle cx="12" cy="12.7" r="4.2" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="pause">
+        <rect x="5.7" y="4.4" width="4.2" height="15.2" rx="1.25" fill="currentColor" stroke="none" />
+        <rect x="14.1" y="4.4" width="4.2" height="15.2" rx="1.25" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="play">
+        <path
+          d="M6 5.3q0-2.9 2.4-1.5l12 7q2 1.2 0 2.4l-12 7Q6 21.6 6 18.7Z"
+          fill="currentColor"
+          stroke="none"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="angle"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol viewBox="0 0 24 24" id="mountains">
+        <path d="m2 19 8.2-14 8 14Zm12.6-7.1 2.2-3.4L23 19h-4.8M7.3 10l2.4 1.2 2.8-2.1" />
+        <circle cx="18.5" cy="4.5" r="1.5" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="tune">
+        <path d="M3 6h10m4 0h4M3 12h4m4 0h10M3 18h9m4 0h5" />
+        <circle cx="15" cy="6" r="2" />
+        <circle cx="9" cy="12" r="2" />
+        <circle cx="14" cy="18" r="2" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="moon">
+        <path d="M20.7 14.2a8.95 8.95 0 1 1-11-11 9.7 9.7 0 0 0 11 11Z" />
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="m16 2-.94 3.3L12 6.2l3.06.94.94 3.3.94-3.3L20 6.2l-3.06-.9Z"
+        />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="sun">
+        <path d="M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M4 8l2 2m6-7v3m8 2-2 2" />
+      </symbol>
+      <symbol viewBox="0 0 24 24" id="resetIcon"><path d="M3 10a9 9 0 1 1 1.6 7M3 4v6h6" /></symbol>
+      <symbol viewBox="0 0 24 24" id="closeIcon"><path d="m5 5 14 14M19 5 5 19" /></symbol>
+      <symbol viewBox="0 0 24 24" id="check"><path d="m4 12 5 5 11-11" /></symbol>
+    </svg>
+    <div id="controls">
+      <header>
+        <div class="brand">
+          <img src="/orbit.svg" width="50" height="50" alt="" />
+          <div>
+            <h1>星野漫行</h1>
+            <span>SIDEREAL DRIFT</span>
+          </div>
+        </div>
+        <nav aria-label="观景工具">
+          <div class="lat">
+            <svg><use href="#loc" /></svg>36° N
+          </div>
+          <button class="circle glass" id="snap" title="保存无界面截图" aria-label="保存无界面截图">
+            <svg><use href="#camera" /></svg>
+          </button>
+          <button class="circle glass" id="fullscreen" title="全屏 (F)" aria-label="全屏">
+            <svg><use href="#wide" /></svg>
+          </button>
+        </nav>
+      </header>
+      <footer>
+        <div class="transport">
+          <button class="circle" id="run" title="暂停 (空格)" aria-label="暂停">
+            <svg><use href="#pause" /></svg>
+          </button>
+          <div class="reading">
+            <time id="clock">21:15</time>
+            <span class="phase"
+              ><svg><use href="#moon" /></svg><span id="phase">入夜</span></span
+            >
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="ruler" aria-hidden="true"></div>
+          <div class="progress"><i></i><b></b></div>
+          <input type="range" id="scrub" min="0" max="590" step="0.1" value="120" aria-label="观测时间" />
+          <div class="times" aria-hidden="true">
+            <span>19:15</span><span style="left: 17.797%">21:00</span>
+            <span style="left: 48.305%">00:00</span><span style="left: 78.814%">03:00</span
+            ><span>05:05</span>
+          </div>
+          <output id="hint" hidden></output>
+        </div>
+        <div class="tools">
+          <div class="anchor">
+            <button id="speed" aria-label="播放速度" aria-expanded="false" aria-controls="speeds">
+              <span>120×</span><svg class="chevron"><use href="#angle" /></svg>
+            </button>
+            <div class="popover" id="speeds" hidden></div>
+          </div>
+          <span class="divider"></span>
+          <div class="anchor">
+            <button
+              id="preset"
+              class="glass"
+              aria-label="视角预设"
+              aria-expanded="false"
+              aria-controls="presets"
+            >
+              <svg><use href="#mountains" /></svg><span>视角预设</span
+              ><svg class="chevron"><use href="#angle" /></svg>
+            </button>
+            <div class="popover" id="presets" hidden></div>
+          </div>
+          <div class="anchor">
+            <button
+              class="circle glass"
+              id="tuning"
+              title="画面调节"
+              aria-label="画面调节"
+              aria-expanded="false"
+              aria-controls="settings"
+            >
+              <svg><use href="#tune" /></svg>
+            </button>
+            <section class="popover" id="settings" hidden aria-label="画面调节">
+              <div class="panel-header">
+                <h2>画面调节</h2>
+                <button id="reset">
+                  <svg><use href="#resetIcon" /></svg>重置
+                </button>
+                <button id="close" aria-label="收起调节面板">
+                  <svg><use href="#closeIcon" /></svg>
+                </button>
+              </div>
+              <div id="sliders"></div>
+              <div id="switches">
+                <label>显示银带<input id="galaxy" type="checkbox" role="switch" checked /></label>
+                <label>视差<input id="parallax" type="checkbox" role="switch" checked /></label>
+              </div>
+            </section>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <div id="status" role="status" hidden></div>
+    <div id="loading"><img alt="" src="/orbit.svg" width="56" height="56" /><span>正在生成星空</span></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
