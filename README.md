@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`frontline/`](./frontline/) | **裂城 · FRONTLINE**　跟随友军坦克穿越晴湾大道，在赤岩前哨与暮港码头争夺 A 点。支持第一、第三人称切换，低层建筑可破坏。单人作战，需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frontline/) · [20 秒实录](https://shfzhangjian.github.io/AI_GTA/frontline/previews/gameplay.mp4) · [操作与截图](./frontline/README.md) |
 | [`neon-rift/`](./neon-rift/) | **霓虹裂隙 · NEON RIFT**　在新京市的霓虹雨夜，冲刺撞碎灯箱，二段跳后重击地面。清除六台守卫，开启超频，迎战六足机甲「破城者」。第三人称射击，支持键鼠和触屏。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/neon-rift/) · [17 秒实录](https://shfzhangjian.github.io/AI_GTA/neon-rift/previews/gameplay.mp4) · [操作与截图](./neon-rift/README.md) |
 | [`pelagos/`](./pelagos/) | **潮境 · Pelagos**　随浪漂浮，看落日倒影被波纹打散。潜到约 5.9 米深的珊瑚礁，跟着鱼群游过沙床，再抬头看穿透海面的光束。可自动巡游或手动调整深度，需支持 WebGPU。 | 原生 WebGPU + WGSL + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pelagos/) · [从水下开始](https://shfzhangjian.github.io/AI_GTA/pelagos/?view=reef) · [42 秒实录](https://shfzhangjian.github.io/AI_GTA/pelagos/previews/dive.mp4) |
 | [`starfall/`](./starfall/) | **星野漫行 · Sidereal Drift**　从 19:15 的暮光到次日 05:05，观察银河随地球自转掠过雪峰。拖动时间轴寻找两颗流星，切换机位看星光倒映在河面。 | Vite + TypeScript + Three.js + WebGL 2 / GLSL | [立即试玩](https://shfzhangjian.github.io/AI_GTA/starfall/) · [20 秒预览](https://shfzhangjian.github.io/AI_GTA/starfall/previews/night.mp4) · [操作与截图](./starfall/README.md) |
@@ -74,6 +75,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- frontline → [操作与截图](./frontline/README.md) · [战斗与占点](./frontline/src/battle.js) · [场景与建筑](./frontline/src/world.js) · [载具动画](./frontline/src/vehicles.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frontline/Frontline.html)
 - neon-rift → [操作与截图](./neon-rift/README.md) · [战斗与移动](./neon-rift/src/game.js) · [机甲动画](./neon-rift/src/mechs.js) · [霓虹街区](./neon-rift/src/city.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/neon-rift/index.html)
 - pelagos → [操作与截图](./pelagos/README.md) · [镜头控制](./pelagos/src/camera.js) · [海浪模拟](./pelagos/shaders/fft.wgsl) · [水体光照](./pelagos/shaders/light.wgsl) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/pelagos/Pelagos.html)
 - starfall → [操作与截图](./starfall/README.md) · [场景源码](./starfall/source/src/) · [银河着色器](./starfall/source/src/sky.frag.glsl) · [从暮光开始](https://shfzhangjian.github.io/AI_GTA/starfall/?start=19:15) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/starfall/index.html)
@@ -137,6 +139,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 裂城可直接双击 frontline/Frontline.html 离线游玩。使用 Node.js 22 重新构建在线和离线版本
+(cd frontline && npm ci && npm run build)
+
 # 霓虹裂隙可直接双击 neon-rift/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
 (cd neon-rift && npm ci && npm run build)
 
@@ -302,6 +307,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 裂城 · FRONTLINE
+
+[晴湾大道试玩](https://shfzhangjian.github.io/AI_GTA/frontline/?map=city&view=first) · [赤岩前哨第三人称试玩](https://shfzhangjian.github.io/AI_GTA/frontline/?map=outpost&view=third) · [暮港码头试玩](https://shfzhangjian.github.io/AI_GTA/frontline/?map=port) · [观看 20 秒实录](https://shfzhangjian.github.io/AI_GTA/frontline/previews/gameplay.mp4) · [操作与截图](./frontline/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/frontline/Frontline.html)
+
+四分钟内，跟随三名 AI 队友和友军坦克夺取 A 点。进入旗帜周围的圆环，守到占领进度达到 100%。敌军进入圆环后，进度会放慢。每局有两次增援机会。
+
+从日照下的城市大道转入风机林立的赤岩前哨，或穿过暮港的集装箱和龙门吊。按 **V** 在第一人称与第三人称之间切换。部分商站和仓房的墙体可以破坏，坍塌后能从缺口穿过。推荐使用支持 WebGL 2 的桌面浏览器和键鼠。
+
+[![裂城实机画面，点击进入晴湾大道](./frontline/previews/avenue.jpg)](https://shfzhangjian.github.io/AI_GTA/frontline/?map=city&view=first)
 
 ## 霓虹裂隙 · NEON RIFT
 

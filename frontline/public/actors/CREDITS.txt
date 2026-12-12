@@ -1,0 +1,11 @@
+Frontline · 角色素材说明
+
+人物使用 Adobe Mixamo 的基础人体网格、骨架及待机、行走、奔跑动作。原始素材来自 three.js r180 的 Soldier 示例。项目去除了部分原有装饰、头部和冗余动画数据，加入了原创头盔、面罩、通讯装备、背包、服饰分队涂装和持械、蹲姿、倒地动作。压缩后的人物数据嵌入游戏，仅作为项目内容使用。请勿将源模型或动作拆分为素材包分发。
+
+Source
+https://github.com/mrdoob/three.js/blob/r180/examples/models/gltf/Soldier.glb
+https://github.com/mrdoob/three.js/blob/r180/examples/webgl_animation_skinning_blending.html
+
+Adobe Mixamo FAQ
+https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
+https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400

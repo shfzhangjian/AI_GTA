@@ -1,0 +1,1 @@
+{"name":"frontline-aftermath","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite --open /template.html","build":"node build.mjs","test":"node --test qa/*.test.mjs"},"dependencies":{"@fontsource/barlow-condensed":"^5.2.8","three":"0.180.0"},"devDependencies":{"esbuild":"0.25.12","playwright-core":"1.56.1","vite":"6.4.1"}}

@@ -1,0 +1,6 @@
+node_modules/
+qa/*.webm
+qa/*.jpg
+qa/*.png
+qa/*.mp4
+public/env/evening.hdr

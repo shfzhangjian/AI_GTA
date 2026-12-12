@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>裂城 · FRONTLINE | AI_GTA</title>
+<meta name="description" content="与队友夺取 A 点，在晴湾大道、赤岩前哨和暮港码头切换第一、第三人称。桌面键鼠单人 3D 游戏。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas><div id="lens"></div><canvas id="hud"></canvas>
+<main id="lobby">
+ <div class="poster"></div><div class="shade"></div><div class="vapor"></div>
+ <div class="top"><div class="sig"><svg viewBox="0 0 46 42"><path d="M1 1H45L40 9H6ZM8 13H38L33 21H22L28 31L23 40Z" fill="currentColor"/></svg>联合作战 <i></i><span>JOINT OPERATIONS</span></div>
+ <div class="tools">
+ <button id="settings" title="操作与设置" aria-label="操作与设置"><svg viewBox="0 0 24 24"><path d="M4 6h10m4 0h2M4 12h2m4 0h10M4 18h7m4 0h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg><span>设置</span></button>
+ <button id="full" title="切换全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
+ </div></div>
+ <section id="brief">
+ <div class="brand"><h1>裂城</h1><div class="wordmark">FRONTLINE</div></div>
+ <div class="mode"><i></i> 据点突袭 <span>／</span> 单人行动</div>
+ <div class="subtitle">协同友军夺取并守住 A 点，直到占领进度达到 100%。</div>
+ <div id="maps">
+  <button data-map="0" class="active"><img src="map0.jpg"><em>01</em><b>晴湾大道</b></button>
+  <button data-map="1"><img src="map1.jpg"><em>02</em><b>赤岩前哨</b></button>
+  <button data-map="2"><img src="map2.jpg"><em>03</em><b>暮港码头</b></button>
+ </div>
+ <div id="view"><button data-view="0" class="active">第一人称</button><button data-view="1">第三人称</button><span><kbd>V</kbd> 战斗中切换</span></div>
+ <button class="cta" id="deploy" disabled><span>正在载入</span><svg viewBox="0 0 32 25"><path d="M4 3l10 10L4 23M16 3l10 10-10 10"/></svg></button>
+ </section>
+ <footer><span id="status"><i></i> 加载战场资源</span><span>FRONTLINE　/　01.0</span></footer>
+</main>
+<section id="panel" hidden>
+ <div class="dialog">
+  <div class="eyebrow" id="eyebrow">FRONTLINE　 /　 OPTIONS</div>
+  <h2 id="heading">操作与设置</h2>
+  <div id="stats" hidden></div>
+  <div id="options">
+   <div class="controls">
+   <span><kbd>W A S D</kbd> 移动</span><span><kbd>Shift</kbd> 冲刺</span>
+   <span><kbd>左键</kbd> 射击</span><span><kbd>右键</kbd> 举镜</span>
+   <span><kbd>R</kbd> 换弹</span><span><kbd>G</kbd> 手雷</span>
+   <span><kbd>空格</kbd> 跳跃</span><span><kbd>C</kbd> 蹲伏</span>
+   <span><kbd>Q</kbd> 呼叫空袭</span><span><kbd>V</kbd> 切换视角</span>
+   <span><kbd>Esc</kbd> 暂停</span><span><kbd>H</kbd> 显示界面</span>
+   </div>
+   <div id="sliders"></div>
+  </div>
+  <div class="actions"><button class="cta" id="confirm">返回</button><button id="home">返回大厅</button></div>
+ </div>
+</section>
+<div id="fault" hidden></div>
+<noscript><p style="position:fixed;bottom:2em;left:5%;background:#071625;padding:1em">请开启 JavaScript 并使用电脑键鼠进入战场。</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body></html>
