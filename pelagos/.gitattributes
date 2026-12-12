@@ -1,0 +1,4 @@
+*.hdr binary
+*.mp4 binary
+*.jpg binary
+Pelagos.html -diff -text

@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`pelagos/`](./pelagos/) | **潮境 · Pelagos**　随浪漂浮，看落日倒影被波纹打散。潜到约 5.9 米深的珊瑚礁，跟着鱼群游过沙床，再抬头看穿透海面的光束。可自动巡游或手动调整深度，需支持 WebGPU。 | 原生 WebGPU + WGSL + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pelagos/) · [从水下开始](https://shfzhangjian.github.io/AI_GTA/pelagos/?view=reef) · [42 秒实录](https://shfzhangjian.github.io/AI_GTA/pelagos/previews/dive.mp4) |
 | [`starfall/`](./starfall/) | **星野漫行 · Sidereal Drift**　从 19:15 的暮光到次日 05:05，观察银河随地球自转掠过雪峰。拖动时间轴寻找两颗流星，切换机位看星光倒映在河面。 | Vite + TypeScript + Three.js + WebGL 2 / GLSL | [立即试玩](https://shfzhangjian.github.io/AI_GTA/starfall/) · [20 秒预览](https://shfzhangjian.github.io/AI_GTA/starfall/previews/night.mp4) · [操作与截图](./starfall/README.md) |
 | [`rivercity/`](./rivercity/) | **澜江市 · 3D 城市规划**　沿澜江建住宅、铺路架桥，用地价和拥堵图层规划新区。调节税率与公共服务预算，处理供水检修、江水上涨等 22 类事件。支持三种开局和本地存档，推荐电脑键鼠。 | Blender 5.3 + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/) · [夜景试玩](https://shfzhangjian.github.io/AI_GTA/rivercity/?view=night) · [操作与截图](./rivercity/README.md) |
 | [`wildcat/`](./wildcat/) | **野猫 · 太平洋空战**　驾驶 F4F 野猫从航母甲板升空，切换座舱视角，在群岛上空拦截三架敌机。可带伤继续迎战或挑战返舰着陆，支持辅助与手动飞行。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/wildcat/) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [操作与截图](./wildcat/README.md) |
@@ -72,6 +73,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- pelagos → [操作与截图](./pelagos/README.md) · [镜头控制](./pelagos/src/camera.js) · [海浪模拟](./pelagos/shaders/fft.wgsl) · [水体光照](./pelagos/shaders/light.wgsl) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/pelagos/Pelagos.html)
 - starfall → [操作与截图](./starfall/README.md) · [场景源码](./starfall/source/src/) · [银河着色器](./starfall/source/src/sky.frag.glsl) · [从暮光开始](https://shfzhangjian.github.io/AI_GTA/starfall/?start=19:15) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/starfall/index.html)
 - rivercity → [玩法与截图](./rivercity/README.md) · [城市模拟](./rivercity/src/sim.js) · [Blender 工程](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/澜江市.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rivercity/index.html)
 - wildcat → [操作与截图](./wildcat/README.md) · [飞行模拟](./wildcat/src/flight.js) · [座舱与机体](./wildcat/src/aircraft.js) · [实机短片](https://shfzhangjian.github.io/AI_GTA/wildcat/preview/flight.mp4) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/wildcat/index.html)
@@ -133,6 +135,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 潮境可直接双击 pelagos/Pelagos.html 游玩。修改源码后用 Node.js 重新打包离线版
+(cd pelagos && npm ci && npm run build)
+
 # 星野漫行可直接双击 starfall/index.html 离线观看。修改源码后用 Node.js 22 构建并更新试玩页
 (cd starfall/source && npm ci && npm run build -- --pages)
 
@@ -292,6 +297,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 潮境 · Pelagos
+
+[从海面出发](https://shfzhangjian.github.io/AI_GTA/pelagos/) · [从珊瑚礁开始](https://shfzhangjian.github.io/AI_GTA/pelagos/?view=reef) · [观看 42 秒实录](https://shfzhangjian.github.io/AI_GTA/pelagos/previews/dive.mp4) · [操作与实机截图](./pelagos/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/pelagos/Pelagos.html)
+
+从漂浮在海浪间的视角出发，穿过水线，潜入鱼群和珊瑚之间。一轮巡游持续 42 秒。海面上能看到远岛和落日的倒影，水下则能看见波浪把光聚成游走的亮纹。
+
+拖动环顾，用滚轮或双指上下滑动调节深度。按 `1`、`2`、`3` 可切换巡游、漂浮和下潜，`M` 开启环境声，`H` 隐藏界面。实时体验需要 WebGPU，其他设备也可直接观看实录。
+
+[![浅海的鱼群和珊瑚，点击从水下开始](./pelagos/previews/reef.jpg)](https://shfzhangjian.github.io/AI_GTA/pelagos/?view=reef)
 
 ## 星野漫行 · Sidereal Drift
 

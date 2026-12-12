@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#062730">
+  <title>潮境 · Pelagos</title>
+  <meta name="description" content="随海浪漂浮，潜入珊瑚礁，抬头看阳光穿过海面。WebGPU 实时渲染，支持自动巡游和手动调节深度。">
+  <meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/pelagos/previews/surface.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23062f40'/%3E%3Ccircle cx='20' cy='14' r='6' fill='%23ffdfaa'/%3E%3Cpath stroke='white' stroke-width='2' fill='none' d='M6 23Q13 19 20 23T34 23M9 28Q14 25 20 28T31 28'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="scene.css">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="brand" viewBox="0 0 48 40">
+        <path d="M11 18a13 13 0 0 1 26 0M2 22c7.6-3.4 13.3-3.4 22 0s14.4 3.4 22 0M5.5 28c6-2.7 11.3-2.7 18.5 0s12.5 2.7 18.5 0M12 34c4-1 8-.5 12 .9s7 1.6 11 1"/>
+      </symbol>
+      <symbol id="volume-on" viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4zM15.5 8.5a5 5 0 0 1 0 7M18 5a9.5 9.5 0 0 1 0 14"/></symbol>
+      <symbol id="volume-off" viewBox="0 0 24 24"><path d="M3 9h3.5L12 5v14l-5.5-4H3zM16 9.7l5 5m-5 0 5-5"/></symbol>
+      <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.6" d="M8 5.5v13M16 5.5v13"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="m7 4 12 8-12 8z"/></symbol>
+      <symbol id="auto" viewBox="0 0 24 24"><path d="M12 12C10 9.3 8.2 7 5.9 7a5 5 0 0 0 0 10c4.7 0 7.3-10 12.2-10a5 5 0 0 1 0 10c-2.3 0-4.2-2.3-6.1-5Z"/></symbol>
+      <symbol id="waves" viewBox="0 0 24 24"><path d="M2 7q2.6-2.8 6.7 0t6.6 0T22 7M2 12q2.6-2.8 6.7 0t6.6 0T22 12M2 17q2.6-2.8 6.7 0t6.6 0T22 17"/></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M2 5q2.6-2.8 6.7 0t6.6 0T22 5M12 10v10m-5-5 5 5 5-5"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="keyboard" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 15.3h8"/></symbol>
+      <symbol id="hide" viewBox="0 0 24 24"><path d="M3 3l18 18M4.5 7.5A17 17 0 0 0 1.8 12c2 4.1 5.6 7 10.2 7 1.6 0 3.1-.4 4.3-.9M9 5.4A11 11 0 0 1 12 5c4.7 0 8 3 10.2 7a16 16 0 0 1-2.9 4M9.6 9.6a3.4 3.4 0 0 0 4.8 4.8"/></symbol>
+    </defs>
+  </svg>
+  <canvas id="ocean" aria-label="潮境，拖动环顾海面与水下，滚动调整深度"></canvas>
+  <main id="hud" hidden>
+    <header>
+      <div class="wordmark"><svg><use href="#brand"/></svg><strong>PELAGOS</strong><i></i><span>潮境</span></div>
+      <div class="tools">
+        <button class="round glass" id="sound" aria-label="开启环境声" title="开启环境声 (M)" aria-pressed="false"><svg><use href="#volume-off"/></svg></button>
+        <button class="round glass" id="settings" aria-label="场景设置" title="场景设置" aria-controls="config" aria-expanded="false"><svg><use href="#adjust"/></svg></button>
+        <button class="round glass" id="fullscreen" aria-label="全屏" title="全屏 (F)"><svg><use href="#expand"/></svg></button>
+      </div>
+    </header>
+    <footer>
+      <div id="depth">
+        <span class="depth-label">潜水深度</span>
+        <div><output id="meters">0.0</output><span class="unit">m</span></div>
+      </div>
+      <nav class="glass" aria-label="镜头控制">
+        <button class="round" id="toggle" aria-label="暂停" title="暂停 (空格)"><svg><use href="#pause"/></svg></button>
+        <span class="divider"></span>
+        <button data-mode="auto" aria-pressed="true" title="自动巡游 (1)"><svg><use href="#auto"/></svg>自动巡游</button>
+        <button data-mode="float" aria-pressed="false" title="随浪漂浮 (2)"><svg><use href="#waves"/></svg>漂浮</button>
+        <button data-mode="dive" aria-pressed="false" title="下潜至礁石区 (3)"><svg><use href="#down"/></svg>下潜</button>
+      </nav>
+      <button id="help" title="操作指南 (?)" aria-label="操作指南" aria-controls="guide" aria-expanded="false"><svg><use href="#keyboard"/></svg><span>操作指南</span></button>
+    </footer>
+    <section class="panel glass" id="config" aria-label="场景设置" hidden>
+      <h2>场景设置<button class="round close" aria-label="关闭设置"><svg><use href="#cross"/></svg></button></h2>
+      <label for="swell">海浪强度<output id="swellValue"></output></label>
+      <input type="range" id="swell" min=".3" max="1.55" value="1" step=".05">
+      <label for="speed">时间流速<output id="speedValue"></output></label>
+      <input type="range" id="speed" min=".25" max="1.5" step=".05" value="1">
+      <label for="exposure">曝光<output id="exposureValue"></output></label>
+      <input type="range" id="exposure" min=".6" max="1.4" step=".05" value="1">
+      <label for="quality">渲染精度
+        <select id="quality"><option value="auto">自动</option><option value="low">流畅</option><option value="high">高清</option><option value="ultra">超清</option></select>
+      </label>
+      <div class="row"><button id="reset">恢复默认</button><button id="hideUI"><svg><use href="#hide"/></svg>隐藏界面</button></div>
+    </section>
+    <section class="panel glass" id="guide" aria-label="操作指南" hidden>
+      <h2>操作指南<button class="round close" aria-label="关闭指南"><svg><use href="#cross"/></svg></button></h2>
+      <dl>
+        <dt>环顾四周</dt><dd>拖动 / 方向键</dd>
+        <dt>调整深度</dt><dd>滚轮 / 双指上下滑动</dd>
+        <dt>视角回正</dt><dd>双击 / R</dd>
+        <dt>巡游 · 漂浮 · 下潜</dt><dd>1 · 2 · 3</dd>
+        <dt>暂停或继续</dt><dd>空格</dd>
+        <dt>环境声 · 全屏</dt><dd>M · F</dd>
+        <dt>隐藏或显示界面</dt><dd>H</dd>
+      </dl>
+    </section>
+  </main>
+  <div id="notice" role="status" hidden></div>
+  <div id="loading">
+    <svg><use href="#brand"/></svg>
+    <strong>PELAGOS</strong>
+    <div class="progress"></div>
+    <p>正在生成海浪与珊瑚礁</p>
+    <a id="watch" hidden href="previews/dive.mp4">观看 42 秒实录 →</a>
+    <button id="retry" hidden>重新加载</button>
+  </div>
+  <script data-dev>if(location.protocol==="file:") location.replace("Pelagos.html"+location.search);</script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

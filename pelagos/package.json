@@ -1,0 +1,9 @@
+{
+  "name": "pelagos",
+  "version": "1.0.0",
+  "description": "潮境 • WebGPU ocean and reef",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node pack.cjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
