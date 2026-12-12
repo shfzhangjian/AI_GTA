@@ -1,0 +1,3 @@
+# Avoid huge line diffs from vendor shaders and the embedded binary models.
+/index.html linguist-generated=true -diff
+/release/*.html linguist-generated=true -diff

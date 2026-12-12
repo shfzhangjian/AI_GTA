@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`silicon-tycoon/`](./silicon-tycoon/) | **芯片大亨 · Silicon Tycoon**　经营 3D 芯片园区，从设计到出货调度 23 道工序。安排班次、采购机台、验证新工艺，根据模拟行情采购硅料、选择订单。 | Blender 5.2 + Three.js + JavaScript | [立即试玩](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/) · [工段与研发](./silicon-tycoon/README.md#工段管理与工艺研发) |
 | [`berry-meadow/`](./berry-meadow/) | **莓莓小农场 · Berry Meadow**　自由布置三张 3D 农场，种菜、养动物、钓鱼和开卡丁车。用四至六年级英语和数学解锁奖励。支持好友串门、聊天、交易和 2–6 人小游戏。 | Blender + Three.js + Web Audio + Node.js / WebSocket / SQLite | [单人试玩](https://shfzhangjian.github.io/AI_GTA/berry-meadow/) · [好友联机](./berry-meadow/README.md#好友联机) |
 | [`melody-hop/`](./melody-hop/) | **星糖跑酷 · Melody Hop**　带小动物跑上钢琴、彩虹和果冻等六条赛道，跟着三首原创乐曲拾取星星，蓄力冲刺，躲开蝙蝠王。支持捏脸、键盘和触屏。 | Blender 5.2 + Three.js + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [玩法与截图](./melody-hop/README.md) |
 | [`beat-shift/`](./beat-shift/) | **律动天台 · BEATSHIFT**　跟着音乐踢步、跑酷、翻板和跳街舞。四位 3D 角色，支持自选音乐、同屏双人、2–4 人房间及八拍编舞导出。 | Blender + Three.js + Web Audio + WebSocket + Swift | [立即试玩](https://shfzhangjian.github.io/AI_GTA/beat-shift/) · [玩法与截图](./beat-shift/README.md) |
@@ -56,6 +57,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- silicon-tycoon → [玩法与操作](./silicon-tycoon/README.md) · [工艺研发实景](./silicon-tycoon/release/工艺研发.png) · [Blender 工程](./silicon-tycoon/model/) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/silicon-tycoon/release/%E8%8A%AF%E7%89%87%E5%A4%A7%E4%BA%A8.html)
 - berry-meadow → [玩法与实景](./berry-meadow/README.md) · [Blender 工程](./berry-meadow/art/) · [联机服务](./berry-meadow/net/) · [下载联机包](https://shfzhangjian.github.io/AI_GTA/berry-meadow/release/berry-meadow-party.zip)
 - melody-hop → [在线试玩](https://shfzhangjian.github.io/AI_GTA/melody-hop/) · [选曲与操作](./melody-hop/README.md) · [Blender 工程](./melody-hop/art/) · [六条赛道](./melody-hop/preview/Tracks.png)
 - beat-shift → [选曲与操作](./beat-shift/README.md) · [Blender 模型](./beat-shift/blender/) · [iOS 工程](./beat-shift/ios/) · [联机说明](./beat-shift/server/README.md) · [演示视频](https://shfzhangjian.github.io/AI_GTA/beat-shift/preview/BeatShift-Modes.mp4)
@@ -103,6 +105,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 芯片大亨可直接双击离线版。以下为 macOS 打开命令
+open "silicon-tycoon/release/芯片大亨.html"
+
 # 莓莓小农场可直接打开 berry-meadow/index.html。好友联机由房主运行以下命令，再打开 http://127.0.0.1:8787/
 node berry-meadow/net/run.cjs    # Node.js 22.13+，需支持 node:sqlite
 
@@ -217,6 +222,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 芯片大亨 · Silicon Tycoon
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/) · [操作与工段指南](./silicon-tycoon/README.md) · [下载离线单文件](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/silicon-tycoon/release/%E8%8A%AF%E7%89%87%E5%A4%A7%E4%BA%A8.html) · [Blender 模型](./silicon-tycoon/model/)
+
+你接手临港科技园时，车规级 MCU 和 AI 推理芯片两份订单正在争用同一条晶圆产线。先打开「工段」，找到每天只能处理 7 批标准工作量的涂胶光刻机。试试切到双班，再结算一天，看看积压的批次去了哪里。
+
+从芯片设计、硅片加工到晶圆制造、封装测试和物流交付，共有 **23 道工序、46 条工艺研发路线**。新工艺需要占用生产机台做中试。五只虚构股票的行情会影响原料价格和新订单报价，投资和建厂共用一笔资金。
+
+[![点击试玩芯片大亨，查看临港科技园的厂房、在产订单和股票行情](./silicon-tycoon/release/园区总览.png)](https://shfzhangjian.github.io/AI_GTA/silicon-tycoon/)
 
 ## 莓莓小农场 · Berry Meadow
 
