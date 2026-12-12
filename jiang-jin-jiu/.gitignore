@@ -1,0 +1,8 @@
+/work/
+/.venv/
+/assets/*.hdr
+/assets/*.wav
+*.blend
+*.blend[0-9]*
+__pycache__/
+*.py[cod]

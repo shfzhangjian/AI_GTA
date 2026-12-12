@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1419">
+  <title>将进酒 · 李白 | AI_GTA 诗词动画</title>
+  <meta name="description" content="跟着白鹤飞过江面，在月下举起金樽。84 秒 Blender 动画短片，含全诗字幕与原创器乐配乐。点选诗句或分镜即可跳转。">
+  <meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/media/poster.jpg">
+  <link rel="stylesheet" href="screen.css">
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="back" href="../" aria-label="返回 AI_GTA 作品索引">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>作品索引
+      </a>
+      <div class="title"><h1>将进酒</h1><span>唐 · 李白</span></div>
+      <a class="source" href="https://github.com/shfzhangjian/AI_GTA/tree/main/jiang-jin-jiu" target="_blank" rel="noopener">查看源码<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+    </header>
+    <main>
+      <div class="theater">
+        <section class="screen" aria-label="放映区">
+          <div class="stage">
+            <video aria-label="将进酒，84 秒动画短片，内含全诗字幕" controls playsinline preload="metadata" poster="media/poster.jpg" src="media/film.mp4">
+              <a href="media/film.mp4">打开 MP4 成片</a>
+            </video>
+            <button class="start" hidden>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>播放全片</span>
+            </button>
+          </div>
+          <div class="info">
+            <span>Blender 动画<span class="sep">/</span>01:24<span class="sep">/</span>原创配乐</span>
+            <a href="media/film.mp4" download="将进酒.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4"/></svg>下载影片</a>
+          </div>
+          <p role="status" id="status" hidden></p>
+        </section>
+        <aside class="poem" aria-labelledby="verse-heading">
+          <div class="toolbar">
+            <h2 id="verse-heading">诗文点播</h2>
+            <button class="follow" type="button" aria-pressed="true" title="跟随影片自动滚动诗文" hidden><i></i>跟随播放</button>
+          </div>
+          <ol id="verses">
+            <li><a href="media/film.mp4#t=6.02" data-time="6.02">君不见，黄河之水天上来</a></li>
+            <li><a href="media/film.mp4#t=10.18" data-time="10.18">奔流到海不复回</a></li>
+            <li><a href="media/film.mp4#t=14.04" data-time="14.04">君不见，高堂明镜悲白发</a></li>
+            <li><a href="media/film.mp4#t=17.87" data-time="17.87">朝如青丝暮成雪</a></li>
+            <li><a href="media/film.mp4#t=21.02" data-time="21.02">人生得意须尽欢</a></li>
+            <li><a href="media/film.mp4#t=24.47" data-time="24.47">莫使金樽空对月</a></li>
+            <li><a href="media/film.mp4#t=28.02" data-time="28.02">天生我材必有用</a></li>
+            <li><a href="media/film.mp4#t=31.46" data-time="31.46">千金散尽还复来</a></li>
+            <li><a href="media/film.mp4#t=35.01" data-time="35.01">烹羊宰牛且为乐</a></li>
+            <li><a href="media/film.mp4#t=38.38" data-time="38.38">会须一饮三百杯</a></li>
+            <li><a href="media/film.mp4#t=41.75" data-time="41.75">岑夫子，丹丘生</a></li>
+            <li><a href="media/film.mp4#t=44.61" data-time="44.61">将进酒，杯莫停</a></li>
+            <li><a href="media/film.mp4#t=47.86" data-time="47.86">与君歌一曲，请君为我倾耳听</a></li>
+            <li><a href="media/film.mp4#t=52" data-time="52">钟鼓馔玉不足贵，但愿长醉不愿醒</a></li>
+            <li><a href="media/film.mp4#t=56.12" data-time="56.12">古来圣贤皆寂寞</a></li>
+            <li><a href="media/film.mp4#t=59.5" data-time="59.5">惟有饮者留其名</a></li>
+            <li><a href="media/film.mp4#t=63" data-time="63">陈王昔时宴平乐</a></li>
+            <li><a href="media/film.mp4#t=65.91" data-time="65.91">斗酒十千恣欢谑</a></li>
+            <li><a href="media/film.mp4#t=68.76" data-time="68.76">主人何为言少钱，径须沽取对君酌</a></li>
+            <li><a href="media/film.mp4#t=72.39" data-time="72.39">五花马，千金裘</a></li>
+            <li><a href="media/film.mp4#t=74.55" data-time="74.55">呼儿将出换美酒</a></li>
+            <li><a href="media/film.mp4#t=77.42" data-time="77.42">与尔同销万古愁</a></li>
+          </ol>
+        </aside>
+      </div>
+      <section class="reel" aria-labelledby="reel-heading" hidden>
+        <div class="toolbar">
+          <h2 id="reel-heading">分镜选看</h2>
+          <span id="scene-no">01 / 15</span>
+          <div class="line"></div>
+          <button class="arrow" id="prev" aria-label="向前浏览分镜"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button class="arrow" id="next" aria-label="向后浏览分镜"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <div id="shots"></div>
+      </section>
+    </main>
+    <footer>
+      <span>AI_GTA <span class="sep">/</span> 唐诗 · 三维动画</span>
+      <a href="assets/将进酒.srt" download>下载字幕 SRT</a>
+    </footer>
+  </div>
+</body>
+</html>

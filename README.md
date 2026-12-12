@@ -1,13 +1,14 @@
 # AI_GTA
 
-AI 生成的游戏与交互动画项目集合。每个项目独立目录存放。
+AI 生成的游戏、交互实验与动画短片合集。每个项目独立目录存放。
 
 **🎮 在线试玩（GitHub Pages）：<https://shfzhangjian.github.io/AI_GTA/>**
 
 ## 项目索引
 
-| 目录 | 说明 | 技术栈 | 在线试玩 |
+| 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`jiang-jin-jiu/`](./jiang-jin-jiu/) | **将进酒 · 李白**。84 秒国风动画，15 个镜头从江月、飞鹤到举杯、天灯。含原创器乐和全诗字幕，支持点诗句跳转、按分镜选看 | Blender 5.2 · Cycles · Python · HTML5 Video | [▶ 在线观影](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/) |
 | [`riftline/`](./riftline/) | **裂境行动 · RIFTLINE**　4 对 4 第一人称团队竞技，六张原创地图、四位角色、再生护盾与滑铲。支持键鼠、手机触控和局域网房间 | Three.js + Web Audio + Blender，附 Node.js 联机服务与 Swift iOS 工程 | [单人试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [联机说明](./riftline/README.md#开始游戏) |
 | [`block-rush/`](./block-rush/) | **方块狂飙 · BLOCK RUSH**　像素落块生存赛。消行触发赛车飞驰、战机连射、忍者飞踢和全员合击。可与 98 名 AI 同场，支持手机横竖屏和电脑键盘 | Canvas 2D + Web Audio + Node.js / WebSocket + Swift / WebKit | [🏁 单人试玩](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [好友联机](./block-rush/README.md#好友联机) |
 | [`asterwind/`](./asterwind/) | **风栖之屿 · Asterwind**　第三人称 3D 动作冒险。滑翔探索十座湖岛，挑战七名守卫，靠完美闪避和风压反击两阶段首领。支持键鼠、触屏和本地存档。 | Blender 5.2.1 + Three.js 0.180 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与截图](./asterwind/README.md) |
@@ -55,6 +56,7 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 - asterwind → [在线试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与构建说明](./asterwind/README.md) · [Blender 建模脚本](./asterwind/blender/src/) · [实机截图](./asterwind/shots/)
 - block-rush → [玩法与操作](./block-rush/README.md) · [联机服务](./block-rush/README.md#好友联机) · [iOS 工程](./block-rush/iOS/) · [横屏对局截图](./block-rush/iOS/Preview/横屏对局.png)
 - riftline → [在线试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [操作与联机说明](./riftline/README.md) · [iOS 编译和签名](./riftline/iOS/README.md) · [Blender 工程](./riftline/blender/)
+- jiang-jin-jiu → [观影与操作说明](./jiang-jin-jiu/README.md) · [从源码生成 Blender 工程](./jiang-jin-jiu/BUILD.md)
 - canyon-railway → [在线试玩](https://shfzhangjian.github.io/AI_GTA/canyon-railway/) · [源码、玩法与启动说明](./canyon-railway/README.md) · [验证记录](./canyon-railway/VALIDATION.md)（中文西部铁路经营游戏）
 - digit-recognition → [动画、模型与操作说明](./digit-recognition/README.md) · [离线单文件版](https://shfzhangjian.github.io/AI_GTA/digit-recognition/digit-recognition.html)（由 Codex 协助开发）
 - relic-hunters → [源码、玩法与启动说明](./relic-hunters/README.md) · [游戏设计](./relic-hunters/docs/GAME_DESIGN.md) · [82 个内容条目](./relic-hunters/docs/CONTENT_CATALOG.md) · [验证记录](./relic-hunters/docs/QA.md)（由 Codex 协助开发）
@@ -95,6 +97,9 @@ AI 生成的游戏与交互动画项目集合。每个项目独立目录存放�
 ## 本地运行
 
 ```bash
+# 将进酒（无须构建，可直接双击打开；以下为 macOS 命令）
+open jiang-jin-jiu/index.html
+
 # 方块狂飙好友联机（Node.js 22+，http://localhost:8796/）
 cd block-rush && npm ci && npm start
 
@@ -227,6 +232,15 @@ GitHub Pages 可直接挑战 AI。下载 `block-rush/index.html` 也能离线玩
 - **好友联机**　房主在电脑上启动 Node.js 服务，邀请同一局域网的玩家加入，最多 8 人，空位由 AI 补齐。GitHub Pages 提供单人模式。
 
 [![裂境行动实机画面，点击进入试玩](./riftline/previews/slide.jpg)](https://shfzhangjian.github.io/AI_GTA/riftline/)
+
+## 将进酒 · 李白
+
+白鹤掠过江面，发带在风里翻转，杯中涟漪应着琴弦。天灯升起后，镜头退回江上的一叶孤舟。短片用 15 个镜头演绎《将进酒》，时长 84 秒，配有全诗字幕和原创器乐。
+
+- [在线观影](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/) · [下载播放版 MP4](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/media/film.mp4) · [工程与渲染说明](./jiang-jin-jiu/BUILD.md)
+- 点击任一句诗重看对应段落，也可以从分镜缩略图跳到举杯、斟酒或天灯等镜头。
+
+[![将进酒片头。江上明月映着临水亭与乌篷船](./jiang-jin-jiu/media/poster.jpg)](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/)
 
 ## 仓流智控 · 三维仓储指挥台
 
