@@ -1,0 +1,143 @@
+.food,.layer{display:block;flex:none;width:1em;aspect-ratio:1;background-image:url(assets/bake.webp);background-size:400% 400%;background-repeat:no-repeat}
+.layer{background-image:url(assets/layers.webp);background-size:300% 300%;position:absolute;width:100%;left:0;bottom:0}
+.food.shopIcon{background-position:100% 100%}
+#menu .shop .food,.bTop .shop .food{width:3.45rem}
+.bakeEntry{background:linear-gradient(#fffcdf,#ffdbab)}
+#bakery{position:absolute;inset:0;z-index:5;background:#ffe9d7;overflow:hidden}
+#toast{z-index:8}
+.kitchen{position:absolute;inset:0 0 16% 0;background:url(assets/kitchen.webp) center/100% 100% no-repeat}
+.bTop,.bTitle,.steps,.amount,.bCheck,.ingredients,.bEdit,.bEdit button,.benchLabel,.formulas>div,.bTop button{display:flex;align-items:center;justify-content:center}
+.bTop{position:absolute;left:2.25%;right:2.25%;top:1.25rem;gap:1.15rem}
+.bTitle{color:#ed6480;font:3.55rem Candy,sans-serif;letter-spacing:.12rem;-webkit-text-stroke:.6rem #fffdf4;paint-order:stroke fill;filter:drop-shadow(0 .23rem #bd5d56);white-space:nowrap;transform:rotate(-2deg)}
+.bTitle .food{width:5.6rem;margin-right:.48rem}
+.bTop .money{margin-left:auto}
+.bTop .shop{width:auto;border-radius:3rem;padding:0 1.35rem 0 .38rem;font-size:1.26rem;gap:.43rem;white-space:nowrap}
+.bTop .shop .pic{width:3.3rem}
+.bTop [data-act=bSound]{font:bold 2.45rem Arial;color:#b65e63}
+#bGuest,#instructions{position:absolute;left:3%;top:46%;width:20.7rem;text-align:center;transform:translateY(-50%);filter:drop-shadow(0 .32rem .35rem #b4574938)}
+#bGuest .portrait{width:13rem}
+#bGuest .paper p{font-size:1.22rem;line-height:1.52}
+#bGuest .paper p strong{color:#ca4f67}
+#instructions{left:auto;right:3%;width:20rem}
+#instructions h3{font:1.85rem Candy,sans-serif;color:#c95669;margin-bottom:.85rem}
+#instructions .paper{padding:1.5rem 1.38rem}
+#instructions small{display:block;font-size:1.03rem;margin-top:.82rem;color:#a4614b}
+#instructions p{text-align:center}
+.amount,.bCheck{justify-content:flex-start;font-size:1.15rem;font-weight:bold;gap:.56rem;padding:.41rem .5rem;background:#ffebe3;border-radius:1rem;margin:.38rem auto}
+.amount .food{width:2.7rem}
+.amount b,.bCheck svg{margin-left:auto}
+.amount button{width:2rem;height:2rem;background:#fffdf8;border-radius:50%;font:bold 1.55rem Arial;box-shadow:0 .12rem #d69788}
+.bCheck{padding:.8rem 1rem}
+.ok{background:#ddf2d8;color:#408060}
+.extra{background:#ffd0db;color:#b83657}
+.stirCount{font:3.8rem Candy;color:var(--pink);margin:.5rem auto}
+#bStage{position:absolute;inset:17% 24% 18%;text-align:center;display:flex;align-items:center;flex-direction:column;justify-content:space-between;pointer-events:none}
+.steps,.bHint{background:#fff9ee;border:.2rem solid #fff;border-radius:3rem;font-weight:bold;box-shadow:0 0 0 .1rem #e8a486,var(--shadow);white-space:nowrap}
+.steps{padding:.28rem;gap:.1rem}
+.steps span{padding:.51rem .86rem;border-radius:2em;font-size:1.1rem;color:#9f685d}
+.steps .past{color:#689260}.steps .now{background:#f2718e;color:white}
+.bHint{padding:.6rem 1.4rem;font-size:1.22rem;color:#965344;position:relative}
+.bVisual{position:absolute;width:29rem;bottom:5%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 .7rem .32rem #8e4b4937)}
+.bVisual>.food,.whisk,.whisk .food{width:100%;display:block}
+.bVisual.step2{width:26rem;bottom:10%}
+.bVisual.step0,.bVisual.step1{bottom:9%}
+.whisk{touch-action:none;pointer-events:auto;cursor:grab}
+.inBowl{position:absolute;left:8%;right:8%;top:19%;height:31%;display:flex;align-items:center;justify-content:center;clip-path:ellipse(50% 50% at 50% 50%);background:radial-gradient(#8947291a,transparent)}
+.inBowl .food{width:24%;margin:0 -2%}
+.cake{position:relative;aspect-ratio:1;width:100%;filter:drop-shadow(.05rem .3rem .09rem #8f462624);margin:auto}
+.frosting{bottom:20%;left:2%;width:96%;transform:scaleY(.76)}
+.fruit{bottom:50%;left:27%;width:46%;filter:drop-shadow(0 .11em .13em #6c21263d)}
+.base1 .frosting{bottom:15%;width:87%;left:6.5%}
+.base1 .fruit{bottom:41%}
+.base2 .frosting{bottom:25%;width:90%;left:5%}
+.base2 .fruit{bottom:52%}
+#bGuest .cake{width:10.6rem;margin:-.15rem auto 0}
+.panel>.cake{width:16rem}
+#pantry{z-index:1;gap:1.65rem}
+.bEdit{width:14rem;gap:.64rem;flex-direction:column}
+.bEdit .soft{font-size:1.19rem;width:10.8rem;padding:.54rem .9rem .63rem}
+.ingredients{flex:1;max-width:62rem;gap:1.55rem;border-inline:.15rem dashed #ecc0ae;height:100%}
+.ingredient{font-size:1.17rem;position:relative;display:grid;justify-items:center;gap:.18rem;padding:.24rem;width:9.4rem;border:.14rem solid transparent;border-radius:1.3rem}
+.ingredient .food{width:5.35rem;filter:drop-shadow(0 .18rem .12rem #b7685c33)}
+.ingredient.picked{background:#ffe0db;border-color:#f77a91;box-shadow:inset 0 0 0 .18rem #fffbeb}
+.ingredient b{position:absolute;top:-.27rem;right:.06rem;background:#f26889;color:white;border:.15rem solid white;width:2.05rem;line-height:1.75rem;border-radius:2rem}
+.bGo{font-size:1.6rem;width:14rem;padding-inline:.25rem}
+.benchLabel{gap:.6rem;font:1.55rem Candy}
+.benchLabel .food{width:4.45rem;margin-left:1rem}
+.heat{background:linear-gradient(90deg,#ffbebf 0 70%,#ffca3e 70%);width:84%;height:2.5rem;border-radius:2rem;box-shadow:inset 0 0 0 .22rem #fff,0 0 0 .12rem #d28b63;position:relative}
+.heat i{position:absolute;width:1rem;top:-.6rem;bottom:-.6rem;border-radius:1rem;background:#a45156;border:.2rem solid white;box-shadow:var(--shadow)}
+@keyframes scan{from{left:0}to{left:calc(100% - 1rem)}}
+.formulas{margin:1rem 0}
+.formulas>div{text-align:left;justify-content:flex-start;gap:1.35rem;padding:.3rem .8rem;border-radius:1rem;margin:.38rem 0;background:#ffebe4}
+.formulas .needed{background:#e1f3de}
+.formulas .cake{width:5.35rem;margin:0}
+.formulas small{display:block;font-size:1.07rem;margin-top:.3rem}
+.recipeHelp{line-height:1.65;text-align:left}
+.cakeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem}
+.cakeGrid>div{border-radius:1rem;font-size:1.08rem;font-weight:700;padding:.3rem .5rem .65rem;background:#ffe4df}
+.cakeGrid .cake{width:9.3rem}
+.missing .cake{opacity:.46;filter:grayscale(.9)}
+.missing{color:#986c66}
+@media(max-aspect-ratio:1/1){
+ #game>header{gap:.5rem;left:1rem;right:1rem}
+ #menu .shop{font-size:0;padding:.18rem;gap:0}
+ #menu .bakeEntry{font-size:1.5rem;padding:0 .78rem 0 .35rem;gap:.2rem}
+ .logo{width:17.5rem}
+ .kitchen{bottom:18%;background-size:auto 100%}
+ .bTop{gap:.68rem;left:2%;right:2%;top:1.7rem}
+ .bTitle{font-size:2.75rem}
+ .bTitle .food{width:4.7rem}
+ .bTop .shop{font-size:1.51rem;padding-right:.9rem}
+ .bTop>.hud:not(.money){display:none}
+ #bGuest{width:95%;top:18%;display:flex;align-items:center;left:2.5%}
+ #bGuest .paper{flex:1;padding:2.35rem 11rem .9rem 1.35rem}
+ #bGuest .paper p{font-size:1.78rem;line-height:1.4}
+ #bGuest .cake{position:absolute;width:10.6rem;right:.7rem;top:50%;transform:translateY(-50%)}
+ #bGuest .portrait{width:14rem}
+ #bStage{inset:29% 0 34%}
+ .steps span{font-size:1.48rem;padding:.62rem 1rem}
+ .bVisual,.bVisual.step2{width:min(37rem,30dvh);bottom:10%}
+ .bHint{font-size:1.65rem}
+ #instructions{width:96%;top:73.8%;right:2%}
+ #instructions .paper{padding:1rem;display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:9rem;flex-wrap:wrap}
+ #instructions h3{font-size:1.85rem;margin:0}
+ #instructions small{font-size:1.44rem;margin:0}
+ .amount,.bCheck{font-size:1.55rem;gap:.46rem;padding:.55rem .68rem;margin:0}
+ .amount .food{display:none}
+ .amount button{width:3rem;height:3rem;font-size:2rem}
+ .stirCount{font-size:2.7rem;margin:0}
+ #pantry{height:18%;gap:.45rem;padding:0 1rem 1rem;align-items:flex-end;justify-content:space-evenly}
+ .ingredients{position:absolute;left:0;top:.75rem;height:56%;width:100%;gap:.8rem;border:0}
+ .ingredient{font-size:1.64rem;width:10rem}
+ .ingredient .food{width:min(6rem,5.5dvh)}
+ .ingredient b{width:2.7rem;line-height:2.4rem}
+ .bEdit{flex-direction:row;width:auto;gap:1.6rem}
+ .bEdit .soft,.bGo{font-size:1.8rem;padding:.69rem .6rem;width:14rem}
+ .bGo{width:20rem}
+ .bTop .money{font-size:1.8rem}
+ .formulas small,.cakeGrid>div{font-size:1.5rem}
+ .formulas .cake{width:7rem}
+ .cakeGrid .cake{width:12rem}
+ .tabs{gap:.65rem}
+ .tabs button{font-size:1.55rem!important}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:3/5){
+ #bGuest{top:19%}
+ #bStage{top:30%}
+}
+
+
+#game:has(#bakery) #toast{top:8%;font-size:1.04rem}
+.raw{position:absolute;display:block;filter:drop-shadow(.08rem .12rem .12rem #87502445)}
+.raw0,.raw4{width:calc(42% + 7% * var(--n));height:calc(30% + 11% * var(--n));bottom:3%;left:7%;border-radius:55% 68% 43% 51% / 94% 96% 40% 38%;background:radial-gradient(#fff9f2 12%,transparent 15%) 0 0/.5rem .5rem,radial-gradient(ellipse at 38% 6%,#fff,#f9e6cf 56%,#e1bf9d);border:.08rem solid #dcb790}
+.raw4{left:42%;bottom:-10%;background:radial-gradient(#eee1ce 16%,transparent 20%) .1rem 0/.32rem .32rem,linear-gradient(#fff,#f4eee6)}
+.raw1{width:42%;height:60%;right:7%;bottom:9%;background:#ffefb4ab;border-radius:50%;box-shadow:inset 0 .18rem .1rem #fff9}
+.raw1:after,.raw1:before{content:"";position:absolute;width:44%;height:62%;top:11%;left:8%;background:radial-gradient(ellipse at 31% 21%,white 2%,transparent 13%),radial-gradient(ellipse at 30% 20%,#ffde51,#ff9a0c 64%,#dc6010);border-radius:50%;box-shadow:0 .13rem .14rem #ba570947}
+.raw1:after{left:49%;top:27%;opacity:calc(var(--n) - 1)}
+.raw2{inset:24% 0 0;background:radial-gradient(ellipse,#fffdf3 20%,#eee2d3);border-top:.19rem solid #fff;border-radius:50%;z-index:-1}
+.raw3{background:linear-gradient(152deg,#fff8a1 30%,#ffdd66 35%);bottom:17%;left:37%;width:24%;height:43%;border-radius:16%;box-shadow:inset -.28rem -.55rem #fbb841;transform:rotate(-10deg)}
+@media(max-aspect-ratio:1/1){
+ #game:has(#bakery) #toast{top:24.5%;font-size:1.46rem}
+ .ingredient{font-size:1.82rem}
+ .bEdit .soft,.bGo{font-size:2rem;padding:.85rem .6rem}
+}

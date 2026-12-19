@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`yueyue/`](./yueyue/) | **玥玥美甲店与糕点店**　给草莓兔画爱心美甲，帮月亮魔女调出暮色紫。也能从配料开始烤蛋糕，用三种糕点底、奶油和水果搭出 27 种甜点。两店共用金币，可买家具布置美甲店。支持鼠标和触屏。 | HTML + SVG + JavaScript + Web Audio | [美甲试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=salon) · [糕点试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery) · [21 秒实录](https://shfzhangjian.github.io/AI_GTA/yueyue/previews/gameplay.mp4) · [操作与截图](./yueyue/README.md) |
 | [`pullup/`](./pullup/) | **引力少年 · 引体向上破零计划**　从徒手肩胛唤醒到第一个引体向上。六关训练、可旋转的 3D 示范、中文口令、相机姿势参考分、口袋节奏计次和双键音游。 | Blender + Three.js + MediaPipe + Web Audio，另含安卓与局域网版 | [手机试玩](https://shfzhangjian.github.io/AI_GTA/pullup/) · [44 秒介绍](https://shfzhangjian.github.io/AI_GTA/pullup/media/intro.mp4) · [安卓版](https://shfzhangjian.github.io/AI_GTA/pullup/PullUp.apk) |
 | [`yi-shan-he/`](./yi-shan-he/) | **弈山河 · 3D 中国象棋**　在垓下、赤壁、长平三处战场与电脑过招，或和朋友同屏对弈。吃子时武将挥剑、举刀或挺戈，三道残局等你一步取胜。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/) · [15 秒实录](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/previews/gameplay.mp4) · [操作与截图](./yi-shan-he/README.md) |
 | [`lucky-delivery/`](./lucky-delivery/) | **外卖冲冲冲！**　在好彩市接单送餐，急刹会洒汤，助人能赢得顾客宽限。赚打赏升级电动车，撞人逃离会触发警车追捕。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/) · [58 秒实录](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/previews/gameplay.mp4) · [操作与截图](./lucky-delivery/README.md) |
@@ -82,6 +83,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- yueyue → [操作与截图](./yueyue/README.md) · [美甲与店铺](./yueyue/game.js) · [糕点与图鉴](./yueyue/bakery.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yueyue/index.html)
 - pullup → [玩法与截图](./pullup/README.md) · [体感评分](./pullup/src/sense.js) · [Blender 动作](./pullup/model/) · [安卓源码](./pullup/android/) · [局域网排行榜](./pullup/README.md#局域网排行榜)
 - yi-shan-he → [操作与截图](./yi-shan-he/README.md) · [走棋规则](./yi-shan-he/src/rules.js) · [人机搜索](./yi-shan-he/src/ai.js) · [Blender 工程](./yi-shan-he/art/ShanHe.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yi-shan-he/index.html)
 - lucky-delivery → [操作与截图](./lucky-delivery/README.md) · [骑手模型](./lucky-delivery/assets/Rider.blend) · [接单与手机](./lucky-delivery/src/app.js) · [街坊互助](./lucky-delivery/src/kindness.js) · [交警追捕](./lucky-delivery/src/patrol.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/lucky-delivery/index.html)
@@ -153,6 +155,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 玥玥双店可直接打开 yueyue/index.html。修改源码后运行
+(cd yueyue && node build.cjs)
+
 # 引力少年可双击 pullup/index.html 体验手动模式和音游。局域网同步可选，需 Python 3.10+
 (cd pullup && python -m pip install -r requirements.txt && python phone.py)
 
@@ -343,6 +348,14 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 玥玥美甲店与糕点店
+
+[美甲试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=salon) · [糕点试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery) · [21 秒实录](https://shfzhangjian.github.io/AI_GTA/yueyue/previews/gameplay.mp4) · [操作与截图](./yueyue/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yueyue/index.html)
+
+先给草莓兔涂上草莓粉，再去厨房把面粉、鸡蛋和砂糖拌成面糊。烤好后挤上奶油、铺上草莓，交单赚金币。回到美甲店，把新买的沙发和落地灯摆在窗边。
+
+[![草莓奶油海绵蛋糕，点击进入糕点店](./yueyue/previews/cake.jpg)](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery)
 
 ## 引力少年 · 引体向上破零计划
 

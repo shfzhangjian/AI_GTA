@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>玥玥美甲店</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="bakery.css"></head>
+<body>
+<main id="game">
+<section id="scene">
+<div id="art">
+<svg viewBox="0 0 1586 992" preserveAspectRatio="none" id="nails" aria-label="点击指甲上色"></svg>
+<div class="glints"></div>
+</div>
+</section>
+<header>
+<div class="logo" aria-label="玥玥美甲店">
+<i class="pic p0"></i>
+<svg viewBox="-10 -14 315 86" role="img" aria-label="玥玥美甲店">
+<defs>
+<path id="yue" d="M3 6Q10 5 19 5 M11 6L11 43 M3 24L19 23 M2 46L18 41 M20 52Q28 42 27 6Q38 4 49 6L49 48Q49 55 39 51 M29 20L47 20 M28 34L47 34"/>
+<g id="word"><use href="#yue" transform="rotate(-6 25 27)"/><use href="#yue" transform="translate(59 -2) rotate(4 25 27)"/>
+<path transform="translate(119 0)" d="M15 1L19 6 M36 0L32 6 M6 10L45 9 M10 20L42 19 M26 10L26 29 Q26 46 4 52 M3 29L49 28 M5 39L48 37 M28 40Q37 49 48 51"/>
+<path transform="translate(179 0) rotate(-4 25 26)" d="M4 5Q24 3 47 5L46 39Q25 38 5 39Z M6 22L45 21 M25 6L26 53"/>
+<path transform="translate(238 0) rotate(6 25 27)" d="M24 0L28 6 M2 49Q9 42 8 10L49 9 M28 16L27 33 M28 23L47 22 M15 35L45 34L45 51L15 52Z"/></g>
+</defs>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+<use href="#word" stroke="#c9657b" stroke-width="17" y="2"/>
+<use href="#word" stroke="#fffaf0" stroke-width="16"/>
+<use href="#word" stroke="#c44063" stroke-width="8" y="1"/>
+<use href="#word" stroke="#ff7392" stroke-width="7.5"/>
+</g></svg>
+</div>
+<div class="hud" id="day"></div>
+<div class="hud" id="money"></div>
+<nav id="menu"></nav>
+</header>
+<aside id="client"></aside>
+<div id="tools"></div>
+<div id="quick"></div>
+<footer><button id="mix" data-act="mix"><i class="pic p5"></i>调色罐</button><div id="palette"></div><div id="action"></div></footer>
+<div id="toast" role="status"></div>
+<div id="fx"></div>
+<dialog id="modal"></dialog>
+</main>
+<script src="game.js"></script>
+<script src="bakery.js"></script></body></html>
