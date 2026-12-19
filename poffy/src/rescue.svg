@@ -1,0 +1,87 @@
+<radialGradient id="bubbleLight" cx=".42" cy=".37" r=".68">
+ <stop stop-color="#e9ffff" stop-opacity="0"/><stop offset=".54" stop-color="#89fff5" stop-opacity=".14"/>
+ <stop offset=".8" stop-color="#24c7f3" stop-opacity=".78"/><stop offset=".93" stop-color="#bc88ff" stop-opacity=".95"/><stop offset="1" stop-color="#fdf0f0"/>
+</radialGradient>
+<g id="windBubble" stroke-linecap="round">
+ <circle cx="50" cy="50" r="47" fill="url(#bubbleLight)" stroke="#baffff" stroke-width="4"/>
+ <path d="M14 35Q22 13 46 12" fill="none" stroke="#fff" stroke-width="8"/>
+ <path d="M16 71Q38 99 69 83" fill="none" stroke="#fffabe" stroke-width="5"/>
+ <path d="M5 49C-10 83 97 48 98 34" fill="none" stroke="#95eeff" stroke-width="5"/>
+ <path d="M4 43C-12 77 94 48 98 31" fill="none" stroke="#fff" stroke-width="3"/>
+ <circle cx="57" cy="13" r="4.5" fill="white"/><circle cx="28" cy="25" r="8" fill="white"/>
+</g>
+<linearGradient id="heartFill" x2=".15" y2="1">
+ <stop stop-color="#ffdeb0"/><stop offset=".28" stop-color="#ff86a3"/><stop offset=".7" stop-color="#fa3f6c"/><stop offset="1" stop-color="#d52448"/>
+</linearGradient>
+<g id="rescueHeart" stroke-linecap="round">
+ <path d="M50 93C23 77 3 59 3 34C3 6 32 1 50 18C67 1 97 6 97 34Q97 64 50 93Z" fill="url(#heartFill)" stroke="#aa302b" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M13 32Q17 18 30 18" stroke="#fffae6" stroke-width="7" fill="none"/>
+ <g fill="#fffbea">
+  <ellipse cx="40" cy="35" rx="7" ry="9" transform="rotate(-13 40 35)"/><ellipse cx="60" cy="35" rx="7" ry="9" transform="rotate(13 60 35)"/>
+  <ellipse cx="26" cy="46" rx="6" ry="8" transform="rotate(-35 26 46)"/><ellipse cx="74" cy="46" rx="6" ry="8" transform="rotate(35 74 46)"/>
+  <path d="M50 46C42 46 29 57 32 66C35 74 46 67 50 67C55 67 65 74 68 66C71 57 58 46 50 46Z"/>
+ </g>
+</g>
+<linearGradient id="glaze" x1=".1" x2=".85" y2="1">
+ <stop stop-color="#eaffff" stop-opacity=".88"/><stop offset=".24" stop-color="#64edff" stop-opacity=".42"/>
+ <stop offset=".54" stop-color="#96f8ff" stop-opacity=".04"/><stop offset=".82" stop-color="#1dbeff" stop-opacity=".47"/><stop offset="1" stop-color="#457bff" stop-opacity=".82"/>
+</linearGradient>
+<linearGradient id="facet" x2=".32" y2="1">
+ <stop stop-color="white"/><stop offset=".35" stop-color="#cdffff"/><stop offset=".65" stop-color="#53e4ff"/><stop offset="1" stop-color="#2994f9"/>
+</linearGradient>
+<g id="crystalArm" fill="none"><path d="M0 0V-18M-6 -13L0 -8 6 -13"/></g>
+<g id="crystal">
+ <use href="#crystalArm"/><use href="#crystalArm" transform="rotate(60)"/><use href="#crystalArm" transform="rotate(120)"/><use href="#crystalArm" transform="rotate(180)"/><use href="#crystalArm" transform="rotate(240)"/><use href="#crystalArm" transform="rotate(300)"/>
+</g>
+<g id="glacier" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M16 3L81 2L97 16L96 83L83 97L14 97L3 82L3 18Z" stroke="#106ea6" stroke-width="5" fill="url(#glaze)"/>
+ <path d="M16 3L81 2L97 16L96 83L83 97L14 97L3 82L3 18Z M20 15L14 23L14 77L21 84L78 84L85 77L86 21L77 14Z" fill="url(#facet)" fill-rule="evenodd" stroke="#ceffff" stroke-width="2.6"/>
+ <path d="M4 21L14 26L16 76L4 82ZM86 22L96 16L90 73L85 80ZM23 86H76L84 96L34 92L14 96Z" fill="#279cfc" opacity=".76"/>
+ <path d="M4 20L17 3L60 4L44 9L39 24L34 12L21 15L12 37L10 20Z M58 8L80 4L96 16L87 22L84 35L79 17Z" fill="#f3ffff"/>
+ <path d="M6 74L30 90L9 88ZM38 82L56 75L78 86L42 92Z M4 43L37 14L48 14L11 51Z" fill="white" opacity=".6"/>
+ <path d="M3 79L9 60L18 74L23 69L49 90L18 95Z" fill="url(#facet)" stroke="#d6ffff" stroke-width="2"/>
+ <g transform="translate(22 22) scale(.91)"><use href="#crystal" stroke="#168edb" stroke-width="8"/><use href="#crystal" stroke="white" stroke-width="4.4"/></g>
+ <path d="M77 21L79 11L82 21L90 24L82 26L79 36L77 26L68 24Z" fill="white"/>
+</g>
+<path id="crack" fill="none" d="M8 61L27 65L23 55L36 48M26 62L35 74L31 88L43 96M84 6L75 23L80 31L65 44M78 33L90 38L97 50"/>
+<g id="fracture" stroke-linejoin="bevel"><use href="#crack" stroke="#157ac5" stroke-width="5"/><use href="#crack" stroke="#ecffff" stroke-width="2.5" transform="translate(-1 -1)"/></g>
+<linearGradient id="tendril" x2=".15" y2="1">
+ <stop stop-color="#f0ff7c"/><stop offset=".32" stop-color="#b3ed32"/><stop offset=".71" stop-color="#70be19"/><stop offset="1" stop-color="#329334"/>
+</linearGradient>
+<g id="vineLeaf">
+ <path d="M0 0Q-6 -19 30 -25Q27 5 0 0Z" stroke="#26631b" stroke-width="3" fill="url(#tendril)"/>
+ <path d="M0 0L22 -18L13 -6Z" fill="#499323"/>
+ <path d="M4 -11Q9 -16 19 -19" stroke="#f1ff95" stroke-width="3" fill="none"/>
+</g>
+<path id="coil" d="M7 41Q1 80 30 88Q63 97 84 73Q93 64 94 45"/>
+<path id="twist" d="M7 70Q26 90 67 73Q93 62 94 37"/>
+<path id="topCoil" d="M7 46Q6 12 31 14Q76 7 90 30"/>
+<g id="roots" stroke-linejoin="round" stroke-linecap="round">
+ <g fill="none">
+  <path d="M12 58Q0 8 25 9C59 7 52 3 72 8Q96 9 91 58" stroke="#2e6117" stroke-width="12"/>
+  <path d="M12 58Q0 8 25 9C59 7 52 3 72 8Q96 9 91 58" stroke="#8cce24" stroke-width="6"/>
+  <use href="#coil" stroke="#295a16" stroke-width="15"/><use href="#coil" stroke="#72b415" stroke-width="10"/>
+  <use href="#coil" stroke="#d0f846" stroke-width="4" transform="translate(-1 -2)"/>
+  <path d="M15 77L12 66M33 91L30 84M53 92L49 85M69 85L65 79M86 76L80 70" stroke="#418419" stroke-width="3"/>
+  <path d="M15 45C3 16 35 13 29 30Q25 38 19 31" stroke="#295a16" stroke-width="7"/>
+  <path d="M15 45C3 16 35 13 29 30Q25 38 19 31" stroke="#b7f129" stroke-width="3"/>
+ </g>
+ <use href="#vineLeaf" transform="translate(69 13) rotate(44) scale(.78)"/>
+ <use href="#vineLeaf" transform="translate(19 13) rotate(91) scale(.67)"/>
+ <use href="#vineLeaf" transform="translate(91 45) rotate(-36) scale(.68)"/>
+ <use href="#vineLeaf" transform="translate(22 80) rotate(-79) scale(.81)"/>
+ <use href="#vineLeaf" transform="translate(14 79) rotate(66) scale(.82)"/>
+ <use href="#flower" transform="translate(3 64) scale(.27)"/>
+</g>
+<g id="branch" stroke-linejoin="round" stroke-linecap="round">
+ <g fill="none"><use href="#twist" stroke="#375916" stroke-width="14"/><use href="#twist" stroke="#6eae11" stroke-width="9"/>
+ <use href="#twist" stroke="#d3f94d" stroke-width="4" transform="translate(-1 -2)"/></g>
+ <use href="#vineLeaf" transform="translate(58 78) rotate(20) scale(.78)"/>
+ <use href="#vineLeaf" transform="translate(27 81) rotate(-65) scale(.68)"/>
+ <use href="#flower" transform="translate(1 1) scale(.30)"/>
+</g>
+<g id="runner" fill="none" stroke-linecap="round">
+ <use href="#topCoil" stroke="#285814" stroke-width="14"/><use href="#topCoil" stroke="#7fb813" stroke-width="9"/>
+ <use href="#topCoil" stroke="#deff74" stroke-width="4" transform="translate(0 -2)"/>
+ <use href="#vineLeaf" transform="translate(58 15) rotate(125) scale(.67)"/>
+</g>

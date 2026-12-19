@@ -1,0 +1,19 @@
+{
+  "name": "poffy-meadow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "团子消消乐",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "npm run build && node test/browser.mjs && node test/probe.mjs && node test/garden.mjs && node test/adventure.mjs && node test/rescue.mjs && node test/boss.mjs && node test/pets.mjs && node test/evolution.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/zcool-kuaile": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

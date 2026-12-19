@@ -1,0 +1,53 @@
+[data-guardian=stump]{--magic:#387519;--aura:#cefe54}
+[data-guardian=yeti]{--magic:#116298;--aura:#9ffbff}
+[data-guardian=drake]{--magic:#087677;--aura:#89fbe6}
+[data-guardian=wizard]{--magic:#652d95;--aura:#e2aeff}
+[data-guardian=blocked]{--magic:#ad520e;--aura:#ffe657}
+#guardPreview{width:100%}
+#guardPreview b{display:inline-block;border-radius:30rem;font-size:18rem;line-height:1.4;padding:1rem 11rem;margin-top:3rem;color:#fff;background:#b45025}
+#guardPreview small{line-height:1.15}
+#enemy{gap:4rem}
+#spellName{color:var(--magic);font-size:20rem;line-height:1.12;letter-spacing:1rem}
+#enemy.rage #spellName{color:#c12649}
+#enemy.rage #hp{box-shadow:0 0 10rem 1rem #ff805b}
+#warning .danger{background:#c61644}
+#spellBanner{position:absolute;z-index:4;pointer-events:none;top:2%;left:50%;translate:-50% 0;display:flex;align-items:center;justify-content:center;width:max-content;padding:8rem 36rem 9rem 15rem;gap:14rem;border-radius:60rem;background:linear-gradient(130deg,var(--magic),#311b45);border:4rem solid var(--aura);box-shadow:inset 0 3rem #fff6,0 4rem 0 #4e2534,0 8rem 14rem #2b132380;color:white;text-align:center}
+#spellBanner img{width:82rem;height:80rem;object-fit:contain;filter:drop-shadow(0 3rem #43192555)}
+#spellBanner strong{display:block;font-size:34rem;letter-spacing:2rem;line-height:1.2;color:var(--aura);text-shadow:0 3rem 0 #2d163d}
+#spellBanner small{font-size:22rem;line-height:1.3;display:block}
+.bubbleShell b{background:linear-gradient(#ad9aff,#5532bd);box-shadow:0 2rem #381788,inset 0 2rem #dadfff}
+.trapped[data-state^=bubble]{background:radial-gradient(#f6feff,#5dcaef 63%,#546dce)!important}
+.starHex{position:absolute;right:-3%;top:-4%;width:46%;aspect-ratio:1;background:radial-gradient(#5f2697,#391254);border:2rem solid #ffcbf5;border-radius:50%;box-shadow:0 0 6rem 2rem #f060ff;transform:translateZ(10rem);pointer-events:none}
+.starHex svg{width:100%;height:100%;fill:url(#gold);stroke:#ffdf76;animation:twinkle 1.5s ease-in-out infinite}
+#grid .cell[data-state=cursed]:after{content:"";position:absolute;inset:1%;border-radius:22%;box-shadow:inset 0 0 0 3rem #e990ff,inset 0 0 11rem #a200ff;pointer-events:none}
+.demonstrating #modes,.demonstrating #settings,.demonstrating #pause,.demonstrating #tools,.demonstrating #angle{display:none}
+#theater{position:absolute;left:50%;transform:translateX(-50%);font-size:22rem;gap:6rem;padding:6rem 14rem}
+#theater span{padding:0 12rem;color:#a63134}
+#theater img{width:55rem;height:54rem;object-fit:contain}
+#theater button{height:60rem;min-width:58rem;padding:1rem 5rem}
+#theater button:has(img){border-radius:50%;padding:0}
+#theater button:last-child{background:var(--green);color:#345b0d;border:3rem solid #59900c;padding:0 18rem}
+#demoInfo{position:absolute;isolation:isolate;left:calc(100% + 52rem);width:244rem;top:50%;translate:0 -50%;padding:83rem 21rem 24rem;border-radius:38rem;border:5rem solid #ad5720;background:var(--cream);box-shadow:0 6rem #8f451d,inset 0 0 0 6rem #ffca67;text-align:center}
+#demoInfo img{position:absolute;width:158rem;height:155rem;object-fit:contain;left:50%;translate:-50% 0;top:-87rem;filter:drop-shadow(0 5rem #3c280e26)}
+#demoInfo strong{font-size:33rem;color:var(--magic)}
+#demoInfo p{margin:8rem 0 0;font-size:24rem;line-height:1.4}
+.enemyPanel p{font-size:21rem;line-height:1.38;margin:13rem 0}
+@media(max-aspect-ratio:111/100){
+ #guardPreview img{height:97rem;width:110rem}
+ #guardPreview b{font-size:19rem}
+ #enemy{gap:3rem}
+ #enemyName img{width:43rem;height:39rem}
+ #warning img{height:34rem;width:36rem}
+ #spellName{font-size:22rem}
+ #theater{width:100%;bottom:0;gap:10rem;font-size:27rem;height:84rem}
+ #theater img{width:68rem;height:68rem}
+ #theater button{height:70rem}
+ #demoInfo{position:relative;top:auto;left:auto;translate:0 0;flex:1;max-width:412rem;padding:16rem 14rem;border-radius:26rem;border-width:3rem}
+ #demoInfo img{display:none}
+ #demoInfo strong{font-size:28rem}
+ #demoInfo p{font-size:23rem;line-height:1.23;margin-top:4rem}
+ .enemyPanel p{font-size:29rem}
+ #spellBanner strong{font-size:40rem}
+ #spellBanner small{font-size:28rem}
+}
+#mini .starHex{box-shadow:none;border-width:1rem;transform:none}

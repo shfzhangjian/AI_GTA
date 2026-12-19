@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>团子消消乐 · 魔法藤蔓</title>
+<link rel="icon" href="@bunny@">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<!--RESCUE-->
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff98e"/><stop offset=".45" stop-color="#ffdd14"/><stop offset="1" stop-color="#ff930a"/></linearGradient>
+<linearGradient id="leaf" x2=".4" y2="1"><stop stop-color="#d5fa49"/><stop offset=".6" stop-color="#8cd021"/><stop offset="1" stop-color="#428a15"/></linearGradient>
+<g id="sprig" stroke-linejoin="round" stroke-linecap="round">
+<path d="M51 75C8 76 0 50 0 30Q36 27 51 75M49 69Q20 39 50 0Q78 40 49 69M49 73Q57 31 97 34Q94 70 49 73" stroke="#548119" stroke-width="3.4" fill="url(#leaf)"/>
+<path d="M49 71L17 45M49 69L50 21M50 72L79 46" stroke="#5b9f15" stroke-width="4" fill="none"/>
+<path d="M8 38L17 37M42 22L47 13M74 42L86 39" stroke="#efff93" stroke-width="5"/>
+</g>
+<g id="flower" stroke-linejoin="round"><path fill="#fffdf0" stroke="#ce8239" stroke-width="2.8" d="M37 19C37 -8 69 -4 65 22C90 8 103 37 77 47C105 58 86 86 65 71C72 102 33 102 36 73C9 90 -2 56 22 49C-6 38 12 8 37 19Z"/><circle cx="50" cy="47" r="18" stroke="#ed8c11" stroke-width="2" fill="url(#gold)"/><ellipse cx="45" cy="39" rx="7" ry="4" fill="#ffffac"/></g>
+<g id="star"><path d="M48 9Q52 1 57 11L67 31 90 35Q99 37 92 45L75 62 79 85Q80 94 71 91L50 80 28 91Q19 95 21 84L25 62 8 45Q1 37 11 35L34 31Z" stroke-linejoin="round" stroke-width="6"/><path d="M17 43L40 39 51 18" fill="none" stroke="white" opacity=".68" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/></g>
+<g id="sound"><path d="M4 11h6l7-6q2-2 2 1v20q0 3-2 1l-7-6H4q-2 0-2-2v-6q0-2 2-2"/><path d="M23 11q4 5 0 10M27 7q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>
+<g id="mute"><path d="M4 11h6l7-6q2-2 2 1v20q0 3-2 1l-7-6H4q-2 0-2-2v-6q0-2 2-2"/><path d="M23 12l7 8m0-8-7 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g>
+<g id="cog"><path fill-rule="evenodd" d="M12 2Q16 1 20 2L21 5 24 7 27 7 31 13 28 16 28 18 30 21 26 27 22 26 20 28 19 31 12 31 11 28 8 26 5 27 1 21 4 18 4 15 1 12 5 6 9 7 11 5ZM16 10A6 6 0 1 0 16 22A6 6 0 1 0 16 10"/></g>
+<g id="bars"><rect x="5" y="4" width="8" height="24" rx="3"/><rect x="19" y="4" width="8" height="24" rx="3"/></g>
+<g id="cube" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 9L16 2 29 9V23L16 30 3 23ZM3 9L16 16 29 9M16 16V30"/></g>
+<g id="down" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12L16 22 26 12"/></g>
+</defs></svg>
+<div class="world"></div>
+<div id="breeze" aria-hidden="true"></div>
+<main id="game">
+<header>
+<img class="logo" src="@logo@" alt="团子消消乐" draggable="false">
+<nav id="modes" class="segmented" aria-label="选择玩法"></nav>
+<nav id="theater" class="segmented" aria-label="守卫技能演示" hidden></nav>
+<div class="actions">
+<button id="pointsPill" class="segmented" title="累计积分 · 查看技能"><svg viewBox="0 0 100 100"><use href="#star"/></svg><span>0</span></button>
+<div id="camera" class="segmented" aria-label="视角">
+<button data-view="flat" aria-pressed="true">2D</button>
+<button data-view="tilt" aria-pressed="false"><svg viewBox="0 0 32 32"><use href="#cube"/></svg>3D</button>
+</div>
+<button id="volume" class="round" aria-label="静音" title="静音"><svg viewBox="0 0 32 32"><use href="#sound"/></svg></button>
+<button id="settings" class="round" aria-label="游戏设置" title="游戏设置"><svg viewBox="0 0 32 32"><use href="#cog"/></svg></button>
+<button id="pause" class="round" aria-label="暂停" title="暂停 (Esc)"><svg viewBox="0 0 32 32"><use href="#bars"/></svg></button>
+<button id="mapHelp" class="round" aria-label="玩法说明">?</button>
+</div>
+</header>
+<section id="journey" aria-label="魔法藤蔓地图" hidden>
+  <div id="skyTrack" tabindex="0" aria-label="拖动藤蔓或用上下方向键浏览关卡"><div id="trail"></div></div>
+  <aside id="growth" class="biscuit">
+    <div class="vine"></div>
+    <h1><button id="atlas" title="查看场景和守卫"><span></span><svg viewBox="0 0 32 32"><use href="#down"/></svg></button></h1>
+    <div id="height"></div>
+    <button id="bossJump" title="预览区域守卫"></button>
+    <button id="openBook" aria-label="技能图鉴"></button>
+    <button id="petMap"><span><img src="@bunny@" alt=""><img src="@kitty@" alt=""></span>萌宠大招<b hidden>0</b></button>
+    <button id="loot" title="开启宝箱"><img src="@chest@" alt=""><span>宝箱</span><b>0</b></button>
+  </aside>
+  <aside id="passport" class="biscuit">
+    <h2 id="pinName"></h2>
+    <div id="region"></div>
+    <button id="guardPreview" title="播放守卫技能演示" hidden></button>
+    <div id="mini"></div>
+    <div id="mission"></div>
+    <button id="enter" class="positive"></button>
+  </aside>
+  <button id="locate" class="segmented" hidden>回到当前关</button>
+</section>
+<div class="play">
+<aside id="status" class="biscuit">
+<button id="companions"><span>萌宠大招 <b hidden>0</b> ›</span><span><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
+<div class="bunny"><img src="@poppy@" alt="" draggable="false"></div>
+<div class="vine v1"></div><div class="vine v2"></div>
+<button id="level" aria-label="返回藤蔓地图" title="返回藤蔓地图"><span>第 1 关</span><small>地图</small></button>
+<section class="steps"><span class="label">剩余步数</span><b id="left">25</b></section>
+<section class="targets"><span class="label">收集目标</span><div id="goals"></div>
+<button id="enemy" hidden title="查看 BOSS 机制"><span id="enemyName"></span><span id="hp"><i></i><b></b></span><span id="warning"></span><span id="spellName"></span></button></section>
+<section class="points"><span class="label">当前得分</span><b id="score">0</b><div class="meter"><div></div><span class="stars"></span></div></section>
+</aside>
+<div class="field">
+<div id="spellBanner" role="status" hidden></div>
+<div id="stage">
+<div class="base"></div>
+<div id="frame" class="biscuit">
+<div class="borderline"></div>
+<div class="pin p1"></div><div class="pin p2"></div>
+<div class="vine corner c1"></div><div class="vine corner c2"></div>
+<div id="grid" role="group" tabindex="0" aria-label="8 乘 8 棋盘，用方向键移动，空格选择，回车确定"></div>
+</div>
+</div>
+<div id="angle" hidden><button id="ccw" aria-label="向左旋转">↶</button><input type="range" aria-label="倾斜角度" min="16" max="47" value="32"><button id="cw" aria-label="向右旋转">↷</button></div>
+</div>
+<div class="tray">
+<aside id="demoInfo" hidden></aside>
+<div id="tools">
+<button id="hammer" title="消除 3 × 3 范围，不消耗步数"><span class="tool"><img src="@hammer@" alt=""><b>2</b></span><span class="caption">魔法锤</span></button>
+<button id="shuffle" title="重新排列可移动的团子"><span class="tool"><img src="@shuffle@" alt=""><b>2</b></span><span class="caption">洗牌</span></button>
+<button id="hint" title="显示一步可行操作，不限次数"><span class="tool"><img src="@hint@" alt=""></span><span class="caption">提示</span></button>
+<button id="petMobile"><span class="tool"><img src="@bunny@" alt=""><b hidden>0</b></span><span class="caption">大招</span></button>
+<button id="powers" title="查看技能与累计积分"><span class="tool"><img src="@bud@" alt=""><b hidden>0</b></span><span class="caption">技能</span></button>
+</div>
+<button id="power" title="一键消除全屏团子，消除 80 个团子后充满能量"><i></i><img src="@wand@" alt=""><span>一键消除</span><b aria-hidden="true">✦</b></button>
+</div>
+</div>
+<div role="status" id="toast"></div>
+</main>
+<canvas id="effects" aria-hidden="true"></canvas>
+<dialog id="modal" class="biscuit" aria-labelledby="modal-title"></dialog>
+<script>/*PROGRAM*/</script>
+</body>
+<!--FONTS-->
+</html>

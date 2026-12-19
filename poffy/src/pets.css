@@ -1,0 +1,89 @@
+#petMobile,.demonstrating #companions{display:none}
+#petMap,#companions{border:3rem solid #a53b58;background:var(--pink);color:white;box-shadow:0 5rem #992d49,inset 0 0 0 4rem #fff7cb,inset 0 -8rem 0 #dd2954;font-size:26rem;text-shadow:0 3rem #aa2444;letter-spacing:1rem;line-height:1.1}
+#petMap{margin:9rem auto 13rem;border-radius:45rem;width:94%;height:63rem;gap:10rem}
+#petMap span{display:flex;padding-left:6rem}
+#petMap img{width:52rem;height:53rem;object-fit:contain;filter:drop-shadow(0 2rem 1rem #58201655);rotate:-12deg}
+#petMap img+img{margin-left:-23rem;rotate:12deg}
+#petMap b,#companions b{font:900 22rem/1.25 nuni;color:white;background:#67af13;text-shadow:0 2rem #557117;border:3rem solid white;border-radius:35rem;min-width:34rem;text-align:center;display:inline-block;letter-spacing:0}
+#petMap b{position:absolute;top:-7rem;right:-7rem}
+#companions{position:absolute;top:calc(100% + 25rem);left:50%;translate:-50% 0;width:308rem;border-radius:36rem;padding:6rem 8rem 10rem;flex-direction:column;gap:5rem;background:linear-gradient(#fff3af 0%,#ffce69 40%,#ffae34 91%);border-color:#a85c22;box-shadow:0 6rem #904214,inset 0 0 0 4rem #fff9cd,inset 0 -9rem #ea7a25;color:#803812;text-shadow:0 2rem #fff6bd;font-size:24rem}
+#companions span{display:flex;align-items:center;height:33rem;gap:8rem}
+#companions span+span{height:auto;gap:2rem}
+#companions i{display:grid;place-items:center;width:45rem;height:45rem;isolation:isolate;position:relative;border-radius:50%;background:conic-gradient(var(--pet) var(--full),#b97746 0);box-shadow:0 2rem #ffe786}
+#companions i:before{content:'';position:absolute;inset:4rem;background:#ffedd1;border-radius:50%;z-index:-1}
+#companions img{width:31rem;height:32rem;object-fit:contain}
+#companions i.full{background:white}
+#companions .full img{scale:1.18}
+#companions .full:after{content:'✦';position:absolute;right:-2rem;top:-7rem;color:white;font-size:17rem;text-shadow:0 0 4rem var(--pet),0 1rem 2rem #ad4911;animation:twinkle 1.3s infinite alternate}
+#companions.litPet,#petMobile.litPet .tool{box-shadow:0 5rem #a5500e,0 0 0 4rem white,0 0 25rem 9rem #fff371,inset 0 0 0 4rem #fff9ce}
+dialog.petsPanel{width:938rem;padding:35rem 40rem 39rem}
+.petsPanel h2{margin-bottom:10rem;font-size:45rem}
+.petGuide,.petAction{display:flex;justify-content:space-between;gap:10rem;align-items:center}
+.petGuide{font-size:24rem;margin:0 8rem 15rem}
+.petGuide b{color:#105bac;background:#d7f3ff;padding:2rem 18rem;border-radius:25rem}
+#petCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14rem}
+#petCards section{position:relative;display:grid;align-items:center;background:linear-gradient(#fff,#fff8df);border-radius:29rem;box-shadow:inset 0 0 0 3rem #f4cb91,0 3rem #da9152;min-width:0}
+#petCards button{margin:0;border:0}
+#petCards [data-do=pickPet]{height:auto;flex-direction:column;gap:4rem;border-radius:28rem;padding:9rem 5rem 5rem;white-space:normal;line-height:1.14;font-size:26rem}
+#petCards [data-do=pickPet]:hover{scale:1}
+#petCards section:has([aria-pressed=true]){box-shadow:inset 0 0 0 5rem var(--pet),0 4rem #af5a33;background:linear-gradient(#ffeab0,#fff9de)}
+#petCards [aria-pressed=true]:before{content:'✓';background:var(--pet);border-radius:50%;position:absolute;top:12rem;right:12rem;width:34rem;height:34rem;color:white;text-shadow:0 2rem 1rem #55281788;line-height:34rem}
+.heroPic{display:grid;place-items:center;position:relative;width:100%;height:83rem}
+.heroPic:before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,var(--pet),transparent);opacity:.5}
+.heroPic img{width:89rem;height:82rem;object-fit:contain;filter:drop-shadow(0 4rem 1rem #c06b323f);transition:transform .2s}
+.heroPic em{position:absolute;top:7rem;left:10rem;font:900 19rem/1.2 nuni;color:#98582e}
+[aria-pressed=true] .heroPic img{transform:translateY(-5rem) rotate(-7deg) scale(1.06)}
+.perk{font-size:19rem;min-height:25rem;display:grid;align-items:center;color:#9b5428}
+.juice{position:relative;isolation:isolate;border:2rem solid #bb6c2c;background:#844422;border-radius:20rem;width:88%;height:30rem;overflow:hidden;color:#fff;font-size:20rem;display:grid;place-items:center;text-shadow:0 1rem 2rem #632910;-webkit-text-stroke:3rem #7d401b;paint-order:stroke fill}
+.juice i{position:absolute;inset:0;background:var(--pet);z-index:-1;box-shadow:inset 0 4rem #ffffff50}
+.juice.full{background:#67b220;border-color:#558e13}
+.juice.full i{background:var(--green)}
+.juice.full b{-webkit-text-stroke-color:#507914}
+#petCards [data-do=train],.maxPet{display:flex;justify-content:center;align-items:center;gap:6rem;height:39rem;font-size:20rem;margin:2rem auto 11rem;color:#844211}
+#petCards [data-do=train]{background:linear-gradient(#fff3a0,#ffb227);box-shadow:0 3rem #d48116,inset 0 3rem #fffbb7;width:57%;border-radius:30rem;border:2rem solid #e59a33}
+#petCards [data-do=train]:disabled{background:#f5e7cc;box-shadow:none;border-color:#e0c397;filter:saturate(.8);opacity:.82}
+#petSummary{margin:17rem 0 9rem;border-radius:23rem;background:#ffecb6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4rem;min-height:87rem;line-height:1.18}
+#petSummary strong{color:#b53245;font-size:28rem}
+#petSummary small,.petAction p{font-size:22rem}
+.petAction p{margin:0 0 0 7rem;text-align:left}
+.petAction p small{display:block;font-size:20rem;color:#945520}
+.petAction .positive{width:36%;margin:0;height:65rem}
+#spellBanner[data-guardian=hero],#demoInfo[data-guardian=hero]{--aura:#ffdf52;--magic:#a62f5c}
+#spellBanner[data-guardian=hero] img+img{margin-left:-35rem;rotate:12deg}
+#demoInfo[data-guardian=hero]:has(img+img) img{width:120rem;left:30%;rotate:-12deg}
+#demoInfo[data-guardian=hero] img+img{left:72%!important;rotate:12deg!important}
+#enemy.protected #spellName{color:#8041c6}
+@media(max-aspect-ratio:111/100){
+ #companions{display:none}
+ #petMap{margin:13rem auto 0;height:71rem;width:178rem;font-size:26rem;letter-spacing:0;gap:6rem}
+ #petMap img{width:44rem;height:46rem}
+ #petMap img+img{display:none}
+ #petMobile{display:flex}
+ #tools{gap:10rem}
+ #tools .tool{width:84rem;height:84rem}
+ #tools .caption{font-size:26rem}
+ #power{width:279rem;height:88rem}
+ #power span{font-size:32rem}
+ #power.charging span{font-size:24rem}
+ #power b{right:17rem}
+ #power img{height:94rem}
+ dialog.petsPanel{width:759rem;padding:44rem 29rem 40rem}
+ .petsPanel h2{font-size:55rem}
+ .petGuide{font-size:26rem}
+ #petCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14rem}
+ #petCards [data-do=pickPet]{font-size:31rem;gap:6rem;padding:9rem 6rem 4rem}
+ .perk{font-size:24rem;min-height:31rem}
+ .heroPic{height:88rem}
+ .heroPic img{width:96rem;height:90rem}
+ .heroPic em{font-size:25rem}
+ .juice{height:38rem;font-size:25rem}
+ #petCards [data-do=train],.maxPet{height:52rem;font-size:27rem;margin:6rem auto 12rem}
+ #petSummary{min-height:99rem}
+ #petSummary strong{font-size:31rem}
+ #petSummary small,.petAction p{font-size:25rem}
+ .petAction p small{font-size:23rem}
+ .petAction .positive{font-size:34rem;height:84rem}
+ #theater.petTrial{gap:3rem;font-size:25rem}
+ #theater.petTrial span{display:none}
+ #theater.petTrial button{padding:0 9rem}
+}

@@ -1,0 +1,82 @@
+.crystal{display:inline-block;vertical-align:-.12em;width:.95em;height:1.24em;position:relative;isolation:isolate;clip-path:polygon(50% 0%,95% 33%,88% 75%,50% 100%,9% 77%,3% 33%);background:conic-gradient(from 0turn,#9049ec 0 14%,#fa73fa 14% 30%,#853ce9 30% 49%,#5220ba 49% 67%,#ac61ff 67% 86%,#ffb8ff 86%)}
+.crystal:after{content:'';position:absolute;inset:10% 27%;background:linear-gradient(160deg,#fff,#d6acff 50%,#7b37ef 51%,#4816c7);clip-path:polygon(50% 0,100% 32%,81% 83%,50% 100%,12% 87%,0 32%)}
+.petGuide .petWallet,.evoStatus b{display:flex;align-items:center;justify-content:center;background:#f1dbff;color:#6e3399;gap:6rem;white-space:nowrap;margin-left:auto}
+.petGuide b{font-size:23rem}
+#petCards footer{display:flex;gap:8rem;justify-content:center;align-items:center;margin:2rem auto 11rem;width:90%}
+#petCards footer button[data-do]{height:40rem;font-size:21rem;gap:4rem;margin:0}
+#petCards footer [data-do=forms]{width:41%;color:#722b93;border:2rem solid #d097fb;background:linear-gradient(#fffbff,#e2b8ff);border-radius:28rem;box-shadow:0 3rem #b174cc,inset 0 3rem #fff}
+#petCards footer [data-do=forms]:only-child{width:83%}
+#petCards footer .canEvolve[data-do=forms]{color:white;background:linear-gradient(#db8fff,#9546e6);text-shadow:0 2rem #5718af;box-shadow:0 3rem #7025bc,inset 0 3rem #ffc1ff}
+#petCards section[data-form="1"] .heroPic em{color:#bc570f}
+#petCards section[data-form="2"] .heroPic em{color:#6729a7}
+#petCards section:not([data-form="0"]) .perk{font-size:17rem;letter-spacing:-.5rem;white-space:nowrap}
+#petCards section:not([data-form="0"]) .heroPic img{width:94rem;height:87rem}
+#petCards section:not([data-form="0"]) .heroPic:before{background:radial-gradient(closest-side,#fff6a9,var(--pet),transparent 98%)}
+.crystalDrop{color:#711e94;background:linear-gradient(#fff5ff,#ebcaff);border:3rem solid #c778de;gap:8rem;box-shadow:inset 0 3rem white,0 4rem #923ca6}
+dialog.evolution{width:880rem;padding:36rem 44rem 42rem}
+.evolution h2{margin-bottom:10rem}
+.evoStatus{display:flex;align-items:center;text-align:left;gap:13rem;font-size:27rem;line-height:1.25;padding:0 12rem 14rem}
+.evoStatus span{display:grid}
+.evoStatus img{width:76rem;height:76rem;object-fit:contain;filter:drop-shadow(0 3rem #c9711f33)}
+.evoStatus small{font-size:19rem;color:#9a5825}
+.evoStatus b{padding:7rem 18rem;border-radius:32rem;border:2rem solid #dcacfb;font-size:24rem}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:20rem}
+.branch{--ink:#93440b;--edge:#e48c2d;--top:#ff9e42;--land:#ffe79b;--floor:#ffb033;--button:#cf6411;--glass:#bd450db5;--halo:#fff4b9;--sky:var(--sky-clouds);border:4rem solid var(--edge);border-radius:33rem;overflow:hidden;isolation:isolate;background:linear-gradient(white,#fff7de);box-shadow:0 4rem #c98c49;display:flex;flex-direction:column;align-items:stretch;color:var(--ink)}
+.branch.lunar{--ink:#623080;--edge:#9b66d6;--top:#3b277c;--land:#ac8efa;--floor:#af85ff;--button:#7333bb;--glass:#321475ac;--halo:#dbd9ff;--sky:var(--sky-cosmos);background:linear-gradient(white,#f5ebff);box-shadow:0 4rem #795099}
+.habitat{isolation:isolate;height:242rem;position:relative;display:flex;justify-content:center;overflow:hidden;background:linear-gradient(var(--top),var(--land))}
+.habitat:before{content:'';position:absolute;inset:0;background:var(--sky) center/cover;opacity:.37;z-index:-1;mix-blend-mode:soft-light}
+.lunar .habitat:before{opacity:.72;mix-blend-mode:normal}
+.habitat:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(transparent 69%,var(--land) 92%,#fff 100%)}
+.habitat span{position:absolute;top:10rem;display:flex;align-items:center;justify-content:center;gap:5rem;line-height:1.3;font-size:24rem;letter-spacing:2rem;background:var(--glass);color:white;padding:1rem 19rem 2rem 8rem;border-radius:35rem;border:2rem solid #fff7cba8}
+.habitat span svg{height:32rem;width:32rem}
+.habitat img{height:166rem;width:190rem;object-fit:contain;position:absolute;bottom:26rem;filter:drop-shadow(0 6rem 3rem #57164954);animation:levitate 3s ease-in-out infinite alternate}
+.lunar .habitat img{animation-delay:-2s}
+@keyframes levitate{to{translate:0 -7rem;rotate:3deg}}
+.pedestal{position:absolute;bottom:9rem;width:64%;height:47rem;border:4rem solid white;border-radius:50%;background:radial-gradient(var(--halo),white 48%,var(--floor) 70%);box-shadow:0 6rem var(--floor),0 8rem 13rem #601c433d,0 0 10rem white}
+.radiance{position:absolute;width:109%;top:60%;aspect-ratio:1;translate:0 -50%;border-radius:50%;z-index:-1;background:repeating-conic-gradient(transparent 0deg 13deg,#fff7d855 13deg 21deg),radial-gradient(closest-side,var(--halo) 16%,transparent 82%);mask-image:radial-gradient(closest-side,#111 48%,transparent 85%);animation:spin 23s linear infinite}
+.radiance:before,.radiance:after{content:'✦';font-size:39rem;line-height:1;position:absolute;top:43%;left:13%;color:white;text-shadow:0 0 10rem white,24rem -52rem 0 var(--halo),270rem -16rem 0 white,252rem 54rem 3rem var(--halo),226rem -97rem 0 white;animation:twinkle 1.2s infinite alternate}
+.radiance:after{top:59%;left:15%;font-size:19rem;animation-delay:-.7s}
+.branch h3{font-size:34rem;letter-spacing:3rem;margin:8rem auto 5rem;line-height:1.2;text-shadow:0 2rem var(--land)}
+.branch>strong{font-size:25rem;color:var(--button)}
+.branch p{font-size:21rem;line-height:1.35;margin:6rem 24rem 11rem;min-height:57rem;text-wrap:balance}
+.branchActions,.evoFooter{display:flex;justify-content:center;gap:10rem;align-items:center}
+.branchActions{margin:auto 14rem 17rem}
+.branchActions button{font-size:23rem;gap:4rem;margin:0;height:57rem;border:3rem solid var(--edge);border-radius:32rem;color:var(--ink);background:#fffdf1;box-shadow:0 4rem var(--edge);flex:1}
+.branchActions button+button{flex:1.49;background:linear-gradient(#c7f65a,#7dc320);color:#375a0a;border-color:#689e10;box-shadow:0 4rem #558119,inset 0 4rem #f8ffd1}
+.branchActions button:disabled{opacity:1;background:#f5ebde;color:#946944;filter:none;box-shadow:0 3rem #caad89;border-color:#dec19c}
+.equipped .branchActions button:disabled{color:#427609;background:#ecffc2;border-color:#94c536;box-shadow:0 3rem #83ac2c}
+.equipped .branchActions button:disabled:before{content:'✓';margin-right:5rem}
+.evoFooter button{flex:1;max-width:335rem;margin-top:14rem;gap:9rem}
+.crystalTip,.evoNotice{color:#824b20;font-size:23rem;margin:21rem auto 2rem;line-height:1.27}
+.crystalTip{color:#8141a0}
+.evoNotice{margin:5rem auto 0;font-size:21rem}
+@keyframes blossom{0%{transform:scale(.5) rotate(-15deg);filter:brightness(5);opacity:.5}42%{transform:scale(1.2) rotate(8deg);filter:brightness(1.9)}72%{transform:scale(.94) rotate(-6deg)}100%{transform:none}}
+@keyframes haloBurst{0%{scale:.2;filter:brightness(1)}42%{scale:1.8;filter:brightness(1.7)}100%{scale:1;filter:brightness(1)}}
+.awakened .habitat img{animation:blossom .94s ease-out,levitate 3s .94s ease-in-out infinite alternate}
+.awakened .radiance{animation:haloBurst 1.2s ease-out,spin 4.5s linear infinite}
+@media(max-aspect-ratio:111/100){
+ .petGuide b{font-size:26rem;padding:3rem 13rem}
+ #petCards section:not([data-form="0"]) .perk{font-size:21rem}
+ #petCards footer{margin:6rem auto 12rem;gap:10rem}
+ #petCards footer button[data-do]{font-size:26rem;height:52rem}
+ dialog.evolution{width:759rem;padding:45rem 30rem 50rem}
+ .evolution h2{margin-bottom:25rem}
+ .evoStatus{font-size:32rem;padding-bottom:27rem}
+ .evoStatus img{width:96rem;height:96rem}
+ .evoStatus small{font-size:24rem}
+ .evoStatus b{font-size:30rem}
+ .branches{gap:12rem}
+ .habitat{height:320rem}
+ .habitat img{width:230rem;height:212rem;bottom:41rem}
+ .habitat span{font-size:30rem;top:17rem}
+ .habitat span svg{width:41rem;height:41rem}
+ .pedestal{width:77%;height:59rem;bottom:20rem}
+ .branch h3{font-size:40rem;margin-top:14rem}
+ .branch>strong{font-size:28rem}
+ .branch p{font-size:27rem;margin:12rem 17rem 21rem;min-height:110rem}
+ .branchActions{flex-direction:column;margin:auto 18rem 21rem;gap:14rem}
+ .branchActions button[data-do]{flex:none;font-size:30rem;height:72rem;margin:0}
+ .crystalTip{font-size:29rem;margin-top:33rem}
+ .evoNotice{font-size:27rem;margin-top:12rem}
+ .evoFooter button{font-size:31rem;height:83rem;margin-top:25rem}
+}

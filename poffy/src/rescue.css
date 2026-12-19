@@ -1,0 +1,38 @@
+.shell{position:absolute;inset:1%;pointer-events:none;display:block;transform:translateZ(23rem);filter:drop-shadow(0 2rem 1rem #26202682);transform-origin:center}
+.shell svg{width:100%;height:100%;overflow:visible}
+.shell b{position:absolute;right:-1%;bottom:0;width:37%;aspect-ratio:1;display:grid;place-items:center;font:900 24rem/1 nuni;color:white;border-radius:50%;border:2.5rem solid white;background:linear-gradient(#37c7ff,#005dc1);text-shadow:0 2rem #154585;box-shadow:0 2rem 0 #164488,inset 0 2rem #9dddff}
+.vineShell b{background:linear-gradient(#7ec622,#12621c);text-shadow:0 2rem #123b06;box-shadow:0 2rem 0 #255b09,inset 0 2rem #c7ed64}
+.trapped[data-state^=ice]{background:radial-gradient(#c4f6ff,#41c9f4 50%,#096dc6)!important}
+.trapped[data-state^=vine]{background:radial-gradient(#ffe294,#699a1b 69%,#344a16)!important}
+.trapped .pet img{width:86%;height:86%;top:6%}
+#grid .cell.trapped .piece{transform:none}
+.trapped .iceShell.layer3 svg{filter:drop-shadow(0 0 4rem white) saturate(1.6)}
+.trapped .layer1 svg{opacity:.89}
+.trapped .layer1 b{animation:lastLayer 2.3s infinite}
+@keyframes lastLayer{45%{scale:1}55%{scale:1.13;filter:brightness(1.25)}66%{scale:1}}
+.cell.nearLock:before{background:#fff17454;box-shadow:inset 0 0 0 5rem #fffabf,0 0 14rem #fff683}
+.cell.helpLock .shell{filter:brightness(1.16) drop-shadow(0 0 6rem #fff5a5);animation:signal .38s ease-in-out 2}
+@keyframes signal{25%{rotate:6deg}75%{rotate:-6deg}}
+#mini .shell{inset:0;filter:none;transform:none}
+#mini .shell:after{content:"";position:absolute;inset:0;border-radius:24%;box-shadow:inset 0 0 0 2rem #87fdff}
+#mini .vineShell:after{box-shadow:inset 0 0 0 2rem #acff22}
+.paw{width:59rem;height:52rem;filter:drop-shadow(0 3rem #c1492a35)}
+#mission .paw{width:39rem;height:36rem}
+.rescueGoal{line-height:1.1}
+.rescueGoal.done .paw{opacity:.55}
+.examples{display:flex;justify-content:space-around;gap:16rem;font-size:24rem}
+.demoPet{position:relative;margin:0 auto 13rem;width:112rem;height:112rem;border-radius:20rem;background:#ae764b}
+.demoPet img{position:absolute;inset:7%;height:86%;width:86%;object-fit:contain}
+.demoPet .shell b{font-size:30rem}
+.rescuePanel p{font:600 20rem/1.6 "PingFang SC","Microsoft YaHei",sans-serif;margin:15rem 0;text-align:left}
+.rescuePanel p:last-of-type{text-align:center;color:#ad3158}
+.rescuePanel strong{color:#b14b15;margin-right:.5em}
+@media(max-aspect-ratio:111/100){
+ .rescuePanel p{font-size:28rem}
+ .examples{font-size:32rem}
+ .paw{width:66rem;height:56rem}
+ #mission .paw{width:34rem;height:34rem}
+ .shell b{font-size:25rem}
+}
+#finishers button{min-width:0;font-size:21rem;letter-spacing:0}
+@media(max-aspect-ratio:111/100){#finishers button{font-size:28rem}}
