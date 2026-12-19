@@ -15,6 +15,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
 | [`iron-punch/`](./iron-punch/) | **决战拳台 · IRON PUNCH**　60 秒第一人称拳击。摄像头识别左右拳和格挡，支持不限时试拳、触屏与键盘。 | Blender + Three.js + MediaPipe + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/iron-punch/) · [12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/hub/previews/iron-punch.mp4) · [源代码](https://github.com/shfzhangjian/AI_GTA/tree/main/iron-punch/src) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/iron-punch/IronPunch.zip) |
 | [`wind-sprint/`](./wind-sprint/) | **逐风疾跑 · WINDSPRINT**　带小狐狸在九座屋顶间自由跑酷，按速度和地形选择撑越、攀登与空翻。支持键鼠和触屏。 | C++ / WebAssembly + Three.js + UE5 工程 | [在线试玩](https://shfzhangjian.github.io/AI_GTA/wind-sprint/) · [12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/wind-sprint/media/gameplay.mp4) · [源代码](https://github.com/shfzhangjian/AI_GTA/tree/main/wind-sprint) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wind-sprint/WindSprint.zip) |
+| [`starfall-ii/`](./starfall-ii/) | **星阙战纪 Ⅱ · STARFALL II**　六位英雄、两张战场。护送兵线、争夺首领、拆塔攻破星核。可单人挑战电脑，下载版支持 2–10 人局域网组队对战。 | Blender + Three.js + Web Audio + Node.js / WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/starfall-ii/) · [12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/starfall-ii/gameplay.mp4) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/starfall-ii) · [下载单机与局域网版](https://shfzhangjian.github.io/AI_GTA/starfall-ii/Starfall-II.zip) |
 | [`sunset-hoops/`](./sunset-hoops/) | **落日球场 · SUNSET HOOPS**　半场 1 对 1，先得 11 分获胜。可挑战三档电脑对手或共用键盘对战。另有五点三分、60 秒限时挑战和三命生存。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [扣篮演示](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/dunk.mp4) · [13 秒对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [操作与截图](./sunset-hoops/README.md) |
 | [`fox-sling/`](./fox-sling/) | **飞狐弹射 · 环球之旅**　瞄准炸药箱，借倒塌的塔架击倒守塔怪。五座世界地标，三种视角，支持鼠标和触屏。 | Blender + Three.js + Matter.js + Web Audio | [第一人称试玩](https://shfzhangjian.github.io/AI_GTA/fox-sling/) · [2D 侧视](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=2d) · [3D 环绕](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=3d) · [59 秒实录](https://shfzhangjian.github.io/AI_GTA/fox-sling/previews/gameplay.mp4) · [操作与截图](./fox-sling/README.md) |
 | [`yueyue/`](./yueyue/) | **玥玥美甲店与糕点店**　给草莓兔画爱心美甲，帮月亮魔女调出暮色紫。也能从配料开始烤蛋糕，用三种糕点底、奶油和水果搭出 27 种甜点。两店共用金币，可买家具布置美甲店。支持鼠标和触屏。 | HTML + SVG + JavaScript + Web Audio | [美甲试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=salon) · [糕点试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery) · [21 秒实录](https://shfzhangjian.github.io/AI_GTA/yueyue/previews/gameplay.mp4) · [操作与截图](./yueyue/README.md) |
@@ -97,6 +98,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
 - iron-punch → [玩法与运行](./iron-punch/README.md) · [体感识别](./iron-punch/src/motion.js) · [对战判定](./iron-punch/src/fight.js) · [Blender 工程](./iron-punch/model/Kai.blend) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/iron-punch/IronPunch.zip)
 - wind-sprint → [玩法与运行](./wind-sprint/README.md) · [移动与碰撞](./wind-sprint/Source/WindSprint/SprintRace.h) · [网页端](./wind-sprint/Preview/) · [22 段动捕来源](./wind-sprint/Motion/SOURCES.md) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wind-sprint/WindSprint.zip)
+- starfall-ii → [玩法与操作](./starfall-ii/README.md) · [战斗与 AI](./starfall-ii/src/) · [Blender 建模脚本](./starfall-ii/blender/) · [局域网服务](./starfall-ii/online/) · [下载游玩版](https://shfzhangjian.github.io/AI_GTA/starfall-ii/Starfall-II.zip)
 - sunset-hoops → [操作与截图](./sunset-hoops/README.md) · [单挑与电脑策略](./sunset-hoops/duel.js) · [球员动作](./sunset-hoops/motion.js) · [Blender 模型](./sunset-hoops/West07.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html)
 - fox-sling → [操作与截图](./fox-sling/README.md) · [第一人称瞄准](./fox-sling/first.js) · [地标建模](./fox-sling/monuments.js) · [Blender 工程](./fox-sling/Island.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/fox-sling/index.html)
 - yueyue → [操作与截图](./yueyue/README.md) · [美甲与店铺](./yueyue/game.js) · [糕点与图鉴](./yueyue/bakery.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yueyue/index.html)
@@ -185,6 +187,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 # 逐风疾跑可直接打开 wind-sprint/index.html，或执行下行后访问 http://localhost:8080/wind-sprint/
 python3 -m http.server 8080 --bind 127.0.0.1
+
+# 星阙战纪 Ⅱ 可直接打开 starfall-ii/index.html。局域网开房需要 Node.js 22
+(cd starfall-ii && node lan.cjs)
 
 # 落日球场可双击 sunset-hoops/index.html 离线游玩。修改源码后重新打包，测试需要 Chrome
 (cd sunset-hoops && npm ci && npm run build && npm test)
@@ -433,6 +438,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 用 **WASD** 移动，拖动鼠标转动镜头。按住 **Q** 慢走，**Shift** 冲刺，**空格** 跳跃，**E** 借力，**C** 翻滚，**F** 空翻。手机用左侧摇杆配合右侧动作键。
 
 [![逐风疾跑实机画面，小狐狸撑过屋顶宽台，点击试玩](./wind-sprint/media/gameplay.jpg)](https://shfzhangjian.github.io/AI_GTA/wind-sprint/)
+
+## 星阙战纪 Ⅱ · STARFALL II
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/starfall-ii/) · [12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/starfall-ii/gameplay.mp4) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/starfall-ii) · [下载单机与局域网版](https://shfzhangjian.github.io/AI_GTA/starfall-ii/Starfall-II.zip) · [玩法与操作](./starfall-ii/README.md)
+
+想试试一场快节奏团战，可以选烬阳进入「霜月天桥」。跟着兵线走，按 Q 突入，按 E 旋斩获得护盾，再用 R 召唤天火。换到「云海峡谷」，还能分路推塔、争夺河道首领，按 G 集结队友。
+
+网页可直接单人对战。局域网组队时，房主解压下载包，在目录内运行 `node lan.cjs`。同一网络的朋友扫描房间二维码就能加入，空位由电脑补齐。
+
+[![星阙战纪 Ⅱ · 烬阳与霜翎，点击试玩](./hub/art/starfall-ii.webp)](https://shfzhangjian.github.io/AI_GTA/starfall-ii/)
 
 ## 落日球场 · SUNSET HOOPS
 

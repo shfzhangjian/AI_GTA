@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-3%20-3%2054%2054%22%3E%3Crect%20x%3D%22-3%22%20y%3D%22-3%22%20width%3D%2254%22%20height%3D%2254%22%20rx%3D%2210%22%20fill%3D%22%23091933%22/%3E%3Cpath%20fill%3D%22%23ffd880%22%20d%3D%22M24%200%2029%2012%2024%2033%2019%2012ZM17%2010%203%2013%2013%2019%2020%2031ZM31%2010%2045%2013%2035%2019%2028%2031ZM3%2018%206%2027%2018%2034%2024%2046%2030%2034%2042%2027%2045%2018%2038%2024%2027%2032%2024%2039%2021%2032%2010%2024ZM24%204%2022%2015%2024%2022%2026%2015Z%22/%3E%3C/svg%3E">
+<meta name="description" content="星阙战纪 Ⅱ · 并肩。六位英雄，两座战场。在线挑战电脑，下载后支持 2–10 人局域网组队对战。">
+<title>星阙战纪 Ⅱ · 并肩</title><style>/*STYLE*/</style></head>
+<body>
+<canvas id="world"></canvas>
+<main id="menu" hidden>
+ <div id="spinZone" aria-label="拖动旋转英雄"></div>
+ <div id="brand"><i data-icon="logo"></i><div>星阙战纪<small>STARFALL Ⅱ</small></div></div>
+ <div id="toolbar">
+ <button data-go="guide"><i data-icon="book"></i>战场指南</button>
+ <button data-go="audio" title="切换声音" aria-label="切换声音"><i data-icon="sound"></i></button>
+ <button data-go="full" title="全屏" aria-label="全屏"><i data-icon="full"></i></button>
+ </div>
+ <div id="info"></div>
+ <div id="rotate"><i data-icon="rotate"></i>拖动旋转</div>
+ <canvas id="rigLayer" hidden></canvas>
+ <div id="inspect"><button id="portraitView" data-go="portrait">近景鉴赏</button><button id="rigView" aria-pressed="false" data-go="rig">骨骼动作</button></div>
+ <aside id="studio" hidden></aside>
+ <section id="pick"><div class="ruler">选择英雄</div><div id="roster"></div></section>
+ <div id="matchOptions">
+ <button id="battleMode" data-go="mode"><span id="mapName">云海峡谷</span> <em>5v5</em><s></s><b id="diff">标准</b><i data-icon="arrow"></i></button>
+ <div id="modes" hidden></div>
+ <button id="start" class="gold" data-go="start">单人对战</button><button id="multiplayer" data-go="lan"><i></i>局域网组队</button>
+ </div>
+</main>
+<div id="battle" hidden>
+ <canvas id="overlay"></canvas>
+ <canvas id="minimap"></canvas>
+ <div id="signal" hidden></div><div id="score"></div><div id="tools"></div><div id="feed"></div>
+ <div id="quick"></div><div id="buffs"></div>
+ <div id="banner" hidden></div><div id="status"></div><div id="death" hidden></div>
+ <div id="stick"><div></div></div><div id="actions"></div>
+</div>
+<div id="party" hidden><article></article></div><div id="modal" hidden><section class="sheet"></section></div>
+<div id="hint" hidden></div>
+<div id="load"><i data-icon="logo"></i><strong>星阙战纪</strong><em>STARFALL</em><div></div><span id="loadText">正在唤醒星阙</span></div>
+<script>/*BUNDLE*/</script>
+</body></html>

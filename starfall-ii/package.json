@@ -1,0 +1,23 @@
+{
+  "name": "starfall-duo",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/regression.mjs && node tests/creep-spacing.mjs && node tests/tactics.mjs && node tests/sim.mjs 6 && node tests/bridge.mjs",
+    "check": "node build.mjs && node build.mjs --qa && node tests/browser.mjs && node tests/studio.mjs && node tests/e2e.mjs",
+    "lan": "node lan.cjs",
+    "bench:ai": "node tests/ai-bench.mjs",
+    "test:lan": "node --test tests/reconnect.mjs && node tests/online.mjs && node tests/friends.mjs quick"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "three": "0.187.0",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}

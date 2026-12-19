@@ -1,0 +1,130 @@
+{
+  "previous": [
+    {
+      "bridge": false,
+      "games": 6,
+      "wins": 6,
+      "seconds": 2236,
+      "kills": 521,
+      "assists": 202,
+      "towerHits": 310,
+      "unsupportedShots": 11,
+      "demolished": 66,
+      "structureShots": 614,
+      "groups": {
+        "hero": {
+          "frames": 68661,
+          "travel": 46517,
+          "reverse": 4232,
+          "crowd": 3871,
+          "stall": 1284,
+          "windows": 29361
+        },
+        "creep": {
+          "frames": 258480,
+          "travel": 223487,
+          "reverse": 47,
+          "crowd": 31097,
+          "stall": 2,
+          "windows": 187303
+        }
+      },
+      "worst": []
+    },
+    {
+      "bridge": true,
+      "games": 6,
+      "wins": 6,
+      "seconds": 1123,
+      "kills": 336,
+      "assists": 473,
+      "towerHits": 61,
+      "unsupportedShots": 0,
+      "demolished": 21,
+      "structureShots": 185,
+      "groups": {
+        "hero": {
+          "frames": 29150,
+          "travel": 19943,
+          "reverse": 1295,
+          "crowd": 2202,
+          "stall": 335,
+          "windows": 11772
+        },
+        "creep": {
+          "frames": 59157,
+          "travel": 52632,
+          "reverse": 25,
+          "crowd": 7781,
+          "stall": 6,
+          "windows": 41964
+        }
+      },
+      "worst": []
+    }
+  ],
+  "current": [
+    {
+      "bridge": false,
+      "games": 6,
+      "wins": 6,
+      "seconds": 1734,
+      "kills": 362,
+      "assists": 147,
+      "towerHits": 127,
+      "unsupportedShots": 0,
+      "demolished": 56,
+      "structureShots": 709,
+      "groups": {
+        "hero": {
+          "frames": 58620,
+          "travel": 33435,
+          "reverse": 250,
+          "crowd": 112,
+          "stall": 28,
+          "windows": 21313
+        },
+        "creep": {
+          "frames": 191481,
+          "travel": 163600,
+          "reverse": 15,
+          "crowd": 2303,
+          "stall": 0,
+          "windows": 137065
+        }
+      },
+      "worst": []
+    },
+    {
+      "bridge": true,
+      "games": 6,
+      "wins": 6,
+      "seconds": 1292,
+      "kills": 395,
+      "assists": 532,
+      "towerHits": 12,
+      "unsupportedShots": 0,
+      "demolished": 16,
+      "structureShots": 176,
+      "groups": {
+        "hero": {
+          "frames": 33327,
+          "travel": 20858,
+          "reverse": 109,
+          "crowd": 469,
+          "stall": 2,
+          "windows": 12427
+        },
+        "creep": {
+          "frames": 66549,
+          "travel": 58903,
+          "reverse": 23,
+          "crowd": 1260,
+          "stall": 1,
+          "windows": 47179
+        }
+      },
+      "worst": []
+    }
+  ]
+}
