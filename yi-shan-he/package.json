@@ -1,0 +1,23 @@
+{
+  "name": "yishanhe",
+  "version": "1.0.0",
+  "description": "弈山河 · 离线中国象棋",
+  "scripts": {
+    "test": "node tests.js",
+    "build": "node build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "@fontsource/zhi-mang-xing": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "private": true
+}

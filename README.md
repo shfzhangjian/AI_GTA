@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`yi-shan-he/`](./yi-shan-he/) | **弈山河 · 3D 中国象棋**　在垓下、赤壁、长平三处战场与电脑过招，或和朋友同屏对弈。吃子时武将挥剑、举刀或挺戈，三道残局等你一步取胜。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/) · [15 秒实录](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/previews/gameplay.mp4) · [操作与截图](./yi-shan-he/README.md) |
 | [`lucky-delivery/`](./lucky-delivery/) | **外卖冲冲冲！**　在好彩市接单送餐，急刹会洒汤，助人能赢得顾客宽限。赚打赏升级电动车，撞人逃离会触发警车追捕。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/) · [58 秒实录](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/previews/gameplay.mp4) · [操作与截图](./lucky-delivery/README.md) |
 | [`smash-island/`](./smash-island/) | **旋风网球 · Smash Island**　四名动物球员，三座海岛，九颗挑战星。迎着季风变线，用专属必杀破盾。支持键盘、触屏、手机挥拍和摄像头体感。 | Three.js + WebGL 2 + Web Audio + MediaPipe | [立即试玩](https://shfzhangjian.github.io/AI_GTA/smash-island/) · [13 秒实录](https://shfzhangjian.github.io/AI_GTA/smash-island/island-tour.mp4) · [操作与截图](./smash-island/README.md) |
 | [`sunline/`](./sunline/) | **落日飞驰 · SUNLINE**　在洛汐市驾驶红色 K7 突破路障，躲开追车，下车迎战广场上的拦截者。可自由探索 64 个街区，驾驶直升机挑战六环航线。需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunline/) · [39 秒实录](https://shfzhangjian.github.io/AI_GTA/sunline/previews/gameplay.mp4) · [操作与截图](./sunline/README.md) |
@@ -80,6 +81,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- yi-shan-he → [操作与截图](./yi-shan-he/README.md) · [走棋规则](./yi-shan-he/src/rules.js) · [人机搜索](./yi-shan-he/src/ai.js) · [Blender 工程](./yi-shan-he/art/ShanHe.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yi-shan-he/index.html)
 - lucky-delivery → [操作与截图](./lucky-delivery/README.md) · [骑手模型](./lucky-delivery/assets/Rider.blend) · [接单与手机](./lucky-delivery/src/app.js) · [街坊互助](./lucky-delivery/src/kindness.js) · [交警追捕](./lucky-delivery/src/patrol.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/lucky-delivery/index.html)
 - smash-island → [操作与截图](./smash-island/README.md) · [海岛巡回赛](./smash-island/tour.js) · [骨骼动画](./smash-island/rig.js) · [体感控制](./smash-island/controls.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/smash-island/index.html)
 - sunline → [操作与截图](./sunline/README.md) · [驾驶与追逐](./sunline/src/game.js) · [城市建筑](./sunline/src/city.js) · [飞行挑战](./sunline/src/skyway.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunline/index.html)
@@ -149,6 +151,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 弈山河可直接双击 yi-shan-he/index.html 离线对弈。修改源码后重新打包并验证规则
+(cd yi-shan-he && npm ci && npm run build && npm test)
+
 # 外卖冲冲冲！可双击 lucky-delivery/index.html 离线游玩。修改源码后重新打包
 (cd lucky-delivery && npm ci && npm run build)
 
@@ -333,6 +338,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 弈山河 · 3D 中国象棋
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/) · [15 秒实录](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/previews/gameplay.mp4) · [操作与截图](./yi-shan-he/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yi-shan-he/index.html)
+
+先点左侧红炮，再点同列黑马，隔着黑炮就能看到武将挥剑。点战役名可切换赤壁的火船与长平的雪山，也可选择「战役残局」挑战一步取胜。
+
+支持三档人机难度和本机双人轮流对弈。点选棋子后，青点表示可走，红圈表示可吃。可悔棋、查看棋谱、翻转棋盘或切换视角。需支持 WebGL 2 的浏览器。
+
+[![弈山河垓下棋局，点击开始对弈](./yi-shan-he/art/desktop.jpg)](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/)
 
 ## 外卖冲冲冲！
 
