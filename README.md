@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
 | [`sunset-hoops/`](./sunset-hoops/) | **落日球场 · SUNSET HOOPS**　半场 1 对 1，先得 11 分获胜。可挑战三档电脑对手或共用键盘对战。另有五点三分、60 秒限时挑战和三命生存。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [13 秒对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [操作与截图](./sunset-hoops/README.md) |
 | [`fox-sling/`](./fox-sling/) | **飞狐弹射 · 环球之旅**　瞄准炸药箱，借倒塌的塔架击倒守塔怪。五座世界地标，三种视角，支持鼠标和触屏。 | Blender + Three.js + Matter.js + Web Audio | [第一人称试玩](https://shfzhangjian.github.io/AI_GTA/fox-sling/) · [2D 侧视](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=2d) · [3D 环绕](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=3d) · [59 秒实录](https://shfzhangjian.github.io/AI_GTA/fox-sling/previews/gameplay.mp4) · [操作与截图](./fox-sling/README.md) |
 | [`yueyue/`](./yueyue/) | **玥玥美甲店与糕点店**　给草莓兔画爱心美甲，帮月亮魔女调出暮色紫。也能从配料开始烤蛋糕，用三种糕点底、奶油和水果搭出 27 种甜点。两店共用金币，可买家具布置美甲店。支持鼠标和触屏。 | HTML + SVG + JavaScript + Web Audio | [美甲试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=salon) · [糕点试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery) · [21 秒实录](https://shfzhangjian.github.io/AI_GTA/yueyue/previews/gameplay.mp4) · [操作与截图](./yueyue/README.md) |
@@ -85,6 +86,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
 - sunset-hoops → [操作与截图](./sunset-hoops/README.md) · [单挑与电脑策略](./sunset-hoops/duel.js) · [球员动作](./sunset-hoops/motion.js) · [Blender 模型](./sunset-hoops/West07.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html)
 - fox-sling → [操作与截图](./fox-sling/README.md) · [第一人称瞄准](./fox-sling/first.js) · [地标建模](./fox-sling/monuments.js) · [Blender 工程](./fox-sling/Island.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/fox-sling/index.html)
 - yueyue → [操作与截图](./yueyue/README.md) · [美甲与店铺](./yueyue/game.js) · [糕点与图鉴](./yueyue/bakery.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yueyue/index.html)
@@ -159,6 +161,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 裂空竞速，Node.js 24。启动后访问 http://localhost:8787/，可创建局域网房间
+(cd vector-rush && npm ci && npm start)
+
 # 落日球场可双击 sunset-hoops/index.html 离线游玩。修改源码后重新打包，测试需要 Chrome
 (cd sunset-hoops && npm ci && npm run build && npm test)
 
@@ -358,6 +363,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 裂空竞速 · VECTOR RUSH
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [观看 12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) · [下载 Windows 联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
+
+从机库选一艘飞船，沿赤岩峡谷的高架赛道冲进垂直回环。起跑后 46 米就有第一组附件，走左侧装上推进器，走中间拾取电磁脉冲，走右侧展开护盾。每次拾取都会改变机身结构并替换原附件。
+
+按 A / D 转向，空格加速，E 释放技能，C 切换追尾、座舱、高位与 2D 俯视。手机可直接触屏试玩。网页提供单人赛，局域网比赛由一台电脑创建房间，同一 Wi-Fi 下的手机和电脑可扫码加入，最多 8 名真人。
+
+[![赤焰装上矢量喷射器后穿越峡谷，点击试玩](./vector-rush/previews/installed.jpg)](https://shfzhangjian.github.io/AI_GTA/vector-rush/)
 
 ## 落日球场 · SUNSET HOOPS
 
