@@ -50,7 +50,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`beat-shift/`](./beat-shift/) | **律动天台 · BEATSHIFT**　跟着音乐踢步、跑酷、翻板和跳街舞。四位 3D 角色，支持自选音乐、同屏双人、2–4 人房间及八拍编舞导出。 | Blender + Three.js + Web Audio + WebSocket + Swift | [立即试玩](https://shfzhangjian.github.io/AI_GTA/beat-shift/) · [玩法与截图](./beat-shift/README.md) |
 | [`jiang-jin-jiu/`](./jiang-jin-jiu/) | **将进酒 · 李白**。84 秒国风动画，15 个镜头从江月、飞鹤到举杯、天灯。含原创器乐和全诗字幕，支持点诗句跳转、按分镜选看 | Blender 5.2 · Cycles · Python · HTML5 Video | [▶ 在线观影](https://shfzhangjian.github.io/AI_GTA/jiang-jin-jiu/) |
 | [`riftline/`](./riftline/) | **裂境行动 · RIFTLINE**　4 对 4 第一人称团队竞技，六张原创地图、四位角色、再生护盾与滑铲。支持键鼠、手机触控和局域网房间 | Three.js + Web Audio + Blender，附 Node.js 联机服务与 Swift iOS 工程 | [单人试玩](https://shfzhangjian.github.io/AI_GTA/riftline/) · [联机说明](./riftline/README.md#开始游戏) |
-| [`block-rush/`](./block-rush/) | **方块狂飙 · BLOCK RUSH**　像素落块生存赛。消行触发赛车飞驰、战机连射、忍者飞踢和全员合击。可与 98 名 AI 同场，支持手机横竖屏和电脑键盘 | Canvas 2D + Web Audio + Node.js / WebSocket + Swift / WebKit | [🏁 单人试玩](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [好友联机](./block-rush/README.md#好友联机) |
+| [`block-rush/`](./block-rush/) | **方块狂飙 · BLOCK RUSH**　像素落块生存赛。消行触发赛车飞驰、战机连射、忍者飞踢和全员合击。可与 98 名 AI 同场，支持手机横竖屏和电脑键盘 | Canvas 2D + Web Audio + Node.js / WebSocket + Swift / WebKit | [🏁 单人试玩](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [好友联机](./block-rush/README.md#好友联机) · [12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/hub/previews/block-rush.mp4) · [工程下载](https://shfzhangjian.github.io/AI_GTA/block-rush/Block-Rush.zip) |
 | [`asterwind/`](./asterwind/) | **风栖之屿 · Asterwind**　第三人称 3D 动作冒险。滑翔探索十座湖岛，挑战七名守卫，靠完美闪避和风压反击两阶段首领。支持键鼠、触屏和本地存档。 | Blender 5.2.1 + Three.js 0.180 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/asterwind/) · [操作与截图](./asterwind/README.md) |
 | [`iron-dusk-battle/`](./iron-dusk-battle/) | **铁幕余烬 · 双桥村**：俯视像素射击、四波战斗和升级、随机补给、可破坏墙体与关卡编辑器 | 单文件 HTML + Canvas 2D + WebAudio | [进入双桥村](https://shfzhangjian.github.io/AI_GTA/iron-dusk-battle/) |
 | [`xiyou-blocks/`](./xiyou-blocks/) | **西游 · 补天方阵**：原创中国神话落块消除，五色神石、悟空剪纸与山水天宫；四阶消除特效、满蓄力金箍横扫、保留预览、幽灵落点、连消升级，支持键盘与手机触屏 | HTML + Three.js + WebAudio（本地依赖、零构建） | [🐒 启程补天](https://shfzhangjian.github.io/AI_GTA/xiyou-blocks/) |
@@ -773,6 +773,8 @@ GitHub Pages 可以直接单人游玩。想和朋友一起玩时，由一位房�
 [![旅人在长桥前释放风压，迎战风暴之主](./asterwind/shots/boss.webp)](https://shfzhangjian.github.io/AI_GTA/asterwind/)
 
 ## 方块狂飙 · BLOCK RUSH
+
+[12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/hub/previews/block-rush.mp4) · [工程下载](https://shfzhangjian.github.io/AI_GTA/block-rush/Block-Rush.zip) · [浏览源码](./block-rush/public/)
 
 [开始单人挑战](https://shfzhangjian.github.io/AI_GTA/block-rush/) · [操作与规则](./block-rush/README.md#操作) · [配置多人房间](./block-rush/README.md#好友联机) · [在 iPhone 上运行](./block-rush/iOS/README.md)
 

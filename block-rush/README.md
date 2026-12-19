@@ -6,6 +6,14 @@
 
 [![方块狂飙游戏大厅，点击进入试玩](./docs/lobby.jpg)](https://shfzhangjian.github.io/AI_GTA/block-rush/)
 
+## 99 人生存赛
+
+[12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/hub/previews/block-rush.mp4) · [工程下载](https://shfzhangjian.github.io/AI_GTA/block-rush/Block-Rush.zip) · [浏览源码](https://github.com/shfzhangjian/AI_GTA/tree/main/block-rush/public)
+
+[![99 人场实机画面，点击播放 12 秒预览](./docs/match.jpg)](https://shfzhangjian.github.io/AI_GTA/hub/previews/block-rush.mp4)
+
+先把方块铺平，留一条竖井等长条。金框标出当前攻击目标，红框标出正在瞄准你的对手。局势紧张时先消一行解围，空间充足再争取四行合击。单人试玩可直接在 GitHub Pages 打开，联机则需要下方的房间服务。
+
 ## 开始游戏
 
 - **在线试玩**　打开上方链接，选择「单人挑战」，可选 2、9、25、99 人场和三档 AI 难度。想先看看消行动画，点大厅下方的「消除特效」。
@@ -68,6 +76,19 @@ GitHub Pages 和离线 HTML 提供单人挑战。多人对战需要一台电脑�
 docker build -t block-rush .
 docker run --rm -p 8796:8796 block-rush
 ```
+
+## 技术实现与运行方式
+
+单文件入口 `index.html` 内嵌游戏资源，可从任意子目录或本地文件打开。联机版复用 `public/engine.js` 的落块规则和 AI，由 Node.js 通过 WebSocket 同步房间状态。画面使用 Canvas 2D 绘制，音效通过 Web Audio 播放。
+
+下载并解压工程包后，在包含 `package.json` 的目录运行以下命令（Node.js 22+）。
+
+```sh
+npm ci
+npm start
+```
+
+打开 [本机大厅](http://localhost:8796/)。只想玩单人模式时，直接双击解压后的 `index.html` 即可。
 
 ## 修改与测试
 

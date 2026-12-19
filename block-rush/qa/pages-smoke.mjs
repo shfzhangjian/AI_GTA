@@ -13,20 +13,28 @@ async function check(width,height,touch){
     const act=selector=>p.locator(selector)[touch?'tap':'click']()
     const response=await p.goto(base.href,{waitUntil:'domcontentloaded'})
     assert(response.ok())
-    if(!touch){
-      step='pagination'
-      const count=await p.locator('.card').count()
-      const pages=p.locator('button.page')
-      assert.equal(await pages.count(),Math.ceil(count/9))
-      await pages.last().click()
-      assert.equal(await p.locator('.card:visible').count(),count%9||9)
-      assert(await p.locator('#next').isDisabled())
-      await pages.first().click()
-      assert.equal(await p.locator('.card:visible').count(),Math.min(count,9))
-    }
-    step='catalog link'
-    const entry='.card a[href="./block-rush/"]'
+    step='search and select'
+    await act('#search')
+    await p.fill('#query','方块狂飙')
+    await act('#tiles .result:has([data-id="block-rush"])')
+    const entry='#start[href="./block-rush/"]'
     await p.locator(entry).waitFor()
+    if(!touch){
+      step='cover and preview'
+      await p.waitForFunction(()=>document.querySelector('#art img[src$="/block-rush.webp"]')?.naturalWidth>=1500 &&
+        document.querySelector('#rail [data-id="block-rush"] img')?.naturalWidth>0)
+      await p.waitForFunction(()=>{
+        const v=document.querySelector('#footage video.visible')
+        return v && v.loop && !v.paused && v.currentTime>0 && v.duration>=10 && v.duration<=15 &&
+          v.src.endsWith('/hub/previews/block-rush.mp4')
+      },null,{timeout:30000})
+      step='favorites and links'
+      await act('#save')
+      assert(JSON.parse(await p.evaluate(()=>localStorage.getItem('ai-gta:favorites:v1'))).includes('block-rush'))
+      await act('#more')
+      assert.equal(await p.locator('#info a[download]').count(),2)
+      await p.keyboard.press('Escape')
+    }
     p.on('pageerror',e=>errors.push(e.name))
     p.on('response',r=>{if(r.status()>=400)errors.push('HTTP '+r.status())})
     p.on('websocket',()=>errors.push('unexpected websocket'))
