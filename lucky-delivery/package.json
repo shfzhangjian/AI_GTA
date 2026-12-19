@@ -1,0 +1,19 @@
+{
+  "name": "luckydelivery",
+  "version": "1.0.0",
+  "description": "外卖冲冲冲！本地单人配送小游戏",
+  "main": "index.html",
+  "scripts": {
+    "test": "node qa/check.cjs",
+    "build": "node build.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0"
+  }
+}

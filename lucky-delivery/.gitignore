@@ -1,0 +1,8 @@
+node_modules/
+qa/*.jpg
+qa/*_*.png
+qa/wire.png
+qa/random.png
+qa/log.txt
+*.blend1
+*.log

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>外卖冲冲冲！</title><style>/*STYLE*/</style></head><body>
+<main id="game">
+<div id="street"></div>
+<section id="home">
+<div id="key" role="img" aria-label="外卖冲冲冲！黄衣骑手和他的橘猫搭档"></div>
+<div class="menu">
+<button class="big start" data-a="go"><i data-i="play"></i>开始接单</button>
+<div class="row"><button class="small" data-a="shop"><i data-i="tools"></i>装备升级</button><button class="small" data-a="help"><i data-i="book"></i>玩法说明</button></div>
+<div class="record"><i data-i="cup"></i>最佳战绩 <b id="record">0</b> 单</div>
+</div></section>
+<div id="bar"><div class="money"><i data-i="coin"></i><b id="balance">0</b></div>
+<button class="round" data-a="sound" aria-label="声音"><i data-i="audio"></i></button>
+<button class="round" data-a="full" aria-label="全屏"><i data-i="full"></i></button>
+<button class="round" data-a="view" aria-label="切换视角" hidden>3D</button><button class="round" data-a="pause" aria-label="暂停" hidden><i data-i="pause"></i></button></div>
+<section id="hud" hidden>
+<div id="ticket"><div class="ticketHead"><i data-i="bag"></i><span id="stage"></span><b id="meters"></b></div>
+<div class="ticketBody"><strong id="dish"></strong><span>已送 <b id="done">0</b> 单</span></div><div id="track"><div></div></div></div>
+<div id="clock"><i data-i="time"></i><span id="timer">01:30</span></div>
+<div id="police" hidden></div><div id="rear" hidden></div><div id="live" hidden></div><div id="bonk" hidden></div><div id="pop"></div><div id="hint">W 加速　S 刹车 / 倒车　A D 转向　V 视角　Esc 暂停</div>
+<canvas id="map" width="420" height="420"></canvas><div id="speed"></div><div id="nav"></div>
+<div id="pad"><button data-a="left" aria-label="左移"><i data-i="arrow"></i></button><button data-a="right" aria-label="右移"><i data-i="arrow"></i></button><button data-a="brake" aria-label="刹车或倒车"><i data-i="arrow"></i></button><button data-a="throttle" aria-label="加速"><i data-i="arrow"></i></button></div>
+</section>
+<aside id="handset" hidden></aside><aside id="prompt" hidden></aside><div id="sceneTitle" hidden></div><button id="call" data-a="mobile" aria-label="打开手机" hidden></button><div id="veil" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+</main><script>/*APP*/</script></body></html>

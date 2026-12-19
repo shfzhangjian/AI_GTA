@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`lucky-delivery/`](./lucky-delivery/) | **外卖冲冲冲！**　在好彩市接单送餐，急刹会洒汤，助人能赢得顾客宽限。赚打赏升级电动车，撞人逃离会触发警车追捕。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/) · [58 秒实录](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/previews/gameplay.mp4) · [操作与截图](./lucky-delivery/README.md) |
 | [`smash-island/`](./smash-island/) | **旋风网球 · Smash Island**　四名动物球员，三座海岛，九颗挑战星。迎着季风变线，用专属必杀破盾。支持键盘、触屏、手机挥拍和摄像头体感。 | Three.js + WebGL 2 + Web Audio + MediaPipe | [立即试玩](https://shfzhangjian.github.io/AI_GTA/smash-island/) · [13 秒实录](https://shfzhangjian.github.io/AI_GTA/smash-island/island-tour.mp4) · [操作与截图](./smash-island/README.md) |
 | [`sunline/`](./sunline/) | **落日飞驰 · SUNLINE**　在洛汐市驾驶红色 K7 突破路障，躲开追车，下车迎战广场上的拦截者。可自由探索 64 个街区，驾驶直升机挑战六环航线。需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunline/) · [39 秒实录](https://shfzhangjian.github.io/AI_GTA/sunline/previews/gameplay.mp4) · [操作与截图](./sunline/README.md) |
 | [`titan-wake/`](./titan-wake/) | **重霄 · TITAN WAKE**　在 42 米高的机甲驾驶舱中飞越澜港，穿过三道校准环，横移躲开六足机械兽「裂颚」的攻击。第一人称短篇，支持键鼠与横屏触控。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/titan-wake/) · [23 秒实录](https://shfzhangjian.github.io/AI_GTA/titan-wake/previews/gameplay.mp4) · [操作与截图](./titan-wake/README.md) |
@@ -79,6 +80,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- lucky-delivery → [操作与截图](./lucky-delivery/README.md) · [骑手模型](./lucky-delivery/assets/Rider.blend) · [接单与手机](./lucky-delivery/src/app.js) · [街坊互助](./lucky-delivery/src/kindness.js) · [交警追捕](./lucky-delivery/src/patrol.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/lucky-delivery/index.html)
 - smash-island → [操作与截图](./smash-island/README.md) · [海岛巡回赛](./smash-island/tour.js) · [骨骼动画](./smash-island/rig.js) · [体感控制](./smash-island/controls.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/smash-island/index.html)
 - sunline → [操作与截图](./sunline/README.md) · [驾驶与追逐](./sunline/src/game.js) · [城市建筑](./sunline/src/city.js) · [飞行挑战](./sunline/src/skyway.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunline/index.html)
 - titan-wake → [操作与截图](./titan-wake/README.md) · [飞行与战斗](./titan-wake/src/flight.js) · [全景座舱](./titan-wake/src/cockpit.js) · [机甲动画](./titan-wake/src/giants.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/titan-wake/index.html)
@@ -147,6 +149,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 外卖冲冲冲！可双击 lucky-delivery/index.html 离线游玩。修改源码后重新打包
+(cd lucky-delivery && npm ci && npm run build)
+
 # 旋风网球可直接双击 smash-island/index.html。修改源码后运行
 (cd smash-island && npm ci && npm run build && npm test)
 
@@ -328,6 +333,18 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 外卖冲冲冲！
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/) · [58 秒实录](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/previews/gameplay.mp4) · [操作与截图](./lucky-delivery/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/lucky-delivery/index.html)
+
+李大爷已经盛好饭了。你有 75 秒去阿婆汤馆取一碗番茄牛腩汤，再送到快乐公寓。右转时收点油，送到时至少得剩六成汤。路上遇到奶奶等着过街，愿意花 5 秒扶她一把吗？
+
+- 用右侧手机接单，切换跟车、第一人称和俯视镜头。8 位顾客各有要求，16 个取送点遍布城里。
+- 送餐赚配送费和打赏，升级手机架、直播相机、头盔、减震保温箱、加速器，还能给橘猫升级。
+- 碰到行人或汽车会引来交警。留在现场等开单，或试试警车追得有多快。游戏进度保存在当前浏览器。
+
+[![骑手在好彩市送餐，点击开始试玩](./lucky-delivery/previews/ride.jpg)](https://shfzhangjian.github.io/AI_GTA/lucky-delivery/)
 ## 旋风网球 · Smash Island
 
 [立即试玩](https://shfzhangjian.github.io/AI_GTA/smash-island/) · [观看 13 秒实机剪辑](https://shfzhangjian.github.io/AI_GTA/smash-island/island-tour.mp4) · [操作与截图](./smash-island/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/smash-island/index.html)
