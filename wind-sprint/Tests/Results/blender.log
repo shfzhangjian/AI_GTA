@@ -1,0 +1,73 @@
+FBX version: 7400
+AS_BackFlip.fbx 23 bones
+samples 109 stride extent 1.0249422192573547 hip vertical range 0.9318849444389343
+FBX version: 7400
+AS_Balance.fbx 23 bones
+samples 57 stride extent 0.8721613585948944 hip vertical range 0.08227533102035522
+FBX version: 7400
+AS_Climb.fbx 23 bones
+samples 97 stride extent 0.9105412065982819 hip vertical range 1.0446776151657104
+FBX version: 7400
+AS_DiveRoll.fbx 23 bones
+samples 102 stride extent 1.2592223584651947 hip vertical range 1.3657221496105194
+FBX version: 7400
+AS_Diving.fbx 23 bones
+samples 68 stride extent 1.1386346220970154 hip vertical range 0.8103029727935791
+FBX version: 7400
+AS_Duck.fbx 23 bones
+samples 55 stride extent 1.1610127985477448 hip vertical range 0.159912109375
+FBX version: 7400
+AS_FrontFlip.fbx 23 bones
+samples 104 stride extent 1.0901988744735718 hip vertical range 1.201172113418579
+FBX version: 7400
+AS_Hang.fbx 23 bones
+samples 92 stride extent 0.6049499846994877 hip vertical range 0.022949576377868652
+FBX version: 7400
+AS_Hop.fbx 23 bones
+samples 63 stride extent 0.3431505262851715 hip vertical range 0.434814453125
+FBX version: 7400
+AS_Idle.fbx 23 bones
+samples 122 stride extent 0.001485086977481842 hip vertical range 0.0007328987121582031
+FBX version: 7400
+AS_Jump.fbx 23 bones
+samples 55 stride extent 0.6355009973049164 hip vertical range 0.56884765625
+FBX version: 7400
+AS_Kong.fbx 23 bones
+samples 78 stride extent 1.0763443112373352 hip vertical range 0.8112788200378418
+FBX version: 7400
+AS_Roll.fbx 23 bones
+samples 71 stride extent 1.259221076965332 hip vertical range 1.3190923929214478
+FBX version: 7400
+AS_RoundOff.fbx 23 bones
+samples 143 stride extent 1.8461413979530334 hip vertical range 0.995117723941803
+FBX version: 7400
+AS_Run.fbx 23 bones
+samples 38 stride extent 1.0300752818584442 hip vertical range 0.07543939352035522
+FBX version: 7400
+AS_RunningWide.fbx 23 bones
+samples 56 stride extent 1.1136820316314697 hip vertical range 0.6911618709564209
+FBX version: 7400
+AS_Safety.fbx 23 bones
+samples 102 stride extent 0.8204971253871918 hip vertical range 0.5390626192092896
+FBX version: 7400
+AS_SideFlip.fbx 23 bones
+samples 92 stride extent 1.0698683857917786 hip vertical range 0.7624517679214478
+FBX version: 7400
+AS_Speed.fbx 23 bones
+samples 49 stride extent 0.7906666100025177 hip vertical range 0.5063474178314209
+FBX version: 7400
+AS_StepOver.fbx 23 bones
+samples 76 stride extent 0.584017425775528 hip vertical range 0.6320798397064209
+FBX version: 7400
+AS_Walk.fbx 23 bones
+samples 66 stride extent 0.9142143428325653 hip vertical range 0.04638659954071045
+FBX version: 7400
+AS_Wide.fbx 23 bones
+samples 93 stride extent 1.0802003741264343 hip vertical range 0.7023923397064209
+FBX version: 7400
+SK_WindSprintFox.fbx 23 bones
+mesh 22 1 (1.0524418354034424, 1.440445065498352, 2.4212238788604736)
+Verified 22 motion captures
+Blender 5.2.1 LTS (hash 9e2066aef7ef built 2026-08-25 01:35:57)
+
+Blender quit

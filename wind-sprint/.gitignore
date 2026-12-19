@@ -1,0 +1,10 @@
+.DS_Store
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+*.xcworkspace/
+*.xcodeproj/
+Preview/node_modules/
+__pycache__/
+!Tests/Results/*.log

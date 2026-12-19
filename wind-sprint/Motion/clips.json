@@ -1,0 +1,156 @@
+[
+ {
+  "name": "Idle",
+  "source": "back-flip-146",
+  "start": 12,
+  "end": 134,
+  "label": "站立"
+ },
+ {
+  "name": "Walk",
+  "source": "07_01",
+  "start": 25,
+  "end": 157,
+  "label": "行走"
+ },
+ {
+  "name": "Run",
+  "source": "127_08",
+  "start": 50,
+  "end": 126,
+  "label": "奔跑"
+ },
+ {
+  "name": "Balance",
+  "source": "balance-beam-150",
+  "start": 206,
+  "end": 263,
+  "label": "窄梁平衡"
+ },
+ {
+  "name": "Jump",
+  "source": "127_25",
+  "start": 48,
+  "end": 158,
+  "label": "助跑跳"
+ },
+ {
+  "name": "Hop",
+  "source": "01_01",
+  "start": 183,
+  "end": 309,
+  "label": "原地跳"
+ },
+ {
+  "name": "Duck",
+  "source": "127_29",
+  "start": 37,
+  "end": 148,
+  "label": "俯身穿越"
+ },
+ {
+  "name": "StepOver",
+  "source": "box-vault-mid-017",
+  "start": 294,
+  "end": 370,
+  "label": "跨步越台"
+ },
+ {
+  "name": "Safety",
+  "source": "box-vault-high-025",
+  "start": 395,
+  "end": 497,
+  "label": "安全翻越"
+ },
+ {
+  "name": "Kong",
+  "source": "box-vault-high-036",
+  "start": 204,
+  "end": 282,
+  "label": "双手撑越"
+ },
+ {
+  "name": "Speed",
+  "source": "box-vault-high-028",
+  "start": 290,
+  "end": 339,
+  "label": "单手速越"
+ },
+ {
+  "name": "Diving",
+  "source": "trapezoid-vault-high-061",
+  "start": 406,
+  "end": 474,
+  "label": "飞撑翻越"
+ },
+ {
+  "name": "Wide",
+  "source": "box-vault-high-wide-115",
+  "start": 313,
+  "end": 406,
+  "label": "宽台支撑翻越"
+ },
+ {
+  "name": "RunningWide",
+  "source": "box-vault-high-wide-119",
+  "start": 316,
+  "end": 372,
+  "label": "宽台飞越"
+ },
+ {
+  "name": "Climb",
+  "source": "trapezoid-slope-073",
+  "start": 329,
+  "end": 426,
+  "label": "撑手登台"
+ },
+ {
+  "name": "DiveRoll",
+  "source": "box-vault-high-041",
+  "start": 348,
+  "end": 450,
+  "label": "越台接滚翻"
+ },
+ {
+  "name": "Roll",
+  "source": "box-vault-high-041",
+  "start": 384,
+  "end": 455,
+  "label": "前滚翻"
+ },
+ {
+  "name": "Hang",
+  "source": "01_06",
+  "start": 971,
+  "end": 1155,
+  "label": "悬挂摆腿"
+ },
+ {
+  "name": "BackFlip",
+  "source": "back-flip-146",
+  "start": 213,
+  "end": 322,
+  "label": "后空翻"
+ },
+ {
+  "name": "FrontFlip",
+  "source": "front-flip-148",
+  "start": 230,
+  "end": 334,
+  "label": "前空翻"
+ },
+ {
+  "name": "SideFlip",
+  "source": "side-flip-144",
+  "start": 264,
+  "end": 356,
+  "label": "侧空翻"
+ },
+ {
+  "name": "RoundOff",
+  "source": "round-off-back-flip-149",
+  "start": 246,
+  "end": 389,
+  "label": "踺子接后空翻"
+ }
+]

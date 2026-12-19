@@ -1,0 +1,50 @@
+:root{--lime:#c0ff39;--ink:#071d36;--pad:clamp(24px,4.5vw,88px);--u:min(1.04vw,1.65vh);--accent:#33f3dd}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#148bc4;color:white;user-select:none;touch-action:none;margin:0;font:700 16px Barlow,Han,"PingFang SC",sans-serif}
+button,select{font:750 15px Barlow,Han,sans-serif;background:#102843d9;border:1px solid #c0efff55;color:white;padding:.72em 1.05em;border-radius:12px;cursor:pointer;touch-action:none}
+button:hover,button.on,button:active,select{color:var(--lime);background:#0e2848}
+[hidden],#pad,#stick,.mobile{display:none!important}
+#screen,#studio{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+header,footer,nav,#brand,.actions,#transport{display:flex;align-items:center;gap:10px}
+header{position:absolute;top:4%;left:3.2%;right:3.2%;justify-content:space-between;pointer-events:none}
+nav,button,select{pointer-events:auto}
+#brand{filter:drop-shadow(0 2px 4px #00143c9e)}
+#brand b{color:var(--lime);font:italic 900 45px/.94 Race;transform:scaleX(1.3);margin-right:4px}
+#brand em{display:block;font:italic 900 26px/.96 Race;letter-spacing:.03em}
+#brand strong{font:800 12px Han;letter-spacing:.06em}
+#readout{position:absolute;left:3.3%;top:calc(4% + 67px);text-shadow:0 2px 7px #052147;pointer-events:none}
+#action{font:900 clamp(18px,1.72vw,29px) Han;display:block;transform:skew(-8deg)}
+#combo{font-size:17px;color:var(--lime)}
+aside{position:absolute;bottom:5.6%;left:3.2%;width:clamp(116px,12vw,185px);aspect-ratio:1;background:#0c2444d9;border:2px solid #fff9;border-radius:50%;overflow:hidden;box-shadow:0 3px 14px #162f433d;pointer-events:none}
+#map{width:100%;height:100%}#north{position:absolute;left:48%;top:1%;font-size:10px}
+#hint,footer,#transport,#credit{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+footer{bottom:4%;font-size:clamp(11px,1.06vw,16px);background:#122842d9;padding:12px 19px;border-radius:12px;gap:1.06em;pointer-events:none}
+kbd{font:bold 1em Barlow,Han;color:var(--lime)}
+#hint{bottom:15%;font-size:clamp(15px,1.35vw,22px);pointer-events:none}
+#hint:not(:empty){padding:.58em 1.12em;border-radius:12px;background:#102843eb;border-bottom:3px solid var(--lime)}
+dialog{width:min(535px,94vw);max-height:92vh;border:1px solid #fff5;border-radius:20px;padding:clamp(18px,2.25vw,36px);background:#102640f7;color:white;overflow:auto;touch-action:pan-y}
+dialog::backdrop{background:#061b3882;backdrop-filter:blur(6px)}
+h2{font:900 32px Han;margin:6px 0 14px}p,.rows{font-size:14px;line-height:1.58;font-weight:550}p{color:#c1d5e5}
+.rows{display:grid;grid-template-columns:99px 1fr;row-gap:11px}
+.rows b,small{color:var(--lime)}.actions{margin-top:22px}.actions button{flex:1}
+#resume,#pad [data-key=Space]{background:var(--lime);color:var(--ink);font-weight:900}
+#studio{pointer-events:none}#studio input{pointer-events:auto;accent-color:var(--lime);width:min(37vw,460px)}
+#technique,#exitStudio{position:absolute;top:5%}#technique{left:4%}#exitStudio{right:4%}
+#transport{bottom:5%}#credit{bottom:15%;color:#bcdaea;font:700 13px Barlow,Han}
+body.review header,body.review #hud{display:none}
+@media(pointer:coarse),(max-width:740px){
+ header{top:3%}nav{gap:5px}nav button{font-size:13px;padding:.58em .71em}#brand b{font-size:32px}#brand em{font-size:19px}#brand strong{font-size:9px}
+ #readout{top:calc(3% + 47px)}
+ footer,#audio{display:none}
+ aside{top:calc(3% + 48px);right:3.4%;left:auto;width:94px}
+ #stick,#pad,.mobile{display:block!important}
+ #stick{position:absolute;left:6vw;bottom:7%;width:clamp(104px,29vw,142px);aspect-ratio:1;background:#16345566;backdrop-filter:blur(4px);border:2px solid #fff9;border-radius:50%;touch-action:none}
+ #stick i{position:absolute;inset:29%;border-radius:50%;background:#fffffff0;border:3px solid #dbf7ff}
+ #pad{position:absolute;right:4.5%;bottom:6%;width:142px;height:142px}
+ #pad button{position:absolute;width:62px;aspect-ratio:1;padding:0;border-radius:50%;border:2px solid #fffa}
+ #pad button:nth-child(2){bottom:0}#pad button:nth-child(3){right:0}#pad button:nth-child(4){right:0;bottom:0}
+ #hint{bottom:30%;font-size:14px}#transport{gap:4px}#transport button{font-size:13px;padding:.65em .8em}
+ #technique{max-width:58vw}#credit{font-size:11px}
+}
+@media(max-height:500px){#hint{bottom:6%}aside{width:70px}#pad{transform:scale(.82);transform-origin:bottom right}#credit{bottom:18%}}

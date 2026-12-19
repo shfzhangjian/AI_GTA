@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#10294a">
+<title>WindSprint · 逐风疾跑</title>
+<style>/*FONTS*//*CSS*/</style>
+</head>
+<body>
+<canvas id="screen" aria-label="天际公园"></canvas>
+<header>
+ <div id="brand"><b>W</b><div><em>WINDSPRINT</em><strong>天际公园　/　自由跑酷</strong></div></div>
+ <nav><button id="library">动捕库</button><button id="help">操作</button><button id="audio" aria-label="切换声音">音效开</button><button id="pause" aria-label="暂停">Ⅱ</button></nav>
+</header>
+<div id="hud">
+ <section id="readout"><span id="action"></span><span id="combo"></span></section>
+ <aside><canvas id="map" width="320" height="320"></canvas><b id="north">N</b></aside>
+ <div id="hint"></div>
+ <footer><span><kbd>WASD</kbd> 移动</span><span><kbd>Shift</kbd> 冲刺</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>E</kbd> 借力</span><span><kbd>C</kbd> 低身</span><span><kbd>F</kbd> 翻腾</span><span>拖动转视角</span></footer>
+ <div id="stick"><i></i></div>
+ <div id="pad"><button data-key="KeyF">空翻</button><button data-key="KeyC">低身</button><button data-key="KeyE">借力</button><button data-key="Space">跳</button></div>
+</div>
+<dialog id="how">
+ <small>WINDSPRINT　/　FREE ROAM</small><h2 id="title">自由跑酷</h2>
+ <p>没有指定路线。小地图的绿色箭头是你，橙色是矮墙，黄色是窄梁。跌到下层后可从四周的台阶回到屋顶。</p>
+ <div class="rows">
+ <b>W A S D</b><span>按住 Q 慢走，按住 Shift 冲刺</span>
+ <b>拖动 / ← →</b><span>旋转视角，↑ ↓ 调整俯仰</span>
+ <b>空格</b><span>自己起跳，空中可以修正方向</span>
+ <b>按住 E</b><span>迎面靠近障碍时撑越、登台或穿行。悬挂时松开落地，按空格脱杠</span>
+ <b>C</b><span>跑动时翻滚，按住低身。落地前按下可接滚翻</span>
+ <b>F</b><span>原地后空翻，向前跑时前空翻，横移侧空翻，冲刺踺子接后空翻。面对矮墙可越台接滚翻</span>
+ <b>R / P</b><span>回起点 / 暂停</span>
+ </div>
+ <p class="mobile">左侧摇杆推到外圈冲刺，右侧拖动镜头。借力键可以持续按住。</p>
+ <div class="actions"><button id="resume">继续游玩</button><button id="reset">回到起点</button></div>
+</dialog>
+<section id="studio" hidden>
+ <select id="technique" aria-label="真人动捕片段"></select>
+ <button id="exitStudio">返回公园 ×</button>
+ <div id="transport">
+  <button id="playTake">Ⅱ</button><input id="scrub" type="range" min="0" max="1000" aria-label="动作进度">
+  <button id="slow">0.5×</button><button id="angle">侧面</button><button id="bones">骨骼</button>
+ </div>
+ <span id="credit"></span>
+</section>
+<div id="error" hidden>需要支持 WebGL 2 的浏览器</div>
+<script>/*JS*/</script></body></html>

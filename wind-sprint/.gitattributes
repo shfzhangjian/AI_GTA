@@ -1,0 +1,5 @@
+/index.html linguist-generated=true -whitespace
+/Source/WindSprint/Captures.h linguist-generated=true
+/Motion/Source/*.bvh -text -whitespace
+/Motion/FBX/*.fbx binary
+/Motion/Optical/*.glb binary
