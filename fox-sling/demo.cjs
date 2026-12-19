@@ -1,0 +1,6 @@
+const {execFileSync}=require('node:child_process')
+const fs=require('node:fs')
+const list=['2D','3D','POV'].map(m=>"file 'FoxSling-"+m+".mp4'").join('\n')
+fs.writeFileSync('clips.ffconcat',list)
+execFileSync('ffmpeg',['-loglevel','error','-y','-f','concat','-i','clips.ffconcat','-c:v','copy','-af','aresample=async=1:first_pts=0','-c:a','aac','-b:a','160k','-movflags','+faststart','demo.mp4'])
+fs.unlinkSync('clips.ffconcat')

@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`fox-sling/`](./fox-sling/) | **飞狐弹射 · 环球之旅**　瞄准炸药箱，借倒塌的塔架击倒守塔怪。五座世界地标，三种视角，支持鼠标和触屏。 | Blender + Three.js + Matter.js + Web Audio | [第一人称试玩](https://shfzhangjian.github.io/AI_GTA/fox-sling/) · [2D 侧视](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=2d) · [3D 环绕](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=3d) · [59 秒实录](https://shfzhangjian.github.io/AI_GTA/fox-sling/previews/gameplay.mp4) · [操作与截图](./fox-sling/README.md) |
 | [`yueyue/`](./yueyue/) | **玥玥美甲店与糕点店**　给草莓兔画爱心美甲，帮月亮魔女调出暮色紫。也能从配料开始烤蛋糕，用三种糕点底、奶油和水果搭出 27 种甜点。两店共用金币，可买家具布置美甲店。支持鼠标和触屏。 | HTML + SVG + JavaScript + Web Audio | [美甲试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=salon) · [糕点试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery) · [21 秒实录](https://shfzhangjian.github.io/AI_GTA/yueyue/previews/gameplay.mp4) · [操作与截图](./yueyue/README.md) |
 | [`pullup/`](./pullup/) | **引力少年 · 引体向上破零计划**　从徒手肩胛唤醒到第一个引体向上。六关训练、可旋转的 3D 示范、中文口令、相机姿势参考分、口袋节奏计次和双键音游。 | Blender + Three.js + MediaPipe + Web Audio，另含安卓与局域网版 | [手机试玩](https://shfzhangjian.github.io/AI_GTA/pullup/) · [44 秒介绍](https://shfzhangjian.github.io/AI_GTA/pullup/media/intro.mp4) · [安卓版](https://shfzhangjian.github.io/AI_GTA/pullup/PullUp.apk) |
 | [`yi-shan-he/`](./yi-shan-he/) | **弈山河 · 3D 中国象棋**　在垓下、赤壁、长平三处战场与电脑过招，或和朋友同屏对弈。吃子时武将挥剑、举刀或挺戈，三道残局等你一步取胜。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/) · [15 秒实录](https://shfzhangjian.github.io/AI_GTA/yi-shan-he/previews/gameplay.mp4) · [操作与截图](./yi-shan-he/README.md) |
@@ -83,6 +84,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- fox-sling → [操作与截图](./fox-sling/README.md) · [第一人称瞄准](./fox-sling/first.js) · [地标建模](./fox-sling/monuments.js) · [Blender 工程](./fox-sling/Island.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/fox-sling/index.html)
 - yueyue → [操作与截图](./yueyue/README.md) · [美甲与店铺](./yueyue/game.js) · [糕点与图鉴](./yueyue/bakery.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yueyue/index.html)
 - pullup → [玩法与截图](./pullup/README.md) · [体感评分](./pullup/src/sense.js) · [Blender 动作](./pullup/model/) · [安卓源码](./pullup/android/) · [局域网排行榜](./pullup/README.md#局域网排行榜)
 - yi-shan-he → [操作与截图](./yi-shan-he/README.md) · [走棋规则](./yi-shan-he/src/rules.js) · [人机搜索](./yi-shan-he/src/ai.js) · [Blender 工程](./yi-shan-he/art/ShanHe.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yi-shan-he/index.html)
@@ -155,6 +157,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 飞狐弹射可直接打开 fox-sling/index.html。重建和测试使用 Node.js 24
+(cd fox-sling && npm ci && npm run build && npm test)
+
 # 玥玥双店可直接打开 yueyue/index.html。修改源码后运行
 (cd yueyue && node build.cjs)
 
@@ -348,6 +353,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 飞狐弹射 · 环球之旅
+
+[第一人称试玩](https://shfzhangjian.github.io/AI_GTA/fox-sling/) · [2D 侧视](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=2d) · [3D 环绕](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=3d) · [59 秒实录](https://shfzhangjian.github.io/AI_GTA/fox-sling/previews/gameplay.mp4) · [操作与截图](./fox-sling/README.md)
+
+巴黎第一发可以瞄准铁塔右下角的炸药箱。按住目标，等准星变黄后松手，跟着飞狐穿过塔架。红色准星表示松手取消，不消耗弹药。换到 2D 或 3D 后，向左下拉动弹弓里的飞狐，沿白点预判落点。按 V 可在飞行中切换视角。
+
+点左上角关卡名可直达埃菲尔铁塔、金门大桥、罗马斗兽场、吉萨大金字塔和京都八坂塔。支持 WebGL 2 浏览器，手机推荐横屏。
+
+[![飞狐弹射第一人称瞄准画面，点击试玩](./fox-sling/previews/draw.webp)](https://shfzhangjian.github.io/AI_GTA/fox-sling/)
 
 ## 玥玥美甲店与糕点店
 

@@ -1,0 +1,22 @@
+{
+  "name": "foxsling",
+  "version": "1.0.0",
+  "description": "飞狐弹射",
+  "main": "index.html",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node check.mjs",
+    "preview": "node view.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "matter-js": "^0.20.0",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  },
+  "private": true
+}
