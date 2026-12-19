@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN" data-trial>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>裂空竞速 · VECTOR RUSH</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./public/main.css">
+<link rel="stylesheet" href="./public/garage.css">
+
+<script type="module" src="./public/rush.js"></script>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 2h2v21H3zm3 1h16v12H6z"/><path fill="#ff641b" stroke="none" d="M6 3h4v4H6zm8 0h4v4h-4zm-4 4h4v4h-4zm8 0h4v4h-4zM6 11h4v4H6zm8 0h4v4h-4z"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 5 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 3q4 1 4 6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 9l6 6m-6 0 6-6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.4"/><path d="M10 2h4l.8 2.7 2.5 1.4 2.7-.5 2 3.5-2 2 .1 2.4 1.8 2.1-2 3.4-2.9-.7-2.2 1.3L14 22h-4l-.8-2.4L7 18.3l-2.9.7-2-3.4 1.8-2.1.1-2.4-2-2 2-3.5 2.7.5 2.5-1.4z"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 5l1 6q0 5-6 0H8q-6 5-6 0l1-6q1-5 5-5M6 12h5m-2.5-2.5v5M16 13h.2m2-3h.2"/></symbol>
+</svg>
+<canvas id="gl" class="screen"></canvas><canvas id="top" class="screen"></canvas>
+<main id="home" class="screen">
+<header>
+<div class="logo"><svg viewBox="0 0 72 38"><path fill="white" d="M0 1h16l15 21 16-21h9L30 37H19z"/><path fill="#ff651c" d="M60 1h12L44 37H33z"/></svg><b>VECTOR <i>RUSH</i></b></div>
+<div class="flex"><button id="audio" aria-label="切换音效"><svg><use href="#sound"/></svg></button><button id="settings" aria-label="比赛设置"><svg><use href="#gear"/></svg></button></div>
+</header>
+<section id="hero">
+<h1>裂空竞速</h1>
+<div class="tag"><i></i>ANTI-GRAVITY RACING<i></i></div>
+<div class="actions">
+<button class="action hot" id="solo"><span><svg><use href="#flag"/></svg>单人竞速<svg><use href="#arrow"/></svg></span></button>
+<button class="action" id="online"><span><svg><use href="#people"/></svg>局域网联机<svg><use href="#arrow"/></svg></span></button>
+</div>
+</section>
+<footer>
+<button id="hangar"><img alt="" width="32"><span></span></button>
+<button id="help"><svg><use href="#pad"/></svg>操作指南</button>
+<button id="prefView"><svg><use href="#camera"/></svg><span></span></button>
+</footer>
+<div id="route">
+<div class="rail"><span>赛道选择</span><b id="routeIndex"></b></div>
+<div class="flex">
+<button id="prev" aria-label="上一条赛道"><svg><use href="#arrow"/></svg></button>
+<div id="routeName"><strong></strong><small></small></div>
+<canvas width="210" height="130" id="map"></canvas>
+<button id="next" aria-label="下一条赛道"><svg><use href="#arrow"/></svg></button>
+</div>
+</div>
+</main>
+<div id="hud" class="screen" hidden>
+<div id="flash" class="screen"></div>
+<div class="rank"><label>POS</label><b id="rank"></b><span id="total"></span></div>
+<div class="lap"><label>LAP</label><b id="lap"></b></div>
+<div class="timing"><label>TIME</label><b id="time"></b><label>BEST</label><b id="best"></b></div>
+<div id="progress"><div></div></div>
+<div class="tools"><button id="cameraBtn" aria-label="切换视角"><svg><use href="#camera"/></svg><span></span></button><button id="pause" aria-label="比赛菜单">Ⅱ</button></div>
+<div id="count"></div>
+<div id="speed"><b></b> KM/H<div><label>BOOST</label><em><i></i></em></div></div>
+<div id="controls"><div><button data-key="left">❮</button><button data-key="right">❯</button></div><div><button data-key="brake">刹车</button><button data-key="boost">加速</button></div></div>
+<button id="skill" data-key="skill" disabled>等待拾取</button>
+<div id="cockpit" hidden></div>
+</div>
+<div id="overlay" class="screen" hidden>
+<section id="box"><div class="rail"><h2></h2><button id="dismiss" aria-label="关闭">×</button></div><div id="content"></div></section>
+</div>
+<section id="garage" class="screen" hidden>
+<div class="rail"><h2>飞船机库</h2><button id="garageClose" aria-label="关闭机库">×</button></div>
+<div class="hangarGrid">
+<div class="modelPane"><div id="stage"><img id="still"><img id="stillKit" hidden></div><div class="rail"><b id="machine"></b><small id="spec"></small></div></div>
+<div class="selectPane"><div id="hangarFleet"></div><h3>附件预览</h3><div id="hangarKit"></div><p id="effect"></p>
+<button class="hot" id="choose">确认选择</button></div>
+</div></section>
+<div id="notice" hidden></div>
+</body></html>

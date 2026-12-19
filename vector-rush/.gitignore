@@ -1,0 +1,9 @@
+node_modules/
+*.log
+*.blend[0-9]*
+*.zip
+/*.jpg
+/models/paths.json
+/models/*.jpg
+/frames/
+__pycache__/
