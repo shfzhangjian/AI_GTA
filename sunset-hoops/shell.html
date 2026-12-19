@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>落日球场 · Sunset Hoops</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+:root{--hot:#ff7027;--ink:#101526;--panel:rgba(13,18,34,.92);--font:"Microsoft YaHei",sans-serif}
+body{margin:0;overflow:hidden;background:var(--ink);color:#fff;font:600 15px var(--font)}
+#court,.shade,#overlay{position:fixed;inset:0;width:100%;height:100%}
+.shade{background:linear-gradient(#13152955,transparent 19%,transparent 71%,#07102766);pointer-events:none}
+header{position:absolute;inset:clamp(15px,3.5vh,43px) 3vw auto;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:11px;filter:drop-shadow(0 3px 3px #1a193d66)}
+.logo b{display:block;font:1000 28px/1.1 var(--font);letter-spacing:1px;transform:skew(-10deg);-webkit-text-stroke:1.2px}
+.logo small{display:block;font:italic bold 10px Arial;letter-spacing:2.18px;margin-top:5px}
+.logo svg{width:64px;fill:var(--hot)}
+nav{display:flex;gap:12px}button{border:0;cursor:pointer;color:white;font:inherit}
+nav button{height:46px;width:46px;border-radius:50%;background:var(--panel);display:grid;place-items:center;border:1px solid #ffffff38}
+nav button:hover{background:#303751}nav svg{width:22px;height:22px;fill:white}
+.mute #wave,nav button:not(.mute) #cross{display:none}
+.board{position:absolute;top:2.9vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 8px #15152d40)}
+.stat,.clock{display:flex;justify-content:center;align-items:center;background:var(--panel)}
+.stat{width:136px;height:61px;gap:13px;clip-path:polygon(0 0,100% 0,100% 100%,16% 100%);padding-left:14px}
+.stat:last-child{clip-path:polygon(0 0,100% 0,84% 100%,0 100%);padding:0 14px 0 0}
+.stat span{font-size:14px;color:#e3e5f1;letter-spacing:1px}
+.stat strong,.clock,#result,#feedback{font:italic 34px/1 Impact,"Arial Narrow",sans-serif}
+.clock{background:#ff6b26;height:72px;width:165px;font-size:42px;letter-spacing:1px;margin:0 -11px;clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);z-index:1;text-shadow:0 2px #bd3f18;box-shadow:inset 0 -4px #d44619}
+.clock.urgent{background:#e03333}
+.help{transition:opacity .2s;position:absolute;bottom:4.3vh;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:20px;background:#0e1427e8;padding:14px 24px;border-radius:14px;border:1px solid #ffffff2e;box-shadow:0 4px 20px #1016322a}
+.help div{display:flex;gap:4px;align-items:center}
+.help span{margin-left:7px;font-size:14px;letter-spacing:.6px}
+i{height:20px;width:1px;background:#ffffff35}
+kbd{font:bold 14px Arial;background:#ffffff19;border:1px solid #ffffff75;box-shadow:0 2px #ffffff6b;border-radius:5px;padding:4px 7px;min-width:26px;text-align:center}
+kbd.hot{background:var(--hot);border-color:#ffab68;box-shadow:0 2px #b4370a;padding:4px 15px}
+#meter{position:absolute;width:24px;height:164px;transform:translate(-50%,-50%) skewY(-10deg);background:var(--panel);border-radius:20px;border:3px solid var(--ink);box-shadow:0 0 0 2px white;overflow:hidden}
+#meter div{position:absolute;width:100%;bottom:0;background:linear-gradient(#ffae32,#ff5420)}#meter b{background:#49fcaa;position:absolute;width:100%}
+#meter.ready{box-shadow:0 0 0 2px white,0 0 22px #42ffb6}#meter em{position:absolute;background:white;height:4px;width:100%}
+#feedback{position:absolute;left:50%;top:15%;transform:translateX(-50%) skew(-8deg);text-align:center;text-shadow:0 3px 7px #17132899;font:1000 26px var(--font);letter-spacing:2px;white-space:nowrap;transition:opacity .2s}
+#feedback b{font:42px Impact;color:#ffdf6f;margin-left:12px;vertical-align:middle}
+#overlay{display:grid;place-items:center;background:#0b102577;backdrop-filter:blur(7px);z-index:4}
+[hidden]{display:none!important}
+article{width:min(360px,90vw);text-align:center;background:#11172af7;box-shadow:0 24px 64px #0d0d28aa;padding:30px 34px;border-radius:19px;border-top:5px solid var(--hot)}
+h1{font-size:30px;transform:skew(-8deg);margin:0 0 14px}article small{color:#ff965c;font:bold italic 12px Arial;letter-spacing:3px;display:block;margin-bottom:9px}
+article button{display:block;width:100%;margin-top:10px;background:#262e43;padding:13px;border-radius:8px}
+article button:first-of-type{background:var(--hot)}article button:hover{filter:brightness(1.12)}
+#result{font-size:66px;color:#ff914b}p{font-size:14px;line-height:2;color:#e0e4ef}
+#mobile{display:none}#stick,#shoot{position:absolute;bottom:7vh;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff75;display:grid;place-items:center}
+#stick{left:6vw;background:#1015266b}#thumb{width:48px;height:48px;border-radius:50%;background:#fffe}
+#shoot{right:6vw;background:#ff6b26ed;font-size:18px;box-shadow:0 5px #a83715}
+@media(pointer:coarse),(max-width:700px){#mobile{display:block}.help{display:none}}
+body.tracking .help{opacity:0}
+@media(min-width:800px){body.tracking #feedback{left:69%;top:23%}}
+@media(max-width:950px),(max-height:600px){.board{transform:translateX(-50%) scale(.73);transform-origin:top}.logo{transform:scale(.75);transform-origin:left}nav{transform:scale(.83);transform-origin:right}header{top:1.7vh}.help{transform:translateX(-50%) scale(.85);bottom:2vh}#feedback{top:19%;font-size:20px}article{padding:15px 22px}#meter{height:115px}}
+@media(max-width:650px){.logo div{display:none}.logo svg{width:52px}.board{transform:translateX(-55%) scale(.58)}nav{transform:scale(.71);gap:5px}#stick,#shoot{width:90px;height:90px}#feedback{top:11%}}
+/*MENU*/</style></head>
+<body class="home"><canvas id="court"></canvas><div class="shade"></div>
+<header><div class="logo">
+<svg viewBox="0 0 78 64"><path d="M0 15H36L29 23H14ZM2 29H26L24 36H12ZM13 43H27L30 50H22Z"/><g transform="rotate(-28 46 32)"><circle cx="46" cy="32" r="30"/><path d="M16 32H76M46 2V62M26 9Q54 32 26 55M66 9Q38 32 66 55" fill="none" stroke="#151a31" stroke-width="3.8"/></g></svg>
+<div><b>落日球场</b><small>SUNSET HOOPS</small></div></div>
+<nav><button id="modeButton">切换模式</button><button id="sound" aria-label="关闭声音" title="声音 M"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z"/><g stroke="white" stroke-width="2" stroke-linecap="round" fill="none"><path id="wave" d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/><path id="cross" d="M16 9L22 15M16 15L22 9"/></g></svg></button>
+<button id="pause" aria-label="暂停" title="暂停 Esc"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button></nav></header>
+<section class="board"><div class="stat"><span id="leftName">得分</span><strong id="score">00</strong></div><div id="time" class="clock">01:00</div><div class="stat"><strong id="streak">00</strong><span id="rightName">连中</span></div></section>
+<section id="lobby">
+<div class="menuInner">
+<div class="eyebrow">PLAY · 01 / 05</div><h1>选择玩法</h1>
+<div id="choices">
+<button data-mode="cpu"><svg viewBox="0 0 24 24"><path d="M3 3l4 1 14 14-3 3L4 7zM14 18l4-4M9 15l-6 6M6 13l5 5M14 8l4-4 3-1-1 4-4 4"/></svg>人机单挑<small>VS CPU</small></button>
+<button data-mode="local"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="4"/><path d="M1 21v-2a7 6 0 0 1 14 0v2M16 4q7 3 0 7m2 3q5 1 5 7"/></svg>双人对战<small>1P vs 2P</small></button>
+<button data-mode="spots"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>五点三分<small>3-POINT</small></button>
+<button data-mode="timed"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m8 0-2 2m-6 7 4-4"/></svg>限时挑战<small>60 SEC</small></button>
+<button data-mode="survival"><svg viewBox="0 0 24 24"><path d="M3 12C-2 4 8 0 12 7c5-7 14-3 9 5l-9 9zM5 13h4l2-3 2 5 2-3h4"/></svg>三命生存<small>SURVIVAL</small></button>
+</div>
+<div id="prompt"></div>
+<div id="levels"><span>对手难度</span><button>新秀</button><button>职业</button><button>精英</button></div>
+<button id="play">开始比赛<svg viewBox="0 0 24 24"><path d="M4 2l17 10L4 22z"/></svg></button>
+</div></section>
+<div id="selfTag">P1</div><div id="rivalTag">AI</div><div id="status"></div>
+<div id="feedback"></div>
+<div id="meter" hidden><div></div><b></b><em></em></div>
+<div class="help"><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span></div><i></i><div><kbd id="skillKey">Shift</kbd><span id="skillText">加速</span></div><i></i><div><kbd class="hot">空格</kbd><span id="actionText">按住蓄力，松开投篮</span></div></div>
+<div id="pairTips"><b>P1　WASD 移动　空格 投篮 / 盖帽　J 突破 / 抢断</b><b>P2　方向键 移动　回车 投篮 / 盖帽　/ 突破 / 抢断</b></div><div id="mobile"><button id="skill">突破</button><div id="stick"><div id="thumb"></div></div><button id="shoot">长按投篮</button></div>
+<div id="overlay" hidden><article><small>SUNSET HOOPS</small><h1 id="title"></h1><div id="result"></div><p id="summary"></p><button id="resume">继续比赛</button><button id="restart">重新开始</button><button id="backHome">返回选模式</button></article></div>
+<script>/*APP*/</script></body></html>

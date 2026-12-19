@@ -1,0 +1,95 @@
+#lobby{position:fixed;inset:0;background:linear-gradient(90deg,#0b1022f7 0%,#0d1127e6 21%,#11152b70 40%,transparent 65%);z-index:1;display:flex;align-items:center;padding:9vh 0 0 5vw}
+header{z-index:2}
+body.home header{left:5vw;right:4vw}
+body.home :is(.help,.board,#pause,#modeButton,#mobile,#feedback,#status,#rivalTag,#selfTag){display:none}
+.menuInner{width:clamp(355px,29vw,490px);position:relative}
+.eyebrow{font:bold italic 13px Arial;letter-spacing:2.4px;color:#ff8a46}
+.eyebrow:before{content:"";display:inline-block;width:26px;height:3px;background:var(--hot);margin-right:11px;vertical-align:middle}
+#lobby h1{font-size:clamp(32px,5vh,62px);letter-spacing:2px;margin:7px 0 2.6vh;font-weight:1000;-webkit-text-stroke:1px}
+#choices{display:grid;gap:clamp(5px,.87vh,12px)}
+#choices button{color:#f1f4ff;position:relative;display:flex;align-items:center;text-align:left;gap:16px;background:linear-gradient(100deg,#242b43e8,#1d2336bb);border:1px solid #ffffff25;border-radius:9px;padding:0 18px;font-size:clamp(15px,2.15vh,23px);height:clamp(47px,7vh,80px);transition:background .18s,transform .18s}
+#choices svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#choices small{font:italic bold 12px Arial;letter-spacing:.65px;margin-left:auto;color:#bbc1d5}
+#choices button[aria-pressed=true]{background:#fff5df;color:#10162b;transform:translateX(7px);box-shadow:-6px 0 var(--hot)}
+#choices button[aria-pressed=true] small{color:#ae4315}
+#choices button:hover{border-color:#fff}
+#choices button[aria-pressed=true] svg{color:#e6531e}
+#prompt{font-size:14px;color:#e6e8f2;font-weight:500;margin:1.7vh 0 1.25vh;min-height:20px}
+#levels{display:flex;align-items:center;gap:7px;margin:0 0 2vh}
+#levels span{font-size:13px;color:#e3e5f4;margin-right:auto}
+#levels button{padding:7px 17px;background:#131a32a8;border:1px solid #ffffff42;letter-spacing:1px;border-radius:6px;font-size:14px}
+#levels button[aria-pressed=true]{background:#ff74252e;color:#ff9d65;border-color:#ff8443}
+#play{width:100%;display:flex;justify-content:center;align-items:center;gap:14px;background:#ff6927;color:#fff;border-radius:9px;height:clamp(48px,7.5vh,86px);font-size:clamp(18px,2.6vh,28px);font-weight:900;letter-spacing:2px;box-shadow:inset 0 -4px #cc4715}
+#play:hover{background:#ff8649}
+#play svg{width:21px;fill:white}
+#status,#selfTag,#rivalTag{position:absolute;top:calc(3vh + 78px);left:50%;transform:translateX(-50%);padding:6px 15px;background:#0b1126d9;letter-spacing:1px;border-radius:7px;font-size:14px;pointer-events:none;white-space:pre;z-index:1}
+#status{color:#ffe2b5}
+#selfTag,#rivalTag{transform:translate(-50%,-100%);font:italic 800 13px Arial;color:#ff995a;padding:4px 9px}
+#rivalTag{color:#77dcff}
+#selfTag.active:after,#rivalTag.active:after{position:absolute;content:'';top:100%;left:calc(50% - 6px);border:6px solid transparent;border-top-color:currentColor}
+#skill{position:absolute;bottom:7vh;right:calc(6vw + 123px);width:75px;height:75px;background:#11172bd9;border-radius:50%;border:2px solid #ffffffab}
+#skill.spent{opacity:.5}
+body:not(.duel) :is(#rivalTag,#selfTag,#skill,.duelOnly),body.local #mobile,body.local .help,body:not(.local) #pairTips,body.home #pairTips{display:none}
+#pairTips{position:absolute;bottom:3vh;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;font-size:14px;padding:12px 18px;gap:24px;background:var(--panel);border-radius:10px}
+body.spots .help>div:not(:last-child),body.survival .help>div:not(:last-child),body.spots .help i,body.survival .help i,body.spots #stick,body.survival #stick{display:none}
+#pairTips b:first-child{color:#ffb583}#pairTips b:last-child{color:#8ce5ff}
+.duel .clock:after{content:"s";font-size:21px;margin:13px 0 0 3px}
+.duel .stat:first-child strong{color:#ff995a}.duel .stat:last-child strong{color:#77dcff}
+#feedback,body.tracking #feedback{top:23%;left:73%;pointer-events:none}
+#backHome{background:#ffffff0c;color:#ffab7d}
+#restart.primary{background:var(--hot)}
+#modeButton{border-radius:24px;width:auto;font-size:14px;padding:0 18px}
+#overlay article{max-height:94vh;overflow:auto;touch-action:pan-y}
+@media(max-width:950px),(max-height:630px){
+ #status{top:calc(3vh + 56px);font-size:12px}
+ #pairTips{font-size:12px;gap:12px}
+ .menuInner{width:320px}
+ #lobby{padding-top:11vh}
+ #lobby h1{margin:3px 0 12px;font-size:29px}
+ #choices button{height:44px}
+ #levels{margin-bottom:10px}
+ #play{height:44px}
+}
+@media(max-height:605px) and (min-width:701px){
+ #lobby{padding:64px 0 0 3vw}
+ #lobby h1,.eyebrow{display:none}
+ .menuInner{width:355px}
+ #choices{grid-template-columns:1fr 1fr}
+ #choices button{height:40px;font-size:14px;gap:7px;padding:0 10px}
+ #choices button[aria-pressed=true]{transform:none;box-shadow:inset 4px 0 var(--hot)}
+ #choices small{display:none}
+ #levels{position:absolute;top:90px;right:0}
+ #levels button{padding:9px 10px}
+ #levels span{display:none}
+ #prompt{margin:9px 0;font-size:13px}
+}
+@media(max-width:700px){
+ #modeButton{display:none}
+ #status{top:calc(3vh + 47px)}
+ #feedback,body.tracking #feedback{top:17%;left:50%;font-size:18px}
+ #feedback b{font-size:27px}
+ #skill{width:62px;height:62px;right:calc(6vw + 95px);bottom:5vh}
+ #shoot,#stick{bottom:5vh}
+ #lobby{align-items:end;justify-content:center;padding:0 5vw max(3vh,env(safe-area-inset-bottom));background:linear-gradient(0deg,#0b1022 0%,#0b1022ea 32%,transparent 68%)}
+ #lobby h1{font-size:23px}
+ .eyebrow,#choices small{display:none}
+ .menuInner{width:100%;max-width:410px}
+ #choices{grid-template-columns:repeat(6,1fr);gap:7px}
+ #choices button{grid-column:span 3;font-size:14px;padding:0 5px;gap:6px;justify-content:center}
+ #choices button:nth-child(n+3){grid-column:span 2;font-size:13px}
+ #choices button:nth-child(n+3) svg{display:none}
+ #choices button[aria-pressed=true]{transform:none;box-shadow:inset 0 -3px var(--hot)}
+ #prompt{font-size:13px;margin:10px 0}
+ #levels{margin-bottom:12px}
+ #pairTips{font-size:11px;flex-direction:column;gap:5px}
+}
+@media(max-height:480px){
+ #lobby{overflow:auto;touch-action:pan-y}
+ #status{top:61px}
+ #lobby h1{display:none}
+ #choices button{height:36px}
+ #feedback,body.tracking #feedback{font-size:16px;top:31%}
+ #skill{height:60px;width:60px}
+ .board{top:5px}
+}
+@media(max-width:375px){.board{transform:translateX(-55%) scale(.48)}nav{transform:scale(.6)}#levels button{padding:6px 12px}}

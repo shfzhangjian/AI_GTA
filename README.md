@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`sunset-hoops/`](./sunset-hoops/) | **落日球场 · SUNSET HOOPS**　半场 1 对 1，先得 11 分获胜。可挑战三档电脑对手或共用键盘对战。另有五点三分、60 秒限时挑战和三命生存。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [13 秒对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [操作与截图](./sunset-hoops/README.md) |
 | [`fox-sling/`](./fox-sling/) | **飞狐弹射 · 环球之旅**　瞄准炸药箱，借倒塌的塔架击倒守塔怪。五座世界地标，三种视角，支持鼠标和触屏。 | Blender + Three.js + Matter.js + Web Audio | [第一人称试玩](https://shfzhangjian.github.io/AI_GTA/fox-sling/) · [2D 侧视](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=2d) · [3D 环绕](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=3d) · [59 秒实录](https://shfzhangjian.github.io/AI_GTA/fox-sling/previews/gameplay.mp4) · [操作与截图](./fox-sling/README.md) |
 | [`yueyue/`](./yueyue/) | **玥玥美甲店与糕点店**　给草莓兔画爱心美甲，帮月亮魔女调出暮色紫。也能从配料开始烤蛋糕，用三种糕点底、奶油和水果搭出 27 种甜点。两店共用金币，可买家具布置美甲店。支持鼠标和触屏。 | HTML + SVG + JavaScript + Web Audio | [美甲试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=salon) · [糕点试玩](https://shfzhangjian.github.io/AI_GTA/yueyue/?shop=bakery) · [21 秒实录](https://shfzhangjian.github.io/AI_GTA/yueyue/previews/gameplay.mp4) · [操作与截图](./yueyue/README.md) |
 | [`pullup/`](./pullup/) | **引力少年 · 引体向上破零计划**　从徒手肩胛唤醒到第一个引体向上。六关训练、可旋转的 3D 示范、中文口令、相机姿势参考分、口袋节奏计次和双键音游。 | Blender + Three.js + MediaPipe + Web Audio，另含安卓与局域网版 | [手机试玩](https://shfzhangjian.github.io/AI_GTA/pullup/) · [44 秒介绍](https://shfzhangjian.github.io/AI_GTA/pullup/media/intro.mp4) · [安卓版](https://shfzhangjian.github.io/AI_GTA/pullup/PullUp.apk) |
@@ -84,6 +85,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- sunset-hoops → [操作与截图](./sunset-hoops/README.md) · [单挑与电脑策略](./sunset-hoops/duel.js) · [球员动作](./sunset-hoops/motion.js) · [Blender 模型](./sunset-hoops/West07.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html)
 - fox-sling → [操作与截图](./fox-sling/README.md) · [第一人称瞄准](./fox-sling/first.js) · [地标建模](./fox-sling/monuments.js) · [Blender 工程](./fox-sling/Island.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/fox-sling/index.html)
 - yueyue → [操作与截图](./yueyue/README.md) · [美甲与店铺](./yueyue/game.js) · [糕点与图鉴](./yueyue/bakery.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/yueyue/index.html)
 - pullup → [玩法与截图](./pullup/README.md) · [体感评分](./pullup/src/sense.js) · [Blender 动作](./pullup/model/) · [安卓源码](./pullup/android/) · [局域网排行榜](./pullup/README.md#局域网排行榜)
@@ -157,6 +159,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 落日球场可双击 sunset-hoops/index.html 离线游玩。修改源码后重新打包，测试需要 Chrome
+(cd sunset-hoops && npm ci && npm run build && npm test)
+
 # 飞狐弹射可直接打开 fox-sling/index.html。重建和测试使用 Node.js 24
 (cd fox-sling && npm ci && npm run build && npm test)
 
@@ -353,6 +358,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 落日球场 · SUNSET HOOPS
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [13 秒对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [操作与截图](./sunset-hoops/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html)
+
+进攻时间只有 12 秒。按住 **空格** 蓄力，等指针进入绿区再松开。如果防守人贴了上来，蓄力时按 **J** 假投突破。换到防守端，贴近持球侧按 **J** 抢断，看准出手时机按 **空格** 盖帽。投失后记得跑向落点争抢篮板。
+
+白队用 **WASD** 移动，蓝队用**方向键、回车、斜杠**。双人模式共用一副键盘。手机可以用触屏摇杆和动作按钮挑战电脑，也可以练习五点三分、限时挑战和三命生存。
+
+[![落日球场半场单挑，点击进入游戏](./sunset-hoops/previews/duel.png)](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/)
 
 ## 飞狐弹射 · 环球之旅
 
