@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 464 106" fill="#fff">
+  <title>钢铁前线</title>
+  <defs>
+    <path id="left" d="M10 3H26L23 10H40V21H17L14 26H39V38H29V48H40V60H29V80L39 75V89L16 100L12 94L14 88V60H1V48H14V38H6V32H0ZM1 46L7 41H12V46Z"/>
+    <filter id="scuff" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".67 .98" numOctaves="3" stitchTiles="stitch" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 0 0 0 -1.45" result="cut"/>
+      <feComposite in="SourceGraphic" in2="cut" operator="in"/>
+    </filter>
+  </defs>
+  <g transform="translate(19 1) skewX(-10)" filter="url(#scuff)">
+    <use href="#left"/>
+    <path d="M42 6H105V93L98 100H79L77 88H91V19H56V100H42ZM57 25H70L73 38L77 25H90L80 53L90 82H76L73 69L69 82H56L66 53Z"/>
+    <g transform="translate(111 0)">
+      <use href="#left"/>
+      <path d="M49 7H64L62 17H68V3H84V17H102V31H84L83 46H106V60H87Q93 77 107 84L104 101Q84 93 76 73Q65 93 40 101V85Q59 76 64 60H42V46H67L68 31H58L54 41H40Z"/>
+    </g>
+    <path transform="translate(224 0)" fill-rule="evenodd" d="M15 3H34L40 14H65L71 3H91L85 14H104V27H1V14H21ZM5 32H56V93L49 100H30L27 89H40V81H21V100H5ZM21 44V51H40V44ZM21 62V70H40V62ZM62 35H77V81H62ZM85 31H101V94L94 100H69L66 88H85Z"/>
+    <path transform="translate(336 0)" d="M19 3H36L18 30L25 29L30 21H45L20 60L40 56V69L4 76L1 65L16 43L3 45L0 34ZM2 84L40 76V90L1 99ZM58 3H74V20L86 19L78 7L93 5L102 18H105V31L74 34L75 44L105 40V53L77 57L80 66L91 56L104 63L87 78Q92 86 95 83L101 72L109 83Q104 101 92 101Q82 101 74 88Q59 97 42 101V87Q56 83 68 75L63 59L42 62V48L60 46L59 36L44 38V24L58 22Z"/>
+  </g>
+</svg>
