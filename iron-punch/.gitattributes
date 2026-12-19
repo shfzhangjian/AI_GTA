@@ -1,0 +1,3 @@
+# The bundle contains upstream GLSL template literals with their original spacing.
+/index.html linguist-generated=true -whitespace
+/assets/vision.js linguist-generated=true

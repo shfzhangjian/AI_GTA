@@ -1,0 +1,51 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+try{
+const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
+const errors=[]
+page.on('pageerror',e=>{console.log(e);errors.push(e)})
+page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.text().slice(0,260))})
+const snap=name=>page.screenshot({path:'/tmp/punch-'+name+'.png'})
+const tap=id=>page.tap('#'+id)
+for(const url of ['file://'+process.cwd()+'/决战拳台.html',process.env.URL].filter(Boolean)){
+ await page.goto(url)
+ await tap('cameraStart');await tap('actions button:first-child')
+ await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('进入画面')||document.querySelector('#title')?.textContent.includes('暂不可用'),null,{timeout:20000})
+ await snap('cam')
+ console.log(url,await page.textContent('#copy'))
+ assert.ok((await page.textContent('#status')).includes('进入画面'))
+ await tap('actions button:first-child')
+ assert.ok(await page.evaluate(()=>document.querySelector('video').srcObject===null))
+}
+await tap('manualStart')
+await page.waitForTimeout(2800)
+await snap('game')
+await tap('left');await page.waitForTimeout(210);await tap('right');await page.waitForTimeout(75)
+assert.equal(await page.textContent('#score'),'000140')
+await page.waitForSelector('#signal.danger',{timeout:5000})
+await snap('warn')
+await page.keyboard.down('Space')
+await page.waitForTimeout(1180)
+await page.keyboard.up('Space')
+await snap('guard')
+assert.equal(await page.textContent('#score'),'000200')
+await tap('left')
+await tap('pauseBtn')
+await page.setViewportSize({width:1080,height:675})
+await page.click('#actions button:first-child')
+await page.waitForTimeout(2800)
+await snap('fight')
+for(let i=0;i<33&&!(await page.isVisible('#overlay'));i++){
+ await page.keyboard.press(i%2?'a':'d');await page.waitForTimeout(225)
+}
+await page.waitForSelector('#overlay',{timeout:3000})
+await snap('end')
+assert.match(await page.textContent('#title'),/你赢/)
+await page.click('#actions button:last-child')
+assert.notEqual(await page.textContent('#best'),'000000')
+await page.reload();await page.waitForSelector('#home')
+assert.notEqual(await page.textContent('#best'),'000000')
+assert.equal(errors.length,0)
+console.log('camera, controls, pause, KO, best score OK')
+}finally{await browser.close()}

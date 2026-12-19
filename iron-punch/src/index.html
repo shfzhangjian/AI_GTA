@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0927">
+<link rel="icon" href="data:,">
+<title>决战拳台 · Iron Punch</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="camera" viewBox="0 0 24 24"><path d="M1 5h15v14H1zM17 10l6-4v12l-6-4z"/></symbol>
+ <symbol id="pad" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 5h16v2h2v4h1v9h-5v-2h-2v-2H8v2H6v2H1v-9h1V7h2zm2 3v2H4v2h2v2h2v-2h2v-2H8V8zm9 3v2h2v-2zm3-3v2h2V8z"/></symbol>
+ <symbol id="speaker" viewBox="0 0 24 24"><path d="M1 9h5l6-6v18l-6-6H1zM14 8h2v2h2v4h-2v2h-2zm3-5h2v2h2v3h2v8h-2v3h-2v2h-2v-3h2v-3h1V9h-1V6h-2z"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path d="M1 9h5l6-6v18l-6-6H1zM15 8h2v2h3V8h2v3h-2v2h2v3h-2v-2h-3v2h-2v-3h2v-2h-2z"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><path d="M7 2h10v2h2v7h-3v2h-2v3h-4v-5h3V9h2V6H9v3H5V4h2zm3 16h4v4h-4z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></symbol>
+ <symbol id="trophy" viewBox="0 0 24 24"><path fill-rule="evenodd" fill="#ffb72b" d="M6 2h12v2h5v6h-2v2h-4v2h-2v2h-2v3h4v3H7v-3h4v-3H9v-2H7v-2H3v-2H1V4h5zM3 6v3h3V6zm15 0v3h3V6z"/><path fill="#fffb9f" d="M7 3h9v2H9v5H7zM8 19h8v1H8z"/></symbol>
+ <symbol id="star" viewBox="0 0 16 16"><path d="M7 1h2v3h1v2h5v2h-2v2h-2v2h1v3h-2v-1H9v-1H7v1H6v1H4v-3h1v-2H3V8H1V6h5V4h1z"/></symbol>
+</svg>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="flash"></div>
+<div id="wait">正在进入拳台…</div>
+<main id="home" hidden>
+ <div class="record"><svg><use href="#trophy"/></svg><span>最高分</span><b id="best">000000</b></div>
+ <div id="tools">
+   <button class="square" id="audio" aria-label="音效" aria-pressed="true"><svg><use href="#speaker"/></svg></button>
+   <button class="square" id="how" aria-label="玩法说明"><svg><use href="#help"/></svg></button>
+ </div>
+ <div id="brand">
+   <h1>决战<span>拳台</span></h1>
+   <div class="english"><i></i><svg><use href="#star"/></svg>IRON PUNCH<svg><use href="#star"/></svg><i></i></div>
+ </div>
+ <div id="menu">
+   <button id="cameraStart" class="primary"><svg><use href="#camera"/></svg>体感开战</button>
+   <button id="manualStart"><svg><use href="#pad"/></svg>手动试玩</button>
+ </div>
+</main>
+<section id="play" hidden>
+ <div id="hud">
+  <div class="hp"><div>玩家 <span id="score">000000</span></div><div class="bar"><i id="playerHp"></i></div></div>
+  <strong id="clock">60</strong>
+  <div class="hp foe"><div>凯 KAI</div><div class="bar"><i id="enemyHp"></i></div></div>
+  <button id="pauseBtn" class="square" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+ </div>
+ <div id="combo"></div>
+ <div id="signal" role="status"></div>
+ <div id="feedback"></div>
+ <div id="cameraAction" hidden><output id="readout"></output><button class="sensitivity" data-sensitivity title="切换灵敏度（S）"></button></div>
+ <div id="controls"><button id="left">左拳<small>A</small></button><button id="guard">按住格挡<small>空格</small></button><button id="right">右拳<small>D</small></button></div>
+</section>
+<div id="preview" hidden><video muted autoplay playsinline></video><canvas></canvas></div>
+<div id="overlay" hidden>
+ <section id="panel" role="dialog" aria-modal="true" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <div id="copy"></div>
+  <div id="actions"></div>
+ </section>
+</div>
+<script type="application/octet-stream" id="kai">/*KAI*/</script><script>/*JS*/</script>
+</body></html>
