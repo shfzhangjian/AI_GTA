@@ -156,7 +156,8 @@ class HubMedia {
         this.preview.style.setProperty('--elapsed', String(clip.currentTime / clip.duration))
       }
     })
-    this.guard = setTimeout(fail, 14000)
+    // Keep the poster visible while slow connections fetch the first frame.
+    this.guard = setTimeout(fail, 45000)
     target.append(clip)
     clip.src = this.source
     clip.play().catch(fail)

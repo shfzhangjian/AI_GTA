@@ -71,6 +71,17 @@
     next.src = url
   }
 
+  // Native lazy loading may queue several screens of images ahead of the video.
+  // Limit grid thumbnails to the visible rows and a small scroll margin.
+  const gridImages = window.IntersectionObserver && new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting || !target.isConnected) continue
+      gridImages.unobserve(target)
+      target.src = target.dataset.src
+      delete target.dataset.src
+    }
+  }, {root: $('.results'), rootMargin: '40px 0px'})
+
   function cover(game, button, eager = false) {
     const tile = el(button ? 'button' : 'span', 'cover')
     tile.dataset.id = game.id
@@ -79,7 +90,12 @@
     pic.alt = ''
     pic.loading = eager ? 'eager' : 'lazy'
     pic.decoding = 'async'
-    pic.src = 'hub/thumbs/' + game.id + '.webp'
+    const url = 'hub/thumbs/' + game.id + '.webp'
+    if (!eager) pic.fetchPriority = 'low'
+    if (!button && gridImages) {
+      pic.dataset.src = url
+      gridImages.observe(pic)
+    } else pic.src = url
     const label = el('b', '', game.caption)
     if (game.id === 'iron-front') {
       const mark = new Image()
@@ -294,6 +310,7 @@
   }
   function renderLibrary() {
     media.focus(null)
+    gridImages?.disconnect()
     const query = input.value.trim().toLowerCase()
     const matches = featured.filter(game => {
       if (screen === 'saved' && !favorites.has(game.id)) return false
