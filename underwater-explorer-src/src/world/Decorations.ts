@@ -51,20 +51,20 @@ const CORAL_SLICES: Slice[] = [
 
 const SHEETS: DecorDef[] = [
   // 海草（近景，摆动）
-  { url: '/assets/environment/seaweed/seaweed_green_a.png', scale: 3, density: 5, anchor: 'ground', sway: 0.08, parallax: 'near', flipChance: 0.5 },
-  { url: '/assets/environment/seaweed/seaweed_pink_b.png', scale: 3, density: 2, anchor: 'ground', sway: 0.1, parallax: 'near', flipChance: 0.5 },
-  { url: '/assets/environment/seaweed/seaweed_orange_a.png', scale: 2.6, density: 2, anchor: 'ground', sway: 0.09, parallax: 'near', flipChance: 0.5 },
+  { url: './assets/environment/seaweed/seaweed_green_a.png', scale: 3, density: 5, anchor: 'ground', sway: 0.08, parallax: 'near', flipChance: 0.5 },
+  { url: './assets/environment/seaweed/seaweed_pink_b.png', scale: 3, density: 2, anchor: 'ground', sway: 0.1, parallax: 'near', flipChance: 0.5 },
+  { url: './assets/environment/seaweed/seaweed_orange_a.png', scale: 2.6, density: 2, anchor: 'ground', sway: 0.09, parallax: 'near', flipChance: 0.5 },
   // 岩石
-  { url: '/assets/environment/rocks/rock_a.png', scale: 2.6, density: 3, anchor: 'ground', parallax: 'near', flipChance: 0.5 },
-  { url: '/assets/environment/rocks/rock_b_outline.png', scale: 2.2, density: 2, anchor: 'ground', parallax: 'near', flipChance: 0.5 },
+  { url: './assets/environment/rocks/rock_a.png', scale: 2.6, density: 3, anchor: 'ground', parallax: 'near', flipChance: 0.5 },
+  { url: './assets/environment/rocks/rock_b_outline.png', scale: 2.2, density: 2, anchor: 'ground', parallax: 'near', flipChance: 0.5 },
   // 珊瑚/沉船构件：远景大构件（柱廊/拱门）
-  { url: '/assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[0], CORAL_SLICES[1], CORAL_SLICES[3]], scale: 4.5, density: 0.8, anchor: 'ground', parallax: 'far', flipChance: 0.4 },
+  { url: './assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[0], CORAL_SLICES[1], CORAL_SLICES[3]], scale: 4.5, density: 0.8, anchor: 'ground', parallax: 'far', flipChance: 0.4 },
   // 中景图腾
-  { url: '/assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[2], CORAL_SLICES[4]], scale: 3.2, density: 1.0, anchor: 'ground', parallax: 'mid', flipChance: 0.4 },
+  { url: './assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[2], CORAL_SLICES[4]], scale: 3.2, density: 1.0, anchor: 'ground', parallax: 'mid', flipChance: 0.4 },
   // 近景小珊瑚丛
-  { url: '/assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[7], CORAL_SLICES[8], CORAL_SLICES[9]], scale: 2.2, density: 3, anchor: 'ground', parallax: 'near', flipChance: 0.5 },
+  { url: './assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[7], CORAL_SLICES[8], CORAL_SLICES[9]], scale: 2.2, density: 3, anchor: 'ground', parallax: 'near', flipChance: 0.5 },
   // 漂浮远景剪影（碎石/海扇做悬浮暗色块）
-  { url: '/assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[5], CORAL_SLICES[9]], scale: 2.6, density: 1.2, anchor: 'float', parallax: 'far', flipChance: 0.6 },
+  { url: './assets/environment/coral/props_coral.png', useSlices: [CORAL_SLICES[5], CORAL_SLICES[9]], scale: 2.6, density: 1.2, anchor: 'float', parallax: 'far', flipChance: 0.6 },
 ];
 
 const SEG_W = 400;

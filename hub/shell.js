@@ -11,6 +11,7 @@
   }
   const rail = $('#rail'), info = $('#info'), input = $('#query')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const media = new HubMedia(motion, feedback)
   const pad = value => String(value).padStart(2, '0')
   const games = all('#catalog article').map(article => {
     const links = [...article.querySelectorAll('a')]
@@ -20,6 +21,7 @@
     const primary = links[0]
     return {
       ...meta, article, links, primary, description, fullName: name,
+      preview: 'hub/previews/' + meta.id + '.mp4',
       video: meta.video || links.find(a => /\.mp4$|\/guide\.html$/.test(a.pathname))?.getAttribute('href'),
       search: [name, description, meta.id, meta.caption, meta.genre, meta.feature, meta.players, meta.group, ...links.map(link => link.textContent)].join(' ').toLowerCase(),
     }
@@ -34,7 +36,7 @@
     if (Array.isArray(data)) favorites = new Set(data.filter(id => byId(id) >= 0))
   } catch { /* Storage is optional in private windows. */ }
   let screen = 'home', group = '全部', selected = -1
-  let backgroundRequest = 0, scrollTimer
+  let backgroundRequest = 0, scrollTimer, manualScroll = false
   const current = () => featured[selected]
   const updateClock = () => {
     const d = new Date()
@@ -43,14 +45,15 @@
   updateClock()
   setInterval(updateClock, 15000)
 
-  function artwork(game) {
+  function artwork(game, direction) {
     const request = ++backgroundRequest
-    const stage = $('#backdrop')
+    const stage = $('#art')
     const url = 'hub/art/' + game.id + '.webp'
     if (stage.lastElementChild?.getAttribute('src') === url) return
     const next = new Image()
     next.alt = ''
     next.style.setProperty('--focus', game.x + '%')
+    next.style.setProperty('--slide', (direction * 1.6) + '%')
     next.className = 'arrive'
     next.onload = () => {
       if (request !== backgroundRequest) return
@@ -105,6 +108,7 @@
   $('#save').onclick = () => {
     const id = current().id
     if (!favorites.delete(id)) favorites.add(id)
+    media.chime(favorites.has(id) ? 'confirm' : 'back')
     try { localStorage.setItem(storageKey, JSON.stringify([...favorites])) } catch { feedback('浏览器未允许保存，本次收藏仅在当前页面有效。') }
     syncHeart()
   }
@@ -116,6 +120,9 @@
   })
 
   function reveal(index, instant = false) {
+    // A keyboard selection supersedes any pending swipe or trackpad snap.
+    manualScroll = false
+    clearTimeout(scrollTimer)
     const item = rail.children[index]
     if (!item || !rail.clientWidth) return
     const left = item.offsetLeft - rail.firstElementChild.offsetLeft
@@ -128,7 +135,10 @@
   }
 
   function select(index, scroll = true, instant = false) {
+    const direction = index < selected ? -1 : 1
     index = (index + featured.length) % featured.length
+    const changed = selected >= 0 && index !== selected
+    if (changed) media.chime('step', direction)
     if (selected >= 0) {
       const prev = rail.children[selected]
       prev.removeAttribute('aria-current')
@@ -142,7 +152,8 @@
     if (rail.contains(document.activeElement) || ['next','previous'].includes(document.activeElement.id)) {
       active.focus({preventScroll:true})
     }
-    artwork(game)
+    artwork(game, direction)
+    media.focus(game)
     const name = $('#title'), subtitle = $('#subtitle')
     name.className = game.name.length > 6 ? 'long' : ''
     const iron = game.id === 'iron-front'
@@ -168,14 +179,14 @@
     $('#summary').classList.toggle('intro', iron)
     $('#summary').textContent = iron ? game.intro.replace('。', '。\n') : game.intro || game.description
     const headline = $('#headline')
+    headline.style.setProperty('--travel', direction * 25 + 'px')
     headline.classList.remove('switch')
     headline.getBoundingClientRect()
     headline.classList.add('switch')
     $('#start').href = game.primary.getAttribute('href')
     $('#start span').textContent = game.action || '开始游戏'
-    $('#video').hidden = !game.video
-    if (game.video) $('#video').href = game.video
-    else $('#video').removeAttribute('href')
+    $('#video').hidden = !game.video && !game.preview
+    $('#video').href = game.video || game.preview
     $('#current').textContent = pad(index + 1)
     $('.position i').style.width = (index + 1) / featured.length * 100 + '%'
     syncHeart()
@@ -193,23 +204,34 @@
   $('#total').textContent = pad(featured.length)
   $('#previous').onclick = () => select(selected - 1)
   $('#next').onclick = () => select(selected + 1)
-  // A swipe can span several covers. Keep the selection visible when scrolling settles.
+  $('#start').addEventListener('click', () => media.chime('confirm'))
+  $('#video').addEventListener('click', () => media.chime('confirm'))
+  // Only user scrolling can change selection. Smooth scrollTo() also fires scroll
+  // events and can fall behind the current selection during rapid navigation.
+  rail.addEventListener('pointerdown', () => { manualScroll = true }, {passive:true})
   rail.addEventListener('scroll', () => {
+    if (!manualScroll) return
     clearTimeout(scrollTimer)
     scrollTimer = setTimeout(() => {
+      manualScroll = false
       if (screen !== 'home' || !rail.clientWidth) return
       const bounds = rail.getBoundingClientRect()
       const rect = rail.children[selected].getBoundingClientRect()
       if (rect.right < bounds.left + rect.width * .75 || rect.left > bounds.right - rect.width * .75) {
         const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft
-        select(Math.min(featured.length - 1, Math.round(rail.scrollLeft/step)), false)
+        select(Math.max(0, Math.min(featured.length - 1, Math.round(rail.scrollLeft/step))), false)
       }
     },160)
   },{passive:true})
   window.addEventListener('resize', () => {if(screen === 'home') reveal(selected,true)})
   let wheelTime = 0
   rail.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || Math.abs(e.deltaY) < 3 || e.ctrlKey) return
+    if (e.ctrlKey) return
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+      manualScroll = true
+      return
+    }
+    if (Math.abs(e.deltaY) < 3) return
     e.preventDefault()
     if (performance.now() - wheelTime > 190) {
       select(selected + Math.sign(e.deltaY))
@@ -229,6 +251,8 @@
   },{passive:true})
 
   $('#more').onclick = () => {
+    media.stop(true)
+    media.chime('confirm')
     const game = current()
     $('#info-title').textContent = game.fullName
     $('#info p').textContent = game.description
@@ -252,24 +276,29 @@
     }
     info.showModal()
   }
+  info.addEventListener('close', () => {
+    media.chime('back')
+    if (screen === 'home') media.schedule()
+  })
   info.querySelector('.close').onclick = () => info.close()
   info.onclick = e => {
     const rect = info.getBoundingClientRect()
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) info.close()
   }
 
-  const filters = ['全部', ...new Set(games.map(game => game.group)), '支持联机', '有实录']
+  const filters = ['全部', ...new Set(games.map(game => game.group)), '支持联机', '完整实录']
   for (const category of filters) {
     const button = el('button', '', category)
     button.onclick = () => { group = category; renderLibrary() }
     $('#filters').append(button)
   }
   function renderLibrary() {
+    media.focus(null)
     const query = input.value.trim().toLowerCase()
     const matches = featured.filter(game => {
       if (screen === 'saved' && !favorites.has(game.id)) return false
       if (!game.search.includes(query)) return false
-      if (group === '有实录') return !!game.video
+      if (group === '完整实录') return !!game.video
       if (group === '支持联机') return /局域网|联机/.test(game.search)
       return group === '全部' || game.group === group || (group === '策略' && game.id === 'iron-front')
     })
@@ -279,7 +308,19 @@
       const button = el('button', 'result')
       button.title = game.fullName
       button.setAttribute('aria-label', game.fullName)
-      button.append(cover(game,false),el('strong','',game.name),el('small','',game.genre))
+      const image = cover(game,false)
+      button.append(image,el('strong','',game.name),el('small','',game.genre))
+      const focusTile = () => {
+        if (media.target === image || screen === 'home') return
+        media.focus(game, image)
+      }
+      const leaveTile = () => {
+        if (media.target === image) media.focus(null)
+      }
+      button.onpointerenter = e => { if (e.pointerType === 'mouse') focusTile() }
+      button.onpointerleave = leaveTile
+      button.onfocus = focusTile
+      button.onblur = leaveTile
       button.onclick = () => view('home',byId(game.id))
       return button
     }))
@@ -291,6 +332,7 @@
   }
   function view(page,index = selected) {
     if (page === 'home' && document.activeElement === input) input.blur()
+    if (page !== screen && index === selected) media.chime(page === 'home' ? 'back' : 'confirm')
     screen = page
     const home = page === 'home'
     document.body.dataset.screen = home ? 'home' : 'browse'
@@ -364,7 +406,11 @@
     if (!(key in jumps)) return false
     const next = index < 0 ? 0 : Math.min(buttons.length-1,index+jumps[key])
     if (next < 0 && key === 'ArrowUp') input.focus()
-    else buttons[Math.max(0,next)].focus()
+    else {
+      const target = buttons[Math.max(0,next)]
+      if (target !== document.activeElement) media.chime('step', Math.sign(jumps[key]))
+      target.focus()
+    }
     return true
   }
   document.addEventListener('keydown', e => {
@@ -389,6 +435,7 @@
     const down = controller.buttons.map(button => button.pressed)
     const pressed = i => down[i] && !previous[i]
     if (!document.hidden) {
+      if (down.some((_, i) => pressed(i))) media.unlock()
       if (info.open) {
         if (pressed(1)) info.close()
       } else if (pressed(1)) view('home')

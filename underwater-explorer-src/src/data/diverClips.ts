@@ -7,7 +7,7 @@ import type { ClipDef } from '../utils/spritesheet';
 
 export const DIVER_CLIPS: Record<string, ClipDef> = {
   swim: {
-    url: '/assets/player/diver_swimming.png',
+    url: './assets/player/diver_swimming.png',
     frameWidth: 49,
     frameHeight: 25,
     fps: 10,
@@ -23,7 +23,7 @@ export const DIVER_CLIPS: Record<string, ClipDef> = {
     ],
   },
   idle: {
-    url: '/assets/player/diver_idle.png',
+    url: './assets/player/diver_idle.png',
     frameWidth: 39,
     frameHeight: 51,
     fps: 6,
@@ -38,7 +38,7 @@ export const DIVER_CLIPS: Record<string, ClipDef> = {
     ],
   },
   hurt: {
-    url: '/assets/player/diver_hurt.png',
+    url: './assets/player/diver_hurt.png',
     frameWidth: 38,
     frameHeight: 49,
     fps: 8,
@@ -52,7 +52,7 @@ export const DIVER_CLIPS: Record<string, ClipDef> = {
     ],
   },
   fast: {
-    url: '/assets/player/diver_fast.png',
+    url: './assets/player/diver_fast.png',
     frameWidth: 50,
     frameHeight: 19,
     fps: 12,
@@ -66,7 +66,7 @@ export const DIVER_CLIPS: Record<string, ClipDef> = {
     ],
   },
   rush: {
-    url: '/assets/player/diver_rush.png',
+    url: './assets/player/diver_rush.png',
     frameWidth: 59,
     frameHeight: 27,
     fps: 12,

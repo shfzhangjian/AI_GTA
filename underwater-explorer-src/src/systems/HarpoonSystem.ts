@@ -218,7 +218,7 @@ export function createHarpoonSystem(
     if (!texPromise) {
       texPromise = new Promise((res, rej) => {
         new THREE.TextureLoader().load(
-          '/assets/weapons/harpoon.png',
+          './assets/weapons/harpoon.png',
           (t) => {
             t.magFilter = THREE.NearestFilter;
             t.minFilter = THREE.LinearMipmapLinearFilter;

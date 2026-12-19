@@ -9,11 +9,14 @@
   <title>AI_GTA · 游戏与互动作品</title>
   <link rel="icon" type="image/svg+xml" href="./hub/mark.svg">
   <link rel="preload" href="./hub/art/iron-front.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="./hub/shell.css">
-  <script defer src="./hub/shell.js"></script>
+  <link rel="stylesheet" href="./hub/shell.css?v=2">
+  <script defer src="./hub/media.js?v=2"></script>
+  <script defer src="./hub/shell.js?v=2"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="sound-on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.8 8.5a5 5 0 0 1 0 7M18.6 5.6a9 9 0 0 1 0 12.8"/></symbol>
+    <symbol id="sound-off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6M22 9l-6 6"/></symbol>
     <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="7.65"/><path d="m16.5 16.5 5 5"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5"/></symbol>
     <symbol id="collapse" viewBox="0 0 24 24"><path d="M8 4v5H3M21 9h-5V4M16 20v-5h5M3 15h5v5"/></symbol>
@@ -28,7 +31,10 @@
     <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
   </svg>
-  <div id="backdrop" aria-hidden="true"><img src="hub/art/iron-front.webp" alt="" fetchpriority="high"></div>
+  <div id="backdrop" aria-hidden="true">
+    <div id="art"><img src="hub/art/iron-front.webp" alt="" fetchpriority="high"></div>
+    <div id="footage"></div>
+  </div>
   <header>
     <a class="brand" href="./" aria-label="AI_GTA 首页"><img src="hub/mark.svg" alt="">AI_GTA</a>
     <nav class="views" aria-label="页面">
@@ -38,6 +44,7 @@
     </nav>
     <div class="tools">
       <button id="search" title="搜索游戏 (/)" aria-label="搜索游戏"><svg><use href="#search-icon"/></svg></button>
+      <button id="sound" title="切换界面音效" aria-label="界面音效" aria-pressed="true"><svg><use href="#sound-on"/></svg></button>
       <button id="fullscreen" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
       <a href="https://github.com/shfzhangjian/AI_GTA" title="GitHub 源码" aria-label="GitHub 源码" target="_blank" rel="noopener"><svg><use href="#github"/></svg></a>
       <time id="clock"></time>
@@ -45,6 +52,15 @@
   </header>
   <main id="home" hidden>
     <section class="spotlight" aria-label="当前作品">
+      <button id="preview" aria-label="自动播放实机预览" aria-pressed="true" title="关闭自动预览">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <circle class="elapsed" cx="12" cy="12" r="10" pathLength="1"/>
+          <path class="pause" d="M10 9v6m4-6v6"/>
+          <path class="resume" d="M10 8.5v7l5.6-3.5Z"/>
+        </svg>
+        <span>实机预览</span>
+      </button>
       <div id="headline" aria-live="polite" aria-atomic="true">
         <h1 id="title"></h1>
         <div id="subtitle"></div>

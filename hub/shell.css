@@ -29,8 +29,6 @@ svg {width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-linecap:rou
 #backdrop {z-index:-1;overflow:hidden;background:#09111e}
 #backdrop img {width:100%;height:100%;object-fit:cover;object-position:var(--focus,76%) 42%;transition:opacity .48s ease}
 #backdrop img.arrive {opacity:0}
-#backdrop img.live {animation:breathe 11s cubic-bezier(.16,.52,.25,1) both}
-@keyframes breathe {from{transform:scale(1.034)}to{transform:scale(1)}}
 #backdrop::after {
   content:"";
   background:linear-gradient(90deg,rgba(3,8,17,.82),rgba(5,14,28,.43) 31%,transparent 64%),
@@ -53,7 +51,6 @@ header {height:var(--top);padding:env(safe-area-inset-top) var(--edge) 0;gap:cla
 #home {height:calc(100svh - var(--top));min-height:500px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
 .spotlight {position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 var(--edge) 1vh;pointer-events:none}
 #headline {max-width:100%;text-shadow:0 2px 20px #0207128c}
-.switch {animation:in .42s cubic-bezier(.17,.73,.2,1)}
 @keyframes in {0%{transform:translateY(11px);opacity:.12}100%{transform:translateY(0);opacity:1}}
 #title {font-size:clamp(52px,min(6.15vw,10.9svh),128px);font-weight:950;letter-spacing:.02em;line-height:1.17;max-width:64vw;text-wrap:balance}
 #title.long {font-size:clamp(32px,min(4.1vw,7.5svh),88px)}
@@ -266,3 +263,99 @@ dialog a:hover {background:#c6e7ff33}
 }
 
 #notice {position:fixed;top:var(--top);right:var(--edge);z-index:4;padding:12px 18px;max-width:80vw;background:#0a1425ef;border:1px solid #ffffff38;border-radius:14px;box-shadow:0 10px 48px #0005}
+
+/* Reveal a decoded frame over the artwork without moving the play controls. */
+#footage {
+  position:absolute;inset:0 0 0 14%;overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent 3%,#0006 22%,#000 45%);
+}
+.reel {
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
+  opacity:0;pointer-events:none;transition:opacity .22s ease-out;
+}
+#footage .reel {
+  inset:-7% auto auto -5%;width:110%;height:96%;object-position:50% 48%;
+  mask-image:linear-gradient(0deg,transparent var(--fade,16%),#000 35%,#000 82%,#0003 95%,transparent);
+}
+/* Keep embedded captions out of the cover rail. */
+#footage .reel[src$="/iron-front.mp4"] {--fade:25%}
+#footage .reel.portrait {
+  inset:0;width:100%;object-fit:contain;object-position:76% 50%;height:90%;
+  mask-image:linear-gradient(0deg,transparent,#000 19%,#000 86%,transparent);
+}
+.reel.visible {opacity:1;transition:opacity .64s ease}
+.cover .reel {border-radius:inherit;z-index:-1}
+.cover .reel.visible {opacity:.96}
+#art {position:absolute;inset:0;transition:opacity .46s ease}
+.watching #art {opacity:.65}
+.watching #headline {text-shadow:0 1px 8px #060916,0 4px 32px #050a18}
+.watching #summary {color:#fff}
+#preview {
+  pointer-events:auto;position:absolute;right:var(--edge);bottom:5.5%;
+  padding:9px 14px 9px 10px;border:1px solid #ffffff24;
+  background:#060e1d66;backdrop-filter:blur(15px);border-radius:24px;
+  gap:.56em;color:white;font-size:clamp(12px,.93vw,19px);font-weight:500;letter-spacing:.035em;
+}
+#preview:hover {background:#101b2dc9}
+#preview svg {height:1.55em;width:1.55em;stroke-width:1.7}
+#preview circle:first-child {opacity:.38}
+#preview .elapsed {transform-origin:center;transform:rotate(-90deg);stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--elapsed,0));stroke-linecap:butt}
+#preview .resume {fill:currentColor;stroke:none}
+#preview[aria-pressed=true] .resume,#preview[aria-pressed=false] .pause {display:none}
+#preview[aria-pressed=false] {opacity:.8}
+#preview[aria-pressed=false] .elapsed {stroke-dashoffset:0}
+#preview.playing .elapsed {transition:stroke-dashoffset .21s linear}
+@media(prefers-reduced-motion:no-preference) {
+  #preview.waiting .elapsed {animation:countdown 3s linear forwards}
+  #art img.live {animation:enter-art .85s cubic-bezier(.15,.73,.17,1),drift 10s .85s ease-out both}
+  #headline.switch>* {animation:focus-text .42s cubic-bezier(.2,.73,.23,1) backwards}
+  #headline.switch #subtitle {animation-delay:36ms}
+  #headline.switch #meta {animation-delay:63ms}
+  #headline.switch #summary {animation-delay:85ms}
+  #rail .cover {transition:transform .36s cubic-bezier(.15,1.35,.3,1),opacity .28s,box-shadow .4s}
+  #rail .cover[aria-current]::before {animation:cover-sheen .52s ease-out}
+  #rail .cover[aria-current]::after {animation:halo .48s ease-out}
+  #rail .cover[aria-current] {box-shadow:0 8px 29px #02050ec9,0 0 22px #a9d9ff39}
+  .result:focus-visible .cover {transition:transform .28s cubic-bezier(.21,1.37,.26,1);transform:translateY(-4px) scale(1.025)}
+}
+@keyframes countdown {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes enter-art {
+  from {translate:var(--slide,1.6%) 0;filter:blur(5px) brightness(.82)}
+  to {translate:0 0;filter:none}
+}
+@keyframes drift {from{transform:scale(1.052)}to{transform:scale(1)}}
+@keyframes focus-text {
+  from {translate:var(--travel,25px) 0;opacity:0;filter:blur(3px)}
+  to {translate:0 0;opacity:1;filter:none}
+}
+@keyframes halo {
+  0% {outline-offset:0;box-shadow:0 0 0 0 #c6e8ff80}
+  46% {outline-offset:5px;box-shadow:0 0 21px 6px #c6e8ff6b}
+}
+@keyframes cover-sheen {
+  from {background-image:linear-gradient(110deg,transparent 43%,#fff5 50%,transparent 58%),linear-gradient(0deg,#03050ae6,transparent 52%);background-position:100% 0,0 0;background-size:320% 100%,100% 100%}
+  to {background-image:linear-gradient(110deg,transparent 43%,#fff5 50%,transparent 58%),linear-gradient(0deg,#03050ae6,transparent 52%);background-position:0 0,0 0;background-size:320% 100%,100% 100%}
+}
+@media(max-aspect-ratio:1/1) {
+  #footage {inset:0;mask-image:none}
+  #footage .reel {top:-5%;height:63%;mask-image:linear-gradient(0deg,transparent 22%,#000 40%,#000 76%,transparent)}
+  #footage .reel.portrait {height:62%;object-position:50% 0}
+  #preview {bottom:auto;top:2%;padding:7px 10px 7px 8px}
+}
+@media(max-width:760px) {
+  header {gap:4vw}
+  .views {gap:3.6vw}
+  #preview {width:36px;height:36px;padding:0}
+  #preview span {display:none}
+  #preview svg {height:21px;width:21px}
+}
+@media(max-width:385px) {
+  #fullscreen {display:none}
+  header {gap:3.2vw}
+  .views {gap:3vw}
+}
+@media(max-height:510px) and (orientation:landscape) {
+  #preview {width:36px;height:36px;padding:0;bottom:7%}
+  #preview span {display:none}
+  #footage .reel {height:92%}
+}

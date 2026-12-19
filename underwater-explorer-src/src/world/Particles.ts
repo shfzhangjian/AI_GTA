@@ -82,12 +82,12 @@ export function createAmbientParticles(engine: Engine, terrain: Terrain): Ambien
     return { points, vel };
   }
 
-  const bubbles = makeField(BUBBLE_COUNT, 10, 0xbfeaff, 0.85, '/assets/effects/bubble_a.png');
-  const motes = makeField(MOTE_COUNT, 3, 0x9fc8e8, 0.35, '/assets/effects/bubble_b.png');
+  const bubbles = makeField(BUBBLE_COUNT, 10, 0xbfeaff, 0.85, './assets/effects/bubble_a.png');
+  const motes = makeField(MOTE_COUNT, 3, 0x9fc8e8, 0.35, './assets/effects/bubble_b.png');
   bubbles.points.position.z = -1;
   motes.points.position.z = -2;
 
-  loadTexture('/assets/effects/bubble_a.png', (t) => {
+  loadTexture('./assets/effects/bubble_a.png', (t) => {
     bubbleTex = t;
   });
 

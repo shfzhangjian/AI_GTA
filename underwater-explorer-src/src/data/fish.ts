@@ -39,22 +39,22 @@ export interface FishDef {
 
 /** 常用素材快捷 */
 const S = {
-  orange: '/assets/fish/common/fish_orange.png',
-  blue: '/assets/fish/common/fish_blue.png',
-  green: '/assets/fish/common/fish_green.png',
-  brown: '/assets/fish/common/fish_brown.png',
-  pink: '/assets/fish/common/fish_pink.png',
-  red: '/assets/fish/common/fish_red.png',
-  grey: '/assets/fish/common/fish_grey.png',
-  greyLongA: '/assets/fish/common/fish_grey_long_a.png',
-  greyLongB: '/assets/fish/common/fish_grey_long_b.png',
-  skeletonBlue: '/assets/fish/uncommon/fish_skeleton.png',
-  skeletonOrange: '/assets/fish/uncommon/fish_skeleton_orange.png',
-  outlineOrange: '/assets/fish/rare/fish_orange_outline.png',
-  outlineGreen: '/assets/fish/rare/fish_green_outline.png',
-  deepFish: '/assets/fish/deep/depth_fish.png',
-  dart: '/assets/fish/aggressive/depth_dart.png',
-  big: '/assets/fish/boss/depth_big_fish.png',
+  orange: './assets/fish/common/fish_orange.png',
+  blue: './assets/fish/common/fish_blue.png',
+  green: './assets/fish/common/fish_green.png',
+  brown: './assets/fish/common/fish_brown.png',
+  pink: './assets/fish/common/fish_pink.png',
+  red: './assets/fish/common/fish_red.png',
+  grey: './assets/fish/common/fish_grey.png',
+  greyLongA: './assets/fish/common/fish_grey_long_a.png',
+  greyLongB: './assets/fish/common/fish_grey_long_b.png',
+  skeletonBlue: './assets/fish/uncommon/fish_skeleton.png',
+  skeletonOrange: './assets/fish/uncommon/fish_skeleton_orange.png',
+  outlineOrange: './assets/fish/rare/fish_orange_outline.png',
+  outlineGreen: './assets/fish/rare/fish_green_outline.png',
+  deepFish: './assets/fish/deep/depth_fish.png',
+  dart: './assets/fish/aggressive/depth_dart.png',
+  big: './assets/fish/boss/depth_big_fish.png',
 } as const;
 
 export const FISH_DEFS: FishDef[] = [
