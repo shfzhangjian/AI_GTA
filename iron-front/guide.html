@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>钢铁前线 · 66 秒实机指南</title>
+  <meta name="description" content="从矿车出发，建造防御，接管前线，呼叫空降和空袭。按章节看《钢铁前线》实机演示。">
+  <meta name="theme-color" content="#101619">
+  <meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/iron-front/media/cover.png">
+  <link rel="icon" href="data:,">
+  <style>
+    :root{color-scheme:dark;--gold:#ffc35b;--line:#334046;--ink:#f6f7f3;--sub:#a8b6ba}
+    *{box-sizing:border-box}
+    body{margin:0 auto;max-width:1440px;padding:0 5vw 48px;color:var(--ink);background:#101619;
+      font:15px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+    a{color:inherit;text-decoration:none}
+    a:hover,button:hover{color:var(--gold)}
+    :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+    header,.brand,.lead,footer,.actions,button,.index-heading{display:flex;align-items:center}
+    header,.lead,footer,.index-heading{justify-content:space-between}
+    header{height:82px;color:var(--sub);border-bottom:1px solid var(--line);font-size:14px}
+    .brand{font:bold 17px/1.2 Arial,sans-serif;letter-spacing:3px;gap:12px;color:var(--ink)}
+    .lead{margin:38px 0 26px;gap:24px}
+    h1{font-size:clamp(27px,3.25vw,47px);letter-spacing:.04em;line-height:1.2;margin:0;font-weight:750}
+    .lead p{margin:12px 0 0;color:var(--sub)}
+    .actions{gap:24px;white-space:nowrap;font-size:14px}
+    .play{font-weight:bold;color:#181b1b;background:var(--gold);padding:12px 25px;letter-spacing:1px;clip-path:polygon(0 0,100% 0,100% 78%,94% 100%,0 100%)}
+    .play:hover,.play:focus-visible{background:#ffda92;color:#101619}
+    .theatre{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,24%);gap:3vw}
+    video{width:100%;display:block;aspect-ratio:16/9;background:black}
+    .chapters{display:grid;grid-template-rows:auto repeat(8,1fr)}
+    .index-heading{border-bottom:1px solid var(--line);padding:0 0 10px;color:var(--sub)}
+    h2{margin:0;font-weight:500;font-size:14px;letter-spacing:.18em;color:var(--ink)}
+    button{background:none;border:none;text-align:left;border-bottom:1px solid var(--line);font:inherit;gap:18px;padding:5px 8px;color:#d4dee0;cursor:pointer;min-height:38px}
+    time,.index-heading span{font:13px/1.4 ui-monospace,monospace;color:var(--sub)}
+    button[aria-current]{color:var(--gold);background:#ffc35b0b;box-shadow:inset 2px 0 var(--gold)}
+    button[aria-current] time{color:inherit}
+    button[aria-current]::after{content:"";width:0;height:0;border:5px solid transparent;border-left:7px solid currentColor;margin-left:auto}
+    footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+    footer a{color:var(--ink)}
+    footer nav{display:flex;gap:22px}
+    @media(max-width:1050px){
+      .theatre{grid-template-columns:1fr;gap:28px}
+      .chapters{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(4,1fr);column-gap:18px}
+      button{min-height:48px}
+      .index-heading{grid-column:1/-1}
+    }
+    @media(max-width:760px){
+      body{font-size:14px}header{height:62px}.brand{font-size:14px}
+      .lead{align-items:start;flex-direction:column;margin:24px 0 20px;gap:16px}
+      .actions{flex-direction:row-reverse;width:100%;justify-content:space-between}
+      .play{padding:10px 18px}button{font-size:13px;gap:8px;padding:5px 3px 5px 7px}
+      button[aria-current]::after{display:none}time{font-size:11px}
+      .chapters{column-gap:9px}footer{margin-top:24px;font-size:13px}
+    }
+    @media(max-width:370px){.chapters{grid-template-columns:1fr}.actions{gap:8px;font-size:13px}}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" aria-label="进入钢铁前线">
+      <svg width="34" height="30" viewBox="0 0 36 30" aria-hidden="true">
+        <path fill="#ffc35b" d="M0 1H36L32 6H4ZM6 8H13L18 13L23 8H30L18 20ZM6 15L18 25L30 15V21L18 30L6 21Z"/>
+        <path fill="#fff" d="M18 4L21 7L18 10L15 7Z"/>
+      </svg>IRON FRONT
+    </a>
+    <a href="../">返回作品索引 ↗</a>
+  </header>
+  <main>
+    <div class="lead">
+      <div>
+        <h1>钢铁前线 · 玩法实录</h1>
+        <p>指挥坦克沿公路推进，切到第一人称加入战斗，再从空中掩护队友。</p>
+      </div>
+      <div class="actions">
+        <a href="./IronFront-LAN.zip" download>下载局域网版 ↓</a>
+        <a class="play" href="./">立即试玩　→</a>
+      </div>
+    </div>
+    <div class="theatre">
+      <video controls playsinline poster="media/cover.png" preload="metadata" src="media/guide.mp4"
+        aria-label="钢铁前线 66 秒游戏实录，普通话解说，画面内含中文字幕">
+        <a href="media/guide.mp4">打开实录 MP4</a>
+      </video>
+      <nav class="chapters" aria-label="跳到视频章节">
+        <div class="index-heading"><h2>章节</h2><span>01:06</span></div>
+        <button data-at="0" aria-current="true"><time>00:00</time>三种视角</button>
+        <button data-at="10"><time>00:10</time>采矿与收入</button>
+        <button data-at="15"><time>00:15</time>建造防线</button>
+        <button data-at="20.5"><time>00:20</time>坦克编队</button>
+        <button data-at="26.6"><time>00:26</time>空降夺点</button>
+        <button data-at="35.6"><time>00:35</time>接管步兵</button>
+        <button data-at="42"><time>00:42</time>驾驶与空袭</button>
+        <button data-at="56.6"><time>00:56</time>双人合作</button>
+      </nav>
+    </div>
+    <p id="error" hidden>暂时无法播放，请<a href="media/guide.mp4" download>下载 MP4</a> 后观看。</p>
+  </main>
+  <footer>
+    <span>网页版可直接挑战电脑。联机时只需房主下载，队友用浏览器加入。</span>
+    <nav><a href="media/guide.mp4" download>下载实录 ↓</a>
+      <a href="https://github.com/shfzhangjian/AI_GTA/tree/main/iron-front#readme">操作与源码 ↗</a></nav>
+  </footer>
+  <script>
+    const video = document.querySelector('video')
+    const chapters = [...document.querySelectorAll('button[data-at]')]
+    const error = document.querySelector('#error')
+    function highlight() {
+      const active = chapters.filter(button => Number(button.dataset.at) <= video.currentTime).pop()
+      for (const button of chapters) {
+        if (button === active) button.setAttribute('aria-current', 'true')
+        else button.removeAttribute('aria-current')
+      }
+    }
+    for (const button of chapters) {
+      button.addEventListener('click', async () => {
+        video.currentTime = Number(button.dataset.at)
+        if (video.getBoundingClientRect().top < 0) video.scrollIntoView({block: 'center'})
+        try { await video.play() }
+        catch (e) { if (e.name !== 'AbortError') error.hidden = false }
+      })
+    }
+    video.addEventListener('timeupdate', highlight)
+    video.addEventListener('error', () => { error.hidden = false })
+    video.addEventListener('playing', () => { error.hidden = true })
+    if (video.error) error.hidden = false
+  </script>
+</body>
+</html>

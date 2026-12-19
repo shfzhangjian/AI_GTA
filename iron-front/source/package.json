@@ -1,0 +1,23 @@
+{
+  "name": "ironfront",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && esbuild lan/server.js --bundle --platform=node --format=cjs --target=node18 --outfile=lan/ironfront.cjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "lan": "node lan/ironfront.cjs",
+    "test": "node checks/maps.mjs && node checks/infantry.mjs && node checks/mining.mjs && node checks/simulation.mjs && node checks/duels.mjs && node checks/coop.mjs && node checks/cover.mjs && node checks/front-duel.mjs && node checks/frontline.mjs && node checks/sizes.mjs && node checks/air.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "playwright": "1.61.1",
+    "vite": "6.4.3",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

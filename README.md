@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
 | [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
 | [`sunset-hoops/`](./sunset-hoops/) | **落日球场 · SUNSET HOOPS**　半场 1 对 1，先得 11 分获胜。可挑战三档电脑对手或共用键盘对战。另有五点三分、60 秒限时挑战和三命生存。支持键盘和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [13 秒对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [操作与截图](./sunset-hoops/README.md) |
 | [`fox-sling/`](./fox-sling/) | **飞狐弹射 · 环球之旅**　瞄准炸药箱，借倒塌的塔架击倒守塔怪。五座世界地标，三种视角，支持鼠标和触屏。 | Blender + Three.js + Matter.js + Web Audio | [第一人称试玩](https://shfzhangjian.github.io/AI_GTA/fox-sling/) · [2D 侧视](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=2d) · [3D 环绕](https://shfzhangjian.github.io/AI_GTA/fox-sling/?view=3d) · [59 秒实录](https://shfzhangjian.github.io/AI_GTA/fox-sling/previews/gameplay.mp4) · [操作与截图](./fox-sling/README.md) |
@@ -86,6 +87,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
 - vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
 - sunset-hoops → [操作与截图](./sunset-hoops/README.md) · [单挑与电脑策略](./sunset-hoops/duel.js) · [球员动作](./sunset-hoops/motion.js) · [Blender 模型](./sunset-hoops/West07.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html)
 - fox-sling → [操作与截图](./fox-sling/README.md) · [第一人称瞄准](./fox-sling/first.js) · [地标建模](./fox-sling/monuments.js) · [Blender 工程](./fox-sling/Island.blend) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/fox-sling/index.html)
@@ -161,6 +163,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
+(cd iron-front/source && npm ci && npm run build && npm run lan)
+
 # 裂空竞速，Node.js 24。启动后访问 http://localhost:8787/，可创建局域网房间
 (cd vector-rush && npm ci && npm start)
 
@@ -363,6 +368,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 钢铁前线 · IRON FRONT
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒玩法实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [离线与局域网版](https://shfzhangjian.github.io/AI_GTA/iron-front/IronFront-LAN.zip) · [项目说明与操作](./iron-front/README.md)
+
+从松林隘口出发，先用矿车给基地赚取资金，再派步兵占领补给站。双击坦克选中同型车队，按 **4** 接管离交火点最近的己方作战单位。按 **1** 回到指挥视角，调来空降兵和空中支援。
+
+按 **M** 选择六张地图、四档尺寸和初始资金，也可以自己摆放基地与矿区。iPad 支持双指缩放。网页可直接挑战电脑，下载版可在局域网内双人对抗，也可以共用一座基地合作对战电脑。
+
+[![松林隘口的指挥视角，点击试玩钢铁前线](./iron-front/media/command.jpg)](https://shfzhangjian.github.io/AI_GTA/iron-front/)
 
 ## 裂空竞速 · VECTOR RUSH
 

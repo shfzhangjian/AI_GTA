@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101714">
+<link rel="icon" href="data:,">
+<title>钢铁前线 · Iron Front</title>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="overlay"></canvas>
+<div id="shade"></div>
+<header>
+  <button id="brand" class="panel" title="选择战区" aria-label="选择战区">
+    <svg viewBox="0 0 58 52" fill="currentColor" aria-hidden="true"><path d="M2 3h54l-6 8H8zm8 12h11l8 9 8-9h11L29 36zm0 9 19 18 19-18v7L29 50 10 31z"/><path d="m29 9 5 5-5 6-5-6z" fill="#fff3c1"/></svg>
+    <span><b>钢铁前线</b><small>IRON FRONT</small></span>
+  </button>
+  <button id="lan" class="panel" title="局域网对战" aria-label="局域网对战"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none"><rect x="9" y="2" width="6" height="6"/><rect x="2" y="16" width="6" height="6"/><rect x="16" y="16" width="6" height="6"/><path d="M12 8v4M5 16v-4h14v4"/></svg><span>局域网</span></button>
+  <nav class="panel" aria-label="切换视角" id="modes">
+    <button data-mode="1" title="指挥视角 · 1" aria-label="指挥视角" class="active"><i data-icon="command"></i>指挥视角<kbd>1</kbd></button>
+    <button data-mode="2" title="第一人称 · 2" aria-label="第一人称"><i data-icon="scope"></i>第一人称<kbd>2</kbd></button>
+    <button data-mode="3" title="第三人称 · 3" aria-label="第三人称"><i data-icon="chase"></i>第三人称<kbd>3</kbd></button>
+  </nav>
+  <div id="right">
+    <div class="panel" id="economy"><span title="作战资金 · 补给站增加收入"><i data-icon="coin"></i><b id="cash">4,800</b><em id="gain">+20/s</em></span><span title="已用电力 / 总发电量"><i data-icon="power"></i><b id="grid">65 / 100</b></span></div>
+    <button id="mineSummary" title="定位采矿车 L"><i data-icon="mining"></i>采矿收入 <b id="mineTotal">0</b><span id="mineBonus"></span></button>
+    <div class="panel" id="tools">
+      <button id="hudToggle" title="切换界面 · Shift + U" aria-label="切换界面"></button>
+      <button id="sound" title="切换音效" aria-label="切换音效"><i data-icon="sound"></i></button>
+      <button id="help" title="操作指南 H" aria-label="操作指南"><i data-icon="help"></i></button>
+      <button id="pause" title="暂停 Esc" aria-label="暂停"><i data-icon="pause"></i></button>
+    </div>
+  </div>
+</header>
+<aside id="objective">
+  <div><i data-icon="flag"></i><button id="taskToggle" aria-controls="missions" aria-expanded="true" title="展开或收起步兵任务">作战目标</button><time id="clock">00:00</time></div>
+  <p><i data-icon="diamond"></i>摧毁敌方指挥中心</p>
+  <p><i data-icon="box"></i>占领补给站 <span id="held">0 / 3</span></p>
+  <section id="missions"></section>
+  <section id="points"><button data-point="A">A</button><button data-point="B">B</button><button data-point="C">C</button></section>
+</aside>
+<div id="toast" role="status"></div>
+<section id="map" class="panel">
+  <button id="mapName" title="战区、自定义地图与初始资金 M"><i data-icon="map"></i><b></b><i data-icon="swap"></i></button>
+  <div id="minitile"><canvas id="mini" width="440" height="440" aria-label="战术地图"></canvas><b>N</b><span id="mapSize"></span></div>
+  <div id="commandZoom" class="panel" role="group" aria-label="指挥地图缩放">
+    <button data-zoom="out" aria-label="缩小指挥地图">−</button>
+    <span>双指缩放</span>
+    <button data-zoom="in" aria-label="放大指挥地图">＋</button>
+  </div>
+</section>
+<div id="bottom">
+  <article id="selected" class="panel">
+    <div id="unit"></div>
+    <section id="actions"></section>
+  </article>
+  <article id="shop" class="panel">
+    <div id="queue"></div>
+    <nav id="shopTabs">
+      <button data-tab="3"><i data-icon="soldier"></i>步兵</button>
+      <button class="active" data-tab="0"><i data-icon="tank"></i>装甲</button>
+      <button data-tab="1"><i data-icon="plane"></i>空军</button>
+      <button data-tab="2"><i data-icon="build"></i>建造</button>
+      <button data-tab="4"><i data-icon="shield"></i>防御</button>
+      <button data-tab="5"><i data-icon="mining"></i>采矿</button>
+    </nav>
+    <section id="cards"></section>
+  </article>
+</div>
+<nav id="hudDock" class="panel" aria-label="指挥菜单">
+  <div id="dockButtons">
+    <button data-drawer="objective" title="作战目标、任务和补给站" aria-controls="objective"><i data-icon="flag"></i>任务</button>
+    <button data-drawer="battleTools" title="前线接管、驻防和空中支援" aria-controls="battleTools"><i data-icon="airRun"></i>支援</button>
+    <button data-drawer="shop" title="训练、生产、建筑和采矿" aria-controls="shop"><i data-icon="build"></i>建造<span id="productionBadge" aria-label="生产队列数量" hidden></span></button>
+  </div>
+  <div id="orderStrip" hidden>
+    <span id="orderText"></span>
+    <div id="targetTools"></div>
+    <button id="cancelOrder" aria-label="取消指令" title="取消指令 · Esc"><i data-icon="close"></i></button>
+  </div>
+</nav>
+<section id="battleTools" class="panel" aria-label="战术操作">
+  <button id="toFront" title="第一人称接管最近战斗单位 4"><i data-icon="front"></i><b>前线视角</b><kbd>4</kbd></button>
+  <button id="orderCover" title="带领步兵进驻建筑或战壕，再按撤出 K"><i data-icon="shelter"></i><b>驻防</b><kbd>K</kbd></button>
+  <button id="orderDrop" title="空降 4 人小队，需兵营和机场，冷却 45 秒 T"><i data-icon="chute"></i><b>空降兵</b><span>900</span><kbd>T</kbd></button>
+  <button id="orderScan" title="揭开半径 78 米区域的迷雾，持续 18 秒，冷却 40 秒 O"><i data-icon="radar"></i><b>空中侦察</b><span>600</span><kbd>O</kbd></button>
+  <button id="orderRaid" title="战机沿航线连续投弹 5 枚，冷却 60 秒 J"><i data-icon="airRun"></i><b>空中打击</b><span>1500</span><kbd>J</kbd></button>
+  <button id="raidAxis" hidden title="切换投弹航向 R"><i data-icon="swap"></i><b>航向 · 东西</b><kbd>R</kbd></button>
+  <button id="orderStrike" title="向视野内发射导弹，半径 20 米，冷却 50 秒 Y"><i data-icon="missile"></i><b>远程导弹</b><span>1200</span><kbd>Y</kbd></button>
+</section>
+<button id="directCover" hidden class="panel"><kbd>E</kbd><i data-icon="shelter"></i><b>进入掩体</b></button>
+<div id="guide"></div>
+<button class="panel" id="quickSkill"></button>
+<div id="driverPanel" class="panel"></div>
+<div id="touchDrive"><button data-hold="KeyA">◂</button><button data-hold="KeyW">▲</button><button data-hold="KeyS">▼</button><button data-hold="KeyD">▸</button><button data-hold="KeyQ">降</button><button data-hold="KeyE">升</button><button data-hold="Space">开火</button></div>
+<div id="tip"></div>
+<div id="modal" hidden></div>
+<div id="boot"><div class="loader"><b>钢铁前线</b><strong>IRON FRONT</strong><div></div><p>正在部署作战单位</p></div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

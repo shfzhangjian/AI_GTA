@@ -1,0 +1,802 @@
+/* Layout preferences and the temporary "U" camera mode are independent. */
+#hudDock {
+  display: none;
+}
+body.clean-view #hudDock {
+  visibility: hidden;
+}
+#tools #hudToggle {
+  color: var(--lite);
+}
+#hudToggle span {
+  display: none;
+}
+@media (min-width: 1390px) and (min-height: 636px) {
+  #tools #hudToggle {
+    width: auto;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+  #hudToggle span {
+    display: inline;
+  }
+}
+/* Leave space for the layout switch even with large resource values. */
+@media (min-width: 761px) {
+  body:not(.compact-hud) header {
+    align-items: center;
+    gap: 10px;
+  }
+  body:not(.compact-hud) #lan {
+    position: static;
+    flex-shrink: 0;
+  }
+  body:not(.compact-hud) #modes {
+    position: static;
+    transform: none;
+    margin: 0 auto;
+  }
+}
+@media (min-width: 761px) and (max-width: 815px) {
+  body:not(.compact-hud) #modes i {
+    display: none;
+  }
+}
+#hudOptions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#hudOptions > span {
+  margin-right: 6px;
+}
+#hudOptions button {
+  padding: 7px 13px;
+  min-height: 36px;
+  border: 1px solid var(--edge);
+}
+#hudOptions [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: #ffbe4512;
+}
+#hudOptions [data-audio] {
+  margin-left: auto;
+}
+#hudOptions svg {
+  width: 16px;
+}
+
+/* Compact layout. The middle of the screen belongs to the battlefield. */
+body.compact-hud {
+  --m: clamp(12px, 1.45vw, 26px);
+  --map: clamp(148px, 12vw, 182px);
+  --dock-width: 256px;
+  --dock-height: 52px;
+  --hud-bg: linear-gradient(120deg, #10191bec, #0b1416e6);
+  --line: #e5f4e628;
+  --popup: calc(var(--dock-height) + var(--m) + 9px);
+}
+.compact-hud :is(header, .panel):not(#modal *) {
+  --glass: var(--hud-bg);
+}
+.compact-hud #shade {
+  opacity: 0.65;
+}
+.compact-hud header {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 9px;
+  top: var(--m);
+}
+.compact-hud #brand,
+.compact-hud #mineSummary,
+.compact-hud #guide,
+.compact-hud #gain,
+.compact-hud #tools :is(#help, #sound),
+.compact-hud :is(#modes, #quickSkill, #directCover) kbd,
+.compact-hud.driving :is(#lan, #economy, #mapName, #mapSize) {
+  display: none;
+}
+.compact-hud #modes {
+  position: static;
+  transform: none;
+  order: -1;
+  padding: 3px;
+  height: 43px;
+}
+.compact-hud #modes button {
+  padding: 0 12px;
+  font-size: 13px;
+  gap: 6px;
+}
+.compact-hud #modes button:not(.active) {
+  font-size: 0;
+  gap: 0;
+  min-width: 43px;
+  color: #e1e6e2;
+}
+.compact-hud #modes button.active {
+  background: var(--gold);
+  box-shadow: none;
+}
+.compact-hud #modes button:hover:not(.active) {
+  color: var(--gold);
+}
+.compact-hud #modes button i {
+  display: inline-flex;
+}
+.compact-hud #lan {
+  position: static;
+  padding: 0 13px;
+  height: 43px;
+}
+.compact-hud #right {
+  margin-left: auto;
+  gap: 9px;
+  height: auto;
+}
+.compact-hud :is(#tools, #economy) {
+  height: 43px;
+}
+.compact-hud #tools button {
+  width: 42px;
+}
+.compact-hud #tools #hudToggle {
+  width: auto;
+  min-width: 43px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.compact-hud #hudToggle span {
+  display: inline;
+}
+.compact-hud #economy > span {
+  padding: 0 12px;
+  gap: 6px;
+}
+.compact-hud #economy b {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.compact-hud #economy svg {
+  width: 17px;
+}
+.compact-hud #economy #grid {
+  font-size: 12px;
+}
+.compact-hud[data-open-hud='shop'] #mineSummary.show-mining {
+  display: flex;
+  top: 52px;
+  height: 36px;
+}
+.compact-hud #economy.power-low {
+  border-color: #ff7651;
+}
+.compact-hud #economy.power-low span + span svg {
+  color: #ff7651;
+}
+.compact-hud #map {
+  padding: 4px;
+}
+.compact-hud #mapName {
+  font-size: 12px;
+  height: 27px;
+  padding: 0 4px 4px;
+  letter-spacing: 0.5px;
+}
+.compact-hud #mapName i:first-child,
+.compact-hud #mapSize {
+  display: none;
+}
+.compact-hud #map:hover #mapSize {
+  display: block;
+}
+.compact-hud #commandZoom span {
+  display: none;
+}
+.compact-hud #commandZoom {
+  width: auto;
+  left: 0;
+  gap: 1px;
+  bottom: calc(100% + 7px);
+}
+.compact-hud #commandZoom button + button,
+.compact-hud [data-zoom='in'] {
+  border-left: 1px solid var(--line);
+}
+.compact-hud #toast {
+  top: calc(var(--m) + 56px);
+  text-align: center;
+  max-width: 90vw;
+  padding: 7px 25px;
+  font-size: 13px;
+  white-space: normal;
+  width: max-content;
+}
+
+/* One-line selection and contextual actions. */
+.compact-hud #bottom {
+  left: calc(var(--m) + var(--map) + 10px);
+  right: calc(var(--m) + var(--dock-width) + 10px);
+}
+.compact-hud #bottom #selected {
+  width: max-content;
+  max-width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: var(--dock-height);
+  padding: 4px 6px;
+}
+.compact-hud #unit {
+  height: 100%;
+  width: 176px;
+  gap: 7px;
+}
+.compact-hud #unit > div:first-child {
+  height: 100%;
+  width: 55px;
+  border: 0;
+  background: none;
+}
+.compact-hud #unit img {
+  max-height: 100%;
+  object-fit: contain;
+}
+.compact-hud #unit :is(em, small),
+.compact-hud .no-unit #unit {
+  display: none;
+}
+.compact-hud #unit b {
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.compact-hud #unit label {
+  font-size: 0;
+  gap: 0;
+  margin-top: 6px;
+}
+.compact-hud #unit section {
+  font-size: 11px;
+  color: var(--lite);
+}
+.compact-hud #unit [data-cycle] {
+  top: -2px;
+  width: 23px;
+  height: 21px;
+}
+.compact-hud #actions {
+  gap: 0;
+  height: 100%;
+  width: auto;
+}
+.compact-hud #actions button {
+  min-width: 46px;
+  font-size: 10px;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  gap: 2px;
+  height: 100%;
+  flex: auto;
+  padding: 0 6px;
+}
+.compact-hud #actions button:is(:hover, .active) {
+  background: #ffbe451b;
+  color: var(--lite);
+}
+.compact-hud #actions button.active {
+  box-shadow: inset 0 -2px var(--gold);
+}
+.compact-hud #actions button[data-act='skill'] {
+  min-width: 62px;
+}
+.compact-hud #actions svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Only one command panel opens at a time. */
+.compact-hud:not(.driving) #hudDock {
+  position: fixed;
+  right: var(--m);
+  bottom: var(--m);
+  width: var(--dock-width);
+  display: block;
+  padding: 4px;
+}
+#dockButtons {
+  display: flex;
+  height: calc(var(--dock-height) - 10px);
+}
+#dockButtons button {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  gap: 6px;
+  color: #e6ede8;
+  font-size: 13px;
+  border-radius: 2px;
+}
+#dockButtons button + button {
+  border-left: 1px solid var(--line);
+}
+#dockButtons i {
+  color: var(--gold);
+}
+#dockButtons button[aria-expanded='true'] {
+  color: #161b19;
+  background: var(--gold);
+  font-weight: 600;
+}
+#dockButtons button[aria-expanded='true'] i {
+  color: inherit;
+}
+#productionBadge {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  border: 2px solid #121a19;
+  padding: 0 4px;
+  border-radius: 10px;
+  font: 700 11px/16px var(--mono);
+  background: var(--gold);
+  color: #141717;
+}
+.compact-hud:not([data-open-hud='shop']) #shop,
+.compact-hud:not([data-open-hud='objective']) #objective,
+.compact-hud:not([data-open-hud='battleTools']) #battleTools {
+  display: none;
+}
+.compact-hud #bottom #shop,
+.compact-hud #objective,
+.compact-hud #battleTools {
+  position: fixed;
+  inset: auto var(--m) var(--popup) auto;
+  pointer-events: auto;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  box-shadow: 0 6px 20px #0004;
+  z-index: 2;
+}
+.compact-hud #tip {
+  z-index: 3;
+}
+.compact-hud #bottom #shop {
+  width: min(410px, 100vw - 2 * var(--m));
+  max-width: none;
+  height: 158px;
+}
+.compact-hud #shopTabs {
+  height: 39px;
+}
+.compact-hud #cards {
+  height: calc(100% - 47px);
+}
+.compact-hud #queue {
+  bottom: calc(100% + 7px);
+}
+.compact-hud #queue button {
+  width: clamp(30px, 10vw, 44px);
+  height: 40px;
+}
+.compact-hud #queue img {
+  width: 100%;
+}
+.compact-hud #battleTools {
+  width: var(--dock-width);
+  padding: 4px 10px;
+}
+.compact-hud #battleTools button {
+  height: 41px;
+  gap: 10px;
+  font-size: 13px;
+  padding: 0 7px;
+}
+.compact-hud #battleTools button span {
+  display: block;
+  margin-left: auto;
+}
+.compact-hud #battleTools span + kbd {
+  margin-left: 5px;
+}
+.compact-hud #objective {
+  width: var(--dock-width);
+  padding: 14px;
+}
+.compact-hud #objective div {
+  font-size: 14px;
+}
+.compact-hud #objective p {
+  font-size: 12px;
+}
+.compact-hud #objective time {
+  margin-right: 0;
+}
+.compact-hud #objective #points {
+  margin-right: 0;
+}
+.compact-hud #objective #points button {
+  height: 34px;
+}
+
+/* During placement, keep valid destinations, the direction and cancel in reach. */
+#orderStrip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  min-height: calc(var(--dock-height) - 10px);
+}
+#orderText {
+  padding: 3px 8px;
+  line-height: 1.45;
+  font-size: 12px;
+  color: var(--lite);
+}
+#cancelOrder {
+  width: 40px;
+  height: 40px;
+  color: white;
+  border-left: 1px solid var(--line);
+}
+#targetTools {
+  display: flex;
+  grid-row: 2;
+  grid-column: 1/-1;
+  align-items: center;
+  gap: 4px;
+}
+#targetTools:empty {
+  display: none;
+}
+#targetTools #points {
+  margin: 3px 0 0;
+  flex: 1;
+  gap: 4px;
+}
+#targetTools #points button {
+  height: 39px;
+}
+#targetTools #raidAxis {
+  color: var(--lite);
+  font-size: 12px;
+  height: 39px;
+  margin-top: 3px;
+  padding: 0 8px;
+  gap: 5px;
+}
+#targetTools #raidAxis kbd {
+  display: none;
+}
+#targetTools #raidAxis svg {
+  width: 16px;
+}
+
+/* Foot and vehicle cameras keep aiming, health and direct controls. */
+.compact-hud.driving #map {
+  width: clamp(106px, 10.8vw, 138px);
+}
+.compact-hud.driving #driverPanel {
+  width: 184px;
+  padding: 10px 12px;
+  bottom: var(--m);
+}
+.compact-hud #driverPanel b {
+  font-size: 13px;
+}
+.compact-hud #driverPanel small,
+.compact-hud.onfoot #driverPanel p {
+  display: none;
+}
+.compact-hud #driverPanel p {
+  font-size: 11px;
+  margin: 4px 0;
+}
+.compact-hud #driverPanel label {
+  margin-top: 5px;
+}
+.compact-hud.onfoot #quickSkill {
+  width: 184px;
+  bottom: calc(var(--m) + 64px);
+  height: 38px;
+  font-size: 12px;
+}
+.compact-hud.onfoot #directCover {
+  width: 184px;
+  bottom: calc(var(--m) + 109px);
+  right: var(--m);
+  height: 38px;
+}
+@media (any-pointer: coarse) {
+  .compact-hud #modes button {
+    min-width: 44px;
+  }
+  .compact-hud #mapName {
+    height: 34px;
+  }
+  .compact-hud #battleTools button {
+    height: 44px;
+  }
+  .compact-hud #battleTools kbd {
+    display: none;
+  }
+  .compact-hud #targetTools #points button,
+  .compact-hud #targetTools #raidAxis,
+  .compact-hud #objective #points button {
+    height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .compact-hud.driving #map,
+  .compact-hud.driving #driverPanel {
+    bottom: 66px;
+  }
+  .compact-hud.onfoot #quickSkill {
+    bottom: 130px;
+  }
+  .compact-hud.onfoot #directCover {
+    bottom: 174px;
+  }
+}
+
+@media (max-width: 1010px) {
+  body.compact-hud {
+    --map: 140px;
+    --dock-width: 218px;
+  }
+  .compact-hud #bottom #selected {
+    height: 88px;
+    flex-direction: column;
+    padding: 4px;
+    width: 294px;
+    gap: 3px;
+  }
+  .compact-hud #unit {
+    width: 100%;
+    height: 32px;
+  }
+  .compact-hud #unit > div:first-child {
+    width: 50px;
+  }
+  .compact-hud #unit > div + div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 30px;
+  }
+  .compact-hud #unit b {
+    margin: 0;
+    font-size: 12px;
+  }
+  .compact-hud #unit section {
+    flex: 1;
+  }
+  .compact-hud #unit label {
+    margin: 0;
+    display: flex;
+  }
+  .compact-hud #actions {
+    width: 100%;
+    height: 43px;
+  }
+  .compact-hud #actions button {
+    min-width: 0;
+    flex: 1;
+    padding: 0 1px;
+  }
+  .compact-hud #actions button[data-act='skill'] {
+    min-width: 54px;
+  }
+  .compact-hud #actions button:first-child {
+    border-left: 0;
+  }
+  .compact-hud #bottom #selected.no-unit {
+    height: var(--dock-height);
+    width: 180px;
+  }
+  .compact-hud #bottom #selected.no-unit button {
+    min-width: 64px;
+  }
+  .compact-hud #economy > span {
+    padding: 0 7px;
+  }
+  .compact-hud #tools #hudToggle {
+    padding: 0 8px;
+  }
+  .compact-hud[data-open-hud='shop'] #selected {
+    visibility: hidden;
+  }
+}
+@media (max-width: 760px) {
+  .compact-hud #lan {
+    padding: 0;
+    width: 42px;
+  }
+  .compact-hud #modes button,
+  .compact-hud #modes button:not(.active) {
+    font-size: 0;
+    gap: 0;
+    min-width: 41px;
+    padding: 0;
+  }
+  .compact-hud #hudToggle span {
+    display: none;
+  }
+  .compact-hud #economy span + span {
+    display: flex;
+  }
+  .compact-hud #tools button {
+    width: 39px;
+  }
+  .compact-hud #right,
+  .compact-hud header {
+    gap: 6px;
+  }
+  .compact-hud #unit [data-cycle] {
+    width: 28px;
+    top: -4px;
+    height: 25px;
+  }
+  .compact-hud #battleTools kbd {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  body.compact-hud {
+    --map: 116px;
+    --m: 8px;
+    --dock-width: min(266px, 100vw - var(--map) - 3 * var(--m));
+    --dock-height: 47px;
+  }
+  .compact-hud #bottom #selected {
+    position: fixed;
+    left: auto;
+    right: var(--m);
+    bottom: var(--popup);
+    width: var(--dock-width);
+    height: 88px;
+  }
+  .compact-hud:not([data-open-hud='']) #selected,
+  .compact-hud:has(#dockButtons[hidden]) #selected {
+    visibility: hidden;
+  }
+  .compact-hud #unit > div:first-child {
+    display: none;
+  }
+  .compact-hud #unit {
+    padding-left: 5px;
+  }
+  .compact-hud #map {
+    padding: 3px;
+  }
+  .compact-hud #minitile {
+    height: auto;
+  }
+  .compact-hud #mini {
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .compact-hud #mapName {
+    padding: 0 2px 3px;
+    height: 27px;
+    font-size: 11px;
+  }
+  .compact-hud #orderText {
+    padding: 2px 4px;
+  }
+  #dockButtons button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  #dockButtons svg {
+    width: 16px;
+  }
+  #targetTools #raidAxis {
+    padding: 0 2px;
+  }
+  #targetTools #raidAxis svg {
+    display: none;
+  }
+}
+@media (max-width: 525px) {
+  .compact-hud #economy:not(.power-low) span + span,
+  .compact-hud #economy.power-low span:first-child {
+    display: none;
+  }
+  .compact-hud #economy span {
+    border: 0;
+  }
+  .compact-hud #economy b {
+    font-size: 12px;
+  }
+  .compact-hud #tools #hudToggle,
+  .compact-hud #tools button,
+  .compact-hud #lan,
+  .compact-hud #modes button,
+  .compact-hud #modes button:not(.active) {
+    min-width: 36px;
+    width: 36px;
+  }
+  .compact-hud #hudOptions button {
+    padding: 7px 9px;
+  }
+  .compact-hud #shopTabs button {
+    font-size: 12px;
+  }
+  .compact-hud[data-open-hud='shop'] #map {
+    visibility: hidden;
+  }
+  .compact-hud.driving #driverPanel,
+  .compact-hud.onfoot #quickSkill,
+  .compact-hud.onfoot #directCover {
+    width: 146px;
+  }
+}
+@media (max-width: 370px) {
+  body.compact-hud {
+    --map: 100px;
+    --m: 6px;
+  }
+  .compact-hud #lan {
+    position: fixed;
+    top: 56px;
+    left: var(--m);
+    right: auto;
+  }
+  #dockButtons button {
+    flex-direction: column;
+    font-size: 10px;
+    gap: 0;
+  }
+  .compact-hud #actions button {
+    font-size: 9px;
+  }
+  .compact-hud #actions button[data-act='skill'] {
+    min-width: 43px;
+  }
+}
+@media (max-height: 545px) and (orientation: landscape) {
+  body.compact-hud {
+    --m: 8px;
+    --map: 116px;
+    --dock-height: 46px;
+  }
+  .compact-hud #battleTools {
+    width: min(334px, 100vw - 2 * var(--m));
+  }
+  .compact-hud #battleTools button {
+    height: 39px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .compact-hud #battleTools span {
+    font-size: 10px;
+  }
+  .compact-hud #objective {
+    max-height: calc(100dvh - var(--popup) - 57px);
+    overflow: auto;
+    touch-action: pan-y;
+  }
+  .compact-hud #queue button {
+    height: 33px;
+  }
+  .compact-hud #bottom #shop {
+    height: 135px;
+  }
+  .compact-hud #mapName {
+    height: 24px;
+  }
+  .compact-hud #commandZoom button {
+    height: 35px;
+  }
+  .compact-hud #actions button {
+    font-size: 10px;
+  }
+}

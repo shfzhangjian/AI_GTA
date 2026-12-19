@@ -1,0 +1,6 @@
+node_modules/
+checks/.vite-simulation/
+.DS_Store
+
+dist/
+lan/ironfront.cjs
