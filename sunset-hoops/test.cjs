@@ -8,7 +8,7 @@ const {chromium}=require('playwright-core')
  p.on('console',msg=>console.log(msg.text().slice(0,400)))
  let src=fs.readFileSync('game.js','utf8')+`
  window.sim={
-  play,duel,control,ability,home,
+  play,duel,control,ability,home,tryDunk,
   init(x,z){play("timed");pos.set(x,0,z);update(0)},
   snap(){return {left,mode,ended,points,tries,hits,combo,pressed,shot,paused,x:pos.x,z:pos.z,ball:ball.position.toArray()}},
   run(seconds){for(let t=0;t<seconds-1e-7&&!paused&&!ended;t+=1/60)update(Math.min(1/60,seconds-t));return this.snap()},
@@ -56,7 +56,33 @@ const {chromium}=require('playwright-core')
  function shoot(i=state().owner){
  sim.control(i,true);sim.run(state().sweet);sim.control(i,false)
  }
+ sim.init(0,3.09);sim.tryDunk(0)
+ check(sim.snap().mode==='dribble','dunk range gate')
+ for(let x of [-2.25,0,2.25]){
+ sim.init(x,1.87);sim.tryDunk(0);sim.tryDunk(0)
+ sim.run(.59)
+ check(sim.snap().points===0,'no points before contact')
+ let s=sim.run(1.8)
+ check(s.points===2&&s.hits===1&&s.tries===1&&s.mode==='dribble','clean rim crossing '+x)
+ }
+ sim.init(0,1.9);sim.tryDunk(0);sim.buzzer()
+ check(sim.run(3).points===2&&sim.snap().ended,'buzzer dunk')
+ sim.play('local')
+ state().players[0].pos.set(0,0,2.7)
+ sim.tryDunk(0);sim.run(2.6)
+ check(state().players[0].points===2&&state().owner===1,'P1 dunk')
+ state().players[1].pos.set(-1,0,2)
+ sim.tryDunk(1);sim.run(2.6)
+ check(state().players[1].points===2&&state().owner===0,'P2 dunk')
+ sim.play('local')
+ state().players[0].pos.set(0,0,2.67)
+ state().players[1].pos.set(.12,0,1.48)
+ sim.tryDunk(0);sim.run(.28);sim.control(1,true);sim.run(.44)
+ check(state().players[1].blocks===1,'defender swats dunk')
+ sim.run(2.5)
+ check(state().players[0].points===0&&state().players[0].boards+state().players[1].boards===1,'blocked dunk gives live rebound')
  sim.play('spots')
+ sim.tryDunk(0);check(sim.snap().mode==='dribble','no fixed point dunks')
  for(let i=0;i<15;i++){sim.shoot();sim.run(3.5)}
  check(sim.snap().ended&&sim.snap().points===20&&sim.snap().tries===15,'15 shots / double money ball')
  sim.play('survival')

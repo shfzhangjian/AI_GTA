@@ -16,7 +16,8 @@ export function stepBall(p,v,dt,made,tone){
  let r=Math.hypot(p.x,p.z)
  let norm=V(p.x,0,p.z).normalize().multiplyScalar(r-.231);norm.y=p.y-3.05
  let d=norm.length()
- if(d<.141){
+ // At the exact centre the horizontal normal is zero, but the iron is .231 m away.
+ if(r>.09&&d<.141){
  norm.normalize();p.addScaledVector(norm,.141-d)
  if(v.dot(norm)<0){
  v.addScaledVector(norm,-1.65*v.dot(norm)).multiplyScalar(.86)

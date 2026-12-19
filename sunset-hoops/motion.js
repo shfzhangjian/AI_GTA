@@ -46,7 +46,7 @@ export function athlete(scene,away=false){
  let ring=mesh(root,new T.RingGeometry(.564,.593,60,1,s*pi+.16,pi-.32),new T.MeshBasicMaterial({color:away?0x62eaff:0xffa044,transparent:true,opacity:.98,side:T.DoubleSide}))
  ring.rotation.x=-pi/2;ring.position.y=.006}
  let step=0
- return function pose(dt,pos,yaw,velocity,time,phase,hold,shot,pass,waiting,guard=null){
+ return function pose(dt,pos,yaw,velocity,time,phase,hold,shot,pass,waiting,guard=null,dunk=null){
  root.position.copy(pos);root.rotation.y=yaw
  let speed=velocity.length(),run=smooth(speed/2.7)
  step+=dt*(1.15+speed*.195)*pi*2
@@ -67,6 +67,10 @@ export function athlete(scene,away=false){
  stand=stretch;dip=(block<0?0:Math.sin(pi*clamp(block/.125)))+.34*poke
  land=block<0?0:Math.sin(pi*clamp((block-.635)/.195))
  }
+ if(dunk){
+ jump=dunk.jump;dip=dunk.plant;land=dunk.bend;stand=dunk.extend
+ run*=1-dunk.gather;hipTurn*=1-dunk.gather
+ }
  let sway=.027*run*Math.cos(step)+.013*breath
  let pelvis=V(sway,.903+.014*breath-.042*(1-bounce)*(1-gather)+-.029*run*Math.cos(step*2)-.13*dip+.106*stand+jump-.102*land,.047+.06*dip)
  let lean=-.24-.09*run-.094*dip+.245*stand-.15*land+.024*breath
@@ -76,7 +80,16 @@ export function athlete(scene,away=false){
  lean=-.26+.24*stretch-.21*poke
  pelvis.y-=.085*(1-stretch)
  }
- let chest=obj.jersey;chest.position.copy(pelvis);chest.rotation.set(lean,twist,-sway*1.4,'YXZ')
+ let bank=-sway*1.4
+ if(dunk){
+ let {drive,finish,gather:g,extend:e,plant}=dunk
+ pelvis.y=T.MathUtils.lerp(pelvis.y,.915+.116*e+jump-.177*plant-.181*land,g)
+ pelvis.z=T.MathUtils.lerp(pelvis.z,.075*plant+.075*land,g)
+ lean=T.MathUtils.lerp(lean,-.19-.26*plant+.26*drive-.34*drive*finish-.27*land,g)
+ twist=T.MathUtils.lerp(twist,-.14-.33*drive+.71*finish*drive,g)
+ bank+=.22*drive
+ }
+ let chest=obj.jersey;chest.position.copy(pelvis);chest.rotation.set(lean,twist,bank,'YXZ')
  obj.waist.position.copy(pelvis);obj.waist.rotation.y=hipTurn*.8;obj.waist.position.z+=.012;obj.waist.scale.set(1.02,1.09,1.049)
  const torso=(x,y,z)=>V(x,y,z).applyQuaternion(chest.quaternion).add(pelvis)
  obj.head.position.copy(torso(0,.627,-.018));obj.head.rotation.set(.078+stand*.096,twist*.28,-sway*.6)
@@ -88,6 +101,16 @@ export function athlete(scene,away=false){
  pocket.lerp(V(.159,pelvis.y+1.128,-.364),smooth((shot-.19)/.15))
  }
  ball.lerp(pocket,gather)
+ if(dunk){
+ const {t}=dunk
+ // Gather in both hands, load above the shoulder and sweep over the front iron.
+ const loaded=V(.125,pelvis.y+.39,-.49)
+ loaded.lerp(V(.345,pelvis.y+1.15,-.132),smooth((t+.072)/.37))
+ const rim=pos.clone().negate().applyAxisAngle(up,-yaw)
+ rim.y=3.305-.098*smooth((t-.415)/.085)
+ loaded.lerp(rim,smooth((t-.28)/.20))
+ ball.lerp(loaded,dunk.gather)
+ }
  if(pass>0)ball.lerp(V(.342,1.152,-.468),pass)
  for(let s of [-1,1]){
  let side=s<0?'L':'R',part=n=>obj[n+side]
@@ -99,11 +122,25 @@ export function athlete(scene,away=false){
  axis.x*=.24;axis.applyAxisAngle(up,hipTurn)
  ankle.addScaledVector(axis,run*speed/(4*(1.15+speed*.195))*stride)
  ankle.y+=run*(.16*lift+.052*Math.max(0,-stride))
+ if(dunk){
+ const kneeUp=dunk.drive,back=s<0
+ const foot=V(s*.144,.10+jump+.033*stand,back?-.07:.06)
+ foot.y+=kneeUp*(back?.265:.55)
+ foot.z+=kneeUp*(back?.56:-.205)
+ const stride=smooth((dunk.t/dunk.runTime+1)/.78)
+ const stepLift=Math.sin(Math.PI*stride)
+ foot.z+=(back?-.118:.145)*dunk.plant
+ if(dunk.t<0){
+ foot.y+=(back?.19:.06)*stepLift
+ foot.z+=(back?1:-1)*(.205-.59*stride)*(1-smooth((dunk.t+.155)/.155))
+ }
+ ankle.lerp(foot,smooth((dunk.t+dunk.runTime)/.12))
+ }
  if(hip.distanceTo(ankle)>.937)ankle.y=hip.y-Math.sqrt(Math.max(.02,.937**2-(ankle.x-hip.x)**2-(ankle.z-hip.z)**2))
  let knee=ik(hip,ankle,.47,.47,V(.23*s,0,-1).applyAxisAngle(up,hipTurn))
  limb(part('thigh'),hip,knee,hipTurn);limb(part('shin'),knee,ankle,hipTurn)
  part('shoe').position.copy(ankle)
- part('shoe').rotation.set(-.72*run*lift-.23*stand,-s*.19+hipTurn,0,'YXZ')
+ part('shoe').rotation.set(-.72*run*lift-.23*stand-(dunk?.drive??0)*(s<0?.94:.32),-s*.19+hipTurn,0,'YXZ')
  let shadow=footshade[(s+1)/2];shadow.position.set(ankle.x,.012,ankle.z-.06);shadow.material.opacity=.85/(1+15*(ankle.y-.1))
  let shoulder=torso(s*.226,.474,0)
  let wrist=V(-.47,1.069+.07*breath,-.44+run*.37*stride)
@@ -141,8 +178,29 @@ export function athlete(scene,away=false){
  palm.lerp(V(.53,-1,-.04),poke)
  }
  }
+ if(dunk){
+ const {t,relax,blocked}=dunk
+ let right=s>0,raise=smooth((t+.055)/.34),snap=smooth((t-.365)/.16)
+ const grip=ball.clone().add(right?V(.042,-.096,.113):V(-.16,-.022,.087))
+ if(right){
+ grip.lerp(ball.clone().add(V(.01,-.133+.107*snap,.108+.067*snap)),raise)
+ if(t>.49){
+ // Keep the wrist outside the net while the fingers curl over the near rim.
+ grip.set(.209,3.18-.083*smooth((t-.49)/.116),.277-Math.hypot(pos.x,pos.z)+.14*smooth((t-.57)/.13))
+ }
+ finger.lerp(V(.02,.62+.34*raise-.99*snap,-.72),dunk.gather)
+ palm.lerp(V(-.38,.35-.95*snap,-.8),dunk.gather)
+ }else{
+ grip.lerp(V(-.73,pelvis.y+.215,.18),smooth((t+.034)/.255))
+ finger.lerp(V(-.59,-.22,-.64),dunk.gather)
+ }
+ let drop=blocked?smooth((t-.16)/.26):relax
+ grip.lerp(V(s*.41,pelvis.y+.023,-.39),drop)
+ finger.lerp(V(.07,-1,-.21),drop)
+ wrist.lerp(grip,dunk.gather)
+ }
  let target=wrist.clone().sub(shoulder).clampLength(.135,.64).add(shoulder)
- let elbow=ik(shoulder,target,.34,.302,V(s*.47,-.57,.97).lerp(V(.16*s,-1,-.27),guard?stretch:gather))
+ let elbow=ik(shoulder,target,.34,.302,V(s*.47,-.57,.97).lerp(V(.16*s,-1,-.27),dunk?dunk.drive:guard?stretch:gather))
  limb(part('arm'),shoulder,elbow);limb(part('fore'),elbow,target)
  let hand=part('hand');hand.position.copy(target)
  let y=finger.normalize().negate(),x=y.clone().cross(palm.negate()).normalize(),z=x.clone().cross(y)

@@ -1,3 +1,4 @@
+import {Dunk,inReach} from './dunk.js'
 import {makeDuel} from './duel.js'
 import {launchBall,stepBall,valueAt} from './physics.js'
 import * as T from 'three'
@@ -38,13 +39,13 @@ let hold,shot,phase,time,left,points,hits,tries,combo,record,mode,running,paused
 let best=0
 try{best=+localStorage.sunsetBest||0}catch{}
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pad=x=>String(x).padStart(2,'0')
-let relocate=null
+let slam=null,relocate=null
 let game='timed',selected='cpu',level=1,lobby=true,dueling=false,lives=3,spot=0
 const modes={
- cpu:['人机单挑','每次进攻 12 秒，先得 11 分获胜。','贴身按 J 抢断，预判出手按空格盖帽。<br>按 J 突破，蓄力时按 J 假投突破。<br>长按空格至绿区松开投篮。<br>投失后跑向落点，近球者拿到篮板。'],
- local:['双人对战','两人共用键盘，先得 11 分获胜。','P1 用 WASD、空格和 J<br>P2 用方向键、回车和斜杠 /<br>长按投篮，防守时点按盖帽。<br>另一键用于突破或抢断。每回合 12 秒。'],
+ cpu:['人机单挑','先得 11 分获胜，篮下按 K 扣篮。','离筐 3 米内按 K 扣篮。<br>贴身按 J 抢断，预判出手按空格盖帽。<br>按 J 突破，蓄力时按 J 假投突破。<br>长按空格至绿区松开投篮。<br>投失后跑向落点，近球者拿到篮板。'],
+ local:['双人对战','两人共用键盘，先得 11 分获胜。','P1 用 WASD、空格和 J<br>P2 用方向键、回车和斜杠 /<br>离筐 3 米内，P1 按 K、P2 按 L 扣篮。<br>长按投篮，防守时点按盖帽。<br>另一键用于突破或抢断。每回合 12 秒。'],
  spots:['五点三分','五个点各投 3 球，最后一球双倍得分。','每个点前两球各 1 分，最后一球 2 分。<br>投完自动换点，满分 20 分。'],
- timed:['限时挑战','60 秒自由跑位，争取最高得分。','首次蓄力开始计时。<br>三分线内 2 分，线外 3 分。'],
+ timed:['限时挑战','60 秒自由跑位，争取最高得分。','首次出手开始计时，篮下按 K 扣篮。<br>三分线内 2 分，线外 3 分。'],
  survival:['三命生存','投失扣一条命，每次命中后自动换点。','每球根据距离得 2 或 3 分。<br>命中后换点，绿区逐步变窄。']
 }
 const rivalGroup=new T.Group()
@@ -77,7 +78,7 @@ function play(which){
  $('skillKey').textContent=dueling?'J':'Shift'
  $('skillKey').style.opacity=1
  $('skillText').textContent='加速';$('actionText').textContent='按住蓄力，松开投篮'
- $('shoot').textContent='长按投篮'
+ $('dunk').hidden=false;$('shoot').textContent='长按投篮'
  $('status').style.color=''
  $('status').textContent=modes[game][0]
  $('restart').classList.remove('primary')
@@ -116,7 +117,7 @@ function hud(){
 
 
 function reset(){
- document.body.classList.remove('tracking');keys.clear();stick.set(0,0,0);$('thumb').style.transform=''
+ slam=null;document.body.classList.remove('readyDunk','tracking');keys.clear();stick.set(0,0,0);$('thumb').style.transform=''
  hold=phase=time=points=hits=tries=combo=record=delay=toast=turn=life=0
  shot=swishT=-1;left=60;mode='dribble';running=paused=ended=pressed=false
  lives=3;spot=0;relocate=null;best=0;try{best=+localStorage.getItem(bestKey())||0}catch{}
@@ -145,9 +146,19 @@ function finish(){
  $('summary').innerHTML='命中 '+hits+' / '+tries+' 球　 ·　 命中率 '+Math.round(100*hits/Math.max(1,tries))+'%<br>最多连中 '+record+' 球　 ·　 最高分 '+best
  showEnd()
 }
+function tryDunk(i){
+ if(lobby||paused||ended||fixed())return
+ audio()
+ if(dueling){if(i===0||game==='local')duel.dunk(i);return}
+ if(i||mode!=='dribble'||pressed||slam||!left)return
+ if(!inReach(pos)){message('靠近篮筐至 3 米内');return}
+ running=true;slam=new Dunk(pos,tone)
+ mode='dunk';worth=2;tries++;made=false;life=0;delay=0
+ document.body.classList.add('tracking')
+}
 function start(){
  audio()
- if(paused||ended||pressed||mode!=='dribble'||shot>=0||!left)return
+ if(paused||ended||pressed||slam||mode!=='dribble'||shot>=0||!left)return
  running=pressed=true;hold=0;charge=0
  sweet=.72+.107*Math.sin(tries*2.38)
  aim=clamp(.145-(pos.length()-2)*.012,.052,.14)
@@ -176,7 +187,7 @@ function simulate(dt){
  made=true;hits++;combo++;points+=worth;record=Math.max(record,combo);hud();swishT=0
 
  swish();tone(660,660,.21,.115);tone(990,990,.34,.095,'sine',.1)
- message(Math.abs(quality)<=aim?'空心命中':'命中','+'+worth)
+ message(slam?'单手暴扣':Math.abs(quality)<=aim?'空心命中':'命中','+'+worth)
  }
  if(p.y<.122||life>3.85){
  if(!made){combo=0;if(game==='survival')lives--;message(game==='survival'?'失去一条命':'未命中');hud()}
@@ -198,7 +209,7 @@ function update(dt){
  let flick=duel.tick(dt,lobby)
  shadow.position.set(ball.position.x,.013,ball.position.z)
  shadow.material.opacity=.82/(1+ball.position.y*1.35)
- world(cam,flick)
+ world(cam,flick,duel.isDunk())
  return
  }
  if(running&&game==='timed'&&left>0){
@@ -209,17 +220,25 @@ function update(dt){
  let dir=V((+keys.has('KeyD'))-(+keys.has('KeyA')),0,(+keys.has('KeyS'))-(+keys.has('KeyW'))).add(stick)
  if(dir.length()>1)dir.normalize()
 dir.applyAxisAngle(V(0,1,0),Math.atan2(pos.x,pos.z)*.81)
- let canMove=!fixed()&&!pressed&&shot<0&&mode!=='prepare'
+ let canMove=!slam&&!fixed()&&!pressed&&shot<0&&mode!=='prepare'
  let target=dir.multiplyScalar(canMove?(keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.length()>.94?4.98:3.15):0)
  vel.lerp(target,1-Math.exp(-dt*(canMove?13:23)))
  pos.addScaledVector(vel,dt);pos.x=clamp(pos.x,-7.04,7.04);pos.z=clamp(pos.z,.62,11.15)
  if(pos.length()<1.83)pos.setLength(1.83)
+ if(slam){
+ if(mode==='return'){
+ const f=clamp((delay+dt)/.47)
+ pos.copy(slam.landing).lerp(slam.reset,f*f*(3-2*f))
+ vel.copy(slam.reset).sub(slam.landing).multiplyScalar(6*f*(1-f)/.47)
+ }else slam.advance(dt,pos)
+ }
+ document.body.classList.toggle('readyDunk',game==='timed'&&mode==='dribble'&&!pressed&&inReach(pos))
  if(relocate&&mode==='return'){
  let u=clamp((delay+dt)/.47);u=u*u*(3-2*u)
  let a=T.MathUtils.lerp(relocate.a,relocate.endA,u),r=T.MathUtils.lerp(relocate.r,relocate.endR,u)
  pos.set(Math.sin(a)*r,0,Math.cos(a)*r)
  }
- let yaw=Math.atan2(pos.x,pos.z)
+ let yaw=slam?.yaw??Math.atan2(pos.x,pos.z)
  if(pressed){
  hold+=dt
  let u=hold%2
@@ -234,38 +253,48 @@ dir.applyAxisAngle(V(0,1,0),Math.atan2(pos.x,pos.z)*.81)
  }else if(pressed||mode==='prepare')phase=T.MathUtils.lerp(phase,.5,1-Math.exp(-dt*6))
  let pass=mode==='return'?clamp(delay/.47):mode==='dribble'?clamp((delay-.47)/.22+1):0
  if(mode==='dribble'&&delay>0)delay=Math.max(0,delay-dt)
- let hand=pose(dt,pos,yaw,vel,time,phase,hold,shot,pass,mode==="flight"||mode==="return")
- if(mode==='dribble'||mode==='prepare'||mode==='jump'){
+ let hand=pose(dt,pos,yaw,vel,time,phase,hold,shot,pass,mode==="flight"||mode==="return",null,mode==='return'?null:slam)
+ if(mode==='dunk'){
+ ball.position.copy(hand)
+ if(slam.ready){slam.release(flight);mode='flight'}
+ }else if(mode==='dribble'||mode==='prepare'||mode==='jump'){
  ball.position.copy(hand);ball.rotation.x-=dt*(2+vel.length())
  if(shot>=.34){fire();hold=0}
  }else if(mode==='flight'){
  ball.rotation.x+=dt*8
  let n=Math.ceil(dt*220);for(let i=0;i<n&&mode==='flight';i++)simulate(dt/n)
+ if(slam&&mode==='return'){
+ slam.landing=pos.clone()
+ slam.reset=V(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(1.92)
+ slam.focus=0
+ }
  }else{
  delay+=dt
  let t=clamp(delay/.47)
  ball.position.copy(back).lerp(hand,t);ball.position.y+=3*t*(1-t)
  ball.rotation.x-=dt*9
- if(t===1){mode='dribble';phase=.49;delay=.47;relocate=null;hud()}
+ if(t===1){mode='dribble';phase=.49;delay=.47;relocate=null;slam=null;hud()}
  }
  shadow.position.set(ball.position.x,.013,ball.position.z)
  shadow.material.opacity=.82/(1+ball.position.y*1.35)
  let zoom=clamp((6-pos.length())/4),camYaw=yaw*.81
  let offset=V(cam.aspect<1?.25:1.32,0,5.16+zoom*.84).applyAxisAngle(V(0,1,0),camYaw)
  let eye=pos.clone().add(offset);eye.y=2.38+zoom*.03
- if(!time||dt===0)cam.position.copy(eye)
- else cam.position.lerp(eye,1-Math.exp(-dt*(fixed()?36:10)))
  let high=mode==='flight'?clamp((ball.position.y-3.2)/1.3):0
  turn=T.MathUtils.lerp(turn,high,1-Math.exp(-dt*7))
  let center=pos.clone().multiplyScalar(.51)
- center.y=cam.position.y-Math.hypot(center.x-cam.position.x,center.z-cam.position.z)*((cam.aspect<1?.104:.15)-zoom*.05-turn*.124)
+ let view=slam||!time||dt===0?eye:cam.position
+ center.y=view.y-Math.hypot(center.x-view.x,center.z-view.z)*((cam.aspect<1?.104:.15)-zoom*.05-turn*.124)
+ slam?.frame(eye,center,cam.aspect<1)
+ if(!time||dt===0)cam.position.copy(eye)
+ else cam.position.lerp(eye,1-Math.exp(-dt*(fixed()?36:slam?16:10)))
  cam.lookAt(center);cam.updateMatrixWorld()
  if(pressed){
  let p=pos.clone().add(V(.91,1.26,0).applyQuaternion(cam.quaternion)).project(cam);p.x=clamp(p.x,-.87,.87)
  $('meter').style.left=(1+p.x)*50+'%';$('meter').style.top=(1-p.y)*50+'%'
  }
  if(swishT>=0)swishT+=dt
- world(cam,swishT<0?0:Math.sin(swishT*20)*Math.exp(-swishT*4))
+ world(cam,swishT<0?0:Math.sin(swishT*20)*Math.exp(-swishT*4),!!slam)
 }
 function sound(){
  audio();muted=!muted;$('sound').classList.toggle('mute',muted);$('sound').setAttribute('aria-label',muted?'开启声音':'关闭声音');tone(760,790,.13,.07)}
@@ -303,6 +332,7 @@ addEventListener('keydown',e=>{
  if(paused)return
  keys.add(e.code)
  if(e.code==='Space'||e.code==='Enter')control(+(e.code==='Enter'),true)
+ if(e.code==='KeyK'||e.code==='KeyL')tryDunk(+(e.code==='KeyL'))
  if(e.code==='KeyJ'||e.code==='Slash')ability(+(e.code==='Slash'))
 })
 addEventListener('keyup',e=>{
@@ -310,6 +340,7 @@ addEventListener('keyup',e=>{
 })
 function lost(){keys.clear();if(!lobby&&running&&!paused&&!ended)pause()}
 addEventListener('blur',lost);document.addEventListener('visibilitychange',()=>{if(document.hidden)lost()})
+$('dunk').onpointerdown=()=>tryDunk(0)
 $('skill').onpointerdown=()=>ability(0)
 for(let b of [$('shoot'),$('court')]){
  b.onpointerdown=e=>{if(e.button===0){b.setPointerCapture(e.pointerId);control(0,true)}}

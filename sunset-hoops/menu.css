@@ -93,3 +93,10 @@ body.spots .help>div:not(:last-child),body.survival .help>div:not(:last-child),b
  .board{top:5px}
 }
 @media(max-width:375px){.board{transform:translateX(-55%) scale(.48)}nav{transform:scale(.6)}#levels button{padding:6px 12px}}
+#dunk{position:absolute;right:7vw;bottom:calc(7vh + 125px);width:76px;height:76px;border:2px solid #ffffffaa;border-radius:50%;background:#121930dc;font-size:17px}
+body:not(.timed):not(.duel) #dunk{display:none}
+.readyDunk #dunk,.readyDunk .slamHint kbd{color:#1e1a23;background:#ffcb56;border-color:#fff4b6;box-shadow:0 0 15px #ffae2d99}
+.readyDunk :is(.slamHint span,#status){color:#ffcf6b!important}
+@media(max-width:940px){#pairTips{font-size:11px;gap:10px}.help{gap:12px;padding:12px}}
+@media(max-width:790px){#pairTips{flex-direction:column;gap:4px}.help{transform:translateX(-50%) scale(.8)}}
+@media(max-width:700px),(max-height:500px){#dunk{width:62px;height:62px;right:9vw;bottom:calc(6vh + 104px);font-size:15px}}

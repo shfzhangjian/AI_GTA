@@ -1,3 +1,4 @@
+import {Dunk,inReach} from './dunk.js'
 import {V} from './world.js'
 import {launchBall,stepBall,valueAt} from './physics.js'
 const clip=(x,a=0,b=1)=>Math.max(a,Math.min(b,x))
@@ -13,6 +14,7 @@ function bound(p){
  if(p.length()<1.48)p.setLength(1.48)
 }
 export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message,over}){
+ let slam=null
  let players,owner,state,clock,age,elapsed,hold,charge,sweet,band,attempt,timer,scored,bot,difficulty,net,round,aiShot,aiSide,aiSteal,aiBlock,points,ended
  const startPos=V(),flight=V(),focus=V()
  const label=i=>i?(bot?'电脑':'P2'):(bot?'你':'P1')
@@ -26,6 +28,8 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  $('status').textContent=text+'   ·   抢 11 分'
  $('status').style.color=owner?blue:orange
  const defending=owner===1
+ document.body.classList.toggle('readyDunk',state==='live'&&inReach(holder().pos)&&(!bot||!defending))
+ $('dunk').hidden=defending
  $('shoot').textContent=defending?'盖帽':'长按投篮'
  $('skill').textContent=defending?'抢断':state==='hold'?'假投':'突破'
  $('actionText').textContent=defending?'盖帽':'蓄力投篮'
@@ -35,7 +39,7 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  $('rivalTag').textContent=bot?difficultyName()+' AI':'P2'
  }
  function setup(who){
- owner=who;clock=12;age=0;state='live';hold=charge=timer=0
+ slam=null;owner=who;clock=12;age=0;state='live';hold=charge=timer=0
  aiSide=round%2===0?1:-1
  aiShot=1.5+Math.random()*1.55
  aiSteal=.9+Math.random()*1.7;aiBlock=Math.random()<[.3,.6,.89][difficulty]?.66+Math.random()*.32-difficulty*.072:2
@@ -62,6 +66,15 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  if(reason)message(reason)
  tone(370,245,.15,.07)
  paint()
+ }
+ function dunk(i){
+ if(ended||i!==owner||state!=='live')return
+ let p=holder()
+ if(!inReach(p.pos)){message('靠近篮筐至 3 米内');return}
+ slam=new Dunk(p.pos,tone)
+ p.dash=0;points=2;scored=false;state='dunk'
+ slam.contest=bot&&owner===0&&Math.random()<[.18,.43,.75][difficulty]
+ message(label(owner)+'冲击篮筐')
  }
  function beginShot(){
  if(state!=='live'||holder().dash>0)return
@@ -126,6 +139,9 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  bound(target);return target.sub(p).multiplyScalar(1.6).clampLength(0,1)
  }
  if(owner===1){
+ if(state==='live'&&p.length()<2.55&&round%4!==3){
+ dunk(1);return V()
+ }
  if(state==='hold'&&hold>=.77-.055*difficulty)shoot(1,false)
  if(state!=='live')return V()
  if(age>aiShot||p.length()<2.38){beginShot();return V()}
@@ -134,6 +150,10 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  }
  if(round%4===3)return V(-aiSide*.76,0,clip((7.3-p.z)*2,-.65,.65))
  return V(aiSide*(age<.73?.95:-.47),0,-.89).normalize()
+ }
+ if(slam&&state==='dunk'){
+ if(slam.contest&&slam.t>-.185&&d<1.9)jump(1)
+ return foe.pos.clone().setLength(.74).sub(p).multiplyScalar(2).clampLength(0,1)
  }
  if(state==='hold'&&hold>aiBlock&&d<1.58&&!ai.locked&&ai.block<0){
  jump(1);ai.locked=true
@@ -150,6 +170,11 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  function runPlayers(dt){
  let ai=bot?aiDirection():null
  players.forEach((p,i)=>{
+ if(slam&&i===owner){
+ slam.advance(dt,p.pos)
+ p.vel.multiplyScalar(Math.exp(-dt*14))
+ return
+ }
  let dir=i&&bot?ai:direction(i)
  let speed=i&&bot?2.75+difficulty*.56:4.25
  let stop=state==='pass'||(i===owner&&(state==='hold'||state==='jump'||p.shot>=0))||p.block>=0
@@ -158,12 +183,23 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  else dir.multiplyScalar(speed)
  if(stop)dir.set(0,0,0)
  p.vel.lerp(dir,1-Math.exp(-dt*(stop?25:14)))
- p.pos.addScaledVector(p.vel,dt);bound(p.pos)
+ p.pos.addScaledVector(p.vel,dt)
+ if(slam){
+ p.pos.x=clip(p.pos.x,-6.96,6.96);p.pos.z=clip(p.pos.z,.2,10.3)
+ if(p.pos.length()<.63)p.pos.setLength(.63)
+ }else bound(p.pos)
  p.cool=Math.max(0,p.cool-dt);p.dash=Math.max(0,p.dash-dt)
  if(p.block>=0){p.block+=dt;if(p.block>.84)p.block=-1}
  if(p.reach>=0){p.reach+=dt;if(p.reach>.46)p.reach=-1}
  })
  let delta=guard().pos.clone().sub(holder().pos),gap=delta.length()
+ if(slam){
+ if(gap<.74){
+ let side=V(Math.cos(slam.yaw),0,-Math.sin(slam.yaw))
+ guard().pos.addScaledVector(side,(delta.dot(side)>0?1:-1)*Math.min(4.8*dt,.74-gap))
+ }
+ return
+ }
  if(gap<.87){
  if(gap<.001)delta.set(1,0,0)
  delta.normalize()
@@ -182,8 +218,8 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  if(state==='jump'||state==='flight'){
  if(o.shot!==-1){o.shot+=dt;if(o.shot>=1)o.shot=-1}
  }
- let yaw=Math.atan2(o.pos.x,o.pos.z)
- let a=poses[owner](dt,o.pos,yaw,o.vel,elapsed,o.phase,state==='hold'?hold:state==='jump'?.25:0,o.shot,0,state==='flight')
+ let yaw=slam?.yaw??Math.atan2(o.pos.x,o.pos.z)
+ let a=poses[owner](dt,o.pos,yaw,o.vel,elapsed,o.phase,state==='hold'?hold:state==='jump'?.25:0,o.shot,0,state==='flight',null,slam)
  o.hand.copy(a)
  poses[1-owner](dt,g.pos,Math.atan2(g.pos.x-o.pos.x,g.pos.z-o.pos.z),g.vel,elapsed,.5,0,-1,0,true,g)
  if(state==='pass'){
@@ -215,10 +251,11 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  for(let j=0;j<n;j++){
  if(stepBall(ball.position,flight,dt/n,scored,tone)){
  scored=true;holder().points+=points;net=0;swish();tone(753,938,.31,.12)
- message(label(owner)+'命中','+'+points);paint()
+ message(label(owner)+(slam?'暴扣':'命中'),'+'+points);paint()
  }
  }
  if(ball.position.y>.122&&timer<3.8)return
+ if(slam&&slam.t<1.18){ball.position.y=.122;flight.set(0,0,0);return}
  ball.position.y=.122;bounce()
  if(scored){
  if(holder().points>=11){
@@ -243,7 +280,8 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  let spread=distance/(camera.aspect*Math.tan(camera.fov*Math.PI/360))
  let eye=V(middle.x*.83+Math.min(2.55,camera.aspect*1.46),wide?3.65:4.22,far+Math.max(wide?5.55:6.25,spread+1.9))
  let target=V(middle.x*(wide?.62:.89),1.23+(state==='flight'?clip((ball.position.y-2.8)*.66):0),middle.z*.6)
- let k=dt===0?1:1-Math.exp(-dt*7)
+ slam?.frame(eye,target,!wide)
+ let k=dt===0?1:1-Math.exp(-dt*(slam?15:7))
  camera.position.lerp(eye,k);focus.lerp(target,k);camera.lookAt(focus)
  }
  camera.updateMatrixWorld()
@@ -253,6 +291,7 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  }
  for(let i=0;i<2;i++){
  let tag=$(i?'rivalTag':'selfTag'),ath=players[i]
+ tag.hidden=!!slam&&slam.focus>.42
  let rise=ath.block>=0?ath.block+.04:ath.shot
  let above=rise<0?0:Math.sin(Math.PI*clip((rise-.05)/.72))
  let p=ath.pos.clone().add(V(0,2.02+above*.98,0)).project(camera)
@@ -286,7 +325,19 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  d.locked=true;d.steals++;change(1-owner,label(1-owner)+'抢断成功')
  }
  }
- if(state==='jump'&&holder().shot>=.34)fire()
+ if(state==='dunk'){
+ // Measure the defender against the drive lane, even after the attacker
+ // has passed the defender's feet on the way up.
+ const lateral=d.pos.x*Math.cos(slam.yaw)-d.pos.z*Math.sin(slam.yaw)
+ const depth=d.pos.x*Math.sin(slam.yaw)+d.pos.z*Math.cos(slam.yaw)
+ const contested=d.block>=.145&&d.block<=.59&&Math.abs(lateral)<.94&&depth>.15&&depth<1.73
+ const swat=slam.t>=.08&&slam.t<=.21&&contested
+ if(swat||slam.ready){
+ slam.release(flight,swat);state='flight';timer=0
+ if(swat){d.blocks++;message(label(1-owner)+'封盖扣篮！')}
+ }
+ }
+ else if(state==='jump'&&holder().shot>=.34)fire()
  else if(state==='flight')loose(dt)
  paint()
  }
@@ -294,5 +345,5 @@ export function makeDuel({camera,poses,ball,keys,stick,tone,bounce,swish,message
  return net<0?0:Math.sin(net*20)*Math.exp(-net*4)
  }
  function cancel(){if(state==='hold'&&(!bot||owner===0)){state='live';hold=0;$('meter').hidden=true}}
- return {init,tick,shoot,skill,cancel,info:()=>({players,owner,state,clock,hold,sweet,age,round,scored})}
+ return {dunk,isDunk:()=>!!slam,init,tick,shoot,skill,cancel,info:()=>({players,owner,state,clock,hold,sweet,age,round,scored})}
 }

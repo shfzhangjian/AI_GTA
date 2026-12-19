@@ -195,9 +195,13 @@ export function buildWorld(scene){
  let g=mergeGeometries(obs.map(o=>{o.updateMatrix();return o.geometry.applyMatrix4(o.matrix)}))
  let obj=mesh(scene,g,typeof m=='number'?lit(m):m)
  obj.castShadow=true;obj.receiveShadow=true;if(side)sides[side].push(obj)}
- return (cam,swish)=>{
+ return (cam,swish,dunk=false)=>{
  for(let i of [1,2])for(let o of sides[i])o.visible=cam.position.x*(i===1?-1:1)<9.56
  skyMesh.position.copy(cam.position);skyMesh.position.y+=80*(837-640)*2*pi/8192
- net.scale.y=1+swish*.45;net.rotation.x=-swish*.42
+ let flex=dunk?swish*.115:0
+ hoop.rotation.x=pi/2+flex
+ hoop.position.y=3.05-.23*flex
+ net.position.y=hoop.position.y-.004
+ net.scale.y=1+swish*(dunk?.73:.45);net.rotation.x=-swish*.42+flex
  }
 }
