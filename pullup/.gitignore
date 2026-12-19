@@ -1,0 +1,9 @@
+data/
+qa/
+node_modules/
+__pycache__/
+phone.png
+*.idsig
+*.p12
+*.keystore
+*.sqlite3*
