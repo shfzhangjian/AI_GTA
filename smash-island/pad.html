@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>旋风网球 · 手机球拍</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body{margin:0;min-height:100svh;font:700 16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse at 0 20%,#03bec8,transparent 65%),linear-gradient(155deg,#1279dc,#082d84 75%);color:#fff}
+main{max-width:510px;padding:max(15px,env(safe-area-inset-top)) 20px 24px;margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{font-style:italic;font-size:24px;text-shadow:0 3px #08265b}
+#link{padding:6px 14px;border-radius:25px;background:#082867cc;color:#fff37a;font-size:14px}
+section{background:#083275c9;box-shadow:0 4px #041f60;border:2px solid #ffffff88;border-radius:25px;margin:18px 0;padding:16px;text-align:center}
+#score{font-size:30px;font-style:italic}#hint{font-size:22px;color:#fff257}
+#power{height:12px;border-radius:9px;background:#051c50;margin:14px 0;overflow:hidden}
+#power div{height:100%;width:2%;background:linear-gradient(90deg,#31ffe7,#fff338,#ff6556)}
+#status{font-size:14px;min-height:24px;color:#c8fffe}
+button,a{font:inherit;cursor:pointer;border:2px solid white;border-radius:28px;color:#092c74;box-shadow:0 5px #04459b;background:linear-gradient(#fff,#c5f0ff);padding:12px 14px;flex:1}
+button:active{transform:translateY(4px)}
+#enable,#swing{display:block;width:100%;margin:14px 0;font-size:20px;background:linear-gradient(#fffa72,#ffb800);box-shadow:0 5px #d56600}
+#swing{touch-action:none;height:clamp(90px,18svh,180px);background:linear-gradient(155deg,#bafff5,#66e2ff);box-shadow:0 6px #0953a2;font-size:26px}
+small{display:block;font-size:13px;color:#08458e}input{accent-color:#ffdc34;min-width:80px;width:55%}
+footer{text-align:center;margin-top:18px;color:#c2edff;font-size:13px}
+a{display:inline-block;color:white;background:#fff1;padding:8px 20px;text-decoration:none;box-shadow:none;margin-top:12px}
+</style><main><header><b>旋风网球</b><span id="link">正在配对</span></header>
+<section><div id="score">手机球拍</div><div id="hint">等待电脑开赛</div>
+<div id="power"><div></div></div><div id="status">开启体感，或使用下方触控区</div></section>
+<button id="enable">开启挥拍感应</button>
+<label class="row">挥拍灵敏度<input type="range" id="gain" min="65" max="160" value="100"><span id="value">100%</span></label>
+<button id="swing">击球 / 发球<small>左右滑动变线 · 上滑高吊</small></button>
+<div class="row"><button data-shot="soft">轻挡</button><button data-shot="heavy">重击</button><button data-shot="super" id="super">必杀</button></div>
+<footer>握紧手机，确保周围留有空间。小幅挥腕即可。<br>请保持页面在前台，切回后可以重新连接。<br><a href="/#mobile">在手机上直接玩</a></footer></main><script>/*PAD*/</script></html>

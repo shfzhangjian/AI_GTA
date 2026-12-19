@@ -8,6 +8,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`smash-island/`](./smash-island/) | **旋风网球 · Smash Island**　四名动物球员，三座海岛，九颗挑战星。迎着季风变线，用专属必杀破盾。支持键盘、触屏、手机挥拍和摄像头体感。 | Three.js + WebGL 2 + Web Audio + MediaPipe | [立即试玩](https://shfzhangjian.github.io/AI_GTA/smash-island/) · [13 秒实录](https://shfzhangjian.github.io/AI_GTA/smash-island/island-tour.mp4) · [操作与截图](./smash-island/README.md) |
 | [`sunline/`](./sunline/) | **落日飞驰 · SUNLINE**　在洛汐市驾驶红色 K7 突破路障，躲开追车，下车迎战广场上的拦截者。可自由探索 64 个街区，驾驶直升机挑战六环航线。需电脑键鼠。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sunline/) · [39 秒实录](https://shfzhangjian.github.io/AI_GTA/sunline/previews/gameplay.mp4) · [操作与截图](./sunline/README.md) |
 | [`titan-wake/`](./titan-wake/) | **重霄 · TITAN WAKE**　在 42 米高的机甲驾驶舱中飞越澜港，穿过三道校准环，横移躲开六足机械兽「裂颚」的攻击。第一人称短篇，支持键鼠与横屏触控。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/titan-wake/) · [23 秒实录](https://shfzhangjian.github.io/AI_GTA/titan-wake/previews/gameplay.mp4) · [操作与截图](./titan-wake/README.md) |
 | [`rift-drive/`](./rift-drive/) | **裂空引擎 · RIFT DRIVE**　在海港城驾驶超跑，展开 18 米高的机甲迎战巨像，再变为战机穿过楼群。341 栋建筑可破坏，通关后可自由探索、收集九枚核心。支持键鼠与触屏。 | Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/rift-drive/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/rift-drive/previews/gameplay.mp4) · [操作与截图](./rift-drive/README.md) |
@@ -78,6 +79,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- smash-island → [操作与截图](./smash-island/README.md) · [海岛巡回赛](./smash-island/tour.js) · [骨骼动画](./smash-island/rig.js) · [体感控制](./smash-island/controls.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/smash-island/index.html)
 - sunline → [操作与截图](./sunline/README.md) · [驾驶与追逐](./sunline/src/game.js) · [城市建筑](./sunline/src/city.js) · [飞行挑战](./sunline/src/skyway.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunline/index.html)
 - titan-wake → [操作与截图](./titan-wake/README.md) · [飞行与战斗](./titan-wake/src/flight.js) · [全景座舱](./titan-wake/src/cockpit.js) · [机甲动画](./titan-wake/src/giants.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/titan-wake/index.html)
 - rift-drive → [操作与截图](./rift-drive/README.md) · [机械变形](./rift-drive/src/hero.js) · [战斗与飞行](./rift-drive/src/game.js) · [城市破坏](./rift-drive/src/city.js) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/rift-drive/index.html)
@@ -145,6 +147,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 旋风网球可直接双击 smash-island/index.html。修改源码后运行
+(cd smash-island && npm ci && npm run build && npm test)
+
 # 落日飞驰可直接双击 sunline/index.html 离线游玩。修改源码后用 Node.js 22 重新打包
 (cd sunline && npm ci && npm run build)
 
@@ -322,6 +327,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 ```
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
+
+## 旋风网球 · Smash Island
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/smash-island/) · [观看 13 秒实机剪辑](https://shfzhangjian.github.io/AI_GTA/smash-island/island-tour.mp4) · [操作与截图](./smash-island/README.md) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/smash-island/index.html)
+
+在晴浪湾用重击攒能量，到翠叶岛看风向打逆风必杀，最后在霓虹港击碎对手的两层护盾。四名球员各有独立进度，每站先拿 5 分即可过关，还能回头挑战满星。
+
+点「快速开赛」，按空格发球，长按自动回击。用 A / D 变线，按住 I 蓄力，满能量按 L 发动必杀。手机可直接触屏游玩。体感模式需要相应的传感器或摄像头权限，电脑配对手机球拍需运行本地服务。
+
+[![阿焰在霓虹港决赛迎战星遥，点击试玩](./smash-island/previews/tour-shield.jpg)](https://shfzhangjian.github.io/AI_GTA/smash-island/)
 
 ## 落日飞驰 · SUNLINE
 

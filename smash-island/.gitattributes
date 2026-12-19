@@ -1,0 +1,5 @@
+*.task binary
+*.blend binary
+*.cmd text eol=crlf
+index.html -whitespace linguist-generated
+ar-pack.js linguist-generated

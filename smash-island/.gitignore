@@ -1,0 +1,8 @@
+node_modules/
+checks/*
+!checks/v1/
+checks/v1/*
+!checks/v1/*.js
+*.blend1
+*.mp4
+!island-tour.mp4
