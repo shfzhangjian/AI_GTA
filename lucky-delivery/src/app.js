@@ -554,4 +554,5 @@ function frame(ts){
  }
  requestAnimationFrame(frame)
 }
+document.getElementById('boot')?.remove()
 home();requestAnimationFrame(frame)
