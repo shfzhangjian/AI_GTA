@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sky Raiders — Metal Storm HD</title>
+<meta name="description" content="Sky Raiders — Metal Storm HD: a hand-inked dieselpunk third-person arcade flight combat game over Brass Bay.">
+<meta name="theme-color" content="#201A25">
+<!--
+  SKY RAIDERS — METAL STORM HD
+  Single-file, offline-capable Three.js arcade flight combat game.
+  All artwork, models, shaders, UI and audio are original and generated procedurally in this file.
+
+  THIRD-PARTY LICENSE NOTICES
+  ============================
+  Three.js r158 (embedded below, unmodified) — MIT License
+  Copyright © 2010-2023 three.js authors
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software,
+  and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions
+  of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+  BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+  WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+  Fonts embedded as WOFF2 (latin subsets) under the SIL Open Font License 1.1:
+  - Bangers — Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)
+  - Barlow Condensed — Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+  Full license texts are available in the in-game CREDITS panel.
+-->
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gl" aria-label="Sky Raiders flight view"></canvas>
+  <div id="speedlines" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="damageFlash" aria-hidden="true"></div>
+  <div id="lowArmor" aria-hidden="true"></div>
+  <div id="flashOverlay" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- ===================== TITLE / HANGAR ===================== -->
+  <section id="titleScreen" aria-label="Main menu">
+    <div class="title-top">
+      <div class="brand-tag"><span><i class="dot"></i>BRASS BAY AIR PATROL <em>// HD EDITION</em></span></div>
+      <div class="top-actions">
+        <button id="btnGunRange" class="top-btn"><span>GUN RANGE</span></button>
+        <button id="btnWeather" class="top-btn"><span>SKY: <b id="weatherLabel">AUTO</b></span></button>
+        <button id="btnSound" class="top-btn"><span>SOUND: <b id="soundLabel">ON</b></span></button>
+        <button id="btnFullscreen" class="top-btn"><span>FULLSCREEN</span></button>
+        <button id="btnCredits" class="top-btn small" title="Credits and licenses"><span>i</span></button>
+      </div>
+    </div>
+
+    <div class="hero-left">
+      <div class="emblem-wrap">
+        <svg viewBox="0 0 860 268" role="img" aria-label="Sky Raiders wing emblem">
+          <defs>
+            <filter id="rough" x="-8%" y="-8%" width="116%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="2" seed="11" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <linearGradient id="wingGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFE06A"/><stop offset=".55" stop-color="#FFBF20"/><stop offset="1" stop-color="#E58B0A"/>
+            </linearGradient>
+            <linearGradient id="wingIvory" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFF8E4"/><stop offset="1" stop-color="#F0D9A8"/>
+            </linearGradient>
+            <linearGradient id="badgeRed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FF5A34"/><stop offset=".55" stop-color="#EF3618"/><stop offset="1" stop-color="#B7210C"/>
+            </linearGradient>
+          </defs>
+          <g filter="url(#rough)" stroke="#201A25" stroke-width="8" stroke-linejoin="round">
+            <!-- left wing -->
+            <polygon points="340,94 52,34 118,92 328,120" fill="url(#wingGold)"/>
+            <polygon points="332,118 26,108 106,146 324,150" fill="url(#wingIvory)"/>
+            <polygon points="330,148 62,192 144,202 338,176" fill="url(#wingGold)"/>
+            <polygon points="338,172 150,224 208,216 346,190" fill="#EF3618"/>
+            <path d="M96 88 L214 100 M84 126 L206 132 M114 178 L216 166" stroke="#201A25" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- right wing -->
+            <polygon points="520,94 808,34 742,92 532,120" fill="url(#wingGold)"/>
+            <polygon points="528,118 834,108 754,146 536,150" fill="url(#wingIvory)"/>
+            <polygon points="530,148 798,192 716,202 522,176" fill="url(#wingGold)"/>
+            <polygon points="522,172 710,224 652,216 514,190" fill="#EF3618"/>
+            <path d="M764 88 L646 100 M776 126 L654 132 M746 178 L644 166" stroke="#201A25" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- badge -->
+            <circle cx="430" cy="134" r="100" fill="url(#badgeRed)"/>
+            <circle cx="430" cy="134" r="84" fill="none" stroke="#FFF1D1" stroke-width="5" stroke-dasharray="12 8"/>
+            <circle cx="430" cy="134" r="100" fill="none" stroke="#201A25" stroke-width="10"/>
+            <!-- star -->
+            <polygon points="430,56 443,90 479,92 450,114 461,150 430,128 399,150 410,114 381,92 417,90" fill="#FFBF20" stroke="#201A25" stroke-width="6"/>
+            <!-- title lettering -->
+            <g transform="translate(430 178) skewX(-9)" font-family="Bangers, Impact, sans-serif" font-size="138" letter-spacing="3" text-anchor="middle">
+              <text x="8" y="10" fill="#201A25" stroke="#201A25" stroke-width="20" stroke-linejoin="round" paint-order="stroke">SKY RAIDERS</text>
+              <text x="0" y="0" fill="#FFF1D1" stroke="#201A25" stroke-width="16" stroke-linejoin="round" paint-order="stroke">SKY RAIDERS</text>
+              <text x="-3" y="-3" fill="none" stroke="#FFF1D1" stroke-width="1.5" opacity=".55">SKY RAIDERS</text>
+            </g>
+            <!-- rivets -->
+            <g fill="#FFF1D1" stroke="#201A25" stroke-width="3">
+              <circle cx="356" cy="70" r="6"/><circle cx="504" cy="70" r="6"/><circle cx="330" cy="134" r="6"/><circle cx="530" cy="134" r="6"/>
+              <circle cx="360" cy="198" r="6"/><circle cx="500" cy="198" r="6"/>
+            </g>
+          </g>
+        </svg>
+        <div class="emblem-sub"><span class="ms">METAL STORM</span><span class="hd">HD</span></div>
+      </div>
+      <div class="tagline"><span class="ribbon"><span>THE FIRST DOGFIGHT <em>·</em> BRASS BAY</span></span></div>
+
+      <div class="hero-actions">
+        <button id="btnTakeOff" class="btn btn-gold big"><span>TAKE OFF</span></button>
+        <button id="btnMissions" class="btn btn-ink big"><span>MISSIONS</span></button>
+      </div>
+
+      <div class="diff-row">
+        <span class="lbl">DIFFICULTY</span>
+        <button class="diff-chip" data-diff="rookie"><span>ROOKIE <small>3 planes</small></span></button>
+        <button class="diff-chip" data-diff="raider"><span>RAIDER <small>3 planes</small></span></button>
+        <button class="diff-chip" data-diff="ace"><span>ACE <small>2 planes</small></span></button>
+        <span class="diff-desc" id="diffDesc">Continuous pursuit · light enemy pressure</span>
+      </div>
+
+      <div class="mission-brief">
+        <div><span class="mname" id="titleMissionName">METAL STORM</span><span class="mdesc" id="titleMissionDesc">Break the Dreadjaw airship.</span><span class="mstars" id="titleMissionStars">☆☆☆</span></div>
+      </div>
+
+      <div class="select-block">
+        <div class="sel-head">AIRCRAFT <span>pick your frame</span></div>
+        <div id="planeCards" class="plane-cards"></div>
+      </div>
+
+      <div class="select-block">
+        <div class="sel-head">SPECIAL WEAPON <span>all four ready at takeoff</span></div>
+        <div id="specialCards" class="special-cards"></div>
+      </div>
+    </div>
+
+    <div class="hero-hint"><span><b>CLICK THE BAY</b> TO TEST GUNS &nbsp;·&nbsp; PICK A PLANE &amp; A SPECIAL</span></div>
+    <div class="stars-corner"><span id="starTotal">0</span><small>/ 36 ★</small><div class="perks" id="perkRow"></div></div>
+  </section>
+
+  <!-- ===================== HUD ===================== -->
+  <section id="hud" class="hidden" aria-label="Flight HUD">
+    <div id="threats"></div>
+    <div id="markers"></div>
+
+    <div class="hud-panel tl">
+      <div class="hud-label">ARMOR</div>
+      <div class="armor-row"><span id="armorNum">110</span><div class="bar armor" id="armorBar"><div id="armorFill"></div></div></div>
+      <div class="reserves"><span>RESERVES</span><div class="reserve-icons" id="reserveIcons"></div></div>
+      <div class="plane-tag" id="planeTag">RED JACKAL · TWIN HMG</div>
+    </div>
+
+    <div class="hud-panel tc">
+      <div class="obj-kicker"><span class="tag" id="objMissionTag">METAL STORM</span><span id="objPhaseTag">WAVE 1 / 3</span></div>
+      <div id="objText">Clear patrol wave 1</div>
+      <div class="bar obj" id="objBar"><div id="objFill"></div></div>
+      <div id="objSub">THREATS 0 · CAP 5</div>
+      <div id="cargoWrap" class="hidden"><span>CARGO HULL</span><div class="bar cargo"><div id="cargoFill"></div></div><b id="cargoPct">100%</b></div>
+    </div>
+
+    <div class="hud-panel tr">
+      <div class="hud-label">SCORE</div>
+      <div id="scoreNum">0</div>
+      <div class="combo-row"><span id="comboMul">×1.0</span><div class="bar combo"><div id="comboFill"></div></div></div>
+      <div id="timeLine">T+ <b id="timeNum">00:00</b></div>
+    </div>
+
+    <div class="hud-panel bl">
+      <div class="speed-row"><span id="speedNum">000</span><span class="unit">KN</span><div class="throttle" id="boostBar"><div id="boostFill"></div></div></div>
+      <div class="heat-row"><span>HEAT</span><div class="bar heat" id="heatBar"><div id="heatFill"></div></div><span id="heatPct">0%</span></div>
+      <div id="weaponSlots"></div>
+      <div id="loadoutLine">RED JACKAL · <b>NO MODS</b></div>
+    </div>
+
+    <div class="hud-panel br">
+      <canvas id="radar" width="180" height="180"></canvas>
+      <div id="radarInfo">RADAR 450</div>
+    </div>
+
+    <div id="reticle">
+      <svg viewBox="-46 -46 92 92" aria-hidden="true">
+        <circle cx="0" cy="0" r="17" fill="none" stroke="#201A25" stroke-width="5" opacity=".85"/>
+        <circle cx="0" cy="0" r="17" fill="none" stroke="#FFF1D1" stroke-width="2.2"/>
+        <path d="M-38 0 H-22 M22 0 H38 M0 -38 V-22 M0 22 V38" stroke="#201A25" stroke-width="5" stroke-linecap="round"/>
+        <path d="M-38 0 H-22 M22 0 H38 M0 -38 V-22 M0 22 V38" stroke="#FFF1D1" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="0" cy="0" r="2.2" fill="#EF3618" stroke="#201A25" stroke-width="1.2"/>
+        <path d="M-29 -29 l6 0 l-6 6z M29 -29 l-6 0 l6 6z M-29 29 l6 0 l-6 -6z M29 29 l-6 0 l6 -6z" fill="#FFBF20" stroke="#201A25" stroke-width="1.2"/>
+      </svg>
+      <svg class="ret-hit" viewBox="-26 -26 52 52" aria-hidden="true">
+        <path d="M-20 -20 L-7 -7 M20 -20 L7 -7 M-20 20 L-7 7 M20 20 L7 7" stroke="#201A25" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-20 -20 L-7 -7 M20 -20 L7 -7 M-20 20 L-7 7 M20 20 L7 7" stroke="#FFBF20" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <div id="reticleInfo" class="empty">NO TARGET</div>
+    </div>
+
+    <div id="targetBox">
+      <div class="tb-corner c1"></div><div class="tb-corner c2"></div><div class="tb-corner c3"></div><div class="tb-corner c4"></div>
+      <div class="tb-name" id="targetName">HUNTER</div>
+      <div class="tb-hp"><i id="targetHpFill"></i></div>
+    </div>
+
+    <div id="warnings"></div>
+    <div id="toastBox"><div class="tst-kicker" id="toastKicker"></div><div class="tst-title" id="toastTitle"></div><div class="tst-sub" id="toastSub"></div></div>
+    <div id="comicWords"></div>
+    <div id="banner"><div class="bn-kicker" id="bannerKicker"></div><div class="bn-main" id="bannerMain"></div><div class="bn-sub" id="bannerSub"></div></div>
+    <div id="hintBar"></div>
+
+    <button id="pursueBtn" title="Pursuit autopilot (F)"><span><span id="pursueLabel">PURSUE</span> <span class="ring" id="pursueRing"></span></span></button>
+    <button id="pauseBtn" title="Pause (Esc)">II</button>
+  </section>
+
+  <!-- touch flight controls -->
+  <div id="touchControls">
+    <div id="touchStick"><div id="stickKnob"></div></div>
+    <div class="touch-cluster">
+      <button class="tbtn" id="tRoll">ROLL</button>
+      <button class="tbtn" id="tBoost">BOOST</button>
+      <button class="tbtn" id="tSpecial">SPECIAL</button>
+      <button class="tbtn" id="tPursueT">PURSUE</button>
+      <button class="tbtn" id="tFire">FIRE</button>
+    </div>
+  </div>
+
+  <div id="countdown" class="hidden">
+    <div class="cd-kicker" id="cdKicker">MISSION 01</div>
+    <div class="cd-mission" id="cdMission">METAL STORM</div>
+    <div class="cd-obj" id="cdObj">Clear the patrol waves and break the Dreadjaw.</div>
+    <div class="cd-num" id="cdNum">3</div>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+  <div id="missionsModal" class="modal hidden" role="dialog" aria-label="Missions">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div><span class="modal-kicker">BRASS BAY CAMPAIGN</span><h2>CHOOSE A <em>MISSION</em></h2><div class="modal-sub">Four sorties. Three difficulties. Up to 36 stars. Pick a sortie, then hit <b>FLY</b>.</div></div>
+        <button class="modal-x" data-close="missionsModal">×</button>
+      </div>
+      <div class="mission-tabs" id="missionDiffTabs"></div>
+      <div class="mission-grid" id="missionGrid"></div>
+      <div class="modal-foot"><button class="btn btn-ink sm" data-close="missionsModal"><span>BACK</span></button><button id="btnMissionsFly" class="btn btn-gold sm"><span>FLY SELECTED</span></button></div>
+    </div>
+  </div>
+
+  <div id="gunRangeModal" class="modal hidden" role="dialog" aria-label="Gun range">
+    <div class="modal-card range-card">
+      <button class="modal-x" id="rangeClose">×</button>
+      <span class="modal-kicker">LIVE TEST FIRE</span>
+      <h2>GUN <em>RANGE</em></h2>
+      <div class="modal-sub" id="rangeSub">Mix any Tier 1 and Tier 2 modification, then hold <b>TEST FIRE</b> to hear and see the difference.</div>
+      <div class="range-row">
+        <div class="rr-label"><span>TIER 1 · BARREL &amp; FEED</span><small>offered after sector 1</small></div>
+        <div class="mod-chips" id="rangeT1"></div>
+      </div>
+      <div class="range-row">
+        <div class="rr-label"><span>TIER 2 · SPECIAL CAPS</span><small>offered after sector 2</small></div>
+        <div class="mod-chips" id="rangeT2"></div>
+      </div>
+      <div class="range-stats">
+        <div class="rs"><div class="rs-k">DAMAGE / SEC</div><div class="rs-v" id="rsDps">0</div></div>
+        <div class="rs"><div class="rs-k">HEAT / SEC</div><div class="rs-v" id="rsHeat">0</div></div>
+        <div class="rs"><div class="rs-k">SPREAD</div><div class="rs-v" id="rsSpread">0°</div></div>
+      </div>
+      <div class="range-actions">
+        <button id="btnTestFire" class="btn btn-red mid"><span>TEST FIRE</span></button>
+        <button id="btnTestSpecial" class="btn btn-ink sm"><span>TEST SPECIAL</span></button>
+        <span id="rangeDmg" style="font-size:13px;color:var(--gold);font-weight:800;letter-spacing:.08em;"></span>
+      </div>
+      <div id="rangeStatus">READY · target drone at 65 m</div>
+    </div>
+  </div>
+
+  <div id="upgradeModal" class="modal hidden" role="dialog" aria-label="Field refit">
+    <div class="modal-card upgrade-card">
+      <span class="modal-kicker" id="upgradeKicker">SECTOR 1 CLEARED</span>
+      <h2>FIELD <em>REFIT</em></h2>
+      <div class="modal-sub" id="upgradeSub">Choose one gun modification. It applies immediately and lasts for the rest of the sortie.</div>
+      <div class="upgrade-grid" id="upgradeGrid"></div>
+      <div class="modal-foot"><span style="font-size:12px;letter-spacing:.1em;color:rgba(255,241,209,.6);margin-right:auto;">PRESS 1 / 2 / 3 OR CLICK · SIMULATION PAUSED</span></div>
+    </div>
+  </div>
+
+  <div id="pauseModal" class="modal hidden" role="dialog" aria-label="Paused">
+    <div class="modal-card pause-card">
+      <div class="modal-head">
+        <div><span class="modal-kicker">SIMULATION PAUSED</span><h2>PAUSED</h2><div class="modal-sub" id="pauseSub">Catch your breath, pilot.</div></div>
+        <button class="modal-x" data-close="pauseModal">×</button>
+      </div>
+      <div class="pause-stats" id="pauseStats"></div>
+      <div class="controls-grid">
+        <div class="ctrl-line"><kbd>MOUSE</kbd> Steer relative to screen centre (dead zone + progressive)</div>
+        <div class="ctrl-line"><kbd>L-CLICK</kbd> Hold for primary guns</div>
+        <div class="ctrl-line"><kbd>R-CLICK</kbd> Fire selected special</div>
+        <div class="ctrl-line"><kbd>SCROLL</kbd> / <kbd>C</kbd> Cycle specials · <kbd>1-4</kbd> select directly</div>
+        <div class="ctrl-line"><kbd>MIDDLE</kbd> Tap to roll · hold to boost</div>
+        <div class="ctrl-line"><kbd>F</kbd> / <kbd>PURSUE</kbd> Pursuit autopilot</div>
+        <div class="ctrl-line"><kbd>W A S D</kbd> / arrows steer · <kbd>Q</kbd><kbd>E</kbd> roll</div>
+        <div class="ctrl-line"><kbd>SPACE</kbd> guns · <kbd>X</kbd> special · <kbd>SHIFT</kbd> boost</div>
+        <div class="ctrl-line"><kbd>ESC</kbd> Pause / resume</div>
+        <div class="ctrl-line"><kbd>TOUCH</kbd> Virtual stick + FIRE / SPECIAL / BOOST / ROLL</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ink sm" id="pauseHangar"><span>HANGAR</span></button>
+        <button class="btn btn-ink sm" id="pauseMissions"><span>MISSIONS</span></button>
+        <button class="btn btn-ink sm" id="pauseRestart"><span>RESTART</span></button>
+        <button class="btn btn-gold sm" id="pauseResume"><span>RESUME</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultsModal" class="modal hidden" role="dialog" aria-label="Mission results">
+    <div class="modal-card results-card" id="resultsCard">
+      <div class="res-banner" id="resBanner">VICTORY</div>
+      <div class="res-mission" id="resMission">METAL STORM · RAIDER</div>
+      <div class="results-stars" id="resStars"></div>
+      <div class="res-stats" id="resStats"></div>
+      <div class="res-unlocks" id="resUnlocks"></div>
+      <div class="res-record" id="resRecord"></div>
+      <div class="modal-foot" style="justify-content:center;">
+        <button class="btn btn-ink sm" id="resHangar"><span>HANGAR</span></button>
+        <button class="btn btn-ink sm" id="resMissions"><span>MISSIONS</span></button>
+        <button class="btn btn-gold sm" id="resRetry"><span>RETRY</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="creditsModal" class="modal hidden" role="dialog" aria-label="Credits">
+    <div class="modal-card credits-card">
+      <div class="modal-head">
+        <div><span class="modal-kicker">FIELD MANUAL · COLOPHON</span><h2>CREDITS &amp; <em>LICENSES</em></h2></div>
+        <button class="modal-x" data-close="creditsModal">×</button>
+      </div>
+      <p><b>SKY RAIDERS — METAL STORM HD</b> is a single-file, offline-capable arcade flight combat game. Every aircraft, orc pilot, airship, harbor crane, shader, comic-book impact word and sound is generated procedurally in this document. No network requests are made at runtime.</p>
+      <h3>THREE.JS r158 — MIT LICENSE</h3>
+      <pre id="licenseThree">/*__LIC_THREE__*/</pre>
+      <h3>BANGERS — SIL OPEN FONT LICENSE 1.1</h3>
+      <pre id="licenseBangers">/*__LIC_BANGERS__*/</pre>
+      <h3>BARLOW CONDENSED — SIL OPEN FONT LICENSE 1.1</h3>
+      <pre id="licenseBarlow">/*__LIC_BARLOW__*/</pre>
+      <div class="modal-foot"><button class="btn btn-gold sm" data-close="creditsModal"><span>CLOSE</span></button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__THREE__*/
+</script>
+<script>
+/*__GAME__*/
+</script>
+</body>
+</html>
