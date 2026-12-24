@@ -111,6 +111,10 @@ const Relay = (() => {
     playSound('click', 0.48, 1.21);
   }
   function label(g, p) {
+    if (g.boss?.bind) {
+      const r = g.boss.bind;
+      return p.pid === r.pid ? '牵制' : r.partner ? '破势中' : dist(p, g.boss) > 264 ? '靠近' : '破势';
+    }
     const cue = Crown.label(g, p);
     if (cue) return cue;
     const r = g.relay;
@@ -130,6 +134,7 @@ const Relay = (() => {
   }
   function request() {
     if (Net.action('relay')) return;
+    if (playing() && BossBind.request(G, G.p)) return;
     if (playing() && Crown.request(G, G.p)) return;
     if (!playing() || !G.team || G.team.filter((s) => s.p.hp > 0).length < 2) return;
     const g = G,
@@ -525,6 +530,7 @@ const Relay = (() => {
   }
 
   function player(g, p, dt) {
+    if (p.airAction?.breach) return BossBind.breaker(g, p, dt);
     if (p.airAction?.silk) return Silk.tick(g, p, dt);
     if (p.airAction?.cloth) return Mantle.tick(g, p, dt);
     if (p.airAction?.repulsed) return Rebuff.fly(g, p, dt);

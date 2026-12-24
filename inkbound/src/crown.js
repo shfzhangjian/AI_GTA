@@ -76,6 +76,7 @@ const Crown = (() => {
   function protect(f) {
     const r = f.rite;
     return !!(
+      f.bind ||
       f.crack ||
       (r &&
         (r.kind === 'chain' || r.kind === 'finish' || r.kind === 'fall' || (r.kind === 'break' && r.shared)))
@@ -123,6 +124,66 @@ const Crown = (() => {
     wave(f, 174, gold, 0.48);
     spray(f, gold, 17, 225, 29 * Clash.scale(f));
   }
+  // This is entered only after a second player's weapon contacts the exposed
+  // guard. Keep the old grips and the azimuth of the bind for the first beat.
+  function boundBreak(g, f, binder, breaker, previous = {}) {
+    const first = get(g, binder),
+      second = get(g, breaker);
+    if (!first || !second || first === second || f !== g.boss || f.hp <= 0 || f.rite) return false;
+    const finishing = !!f.enraged && f.hp <= 0.5 * f.maxhp;
+    if (!f.enraged) f.firstBreak = true;
+    f.crack = finishing ? 'execute' : 'stun';
+    open(g, f);
+    const r = f.rite;
+    Object.assign(r, {
+      bound: true,
+      binder,
+      breaker,
+      joined: g.time,
+      prior: previous.boss,
+      members: [binder, breaker],
+    });
+    for (const { id, p } of living(g)) {
+      if (!r.members.includes(id) && dist(f, p) < 253 && !p.airAction && !p.acro) r.members.push(id);
+      if (r.members.includes(id) && mark(g, p, r)) {
+        const old =
+          id === binder
+            ? previous.binder
+            : id === breaker
+              ? previous.breaker
+              : previous.boss && !p.airAction.previous && dist(p, f) < 220
+                ? coverLane(p, f)
+                : null;
+        if (old?.hip && old.wrist && old.guard && !old.leg) p.airAction.previous = old;
+      }
+    }
+    return true;
+  }
+  function inherit(r) {
+    if (!r.bound) return {};
+    return { bound: true, binder: r.binder, breaker: r.breaker, flight: r.flight };
+  }
+  // Every confirmed upward blow adds momentum at the current height. Store
+  // only the starting conditions so the client and the host see the same arc.
+  function altitude(r, now) {
+    const a = r?.flight;
+    if (!a) return 0;
+    const t = max(0, now - a.at);
+    return max(0, a.z + t * (a.speed - 0.5 * a.gravity * t));
+  }
+  function loft(g, f, r, q) {
+    const z = altitude(r, g.time);
+    const last = r.index === 3;
+    const duration = last ? r.duration - (g.time - r.since) + times.finish : 0.6;
+    const goal = last ? 74 : [62, 80, 66][r.index] + [8, 0, -5, 12][r.variant];
+    const gravity = last ? 142 : 725;
+    r.flight = { at: g.time, z, gravity, speed: (goal - z) / duration + 0.5 * gravity * duration };
+    if (!r.index) {
+      g.slow = max(g.slow, 0.32);
+      wave(f, 118, gold, 0.27);
+      spray(q, gold, 13, 173, q.z);
+    }
+  }
   function request(g, p) {
     const f = g.boss,
       r = f?.rite;
@@ -140,6 +201,18 @@ const Crown = (() => {
   function label(g, p) {
     const r = g.bossShot;
     if (!active(r) || !r.shared) return null;
+    if (r.bound && r.members.includes(p.pid))
+      return r.kind === 'break'
+        ? '挑空'
+        : r.kind === 'chain'
+          ? r.index
+            ? '空接'
+            : '挑起'
+          : r.kind === 'finish'
+            ? r.finishing
+              ? '处决'
+              : '合击'
+            : '破地';
     if (r.kind === 'break' && !r.members.includes(p.pid)) {
       if (r.formed) return '接力中';
       if (dist(p, g.boss) > 464) return '靠近';
@@ -227,6 +300,7 @@ const Crown = (() => {
       landed: old.landed,
       shared: true,
       finishing: old.finishing,
+      ...inherit(old),
     });
     const role = [2, 1, 3, 4][i % 4];
     strike(g, f, p, role);
@@ -240,6 +314,7 @@ const Crown = (() => {
       members,
       shared: true,
       finishing: old.finishing,
+      ...inherit(old),
       links: old.links,
       handoffs: old.handoffs || 0,
       lastArm: old.lastArm,
@@ -281,6 +356,7 @@ const Crown = (() => {
     const mult = Ensemble.impact(g, p, a, r, q);
     r.links++;
     if (r.kind === 'chain') {
+      if (r.bound) loft(g, f, r, q);
       if (!r.landed.includes(p.pid)) r.landed.push(p.pid);
       f.hp = max(
         r.finishing ? 1 : min(f.hp, 0.523 * f.maxhp),
@@ -300,7 +376,7 @@ const Crown = (() => {
     g.hitStop = max(g.hitStop, 0.1);
     punch(12);
     playSound('landKick', 0.97, 0.74);
-    if (!r.finishing) {
+    if (!r.finishing && !r.bound) {
       f.hp = max(f.maxhp * 0.512, f.hp - f.maxhp * (0.053 + 0.023 * hits.length + 0.008 * r.handoffs));
       close(g, f);
       wave(f, 216, gold, 0.4);
@@ -311,10 +387,17 @@ const Crown = (() => {
       members: r.members,
       points: r.points,
       shared: true,
-      finishing: true,
+      ...inherit(r),
+      finishing: r.finishing,
       links: r.links,
+      handoffs: r.handoffs,
     });
-    f.hp = 1;
+    if (r.bound) {
+      const z = altitude(r, g.time);
+      const gravity = 690;
+      down.flight = { at: g.time, z, gravity, speed: -z / 0.42 + 0.21 * gravity };
+    }
+    if (r.finishing) f.hp = 1;
     g.slow = max(g.slow, 0.46);
     return down;
   }
@@ -343,7 +426,12 @@ const Crown = (() => {
       m[key] = mix(m[key], rest[key], body);
     for (const key of ['guard', 'hip', 'wrist']) m[key] = Ink3.blend(m[key], rest[key], body);
     // Release the blade on the hit normal before recovering overhead.
-    m.wrist[2] -= 6.7 * sin(PI * smooth(0, 0.46, v));
+    const clear = sin(PI * smooth(0, 0.46, v));
+    if (a.bound && a.weapon === 3) {
+      if (!a.closer) m.up -= 0.38 * sin(PI * smooth(0.08, 0.71, v));
+      m.wrist[0] -= 6.2 * clear;
+      m.wrist[2] -= 1.5 * clear;
+    } else m.wrist[2] -= 6.7 * clear;
     if (m.feet)
       m.feet = m.feet.map((q, i) => Ink3.blend([i ? 11 : -11, 2.64, i ? 7 : -8], q, smooth(0, 32, z)));
     return m;
@@ -351,7 +439,15 @@ const Crown = (() => {
   // When a break interrupts a cut, bake the current idle/attack blend
   // into the grip before projecting its counterweight out of the chest.
   function interrupted(p, m) {
-    if (!m || m.leg || p.spin || p.form.z || G.bossShot?.kind !== 'break' || !G.bossShot.shared) return m;
+    const binding = G.boss?.bind && dist(p, G.boss) < 220;
+    if (
+      !m ||
+      (!binding && m.leg) ||
+      p.spin ||
+      p.form.z ||
+      (!binding && (G.bossShot?.kind !== 'break' || !G.bossShot.shared))
+    )
+      return m;
     const w = m.weight;
     m.hip = Ink3.blend([0, 29.6, 0], m.hip, w);
     m.wrist = Ink3.blend([-10, -11, 8], m.wrist, w);
@@ -363,14 +459,58 @@ const Crown = (() => {
     m.twist = mix(-0.11, m.twist, w);
     m.drive *= w;
     m.weight = 1;
-    return Relay.clearance(p, m);
+    return binding ? avoid(p, G.boss, m) : Relay.clearance(p, m);
+  }
+  // A runner cuts across the outside of the formation to hit the exposed
+  // shoulder. Fold idle long weapons up before that lane becomes occupied.
+  function coverLane(p, f) {
+    const m = watch(p.weapon, false);
+    m.up = 1.46;
+    m.lat = -0.04;
+    m.wrist = [-14, 7, -6];
+    m.lean = 0.12;
+    m.hip = [-1, 25, -4];
+    return avoid(p, f, m);
+  }
+  function avoid(p, f, m) {
+    const other = Clash.body(f, p, Duel.motion(f));
+    function include(q, pose) {
+      const [waist, head] = Clash.hurtboxes(q, pose);
+      const center = q.airAction?.siege ? head[0] : Ink3.blend(waist[0], head[0], 30.8 / 27);
+      other.push(waist, [center, center, 15.7]);
+    }
+    include(p, m);
+    for (const { p: q } of roster(G)) {
+      if (q === p || q.hp <= 0 || dist(p, q) > 155) continue;
+      const pose = q.silk?.motion || q.airAction?.motion;
+      if (pose) include(q, pose);
+      else other.push([[q.x, q.form.z + 16, q.y], [q.x, q.form.z + 68, q.y], 19]);
+    }
+    const out = Silk.clearPole(p, m, other);
+    const hand = Technique.weapon(out);
+    out.guard = Ink3.D(
+      Ink3.blend(hand.wrist, hand.tip, 11 / hand.length),
+      Ink3.pt(Ink3.frame(Ink3.I, out.hip, out.twist, out.lean, out.bank), [3.31, 15, 0]),
+    );
+    return out;
   }
   function stance(p) {
     const b = p.airAction;
+    if (
+      G.boss?.bind &&
+      !b &&
+      !p.tech &&
+      !p.dash &&
+      !p.spin &&
+      !p.acro &&
+      p.form.z < 1 &&
+      dist(p, G.boss) < 220
+    )
+      return coverLane(p, G.boss);
     if (!b?.siege || p.tech) return null;
     const phase = G.bossShot;
     const exit =
-      phase && (phase.kind === 'fall' || (phase.kind === 'finish' && !phase.finishing))
+      phase && (phase.kind === 'fall' || (phase.kind === 'finish' && !phase.finishing && !phase.bound))
         ? 1 - smooth(phase.duration - 0.18, phase.duration, G.time - phase.since)
         : 1;
     const s = watch(p.weapon, b.fin);
@@ -379,7 +519,7 @@ const Crown = (() => {
       const prior = b.previous;
       for (const key of ['hip', 'wrist', 'guard']) s[key] = Ink3.blend(prior[key], s[key], t);
       for (const key of ['up', 'lat', 'twist', 'lean', 'bank', 'step', 'drive', 'flat'])
-        s[key] = mix(prior[key], s[key], t);
+        s[key] = mix(prior[key] ?? s[key], s[key], t);
       s.slide = (prior.slide || 0) * (1 - t);
       s.up = mix(prior.up, s.up, smooth(0, 0.52, t));
       s.wrist[0] -= 4.2 * sin(PI * t);
@@ -421,12 +561,30 @@ const Crown = (() => {
       m.vz = j > 0 && j < 1 ? ((4 * b.high) / hang) * (1 - 2 * j) : 0;
       m.brace = 0.78 * sin(PI * clamp((t - 0.118) / 0.233)) + 0.57 * sin(PI * clamp((t - 1.204) / 0.17));
     } else if (q && (p.weapon === 0 || p.weapon === 3)) {
-      m.z = (p.weapon === 0 ? 26 : 14) * sin(PI * u);
+      const height = p.weapon === 0 ? 26 : 14;
+      m.z = height * sin(PI * u);
+      if (r.bound) m.vz = u > 0 && u < 1 ? (PI * height * cos(PI * u)) / p.swingTime : 0;
       m.air = smooth(0, 40, m.z);
       m.brace = 0.47 * sin(PI * clamp((u - 0.82) / 0.18));
     } else {
       m.z = m.air = m.vz = 0;
       m.brace = 0.21 * sin(PI * drive);
+    }
+    if (r.bound && r.flight && (finish || (q && r.kind === 'chain' && r.index > 0))) {
+      // Offset the whole attacking rig in world space. The wrist solver
+      // below still uses the moving torso and each weapon's actual reach.
+      const extra = altitude(r, g.time);
+      const start = finish ? 0.21 : 0,
+        end = finish ? 1.22 : p.swingTime;
+      const j = clamp((t - start) / (end - start));
+      const lift = 4 * j * (1 - j);
+      m.z += extra * lift;
+      m.air = smooth(0, 38, m.z);
+      if (j > 0 && j < 1) {
+        m.vz +=
+          ((4 * extra) / (end - start)) * (1 - 2 * j) +
+          lift * (r.flight.speed - r.flight.gravity * (g.time - r.flight.at));
+      }
     }
     const h = angle(f, p),
       rad = dist(f, p),
@@ -470,7 +628,7 @@ const Crown = (() => {
 
   function step(g, dt) {
     const f = g.boss;
-    if (!f || f.hp <= 0) return;
+    if (!f || f.hp <= 0 || f.bind) return;
     if (!f.rite && f.crack && !g.relay) open(g, f);
     if (!f.rite) Rebuff.consider(g, f, dt, cue);
     const r = f.rite;
@@ -501,7 +659,8 @@ const Crown = (() => {
       }
     } else if (r.kind === 'chain') {
       if (t >= r.duration) {
-        if (r.index + 1 < (r.members.length === 2 ? 4 : r.members.length)) chain(g, f, r, r.index + 1);
+        if (r.index + 1 < (r.bound || r.members.length === 2 ? 4 : r.members.length))
+          chain(g, f, r, r.index + 1);
         else finish(g, f, r);
       }
       return;
@@ -569,6 +728,13 @@ const Crown = (() => {
     if (t >= r.duration) {
       close(g, f);
       if (r.kind === 'fall') {
+        if (r.bound && !r.finishing) {
+          const floor = f.enraged ? 1 : min(f.hp, 0.512 * f.maxhp);
+          f.hp = max(floor, f.hp - f.maxhp * (0.057 + 0.025 * r.points.length + 0.008 * (r.handoffs || 0)));
+          f.stun = 0.54;
+          f.ward = 0.19;
+          return;
+        }
         f.hp = 0;
         defeat(f);
       }
@@ -629,6 +795,22 @@ const Crown = (() => {
       waypoint: g.waypoint,
       silent: 0,
     });
+    if (f.bind && f.bind.t > 0.34 && !f.bind.partner) {
+      const partner = allies
+        .filter(
+          (s) =>
+            s.id !== f.bind.pid &&
+            s.p.hp > 0 &&
+            !s.p.airAction &&
+            dist(s.p, f) <= 264 &&
+            s.p.form.age < 0 &&
+            !s.p.dash &&
+            !s.p.acro &&
+            !s.p.spin,
+        )
+        .sort((a, b) => dist(a.p, f) - dist(b.p, f))[0];
+      if (partner) partner.queue.push({ key: 'relay' });
+    }
     for (const s of allies) {
       s.silent = 0;
       const q = s.p,
@@ -647,6 +829,8 @@ const Crown = (() => {
   }
   return {
     step,
+    boundBreak,
+    altitude,
     enter,
     morph,
     cast,

@@ -364,7 +364,15 @@ const Clash = (() => {
     }
   }
   function think(g, f, p, dt) {
-    if ((g.training && !g.training.live) || f.cold > 0 || f.stun > 0 || f.flying || f.hp <= 0 || f.ward > 0)
+    if (
+      f.bind ||
+      (g.training && !g.training.live) ||
+      f.cold > 0 ||
+      f.stun > 0 ||
+      f.flying ||
+      f.hp <= 0 ||
+      f.ward > 0
+    )
       return false;
     const elite = f.kind === 'boss' || f.kind === 'guard' || g.training?.live;
     f.poise = min(100, (f.poise ?? 100) + (f.restGuard > 0 ? 0 : dt * 19));
@@ -534,7 +542,8 @@ const Clash = (() => {
       }
       if (d >= r) continue;
       const h = d > 0.01 ? angle(p, f) : p.heading,
-        push = f.rite ? 1 : anchored ? 0 : f.kind === 'boss' ? 0.97 : f.kind === 'guard' ? 0.62 : 0.32;
+        push =
+          f.rite || f.bind ? 1 : anchored ? 0 : f.kind === 'boss' ? 0.97 : f.kind === 'guard' ? 0.62 : 0.32;
       const gap = r - d;
       p.x = clamp(p.x - cos(h) * gap * push, -RADIUS, RADIUS);
       p.y = clamp(p.y - sin(h) * gap * push, -RADIUS, RADIUS);

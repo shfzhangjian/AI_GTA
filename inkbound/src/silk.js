@@ -13,6 +13,13 @@ const Silk = (() => {
   const local = (r, v) => [0, 1, 2].map((k) => dot(r[k], D(v, r[3])) / dot(r[k], r[k]));
   const radial = (p, a, d, h) => [p.x + cos(a) * d, h, p.y + sin(a) * d];
   const anchor = (f, s) => {
+    // Clients may interpolate the pair after a packet. Use the loose
+    // weapon in the wearer's moving frame, never the opponent's empty hand.
+    if (s.releasedPole) {
+      const p = G.party?.find((seat) => seat.id === f.snare?.pid)?.p || owner(G, f.snare?.pid);
+      if (p) Seize.anchor(p, s);
+      return;
+    }
     const [a, b] = Snared.shaft(f, Duel.motion(f));
     s.axis = unit(D(b, a));
     s.anchor = blend(a, b, s.grip);
@@ -21,7 +28,12 @@ const Silk = (() => {
   function follow(kind) {
     const s = G?.p.silk;
     if (!s || !playing()) return false;
-    if (s.kind === 'throw') return true;
+    if (s.bossBind || s.kind === 'throw' || s.kind === 'seize') return true;
+    if (kind === 'seize') {
+      s.queue = ['seize'];
+      return true;
+    }
+    if (s.queue[0] === 'seize') return true;
     // Queue up to three distinct blows per bind. I immediately closes the
     // queue, so a second tap is also a reliable way to request a quick throw.
     if (kind === 'throw') s.queue = ['throw'];
@@ -200,6 +212,7 @@ const Silk = (() => {
   }
   // The leading corner of a free sweep can pick up a resting weapon too.
   function hook(g, p, f, lines) {
+    if (f === g.boss) return BossBind.hook(g, p, f, lines);
     if (!armed(f) || dist(p, f) > 143 || f.art?.kind === 'leap') return false;
     const initial = Duel.motion(f),
       [a, b] = Snared.shaft(f, initial);
@@ -231,6 +244,7 @@ const Silk = (() => {
       dist(f, p) > 165
     )
       return false;
+    if (f === g.boss && BossBind.intercept(g, p, f, s)) return true;
     if (!incoming(f)) {
       // A fist or an anchored boss weapon can be turned aside. It cannot
       // supply a free shaft to take hold of. Pass a real contact to Duel.
@@ -304,6 +318,7 @@ const Silk = (() => {
           : kind === 'kick'
             ? 0.554
             : [0.57, 0.61, 0.513, 0.397][p.weapon];
+    if (kind === 'seize') Seize.begin(p, f, s);
     if (repeated(kind)) s.chain++;
     Object.assign(f.snare, {
       kind,
@@ -380,7 +395,7 @@ const Silk = (() => {
     return [
       blend(a, tip, -(Arms.butt[p.weapon] + (m.slide || 0)) / rod.length),
       tip,
-      [3.4, 3.27, 2.71, 2.4][p.weapon],
+      m.clearance ?? [3.4, 3.27, 2.71, 2.4][p.weapon],
     ];
   }
   function nearest(line, bones) {
@@ -707,6 +722,7 @@ const Silk = (() => {
       end(p);
       return;
     }
+    if (s.bossBind) return BossBind.player(g, p, dt);
     const f = find(g, s);
     s.t = min(s.t + dt, s.duration);
     p.fire = 0.24;
@@ -718,6 +734,7 @@ const Silk = (() => {
       s.tension = smooth(0, 0.102, s.t) * (1 - smooth(0.685, 0.858, s.t));
       s.anchor = radial(p, p.heading, 24 + 8 * s.tension, 35.6);
       s.axis = [sin(p.heading), 0, -cos(p.heading)];
+      if (s.seek && BossBind.extend(g, p, s)) return;
       s.motion = solve(p, null, s);
       if (s.tension > 0.58) {
         for (const shot of g.shots)
@@ -736,6 +753,7 @@ const Silk = (() => {
       end(p);
       return;
     }
+    if (s.kind === 'seize') return Seize.tick(g, p, f, s, dt);
     f.snare.trim = (f.snare.trim || 0) * Math.exp(-13 * dt);
     stage(p, f, s, s.t / s.duration);
     s.motion = solve(p, f, s);
@@ -814,5 +832,22 @@ const Silk = (() => {
       } else if (a.t >= a.flight + 0.32) free(f);
     }
   }
-  return { tick, step, hook, brace, intercept, pose, follow, striker, nearest, anchor };
+  return {
+    tick,
+    step,
+    hook,
+    brace,
+    intercept,
+    pose,
+    follow,
+    striker,
+    nearest,
+    anchor,
+    start,
+    end,
+    solve,
+    separate,
+    clearPole,
+    mixPose,
+  };
 })();

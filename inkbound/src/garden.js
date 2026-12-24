@@ -179,11 +179,22 @@ const Garden = (() => {
     const featured = [];
     if (land === G?.land && G.boss && G.bossShot && G.take?.boss && eye.v > 0.05) {
       const r = G.bossShot;
-      featured.push([screenPoint(G.boss, 68), 92]);
+      const height = r.bound ? (Duel.motion(G.boss)?.lift || 0) * Clash.scale(G.boss) : 0;
+      featured.push([screenPoint(G.boss, height + 68), 92]);
       for (const { p } of G.party || [{ p: G.p }]) {
         if (r.members.includes(p.pid) || dist(p, G.boss) < 209)
           featured.push([screenPoint(p, p.form.z + 48), 52]);
       }
+    }
+    if (land === G?.land && G.boss?.bind && G.take?.bound && eye.v > 0.05) {
+      featured.push([screenPoint(G.boss, 75), 91]);
+      const { pid, partner } = G.boss.bind;
+      for (const { p } of G.party || G.team || []) {
+        if (p.pid !== pid && p.pid !== partner) continue;
+        featured.push([screenPoint(p, p.form.z + 40), 47]);
+      }
+      const anchor = G.take.silkPoint;
+      if (anchor) featured.push([project(anchor[0], anchor[2], anchor[1]), 28]);
     }
     if (land === G?.land && G.take?.silk && eye.v > 0.05) {
       const take = G.take;

@@ -363,6 +363,7 @@ const Duel = (() => {
     return { kind, wind, rest, range, arc, step, high, aim, sign, t: 0, sent: false };
   }
   function motion(f) {
+    if (f.bind) return BossBind.pose(f);
     if (f.rite) return Regalia.pose(f);
     if (f.snare || f.toss) return Snared.pose(f);
     if (f.juggle) return Relay.victim(f);
@@ -512,8 +513,9 @@ const Duel = (() => {
   }
   function enemy(g, f, dt, d, h) {
     if (Clash.think(g, f, g.p, dt)) return true;
-    const list =
-      g.training && !g.training.live
+    const list = f.disarmed
+      ? sets.walker
+      : g.training && !g.training.live
         ? sets[f.kind]
         : f.arm === 2
           ? ['thrust', 'wheel', 'thrust']

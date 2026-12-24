@@ -32,7 +32,7 @@ function drawEnemy(f) {
   fighter(x, y - lift * k, s * k, facing, f.phase, f.kind, {
     tech: martial,
     rod:
-      f.snare && g.paper
+      f.snare && f.arm && g.paper
         ? Snared.shaft(f, martial).map(([px, h, py]) => {
             const q = project(px, py, h);
             return [((q.x - x) * facing) / (s * k), (q.y - y) / (s * k)];
@@ -464,6 +464,16 @@ function drawActors() {
           marker: g.paper,
           cloak,
           sweep: turning ? paperSweep(p, root, facing) : p.silk ? boundCloak(p, root, facing) : null,
+          transfer: tech?.transfer
+            ? Seize.ends(
+                Ink3.frame(Ink3.I, [p.x, p.form.z, p.y], PI / 2 - p.heading, 0, 0, 1.08),
+                tech.transfer,
+              ).map(([x, z, y]) => {
+                const q = project(x, y, z),
+                  k = root.k * 1.11;
+                return [((q.x - root.x) * facing) / k, (q.y - root.y) / k];
+              })
+            : null,
           paper: g.paper ? '#fcfdf8' : cream,
           swing,
           time: t,

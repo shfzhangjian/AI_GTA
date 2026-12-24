@@ -3129,28 +3129,49 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       col,
       5,
     );
-    line([lean, hy + 14, lean + 7, ay + 2, ax, ay], col, 5);
-    c.save();
-    c.translate(ax, ay);
-    const cut = Quill.cut(slash);
-    c.rotate(
-      mix(
-        mix(0.61 + 0.08 * sin(phase) - 0.47 * cut.wind - 1.94 * cut.snap - 0.89 * jump, -0.73, spin.weight),
-        act?.flat || 0,
-        wt,
-      ),
-    );
-    c.save();
-    c.rotate(-spin.theta);
-    c.translate(-12 * spin.weight - (act?.slide || 0), 0);
-    if (opts.arm) Arms.flat(opts.arm, opts.ext ?? 1, opts.time);
-    else if (opts.marker) {
-      c.scale(1 - 0.74 * tuck, 1);
-      Doodle.brush(opts.time, spin.weight > 0.05, cut.snap > 0.05 || act?.trail);
-    } else paintBrush(0.89);
-    c.restore();
-    disc(0, 0, 4, col);
-    c.restore();
+    // During transfer the board derives both the hand and the loose
+    // shaft from the same projected segment as the knot.
+    if (opts.transfer) {
+      const [[a, b], [d, e]] = opts.transfer,
+        id = act.transfer.id;
+      const length = Arms.butt[id] + Arms.reach(id);
+      const x = mix(a, d, Arms.butt[id] / length),
+        y = mix(b, e, Arms.butt[id] / length);
+      const handX = act.loose ? ax : x,
+        handY = act.loose ? ay : y;
+      line([lean, hy + 14, lean + 7, handY + 2, handX, handY], col, 5);
+      c.save();
+      c.translate(x, y);
+      c.rotate(atan2(e - b, d - a));
+      c.scale(hypot(d - a, e - b) / length, 1);
+      Arms.flat(id, 1, opts.time);
+      c.restore();
+      disc(handX, handY, 4, col);
+    } else {
+      line([lean, hy + 14, lean + 7, ay + 2, ax, ay], col, 5);
+      c.save();
+      c.translate(ax, ay);
+      const cut = Quill.cut(slash);
+      c.rotate(
+        mix(
+          mix(0.61 + 0.08 * sin(phase) - 0.47 * cut.wind - 1.94 * cut.snap - 0.89 * jump, -0.73, spin.weight),
+          act?.flat || 0,
+          wt,
+        ),
+      );
+      c.save();
+      c.rotate(-spin.theta);
+      c.translate(-12 * spin.weight - (act?.slide || 0), 0);
+      if (act?.stash != null) c.scale(act.stash, act.stash);
+      if (opts.arm) Arms.flat(opts.arm, opts.ext ?? 1, opts.time);
+      else if (opts.marker) {
+        c.scale(1 - 0.74 * tuck, 1);
+        Doodle.brush(opts.time, spin.weight > 0.05, cut.snap > 0.05 || act?.trail);
+      } else paintBrush(0.89);
+      c.restore();
+      disc(0, 0, 4, col);
+      c.restore();
+    }
   } else {
     for (let k of [-1, 1]) {
       const v = k * stride,
@@ -4502,6 +4523,7 @@ const Arms = (() => {
     if (!playing()) return;
     if (Net.action('weapon', id)) return;
     const p = G.p;
+    if (id == null && p.silk && Silk.follow('seize')) return;
     id = Number.isInteger(id) && id >= 0 && id <= 3 ? id : ((p.nextArm ?? p.weapon ?? 0) + 1) % 4;
     if (p.airAction || p.acro || p.spin > 0 || p.tech || p.dash > 0 || p.pendingSmash || Duel.active(p)) {
       p.nextArm = id;
@@ -5013,6 +5035,7 @@ const Technique = (() => {
   }
   function state(p) {
     if (p.silk) return Silk.pose(p);
+    if (p.airAction?.breach) return p.airAction.motion;
     if (p.mantle) return Cloak.pose(p);
     if (p.airAction?.repulsed) return Rebuff.pose(p);
     const m = sample(p.tech, part(p), p.form.z);
@@ -6104,6 +6127,10 @@ const Relay = (() => {
     playSound('click', 0.48, 1.21);
   }
   function label(g, p) {
+    if (g.boss?.bind) {
+      const r = g.boss.bind;
+      return p.pid === r.pid ? '牵制' : r.partner ? '破势中' : dist(p, g.boss) > 264 ? '靠近' : '破势';
+    }
     const cue = Crown.label(g, p);
     if (cue) return cue;
     const r = g.relay;
@@ -6123,6 +6150,7 @@ const Relay = (() => {
   }
   function request() {
     if (Net.action('relay')) return;
+    if (playing() && BossBind.request(G, G.p)) return;
     if (playing() && Crown.request(G, G.p)) return;
     if (!playing() || !G.team || G.team.filter((s) => s.p.hp > 0).length < 2) return;
     const g = G,
@@ -6518,6 +6546,7 @@ const Relay = (() => {
   }
 
   function player(g, p, dt) {
+    if (p.airAction?.breach) return BossBind.breaker(g, p, dt);
     if (p.airAction?.silk) return Silk.tick(g, p, dt);
     if (p.airAction?.cloth) return Mantle.tick(g, p, dt);
     if (p.airAction?.repulsed) return Rebuff.fly(g, p, dt);
@@ -7169,7 +7198,48 @@ const Regalia = (() => {
         }
       }
     } else return null;
+    if (row.bound) skyPose(f, m, row, t, id);
     return m;
+  }
+  function skyPose(f, m, row, t, id) {
+    if (row.kind === 'break' && row.prior) {
+      const q = row.prior,
+        k = smooth(0, 0.164, t);
+      m.weight = 1;
+      for (const key of ['hip', 'wrist', 'guard']) if (q[key]) m[key] = blend(q[key], m[key], k);
+      if (q.feet) m.feet = m.feet.map((v, i) => blend(q.feet[i], v, k));
+      for (const key of ['lean', 'twist', 'bank', 'pitch', 'arc', 'slide'])
+        m[key] = mix(q[key] || 0, m[key] || 0, k);
+      return;
+    }
+    if (!row.flight) return;
+    const height = Crown.altitude(row, G.time);
+    m.lift = height / Clash.scale(f);
+    const air = smooth(0, 58, height),
+      drop = row.kind === 'fall' ? smooth(0, 0.35, t) : 0;
+    const v = clamp((row.flight.speed - (G.time - row.flight.at) * row.flight.gravity) / 250, -1, 1);
+    const pull = air * (1 - drop);
+    const side = [1, -1, 1, -1][id];
+    m.hip[1] += 6.3 * pull;
+    m.lean -= pull * (0.29 + v * 0.135);
+    m.bank += side * pull * (0.11 + 0.064 * v);
+    m.twist += side * 0.09 * pull;
+    m.feet = m.feet.map((point, i) => {
+      const high = i === id % 2;
+      return blend(
+        point,
+        [i ? 10 : -12, high ? 9 + 4 * v : 4, high ? 14 : -16 + 3 * v],
+        air * (1 - 0.68 * drop),
+      );
+    });
+    m.wrist[1] += pull * (6.2 + 2 * v);
+    if (f.arm) m.guard[2] -= 1.2 * pull;
+    if (row.kind === 'fall' && !row.finishing) {
+      const recover = smooth(0.65, 0.99, t);
+      m.weight = 1 - recover;
+      m.lean *= 1 - recover * 0.48;
+      m.hip[1] += recover * 15;
+    }
   }
   const palettes = [
     [0xfa9625, 0xffe79e, 0x8f2522, 0x33182b],
@@ -7439,6 +7509,7 @@ const Regalia = (() => {
         1 - 0.68 * smooth(0.04, 0.24, age) * (1 - (row.formed ? 0 : smooth(0.88, 1, age / row.duration)))
       );
     if (row.kind === 'chain' || row.kind === 'finish') return 0.32;
+    if (row.bound && row.kind === 'fall' && !row.finishing) return 0.32 + 0.68 * smooth(0.49, 0.98, age);
     if (row.kind === 'fall') return 0.32 * (1 - smooth(0.15, 0.42, age));
     if (row.kind === 'enter') return smooth(0.015, 0.46, age);
     return 1;
@@ -7741,7 +7812,7 @@ const Regalia = (() => {
     if (p > 0.006) armor(rig, p, t, colors);
     if (!row && !p) return;
     const alpha = Ink3.fade;
-    Ink3.fade = alpha * (mode === 'fall' ? 1 - smooth(0.39, 0.82, age) : 1);
+    Ink3.fade = alpha * (mode === 'fall' && (!row.bound || row.finishing) ? 1 - smooth(0.39, 0.82, age) : 1);
     vanes(ring, p, t, colors, mode, age, row, f.variant || 0);
     Ink3.fade = alpha;
     if (!row) return;
@@ -8148,7 +8219,11 @@ const Cloak = (() => {
       open = s.kind === 'parry';
     const same = previous && previous.serial === s.serial;
     const wasOpen = open || s.counter || (same && previous.wasOpen);
-    const spread = open ? 1 : s.kind === 'catch' && wasOpen ? 1 - smooth(0, 0.097, s.t) : 0;
+    const spread = open
+      ? 1
+      : (s.kind === 'catch' || s.kind === 'bind') && wasOpen
+        ? 1 - smooth(0, 0.097, s.t)
+        : 0;
     const side = s.side < 0 ? -1 : 1,
       pull = clamp(s.tension);
     const axis = unit(s.axis),
@@ -8163,7 +8238,7 @@ const Cloak = (() => {
           : f?.arm === 3
             ? mix(2.86, 1.98, smooth(0.44, 0.75, grip))
             : 2.65;
-    const radius = max(1.96, gauge * scale + 0.49);
+    const radius = max(1.96, (s.bossBind && !f?.arm ? 6.3 : gauge) * scale + 0.49);
     const right = open ? axis : [sin(s.dir), 0, -cos(s.dir)];
     const shoulder = pt(rig.spine, [side * 29, 10, 2]);
     const along = D(shoulder, s.anchor);
@@ -8176,7 +8251,12 @@ const Cloak = (() => {
     if (dot(normal, normal) < 0.001) normal = project(abs(axis[1]) < 0.86 ? [0, 1, 0] : right);
     normal = unit(normal);
     if (last && dot(last, last) > 0.09 && dot(last, normal) < -0.56) normal = unit(last);
-    const wind = s.kind === 'catch' ? smooth(wasOpen ? 0.082 : transfer ? 0.009 : 0.051, 0.166, s.t) : 1;
+    const wind =
+      s.kind === 'bind'
+        ? smooth(0, 0.205, s.t)
+        : s.kind === 'catch'
+          ? smooth(wasOpen ? 0.082 : transfer ? 0.009 : 0.051, 0.166, s.t)
+          : 1;
     const turns = open ? 0 : 1.76 * wind * (transfer ? 1 : smooth(0.8, 1, pull));
     const reach = transfer ? 1 : smooth(0.02, 0.79, pull);
     const spring = sin((1 - pull) * PI);
@@ -8627,6 +8707,7 @@ const Mantle = (() => {
       playSound('swish', 0.27, 0.89);
       return;
     }
+    if (BossBind.cast(g, p)) return;
     if (Silk.brace(g, p)) return;
     if ((p.hemCD || 0) > 0 || p.pendingSmash || p.form.age >= 0 || Duel.active(p) || p.block.broken > 0)
       return;
@@ -8976,6 +9057,26 @@ const Snared = (() => {
         [13, floor, -11],
       ];
       take = smooth(0, min(0.117, 0.63 * b.duration), t);
+    } else if (b.kind === 'seize') {
+      // The disarming twist straightens the weapon arm. After separation
+      // the now-empty wrist recoils and the trailing heel catches the weight.
+      const lunge = smooth(0.04, 0.3, u),
+        skid = smooth(0.3, 0.67, u),
+        flinch = sin(PI * smooth(0.29, 0.81, u));
+      m.hip = [2 + 3 * flinch, 24 - 5 * lunge + 5 * skid, -6 + 6 * lunge - 10 * skid];
+      m.twist = -0.2 - 0.59 * lunge + 0.77 * skid;
+      m.lean = 0.26 + 0.23 * lunge - 0.81 * flinch - 0.28 * skid;
+      m.bank = -0.09 - 0.15 * lunge + 0.31 * flinch;
+      m.wrist = [-14 - 6 * flinch, -5 + 14 * flinch, 9 - 7 * skid];
+      m.guard = [20 - 9 * skid, -7 + 11 * lunge - 10 * skid + 6 * flinch, 10 + 4 * lunge - 8 * skid];
+      m.pitch = 1.64 - 0.35 * lunge;
+      m.arc = 0.1 * lunge;
+      m.slide = (b.arm === 1 ? 6 : b.arm === 2 ? 14 : 0) * (1 - lunge);
+      m.feet = [
+        [-12, floor + 6 * sin(PI * lunge), 8 + 6 * lunge],
+        [13, floor + 12 * flinch, -9 - 7 * skid],
+      ];
+      m.drive = flinch;
     } else if (b.kind === 'throw') {
       const v = clamp(t / (b.release || 0.435));
       const coil = smooth(0.08, 0.58, v),
@@ -9129,6 +9230,13 @@ const Silk = (() => {
   const local = (r, v) => [0, 1, 2].map((k) => dot(r[k], D(v, r[3])) / dot(r[k], r[k]));
   const radial = (p, a, d, h) => [p.x + cos(a) * d, h, p.y + sin(a) * d];
   const anchor = (f, s) => {
+    // Clients may interpolate the pair after a packet. Use the loose
+    // weapon in the wearer's moving frame, never the opponent's empty hand.
+    if (s.releasedPole) {
+      const p = G.party?.find((seat) => seat.id === f.snare?.pid)?.p || owner(G, f.snare?.pid);
+      if (p) Seize.anchor(p, s);
+      return;
+    }
     const [a, b] = Snared.shaft(f, Duel.motion(f));
     s.axis = unit(D(b, a));
     s.anchor = blend(a, b, s.grip);
@@ -9137,7 +9245,12 @@ const Silk = (() => {
   function follow(kind) {
     const s = G?.p.silk;
     if (!s || !playing()) return false;
-    if (s.kind === 'throw') return true;
+    if (s.bossBind || s.kind === 'throw' || s.kind === 'seize') return true;
+    if (kind === 'seize') {
+      s.queue = ['seize'];
+      return true;
+    }
+    if (s.queue[0] === 'seize') return true;
     // Queue up to three distinct blows per bind. I immediately closes the
     // queue, so a second tap is also a reliable way to request a quick throw.
     if (kind === 'throw') s.queue = ['throw'];
@@ -9316,6 +9429,7 @@ const Silk = (() => {
   }
   // The leading corner of a free sweep can pick up a resting weapon too.
   function hook(g, p, f, lines) {
+    if (f === g.boss) return BossBind.hook(g, p, f, lines);
     if (!armed(f) || dist(p, f) > 143 || f.art?.kind === 'leap') return false;
     const initial = Duel.motion(f),
       [a, b] = Snared.shaft(f, initial);
@@ -9347,6 +9461,7 @@ const Silk = (() => {
       dist(f, p) > 165
     )
       return false;
+    if (f === g.boss && BossBind.intercept(g, p, f, s)) return true;
     if (!incoming(f)) {
       // A fist or an anchored boss weapon can be turned aside. It cannot
       // supply a free shaft to take hold of. Pass a real contact to Duel.
@@ -9420,6 +9535,7 @@ const Silk = (() => {
           : kind === 'kick'
             ? 0.554
             : [0.57, 0.61, 0.513, 0.397][p.weapon];
+    if (kind === 'seize') Seize.begin(p, f, s);
     if (repeated(kind)) s.chain++;
     Object.assign(f.snare, {
       kind,
@@ -9496,7 +9612,7 @@ const Silk = (() => {
     return [
       blend(a, tip, -(Arms.butt[p.weapon] + (m.slide || 0)) / rod.length),
       tip,
-      [3.4, 3.27, 2.71, 2.4][p.weapon],
+      m.clearance ?? [3.4, 3.27, 2.71, 2.4][p.weapon],
     ];
   }
   function nearest(line, bones) {
@@ -9823,6 +9939,7 @@ const Silk = (() => {
       end(p);
       return;
     }
+    if (s.bossBind) return BossBind.player(g, p, dt);
     const f = find(g, s);
     s.t = min(s.t + dt, s.duration);
     p.fire = 0.24;
@@ -9834,6 +9951,7 @@ const Silk = (() => {
       s.tension = smooth(0, 0.102, s.t) * (1 - smooth(0.685, 0.858, s.t));
       s.anchor = radial(p, p.heading, 24 + 8 * s.tension, 35.6);
       s.axis = [sin(p.heading), 0, -cos(p.heading)];
+      if (s.seek && BossBind.extend(g, p, s)) return;
       s.motion = solve(p, null, s);
       if (s.tension > 0.58) {
         for (const shot of g.shots)
@@ -9852,6 +9970,7 @@ const Silk = (() => {
       end(p);
       return;
     }
+    if (s.kind === 'seize') return Seize.tick(g, p, f, s, dt);
     f.snare.trim = (f.snare.trim || 0) * Math.exp(-13 * dt);
     stage(p, f, s, s.t / s.duration);
     s.motion = solve(p, f, s);
@@ -9930,7 +10049,701 @@ const Silk = (() => {
       } else if (a.t >= a.flight + 0.32) free(f);
     }
   }
-  return { tick, step, hook, brace, intercept, pose, follow, striker, nearest, anchor };
+  return {
+    tick,
+    step,
+    hook,
+    brace,
+    intercept,
+    pose,
+    follow,
+    striker,
+    nearest,
+    anchor,
+    start,
+    end,
+    solve,
+    separate,
+    clearPole,
+    mixPose,
+  };
+})();
+
+</script>
+<script>
+// A trapped weapon has exactly one mount. Its coordinates are carried in
+// the wearer's frame between release and the catch so a LAN pivot or a
+// camera change cannot leave it behind the moving fighters.
+const Seize = (() => {
+  const { A, D, M, pt, blend, frame, I, dot, unit } = Ink3;
+  const split = 0.3,
+    take = 0.74;
+  const root = (p) => frame(I, [p.x, p.form.z, p.y], PI / 2 - p.heading, 0, 0, 1.08);
+  const local = (r, x) => [0, 1, 2].map((k) => dot(D(x, r[3]), r[k]) / dot(r[k], r[k]));
+  function begin(p, f, s) {
+    s.duration = 1.14;
+    s.arm = f.snare.arm = f.arm;
+    s.oldArm = p.weapon;
+    p.nextArm = null;
+    s.queue = [];
+    playSound('swish', 0.61, 0.77);
+  }
+  function spark(v, n, colour = gold) {
+    const o = { x: v[0], y: v[2], z: v[1] };
+    fx('spark', o, 0.27, { z: v[1], r: n * 2.2, col: colour });
+    spray(o, colour, n, 157, v[1]);
+  }
+  function detach(g, p, f, s) {
+    const m = Snared.pose(f);
+    const [a, b] = Snared.shaft(f, m);
+    const tr = root(p),
+      start = local(tr, a),
+      end = local(tr, b);
+    const id = s.arm,
+      axis = unit(D(end, start));
+    const scale = hypot(...D(end, start)) / (Arms.butt[id] + Arms.reach(id));
+    s.launch = {
+      origin: A(start, M(axis, scale * Arms.butt[id])),
+      yaw: atan2(axis[0], axis[2]),
+      pitch: atan2(hypot(axis[0], axis[2]), axis[1]),
+      scale,
+    };
+    s.releasedPole = true;
+    f.arm = 0;
+    f.disarmed = true;
+    f.combo = 0;
+    f.follow = f.returnMove = null;
+    spark(blend(a, b, (Arms.butt[id] + (m.slide || 0)) / (Arms.butt[id] + Arms.reach(id))), 13);
+    playSound('whip', 0.9, 1.2);
+    g.hitStop = max(g.hitStop, 0.052);
+    g.slow = max(g.slow, 0.32);
+    punch(4.6);
+  }
+  function mount(r, o) {
+    return Arms.mount(frame(r, o.origin, o.yaw, o.pitch, 0, o.scale), o.id, 1);
+  }
+  function ends(r, o) {
+    const shaft = mount(r, o);
+    return [pt(shaft, [0, -Arms.butt[o.id], 0]), pt(shaft, [0, Arms.reach(o.id), 0])];
+  }
+  function anchor(p, s) {
+    const o = s.motion.transfer;
+    if (!o) return;
+    const [a, b] = ends(root(p), o);
+    s.anchor = blend(a, b, s.grip);
+    s.axis = unit(D(b, a));
+  }
+  // Turn the head of the weapon up on the outside of the left shoulder.
+  // The path, extended end caps and ground clamp are shared with rendering.
+  function flight(p, f, s, m, u) {
+    const prev = s.launch,
+      t = clamp((u - split) / (take - split)),
+      h = smooth(0, 1, t);
+    const lift = sin(PI * t),
+      chord = Technique.weapon(m);
+    const origin = blend(prev.origin, chord.wrist, h);
+    origin[0] -= 15 * lift;
+    origin[1] += 18 * lift;
+    const yaw = prev.yaw + wrap(m.lat - prev.yaw) * h;
+    const pitch = mix(prev.pitch, PI / 2 - chord.up, h) - 0.92 * lift;
+    const item = { id: s.arm, origin, yaw, pitch, scale: mix(prev.scale, 1, h) };
+    const r = root(p);
+    const own = Clash.hurtboxes(p, m),
+      other = Clash.body(f, p, Snared.pose(f));
+    const avoid = own.concat(t < 0.2 ? other.slice(0, -1) : other);
+    const margin = () => Silk.nearest([...ends(r, item), 3.42 * item.scale], avoid).d;
+    for (let i = 0; i < 8 && t > 0 && t < 1; i++) {
+      const gap = margin();
+      if (gap >= 0.26) break;
+      origin[0] -= min(5, 0.45 - gap);
+    }
+    return item;
+  }
+  function catchPole(g, p, f, s, m) {
+    p.weapon = s.arm;
+    p.nextArm = null;
+    p.lastSeize = { arm: s.arm, uid: f.uid, t: g.time, old: s.oldArm };
+    s.taken = true;
+    charge(14);
+    if (s.counter && !s.hits) p.block.counters++;
+    const palm = pt(root(p), Technique.weapon(m).wrist);
+    spark(palm, 17);
+    if (!g.team) Quill.tracks.delete('avatar');
+    g.hitStop = max(g.hitStop, 0.064);
+    g.slow = max(g.slow, 0.136);
+    playSound('ping', 0.93, 1.14);
+    punch(5);
+  }
+  function tick(g, p, f, s, dt) {
+    const u = clamp(s.t / s.duration),
+      lunge = smooth(0.03, split, u),
+      win = smooth(split, take, u);
+    const recoil = sin(PI * smooth(0.25, 0.74, u)),
+      swing = sin(PI * smooth(0.68, 1, u));
+    const size = Clash.scale(f),
+      h = s.dir;
+    const r = s.radius + 12 * lunge + (11 + 7 * size) * win;
+    f.x = clamp(p.x + cos(h) * r, -RADIUS, RADIUS);
+    f.y = clamp(p.y + sin(h) * r, -RADIUS, RADIUS);
+    p.x = f.x - cos(h) * r;
+    p.y = f.y - sin(h) * r;
+    f.heading = h + PI;
+    p.aim = p.heading = h;
+    p.airAction.dir = h;
+    const b = f.snare;
+    b.t = s.t;
+    b.trim *= Math.exp(-12 * dt);
+    s.tension = 1 - smooth(0.64, 0.845, u);
+    let m = {
+      kind: 'silk',
+      s: 1,
+      weight: 1,
+      leg: false,
+      hip: [-2 - 2.5 * win, 24 - 6 * lunge + 8 * win - 4 * swing, 3 + 3 * lunge - 6 * win],
+      wrist: [-19.5, -4 - 5 * lunge + 14 * win, 6 - 16 * lunge + 20 * win + 3 * swing],
+      guard: [8 + 8 * recoil, 2 - 9 * recoil, 18 - 26 * win + 7 * swing],
+      feet: [
+        [-12, 2.77, 10 + 2 * win],
+        [12, 2.77 + 6 * recoil, -11 - 5 * win],
+      ],
+      twist: 0.15 + 0.52 * lunge - 0.79 * win + 0.61 * swing,
+      lean: 0.14 + 0.23 * lunge - 0.52 * recoil - 0.16 * win + 0.17 * swing,
+      bank: 0.07 + 0.16 * lunge - 0.29 * win,
+      lat: -0.11 - 0.37 * swing,
+      up: 1.42 - 0.37 * win - 0.56 * swing,
+      drive: 0,
+      step: 0,
+      clearance: 4.1,
+      flat: -1.12 + 0.6 * swing,
+      ext: 1,
+      weapon: u >= split ? s.arm : p.weapon,
+      trail: u >= take && swing > 0.17,
+      stash: 1 - smooth(0.04, 0.245, u),
+    };
+    m = Silk.mixPose(s.from, m, smooth(0, 0.19, u));
+    if (u < split) {
+      m = Silk.clearPole(p, m, Clash.body(f, p, Snared.pose(f)));
+      s.motion = m;
+      Silk.separate(p, f, s);
+      Silk.anchor(f, s);
+    } else {
+      if (!s.releasedPole) detach(g, p, f, s);
+      if (u >= take) {
+        m = Silk.clearPole({ ...p, weapon: s.arm }, m, Clash.body(f, p, Snared.pose(f)));
+        if (!s.taken) catchPole(g, p, f, s, m);
+        m.stash = 1;
+      }
+      m.transfer = flight(p, f, s, m, u);
+      m.loose = !s.taken;
+      s.motion = m;
+      anchor(p, s);
+    }
+    if (u >= 1) {
+      f.snare = f.juggle = null;
+      f.breath = 0.62;
+      f.readCD = g.time + 0.74;
+      f.stun = 0.43;
+      Silk.end(p);
+      hurtEnemy(f, s.damage + heroDamage() * (s.perfect ? 1.32 : 0.93), 147, p);
+      if (g.training?.silk && g.training.foe === f) g.training.bout = f.uid;
+    }
+  }
+  return { begin, tick, mount, ends, anchor };
+})();
+
+</script>
+<script>
+// A co-op bind is an interrupted weapon action. The boss stays planted.
+// One player holds a material point on the shaft; another must reach the
+// exposed side and actually touch a body capsule to open the aerial relay.
+const BossBind = (() => {
+  const { A, D, M, blend, unit, pt, frame, I } = Ink3;
+  const person = (g, id) => (g.team || g.party)?.find((s) => s.id === id)?.p;
+  const available = (g, p, f) =>
+    f &&
+    f.hp > 0 &&
+    !f.bind &&
+    !f.rite &&
+    !f.crack &&
+    !g.relay &&
+    !(f.ward > 0 || f.cold > 0 || f.bindCD > g.time) &&
+    !f.flying &&
+    !f.juggle &&
+    g.team?.some((s) => s.id !== p.pid && s.p.hp > 0);
+  const point = (v) => ({ x: v[0], z: v[1], y: v[2] });
+  const maxReach = 166;
+  function cast(g, p) {
+    const f = g.boss;
+    if (
+      !available(g, p, f) ||
+      p.hemCD > 0 ||
+      p.pendingSmash ||
+      p.form.z > 1 ||
+      p.form.age >= 0 ||
+      p.block.broken > 0 ||
+      dist(p, f) > maxReach
+    )
+      return false;
+    // Respect a player's selected regular enemy when surrounded.
+    if (g.lock && g.lock !== f && g.lock.hp > 0) return false;
+    if (
+      !g.lock &&
+      g.foes.some((e) => e !== f && e.arm && e.hp > 0 && !e.juggle && dist(p, e) + 20 < dist(p, f))
+    )
+      return false;
+    const dir = angle(p, f);
+    const s = Silk.start(g, p, dir, 1);
+    s.uid = f.uid;
+    s.seek = true;
+    s.duration = 0.79;
+    playSound('sweep', 0.56, 1.18);
+    return true;
+  }
+  // Cast a moving hem toward the *visible* segment. A stationary axe or
+  // wrist can only be caught if it is inside the travel of this cloth.
+  function extend(g, p, s) {
+    const f = g.boss;
+    if (!available(g, p, f) || s.uid !== f.uid || s.t > 0.645 || dist(p, f) > maxReach + 18) return false;
+    const m = Duel.motion(f),
+      [a, b] = Snared.shaft(f, m);
+    const shoulder = [p.x, 43, p.y],
+      q = Clash.nearest(shoulder, shoulder, a, b);
+    const goal = blend(a, b, clamp(q.v, f.arm ? 0.15 : 0.49, f.arm ? 0.89 : 0.94));
+    const delta = D(goal, shoulder);
+    if (abs(wrap(atan2(delta[2], delta[0]) - p.heading)) > 1.18) return false;
+    const length = 142 * smooth(0.035, 0.37, s.t) * (1 - smooth(0.49, 0.65, s.t));
+    const from = s.edge || s.anchor;
+    const end = blend(
+      s.anchor,
+      A(shoulder, M(unit(delta), min(length, hypot(...delta)))),
+      smooth(0.02, 0.105, s.t),
+    );
+    s.edge = s.anchor = end;
+    if (s.t < 0.09 || s.tension < 0.75) return false;
+    const half = M(s.axis, 13);
+    return capture(
+      g,
+      p,
+      f,
+      [
+        [from, end],
+        [D(end, half), A(end, half)],
+      ],
+      s,
+      m,
+    );
+  }
+  function capture(g, p, f, lines, s, m) {
+    if (!available(g, p, f) || dist(p, f) > 184) return false;
+    const [a, b] = Snared.shaft(f, m),
+      size = Clash.scale(f);
+    let contact;
+    for (const [x, y] of lines) {
+      const q = Clash.nearest(x, y, a, b);
+      if (q.gap > 3.8 + (f.arm ? 2.6 : 6.1) * size || q.v < 0.035 || q.v > 0.984) continue;
+      if (!contact || q.gap < contact.gap) contact = q;
+    }
+    if (!contact) return false;
+    const dir = angle(f, p),
+      heading = Clash.facing(f, p);
+    const from = Snared.capture(f, m),
+      old = p.mantle ? Cloak.pose(p) : s?.motion;
+    const act = s || Silk.start(g, p, angle(p, f), 1);
+    const counter = !!(f.art && !f.art.sent && f.art.wind - f.art.t < 0.27);
+    f.bind = {
+      pid: p.pid,
+      partner: 0,
+      t: 0,
+      wind: 0,
+      impact: 0,
+      point: null,
+      duration: 2.4,
+      dir,
+      heading,
+      from,
+      trim: 0,
+      counter,
+      arm: f.arm,
+      uid: f.uid,
+    };
+    Object.assign(act, {
+      uid: f.uid,
+      kind: 'bind',
+      t: 0,
+      duration: 2.4,
+      seek: false,
+      bossBind: true,
+      dir: angle(p, f),
+      start: p.heading,
+      from: old,
+      motion: old,
+      grip: contact.v,
+      anchor: contact.y,
+      axis: unit(D(b, a)),
+      tension: 1,
+      queue: [],
+      radius: dist(p, f),
+      counter: true,
+    });
+    f.art = f.defense = f.repel = f.returnMove = f.follow = f.reaction = null;
+    f.cast = f.walk = f.knock = f.stun = 0;
+    f.heading = heading;
+    p.hemCD = 4.2;
+    p.airAction.dir = act.dir;
+    p.inv = max(p.inv, 0.36);
+    if (counter) {
+      p.block.blocks++;
+      p.block.parries++;
+      charge(12);
+    }
+    const v = point(act.anchor);
+    fx('parry', v, 0.34, { z: v.z, col: gold, dir: act.dir, perfect: true, broken: false });
+    spray(v, gold, 16, 190, v.z);
+    playSound('ping', 0.95, 0.84);
+    g.slow = max(g.slow, 0.31);
+    g.hitStop = max(g.hitStop, 0.064);
+    punch(5);
+    return true;
+  }
+  function hook(g, p, f, lines) {
+    return available(g, p, f) && capture(g, p, f, lines, null, Duel.motion(f));
+  }
+  function intercept(g, p, f, s) {
+    if (!available(g, p, f) || !['staff', 'thrust', 'palm', 'hook', 'tiger', 'crush'].includes(f.art?.kind))
+      return false;
+    const d = M(s.axis, 17);
+    return capture(g, p, f, [[D(s.anchor, d), A(s.anchor, d)]], s, Duel.motion(f));
+  }
+
+  function pose(f) {
+    const b = f.bind,
+      t = b.t,
+      a = b.from,
+      s = smooth(0, 0.33, t),
+      pull = sin(PI * smooth(0, 0.55, t));
+    const load = b.partner ? smooth(0.12, 0.5, b.wind) : 0;
+    const recoil = smooth(0, 0.22, b.impact);
+    const sway = sin(t * 8) * 0.055;
+    const out = {
+      ...a,
+      weight: 1,
+      kind: f.arm ? 'thrust' : 'palm',
+      s: 1,
+      silk: true,
+      drive: s,
+      rodWeight: mix(a.rodWeight ?? 1, 1, s),
+    };
+    const goal = {
+      hip: [3 + pull * 2, 24 - 4 * pull - 3 * load + 3 * recoil, 1 - 7 * recoil],
+      twist: -0.17 - 0.39 * pull + sway + 0.32 * recoil,
+      lean: 0.19 + 0.23 * pull - 0.57 * recoil,
+      bank: 0.085 + 0.18 * load - 0.31 * recoil,
+      guard: [18.2, -9 + 4 * pull, 10.9],
+      wrist: [-11, 1 + 5 * load + 8 * recoil, 11 - 18 * recoil],
+      pitch: (f.arm === 1 ? 0.43 : f.arm === 2 ? 0.55 : 0.81) + sway + 0.14 * load,
+      arc: 0.43 + 0.29 * pull,
+      slide: f.arm === 1 ? -8 : f.arm === 2 ? 4 : 0,
+      feet: [
+        [-14, 2.98, 10],
+        [13, 2.98, -11],
+      ],
+    };
+    for (const k of ['twist', 'lean', 'bank', 'pitch', 'arc', 'slide']) out[k] = mix(a[k] || 0, goal[k], s);
+    for (const k of ['hip', 'guard', 'wrist']) out[k] = blend(a[k], goal[k], s);
+    out.feet = a.feet.map((foot, i) => blend(foot, goal.feet[i], s));
+    out.arc += b.trim || 0;
+    return out;
+  }
+
+  function request(g, p) {
+    const f = g.boss,
+      b = f?.bind;
+    if (!b) return false;
+    if (b.pid === p.pid || b.partner || p.hp <= 0) return true;
+    if (dist(p, f) > 264) {
+      notice('靠近首领再破势', 0.7);
+      return true;
+    }
+    if (p.form.age >= 0 || p.dash || p.acro || p.spin || p.airAction || p.form.z > 1) return true;
+    const prior = Technique.state(p);
+    b.partner = p.pid;
+    b.wind = 0;
+    const turn = wrap(angle(f, p) - b.dir);
+    p.airAction = {
+      breach: true,
+      uid: f.uid,
+      t: 0,
+      dir: p.heading,
+      origin: p.heading,
+      from: prior,
+      motion: prior,
+      radius: dist(p, f),
+      fromDir: b.dir + turn,
+      toDir: b.dir + (turn < -0.38 ? -0.94 : 0.94),
+    };
+    p.pendingSmash = p.pendingCut = p.salute = p.queueHeavy = null;
+    p.queueSpin = p.queueKick = false;
+    p.fire = 0.25;
+    p.walk = 0;
+    Duel.resetHold(p);
+    Technique.clear(p);
+    playSound('swish', 0.63, 1.12);
+    return true;
+  }
+  function guard(g, p, f, s) {
+    const b = f.bind;
+    Silk.anchor(f, s);
+    const bones = Clash.body(f, p, pose(f));
+    let m = Silk.solve(p, f, s);
+    const load = smooth(0.015, 0.39, b.t),
+      tug = sin(PI * smooth(0.06, 0.69, b.t));
+    m.hip = blend(m.hip, [-2, 21 - 3 * tug, -3], load);
+    m.feet = [
+      [-14, 2.75, 11],
+      [14, 2.75, -12],
+    ];
+    m.lean = mix(m.lean, -0.19 - 0.23 * tug, load);
+    m.twist = mix(m.twist, -0.32 - 0.31 * tug, load);
+    m.wrist = blend(m.wrist, [-18, 5, -10], load);
+    m.lat = mix(m.lat, -2.62, load);
+    m.up = mix(m.up, 0.84, load);
+    const body = Clash.hurtboxes(p, m);
+    if (f.arm) {
+      const width = 2.7 * Clash.scale(f);
+      const test = (delta) => {
+        const op = pose(f);
+        op.arc += delta;
+        return Silk.nearest([...Snared.shaft(f, op), width], body).d;
+      };
+      let best = test(0),
+        trim = 0;
+      for (let i = 1; i <= 18 && best < 0.35; i++) {
+        for (const sign of [1, -1]) {
+          const k = sign * i * 0.04,
+            q = test(k);
+          if (q > best) {
+            best = q;
+            trim = k;
+          }
+        }
+      }
+      if (trim) {
+        b.trim += trim;
+        Silk.anchor(f, s);
+      }
+      bones.push([...Snared.shaft(f), width]);
+    }
+    // Leave room for the teammate's head and chest during the approach.
+    for (const { p: q } of g.team) {
+      if (q !== p && q.hp > 0 && dist(p, q) < 122) {
+        bones.push([[q.x, q.form.z + 19, q.y], [q.x, q.form.z + 71, q.y], 19]);
+      }
+    }
+    return Silk.clearPole(p, m, bones);
+  }
+  function player(g, p, dt) {
+    const f = g.boss,
+      s = p.silk,
+      b = f?.bind;
+    if (b?.pid !== p.pid) {
+      Silk.end(p);
+      return;
+    }
+    s.t = b.t;
+    const k = smooth(0, 0.42, b.t);
+    const radius = mix(s.radius, 44 + Clash.scale(f) * 35, k) + 7 * sin(PI * smooth(0.1, 0.86, b.t));
+    const d = b.dir - 0.11 * k;
+    place(p, f, d, radius);
+    p.heading = p.aim = s.start + wrap(angle(p, f) - s.start) * smooth(0, 0.146, b.t);
+    p.airAction.dir = p.heading;
+    p.walk = 0;
+    p.fire = 0.25;
+    s.tension = 1 - smooth(0.105, 0.264, b.impact);
+    if (!b.partner) s.tension *= 1 - smooth(b.duration - 0.19, b.duration, b.t);
+    s.motion = guard(g, p, f, s);
+  }
+  function place(p, f, h, r) {
+    p.x = clamp(f.x + r * cos(h), -RADIUS, RADIUS);
+    p.y = clamp(f.y + r * sin(h), -RADIUS, RADIUS);
+    p.face = p.x < f.x ? 1 : -1;
+  }
+
+  // Sweep into the near face of a bone, stop at first contact, and carry
+  // that grip through the rebound. The pole and the hit share one pose.
+  function attack(g, p, f, a, b) {
+    const w = p.weapon,
+      k = smooth(0, 0.24, b.wind),
+      drive = smooth(0.245, 0.595, b.wind);
+    const recoil = smooth(0.04, 0.29, b.impact),
+      u = drive * (1 - recoil);
+    const twist = [-0.58, 0.51, -0.46, -0.81][w] * (1 - 1.71 * u);
+    const bones = Clash.body(f, p, pose(f)),
+      weak = blend(bones[0][0], bones[0][1], w === 3 ? 0.13 : 0.4);
+    const peers = [];
+    for (const seat of g.team) {
+      if (seat.p === p || seat.p.hp <= 0 || dist(p, seat.p) > 160) continue;
+      peers.push(...Clash.hurtboxes(seat.p));
+    }
+    if (f.arm) peers.push([...Snared.shaft(f), 2.64 * Clash.scale(f)]);
+    const ready = {
+      kind: 'rise',
+      s: 1,
+      weapon: w,
+      weight: 1,
+      hip: [-1, 20 + 4 * u, -3 + 12 * u],
+      twist,
+      lean: 0.22 + 0.23 * u,
+      bank: -0.18 + 0.3 * u,
+      guard: [12, 6, 9],
+      wrist: blend(
+        [
+          [-15, 8, 10],
+          [-17, -6, 11],
+          [-14, 3, 12],
+          [-12, -10, 13],
+        ][w],
+        [-7, 1, 21],
+        u,
+      ),
+      step: 11,
+      feet: [
+        [-13, 2.67, 12],
+        [11, 2.67, -12],
+      ],
+      arc: 0,
+      extend: u,
+      drive: u,
+      up: [1.13, 0.68, 0.43, -0.5][w],
+      lat: [-0.67, 1.25, -0.76, -1.03][w],
+      flat: 0,
+      ext: w === 3 ? 0.23 + 0.77 * drive : 1,
+      trail: u > 0.31,
+    };
+    const rod = Technique.weapon(ready);
+    const dx = weak[0] - p.x,
+      dy = weak[2] - p.y;
+    const x = (sin(p.heading) * dx - cos(p.heading) * dy) / 1.08 - rod.wrist[0],
+      z = (cos(p.heading) * dx + sin(p.heading) * dy) / 1.08 - rod.wrist[2];
+    const yaw = atan2(x, z),
+      pitch = atan2(weak[1] / 1.08 - rod.wrist[1], hypot(x, z));
+    const shape = (h) => {
+      let m = { ...ready, lat: mix(ready.lat, yaw, h), up: mix(ready.up, pitch, h) };
+      m.flat = -m.up;
+      if (a.from && !a.from.leg) Silk.mixPose(a.from, m, k);
+      if (w === 1 || w === 2) {
+        const rod = Technique.weapon(m),
+          off = blend(rod.wrist, rod.tip, 16 / rod.length);
+        m.guard = D(off, pt(frame(I, m.hip, m.twist, m.lean, m.bank), [3.31, 15, 0]));
+      }
+      return Silk.clearPole(p, m, peers);
+    };
+    const gap = (m) => Silk.nearest(Silk.striker(p, m, 'weapon'), bones);
+    const follow = b.point ? a.stop * (1 - recoil) : u;
+    let out = shape(follow);
+    if (gap(out).d < 0) {
+      let lo = 0,
+        hi = follow;
+      for (let i = 0; i < 11; i++) {
+        const mid = (lo + hi) / 2;
+        if (gap(shape(mid)).d < 0.035) hi = mid;
+        else lo = mid;
+      }
+      out = shape(lo);
+    }
+    out = Silk.clearPole(p, out, bones.concat(peers));
+    const hit = gap(out);
+    if (!b.point && b.wind > 0.27 && b.wind < 0.79 && hit.d >= -0.1 && hit.d < 0.81) {
+      b.point = hit.v;
+      b.impact = 0.0001;
+      b.margin = hit.d;
+      a.stop = u;
+      const target = point(hit.v);
+      f.hurt = 0.083;
+      p.inv = max(0.4, p.inv);
+      g.slow = max(g.slow, 0.47);
+      fx('spark', target, 0.31, { r: 48, z: target.z, col: gold });
+      spray(target, gold, 22, 274, target.z);
+      wave(target, 115, '#ffd78a', 0.26);
+      g.contact = { pid: p.pid, start: g.time, heading: p.heading, strength: 6.5, kind: 'rise', sign: 1 };
+      g.hitStop = max(g.hitStop, 0.09);
+      punch(9);
+      playSound('splitWood', 0.94, 0.78);
+      charge(11);
+    }
+    return out;
+  }
+  function breaker(g, p, dt) {
+    const f = g.boss,
+      b = f?.bind,
+      a = p.airAction;
+    if (!b || b.partner !== p.pid) {
+      p.airAction = null;
+      return;
+    }
+    const t = (a.t = b.wind);
+    const go = smooth(0, 0.37, t),
+      drive = smooth(0.24, 0.546, t),
+      recoil = smooth(0.025, 0.29, b.impact);
+    const slot = a.fromDir + wrap(a.toDir - a.fromDir) * go;
+    const far = Arms.reach(p.weapon) + 54 + Clash.scale(f) * 10;
+    const near = Arms.reach(p.weapon) + 9 + Clash.scale(f) * 4;
+    const r = mix(a.radius, far, go) - (far - near) * drive * (1 - recoil);
+    place(p, f, slot, r);
+    a.dir = p.heading = p.aim = a.origin + wrap(angle(p, f) - a.origin) * smooth(0, 0.24, t);
+    p.walk = 0;
+    p.fire = 0.3;
+    if (!a.voiced && t > 0.26) {
+      playSound('sweep', 0.66, 1.25);
+      a.voiced = true;
+    }
+    a.motion = attack(g, p, f, a, b);
+  }
+  function release(g, f, success) {
+    const b = f.bind,
+      hero = person(g, b.pid),
+      ally = person(g, b.partner);
+    const carry = { boss: pose(f), binder: hero?.silk?.motion, breaker: ally?.airAction?.motion };
+    if (hero?.silk?.bossBind) Silk.end(hero);
+    if (ally?.airAction?.breach) ally.airAction = null;
+    f.bind = null;
+    f.bindCD = g.time + (success ? 5.25 : 1.8);
+    f.stun = 0;
+    if (success) {
+      f.stability = 0;
+      f.breath = 0.48;
+      Crown.boundBreak(g, f, b.pid, b.partner, carry);
+    } else {
+      f.breath = 0.32;
+      f.readCD = g.time + 0.26;
+      playSound('swish', 0.42, 0.71);
+    }
+  }
+  function step(g, dt) {
+    const f = g.boss,
+      b = f?.bind;
+    if (!b) return;
+    const p = person(g, b.pid),
+      q = person(g, b.partner);
+    if (
+      !p?.silk?.bossBind ||
+      p.hp <= 0 ||
+      !p.airAction?.silk ||
+      f.hp <= 0 ||
+      f.rite ||
+      g.team.filter((s) => s.p.hp > 0).length < 2 ||
+      (b.partner && (!q?.airAction?.breach || q.hp <= 0))
+    )
+      return release(g, f, false);
+    b.t += dt;
+    if (b.partner) b.wind += dt;
+    if (b.point) b.impact += dt;
+    if (b.impact > 0.295) return release(g, f, true);
+    if ((!b.partner && b.t > b.duration) || (!b.point && b.wind > 0.83)) return release(g, f, false);
+    f.heading = b.heading + wrap(b.dir + 0.65 - b.heading) * smooth(0, 0.36, b.t);
+    b.trim *= Math.exp(-13 * dt);
+    f.hurt = max(0, f.hurt - dt);
+  }
+  return { cast, extend, hook, intercept, pose, step, request, player, breaker };
 })();
 
 </script>
@@ -9945,12 +10758,19 @@ const Ensemble = (() => {
       prev = r.lastArm;
     const rising = prev === 1 || prev === 3,
       high = prev === 0 || prev === 2;
-    const kind = finish
-      ? ['drop', 'chop', 'thrust', 'rise'][w]
-      : [rising ? 'rise' : 'slash', high ? 'sweep' : 'chop', 'thrust', rising ? 'short' : 'rise'][w];
+    const lift = r.bound && !finish && r.index === 0;
+    const kind = lift
+      ? 'rise'
+      : finish
+        ? ['drop', 'chop', 'thrust', 'rise'][w]
+        : [rising ? 'rise' : 'slash', high ? 'sweep' : 'chop', 'thrust', rising ? 'short' : 'rise'][w];
     const a = Technique.create(kind, b.lane % 2 === 0 ? 1 : -1, angle(p, G.boss), p.heading);
     a.weapon = w;
     a.siege = true;
+    if (r.bound) {
+      a.bound = true;
+      a.launch = lift;
+    }
     a.relayStep = role;
     a.closer = finish;
     a.hit = finish ? [0.54, 0.58, 0.52, 0.47][w] : [0.53, 0.59, 0.5, 0.46][w];
@@ -9958,6 +10778,7 @@ const Ensemble = (() => {
     a.height = finish
       ? [0.83, 0.78, 0.51, 0.31][w]
       : [0.62, 0.34, 0.56, 0.28][w] + (rising ? 0.14 : high ? -0.13 : 0);
+    if (lift) a.height = 0.24;
     return a;
   }
   // Local key poses at the end of the backswing. The feet and off-hand
@@ -9993,7 +10814,9 @@ const Ensemble = (() => {
           [[-14, -4, 11], 0.98, 0.16, -0.72, 0.08, 22],
           [[-11, upstroke ? -9 : 7, 7], -0.87, upstroke ? -0.53 : 0.89, -0.86, 0.38, 17],
         ];
-    const [cock, az, el, coil, lean, level] = bend[w];
+    const [cock, az, el, coil, lean, level] = a.launch
+      ? [[-13, -10, 11], -0.59, -0.44, -0.58, 0.44, 15]
+      : bend[w];
     const mix3 = (x, y, k) => mix(mix(x, y, lift), k, drive);
     const grip = [
       [-9, -3, 18],
@@ -10011,6 +10834,7 @@ const Ensemble = (() => {
     m.weight = 1;
     m.slide = 0;
     m.wrist = Ink3.blend(Ink3.blend(r.wrist, cock, lift), grip, drive);
+    if (a.bound && w === 0 && !fin) m.wrist[0] -= 4.2 * sin(PI * drive);
     m.twist = mix3(r.twist, coil, [0.48, -0.6, 0.36, 0.78][w]);
     m.lean = mix3(r.lean, lean, [fin ? 0.61 : 0.22, 0.44, 0.56, 0.1][w]);
     m.bank = mix3(r.bank, -0.22 * sign, [0.18, -0.23, -0.05, 0.28][w]);
@@ -10020,7 +10844,7 @@ const Ensemble = (() => {
     const run = max(2, (a.gap || 80) / 1.08 - arm.wrist[2]);
     const yaw = atan2(-arm.wrist[0], run);
     const pitch = atan2((a.level ?? 34) / 1.08 - arm.wrist[1], hypot(run, arm.wrist[0]));
-    m.lat = mix3(r.lat, az + (w === 0 ? 0.23 * side : 0), yaw);
+    m.lat = mix3(r.lat, az + (w === 0 ? (a.bound && !fin ? 0.21 : 0.23 * side) : 0), yaw);
     m.up = mix3(r.up, el, pitch);
     m.trail = t > 0.34;
     if (w === 1 || w === 2) {
@@ -10066,7 +10890,7 @@ const Ensemble = (() => {
       r.lastArm = id;
       r.handoffs = (r.handoffs || 0) + Number(mixHit);
       if (a.after === 0) charge(5);
-      if (a.after === 1) Fracture.impact(q, 73, a.aim, 160, 1);
+      if (a.after === 1 && (!a.bound || q.z < 57)) Fracture.impact(q, 73, a.aim, 160, 1);
       if (a.after === 3) g.slow = max(g.slow, 0.155);
     }
     fx('spark', q, 0.23, { z: q.z, r: [23, 30, 18, 22][id], col: colors[id] });
@@ -10157,6 +10981,7 @@ const Crown = (() => {
   function protect(f) {
     const r = f.rite;
     return !!(
+      f.bind ||
       f.crack ||
       (r &&
         (r.kind === 'chain' || r.kind === 'finish' || r.kind === 'fall' || (r.kind === 'break' && r.shared)))
@@ -10204,6 +11029,66 @@ const Crown = (() => {
     wave(f, 174, gold, 0.48);
     spray(f, gold, 17, 225, 29 * Clash.scale(f));
   }
+  // This is entered only after a second player's weapon contacts the exposed
+  // guard. Keep the old grips and the azimuth of the bind for the first beat.
+  function boundBreak(g, f, binder, breaker, previous = {}) {
+    const first = get(g, binder),
+      second = get(g, breaker);
+    if (!first || !second || first === second || f !== g.boss || f.hp <= 0 || f.rite) return false;
+    const finishing = !!f.enraged && f.hp <= 0.5 * f.maxhp;
+    if (!f.enraged) f.firstBreak = true;
+    f.crack = finishing ? 'execute' : 'stun';
+    open(g, f);
+    const r = f.rite;
+    Object.assign(r, {
+      bound: true,
+      binder,
+      breaker,
+      joined: g.time,
+      prior: previous.boss,
+      members: [binder, breaker],
+    });
+    for (const { id, p } of living(g)) {
+      if (!r.members.includes(id) && dist(f, p) < 253 && !p.airAction && !p.acro) r.members.push(id);
+      if (r.members.includes(id) && mark(g, p, r)) {
+        const old =
+          id === binder
+            ? previous.binder
+            : id === breaker
+              ? previous.breaker
+              : previous.boss && !p.airAction.previous && dist(p, f) < 220
+                ? coverLane(p, f)
+                : null;
+        if (old?.hip && old.wrist && old.guard && !old.leg) p.airAction.previous = old;
+      }
+    }
+    return true;
+  }
+  function inherit(r) {
+    if (!r.bound) return {};
+    return { bound: true, binder: r.binder, breaker: r.breaker, flight: r.flight };
+  }
+  // Every confirmed upward blow adds momentum at the current height. Store
+  // only the starting conditions so the client and the host see the same arc.
+  function altitude(r, now) {
+    const a = r?.flight;
+    if (!a) return 0;
+    const t = max(0, now - a.at);
+    return max(0, a.z + t * (a.speed - 0.5 * a.gravity * t));
+  }
+  function loft(g, f, r, q) {
+    const z = altitude(r, g.time);
+    const last = r.index === 3;
+    const duration = last ? r.duration - (g.time - r.since) + times.finish : 0.6;
+    const goal = last ? 74 : [62, 80, 66][r.index] + [8, 0, -5, 12][r.variant];
+    const gravity = last ? 142 : 725;
+    r.flight = { at: g.time, z, gravity, speed: (goal - z) / duration + 0.5 * gravity * duration };
+    if (!r.index) {
+      g.slow = max(g.slow, 0.32);
+      wave(f, 118, gold, 0.27);
+      spray(q, gold, 13, 173, q.z);
+    }
+  }
   function request(g, p) {
     const f = g.boss,
       r = f?.rite;
@@ -10221,6 +11106,18 @@ const Crown = (() => {
   function label(g, p) {
     const r = g.bossShot;
     if (!active(r) || !r.shared) return null;
+    if (r.bound && r.members.includes(p.pid))
+      return r.kind === 'break'
+        ? '挑空'
+        : r.kind === 'chain'
+          ? r.index
+            ? '空接'
+            : '挑起'
+          : r.kind === 'finish'
+            ? r.finishing
+              ? '处决'
+              : '合击'
+            : '破地';
     if (r.kind === 'break' && !r.members.includes(p.pid)) {
       if (r.formed) return '接力中';
       if (dist(p, g.boss) > 464) return '靠近';
@@ -10308,6 +11205,7 @@ const Crown = (() => {
       landed: old.landed,
       shared: true,
       finishing: old.finishing,
+      ...inherit(old),
     });
     const role = [2, 1, 3, 4][i % 4];
     strike(g, f, p, role);
@@ -10321,6 +11219,7 @@ const Crown = (() => {
       members,
       shared: true,
       finishing: old.finishing,
+      ...inherit(old),
       links: old.links,
       handoffs: old.handoffs || 0,
       lastArm: old.lastArm,
@@ -10362,6 +11261,7 @@ const Crown = (() => {
     const mult = Ensemble.impact(g, p, a, r, q);
     r.links++;
     if (r.kind === 'chain') {
+      if (r.bound) loft(g, f, r, q);
       if (!r.landed.includes(p.pid)) r.landed.push(p.pid);
       f.hp = max(
         r.finishing ? 1 : min(f.hp, 0.523 * f.maxhp),
@@ -10381,7 +11281,7 @@ const Crown = (() => {
     g.hitStop = max(g.hitStop, 0.1);
     punch(12);
     playSound('landKick', 0.97, 0.74);
-    if (!r.finishing) {
+    if (!r.finishing && !r.bound) {
       f.hp = max(f.maxhp * 0.512, f.hp - f.maxhp * (0.053 + 0.023 * hits.length + 0.008 * r.handoffs));
       close(g, f);
       wave(f, 216, gold, 0.4);
@@ -10392,10 +11292,17 @@ const Crown = (() => {
       members: r.members,
       points: r.points,
       shared: true,
-      finishing: true,
+      ...inherit(r),
+      finishing: r.finishing,
       links: r.links,
+      handoffs: r.handoffs,
     });
-    f.hp = 1;
+    if (r.bound) {
+      const z = altitude(r, g.time);
+      const gravity = 690;
+      down.flight = { at: g.time, z, gravity, speed: -z / 0.42 + 0.21 * gravity };
+    }
+    if (r.finishing) f.hp = 1;
     g.slow = max(g.slow, 0.46);
     return down;
   }
@@ -10424,7 +11331,12 @@ const Crown = (() => {
       m[key] = mix(m[key], rest[key], body);
     for (const key of ['guard', 'hip', 'wrist']) m[key] = Ink3.blend(m[key], rest[key], body);
     // Release the blade on the hit normal before recovering overhead.
-    m.wrist[2] -= 6.7 * sin(PI * smooth(0, 0.46, v));
+    const clear = sin(PI * smooth(0, 0.46, v));
+    if (a.bound && a.weapon === 3) {
+      if (!a.closer) m.up -= 0.38 * sin(PI * smooth(0.08, 0.71, v));
+      m.wrist[0] -= 6.2 * clear;
+      m.wrist[2] -= 1.5 * clear;
+    } else m.wrist[2] -= 6.7 * clear;
     if (m.feet)
       m.feet = m.feet.map((q, i) => Ink3.blend([i ? 11 : -11, 2.64, i ? 7 : -8], q, smooth(0, 32, z)));
     return m;
@@ -10432,7 +11344,15 @@ const Crown = (() => {
   // When a break interrupts a cut, bake the current idle/attack blend
   // into the grip before projecting its counterweight out of the chest.
   function interrupted(p, m) {
-    if (!m || m.leg || p.spin || p.form.z || G.bossShot?.kind !== 'break' || !G.bossShot.shared) return m;
+    const binding = G.boss?.bind && dist(p, G.boss) < 220;
+    if (
+      !m ||
+      (!binding && m.leg) ||
+      p.spin ||
+      p.form.z ||
+      (!binding && (G.bossShot?.kind !== 'break' || !G.bossShot.shared))
+    )
+      return m;
     const w = m.weight;
     m.hip = Ink3.blend([0, 29.6, 0], m.hip, w);
     m.wrist = Ink3.blend([-10, -11, 8], m.wrist, w);
@@ -10444,14 +11364,58 @@ const Crown = (() => {
     m.twist = mix(-0.11, m.twist, w);
     m.drive *= w;
     m.weight = 1;
-    return Relay.clearance(p, m);
+    return binding ? avoid(p, G.boss, m) : Relay.clearance(p, m);
+  }
+  // A runner cuts across the outside of the formation to hit the exposed
+  // shoulder. Fold idle long weapons up before that lane becomes occupied.
+  function coverLane(p, f) {
+    const m = watch(p.weapon, false);
+    m.up = 1.46;
+    m.lat = -0.04;
+    m.wrist = [-14, 7, -6];
+    m.lean = 0.12;
+    m.hip = [-1, 25, -4];
+    return avoid(p, f, m);
+  }
+  function avoid(p, f, m) {
+    const other = Clash.body(f, p, Duel.motion(f));
+    function include(q, pose) {
+      const [waist, head] = Clash.hurtboxes(q, pose);
+      const center = q.airAction?.siege ? head[0] : Ink3.blend(waist[0], head[0], 30.8 / 27);
+      other.push(waist, [center, center, 15.7]);
+    }
+    include(p, m);
+    for (const { p: q } of roster(G)) {
+      if (q === p || q.hp <= 0 || dist(p, q) > 155) continue;
+      const pose = q.silk?.motion || q.airAction?.motion;
+      if (pose) include(q, pose);
+      else other.push([[q.x, q.form.z + 16, q.y], [q.x, q.form.z + 68, q.y], 19]);
+    }
+    const out = Silk.clearPole(p, m, other);
+    const hand = Technique.weapon(out);
+    out.guard = Ink3.D(
+      Ink3.blend(hand.wrist, hand.tip, 11 / hand.length),
+      Ink3.pt(Ink3.frame(Ink3.I, out.hip, out.twist, out.lean, out.bank), [3.31, 15, 0]),
+    );
+    return out;
   }
   function stance(p) {
     const b = p.airAction;
+    if (
+      G.boss?.bind &&
+      !b &&
+      !p.tech &&
+      !p.dash &&
+      !p.spin &&
+      !p.acro &&
+      p.form.z < 1 &&
+      dist(p, G.boss) < 220
+    )
+      return coverLane(p, G.boss);
     if (!b?.siege || p.tech) return null;
     const phase = G.bossShot;
     const exit =
-      phase && (phase.kind === 'fall' || (phase.kind === 'finish' && !phase.finishing))
+      phase && (phase.kind === 'fall' || (phase.kind === 'finish' && !phase.finishing && !phase.bound))
         ? 1 - smooth(phase.duration - 0.18, phase.duration, G.time - phase.since)
         : 1;
     const s = watch(p.weapon, b.fin);
@@ -10460,7 +11424,7 @@ const Crown = (() => {
       const prior = b.previous;
       for (const key of ['hip', 'wrist', 'guard']) s[key] = Ink3.blend(prior[key], s[key], t);
       for (const key of ['up', 'lat', 'twist', 'lean', 'bank', 'step', 'drive', 'flat'])
-        s[key] = mix(prior[key], s[key], t);
+        s[key] = mix(prior[key] ?? s[key], s[key], t);
       s.slide = (prior.slide || 0) * (1 - t);
       s.up = mix(prior.up, s.up, smooth(0, 0.52, t));
       s.wrist[0] -= 4.2 * sin(PI * t);
@@ -10502,12 +11466,30 @@ const Crown = (() => {
       m.vz = j > 0 && j < 1 ? ((4 * b.high) / hang) * (1 - 2 * j) : 0;
       m.brace = 0.78 * sin(PI * clamp((t - 0.118) / 0.233)) + 0.57 * sin(PI * clamp((t - 1.204) / 0.17));
     } else if (q && (p.weapon === 0 || p.weapon === 3)) {
-      m.z = (p.weapon === 0 ? 26 : 14) * sin(PI * u);
+      const height = p.weapon === 0 ? 26 : 14;
+      m.z = height * sin(PI * u);
+      if (r.bound) m.vz = u > 0 && u < 1 ? (PI * height * cos(PI * u)) / p.swingTime : 0;
       m.air = smooth(0, 40, m.z);
       m.brace = 0.47 * sin(PI * clamp((u - 0.82) / 0.18));
     } else {
       m.z = m.air = m.vz = 0;
       m.brace = 0.21 * sin(PI * drive);
+    }
+    if (r.bound && r.flight && (finish || (q && r.kind === 'chain' && r.index > 0))) {
+      // Offset the whole attacking rig in world space. The wrist solver
+      // below still uses the moving torso and each weapon's actual reach.
+      const extra = altitude(r, g.time);
+      const start = finish ? 0.21 : 0,
+        end = finish ? 1.22 : p.swingTime;
+      const j = clamp((t - start) / (end - start));
+      const lift = 4 * j * (1 - j);
+      m.z += extra * lift;
+      m.air = smooth(0, 38, m.z);
+      if (j > 0 && j < 1) {
+        m.vz +=
+          ((4 * extra) / (end - start)) * (1 - 2 * j) +
+          lift * (r.flight.speed - r.flight.gravity * (g.time - r.flight.at));
+      }
     }
     const h = angle(f, p),
       rad = dist(f, p),
@@ -10551,7 +11533,7 @@ const Crown = (() => {
 
   function step(g, dt) {
     const f = g.boss;
-    if (!f || f.hp <= 0) return;
+    if (!f || f.hp <= 0 || f.bind) return;
     if (!f.rite && f.crack && !g.relay) open(g, f);
     if (!f.rite) Rebuff.consider(g, f, dt, cue);
     const r = f.rite;
@@ -10582,7 +11564,8 @@ const Crown = (() => {
       }
     } else if (r.kind === 'chain') {
       if (t >= r.duration) {
-        if (r.index + 1 < (r.members.length === 2 ? 4 : r.members.length)) chain(g, f, r, r.index + 1);
+        if (r.index + 1 < (r.bound || r.members.length === 2 ? 4 : r.members.length))
+          chain(g, f, r, r.index + 1);
         else finish(g, f, r);
       }
       return;
@@ -10650,6 +11633,13 @@ const Crown = (() => {
     if (t >= r.duration) {
       close(g, f);
       if (r.kind === 'fall') {
+        if (r.bound && !r.finishing) {
+          const floor = f.enraged ? 1 : min(f.hp, 0.512 * f.maxhp);
+          f.hp = max(floor, f.hp - f.maxhp * (0.057 + 0.025 * r.points.length + 0.008 * (r.handoffs || 0)));
+          f.stun = 0.54;
+          f.ward = 0.19;
+          return;
+        }
         f.hp = 0;
         defeat(f);
       }
@@ -10710,6 +11700,22 @@ const Crown = (() => {
       waypoint: g.waypoint,
       silent: 0,
     });
+    if (f.bind && f.bind.t > 0.34 && !f.bind.partner) {
+      const partner = allies
+        .filter(
+          (s) =>
+            s.id !== f.bind.pid &&
+            s.p.hp > 0 &&
+            !s.p.airAction &&
+            dist(s.p, f) <= 264 &&
+            s.p.form.age < 0 &&
+            !s.p.dash &&
+            !s.p.acro &&
+            !s.p.spin,
+        )
+        .sort((a, b) => dist(a.p, f) - dist(b.p, f))[0];
+      if (partner) partner.queue.push({ key: 'relay' });
+    }
     for (const s of allies) {
       s.silent = 0;
       const q = s.p,
@@ -10728,6 +11734,8 @@ const Crown = (() => {
   }
   return {
     step,
+    boundBreak,
+    altitude,
     enter,
     morph,
     cast,
@@ -11115,7 +12123,15 @@ const Clash = (() => {
     }
   }
   function think(g, f, p, dt) {
-    if ((g.training && !g.training.live) || f.cold > 0 || f.stun > 0 || f.flying || f.hp <= 0 || f.ward > 0)
+    if (
+      f.bind ||
+      (g.training && !g.training.live) ||
+      f.cold > 0 ||
+      f.stun > 0 ||
+      f.flying ||
+      f.hp <= 0 ||
+      f.ward > 0
+    )
       return false;
     const elite = f.kind === 'boss' || f.kind === 'guard' || g.training?.live;
     f.poise = min(100, (f.poise ?? 100) + (f.restGuard > 0 ? 0 : dt * 19));
@@ -11285,7 +12301,8 @@ const Clash = (() => {
       }
       if (d >= r) continue;
       const h = d > 0.01 ? angle(p, f) : p.heading,
-        push = f.rite ? 1 : anchored ? 0 : f.kind === 'boss' ? 0.97 : f.kind === 'guard' ? 0.62 : 0.32;
+        push =
+          f.rite || f.bind ? 1 : anchored ? 0 : f.kind === 'boss' ? 0.97 : f.kind === 'guard' ? 0.62 : 0.32;
       const gap = r - d;
       p.x = clamp(p.x - cos(h) * gap * push, -RADIUS, RADIUS);
       p.y = clamp(p.y - sin(h) * gap * push, -RADIUS, RADIUS);
@@ -12403,14 +13420,15 @@ const Net = (() => {
       const previous = new Map(g.foes.map((f) => [f.uid, f]));
       for (const f of data.foes) {
         const old = previous.get(f.uid);
-        if (f.snare) {
+        if (f.snare || f.bind) {
           // Interpolate the pivot, never the target independently. A straight
           // chord across the arc would shorten the shaft-to-shoulder distance.
-          const p = data.party.find((x) => x.id === f.snare.pid)?.p;
+          const p = data.party.find((x) => x.id === (f.snare || f.bind).pid)?.p;
           if (p?.silk?.uid === f.uid) {
             const prior = g.party.find((x) => x.id === p.pid)?.p;
             const dir = angle(p, f);
-            const delta = prior && old?.snare?.pid === p.pid ? wrap(angle(prior, old) - dir) : 0;
+            const delta =
+              prior && (old?.snare || old?.bind)?.pid === p.pid ? wrap(angle(prior, old) - dir) : 0;
             binds.push({ p, foe: f, dir, delta, r: dist(p, f), actor: p.heading, heading: f.heading });
           }
         } else track(old, f);
@@ -12948,6 +13966,7 @@ const Duel = (() => {
     return { kind, wind, rest, range, arc, step, high, aim, sign, t: 0, sent: false };
   }
   function motion(f) {
+    if (f.bind) return BossBind.pose(f);
     if (f.rite) return Regalia.pose(f);
     if (f.snare || f.toss) return Snared.pose(f);
     if (f.juggle) return Relay.victim(f);
@@ -13097,8 +14116,9 @@ const Duel = (() => {
   }
   function enemy(g, f, dt, d, h) {
     if (Clash.think(g, f, g.p, dt)) return true;
-    const list =
-      g.training && !g.training.live
+    const list = f.disarmed
+      ? sets.walker
+      : g.training && !g.training.live
         ? sets[f.kind]
         : f.arm === 2
           ? ['thrust', 'wheel', 'thrust']
@@ -13802,7 +14822,16 @@ const Rigs = (() => {
         band(f, elbow, wrist, 0.84, thick * 1.25, 1.37, hero ? vermilion : brass, 0);
         band(f, elbow, wrist, 0.45, thick * 1.27, 0.78, brass);
       }
-      if (hero && k < 0 && draw > 0.006) {
+
+      if (hero && k < 0 && moveSet?.loose) {
+        const item = moveSet.transfer;
+        const flying = Seize.mount(f, item);
+        Arms.rig(flying, item.id, t, 1, null, false, false, stream);
+        if (drape) drape.push([...Seize.ends(f, item), 3.16]);
+        bead(f, wrist, 3.61, col);
+      } else if (hero && k < 0 && moveSet?.stash < 0.005) {
+        bead(f, wrist, 3.61, col);
+      } else if (hero && k < 0 && draw > 0.006) {
         const rest = 1.16 + (pose.lower || 0) * 1.15 + walk * 0.26 + jump * 0.83 - cast * 0.83;
         const rot = mix(
           rest + 0.45 * cut.wind - 2.45 * cut.snap + 0.12 * cut.kick,
@@ -13820,7 +14849,7 @@ const Rigs = (() => {
           ),
           mix(rot, PI * 0.5 - shoulderTilt, tuck) * (1 - wt),
         );
-        const handle = Quill.mount(palm, whirl, draw);
+        const handle = Quill.mount(palm, whirl, draw * (moveSet?.stash ?? 1));
         const pole = pose.arm ? Arms.mount(handle, pose.arm, pose.ext ?? 1, moveSet?.slide || 0) : handle;
         if (drape)
           drape.push([
@@ -14497,11 +15526,22 @@ const Garden = (() => {
     const featured = [];
     if (land === G?.land && G.boss && G.bossShot && G.take?.boss && eye.v > 0.05) {
       const r = G.bossShot;
-      featured.push([screenPoint(G.boss, 68), 92]);
+      const height = r.bound ? (Duel.motion(G.boss)?.lift || 0) * Clash.scale(G.boss) : 0;
+      featured.push([screenPoint(G.boss, height + 68), 92]);
       for (const { p } of G.party || [{ p: G.p }]) {
         if (r.members.includes(p.pid) || dist(p, G.boss) < 209)
           featured.push([screenPoint(p, p.form.z + 48), 52]);
       }
+    }
+    if (land === G?.land && G.boss?.bind && G.take?.bound && eye.v > 0.05) {
+      featured.push([screenPoint(G.boss, 75), 91]);
+      const { pid, partner } = G.boss.bind;
+      for (const { p } of G.party || G.team || []) {
+        if (p.pid !== pid && p.pid !== partner) continue;
+        featured.push([screenPoint(p, p.form.z + 40), 47]);
+      }
+      const anchor = G.take.silkPoint;
+      if (anchor) featured.push([project(anchor[0], anchor[2], anchor[1]), 28]);
     }
     if (land === G?.land && G.take?.silk && eye.v > 0.05) {
       const take = G.take;
@@ -15305,6 +16345,7 @@ const Fracture = (() => {
   function strike(target = null) {
     if (Net.action('strike', target)) return;
     if (Silk.follow('weapon')) return;
+    if (playing() && G.boss?.bind && dist(G.p, G.boss) < 264 && BossBind.request(G, G.p)) return;
     if (!playing() || G.p.airAction || Acro.counter(false) || Duel.counter() || G.p.smash > 0) return;
     Duel.resetHold(G.p);
     const p = G.p,
@@ -17427,7 +18468,7 @@ function monsterAI(dt) {
   }
   for (let i = 0; i < g.foes.length; i++) {
     let f = g.foes[i];
-    if (f.hp <= 0 || f.flying || f.juggle || f.rite || f.crack) continue;
+    if (f.hp <= 0 || f.flying || f.juggle || f.bind || f.rite || f.crack) continue;
     if (g.team) {
       // Don't turn a committed attack toward a bystander on target loss.
       const previous = g.team.find((s) => s.id === f.pursuit && s.p.hp > 0)?.p;
@@ -17471,7 +18512,7 @@ function monsterAI(dt) {
         dx = f.x - q.x,
         dy = f.y - q.y,
         r = (f.r + q.r) * 0.94;
-      if (abs(dx) > r || abs(dy) > r || q.hp <= 0 || q.flying || q.juggle) continue;
+      if (abs(dx) > r || abs(dy) > r || q.hp <= 0 || q.flying || q.juggle || q.bind) continue;
       const gap = hypot(dx, dy);
       if (gap < r) {
         const planted = (o) => o.kind === 'boss' || (o.art && abs(o.art.wind - o.art.t) < 0.18);
@@ -17801,6 +18842,7 @@ function simulate(dt) {
     return;
   }
   Silk.step(g, dt);
+  BossBind.step(g, dt);
   Relay.step(g, dt);
   Crown.step(g, dt);
   if (g.won) return;
@@ -18231,6 +19273,214 @@ function lensCue(keys, t) {
   }
   return { orbit: channel(1), pitch: channel(2), distance: channel(3), aim: channel(4) };
 }
+// The lens first rides beside the captured shaft. Once the other fighter
+// closes, both clients stay on one side of the pair's line of action.
+function pinShot(g) {
+  const f = g.boss,
+    b = f?.bind;
+  if (!b || g.won || dist(g.p, f) > 580) return null;
+  const ids = [b.pid, b.partner].filter(Boolean);
+  return {
+    kind: 'bind',
+    uid: f.uid,
+    x: f.x,
+    y: f.y,
+    dir: f.heading,
+    bind: b,
+    members: ids,
+    bound: true,
+    shared: true,
+    pid: b.partner || b.pid,
+    since: g.time - b.t,
+    duration: b.duration,
+    binder: b.pid,
+    breaker: b.partner,
+  };
+}
+// Score the projected positions, not the order of the seats. A different
+// party, reach or side of attack can change which shoulder is exposed.
+function openLane(f, players, lead, axis, follow, limit) {
+  let best = -Infinity,
+    choice = axis;
+  for (let i = -13; i <= 13; i++) {
+    const a = axis + (i * limit) / 13;
+    const lanes = [];
+    let score = -1.38 * abs(wrap(a - follow)) - 0.48 * abs(wrap(a - axis));
+    for (const p of players) {
+      const dir = p.airAction?.slot ?? angle(f, p);
+      const lane = dir - a;
+      const reach = min(134, max(66, dist(f, p)));
+      const x = (cos(lane) * reach) / (1 - (sin(lane) * reach) / 394);
+      score += (p === lead ? 3 : 1.4) * smooth(8, 61, abs(x));
+      for (const l of lanes) score += 1.45 * smooth(10, 52, abs(x - l));
+      lanes.push(x);
+    }
+    if (score > best) {
+      choice = a;
+      best = score;
+    }
+  }
+  return choice;
+}
+// Fit the heads, heels, and moving knot again in the *damped* camera frame.
+// This catches abrupt vertical acceleration and lost snapshots without
+// making the camera lag behind both attacker and victim while they descend.
+function safeBoom(points, x, y, z, cs, si, co, s, focal) {
+  let need = 0;
+  for (const [px, py, pz, radius] of points) {
+    const dx = px - x,
+      dy = py - y,
+      dz = pz - z;
+    const across = dx * cs + dy * si,
+      depth = dx * si - dy * cs;
+    const vertical = depth * s + dz * co;
+    const span = max(
+      (abs(across) + radius) / (0.444 * W),
+      (abs(vertical) + radius) / ((vertical > 0 ? 0.398 : 0.413) * H),
+    );
+    need = max(need, focal * span + dz * s - depth * co);
+  }
+  return need;
+}
+function boundDirection(g, r, s, base) {
+  const f = g.boss,
+    b = r.bind,
+    kind = r.kind,
+    scale = Clash.scale(f);
+  const party = g.party || g.team || [];
+  const players = party
+    .filter((v) => r.members.includes(v.id) && v.p.hp > 0 && dist(v.p, f) < 385)
+    .map((v) => v.p);
+  const player = (id) => players.find((p) => p.pid === id);
+  const binder = player(r.binder),
+    other = player(r.breaker),
+    lead = player(r.pid);
+  const t = max(0, g.time - r.since),
+    u = clamp(t / r.duration);
+  const follow = base + s.orbit;
+  const pose = Duel.motion(f),
+    lift = (pose?.lift || 0) * scale;
+  const crown = Clash.body(f, g.p, pose)[1][0];
+  const head = crown[1] + (f.variant === 2 ? 28 : 24) * scale;
+  const center = (lift + head) / 2;
+  const front = (r.dir ?? f.heading ?? angle(f, g.p)) - PI / 2;
+  const point = b?.point || binder?.silk?.anchor;
+  const down = kind === 'fall',
+    end = kind === 'finish';
+  const first =
+    !s.bound ||
+    s.boss !== kind ||
+    (kind === 'chain' && s.slate !== r.since) ||
+    (b && b.partner !== s.partner);
+  if (first) {
+    const axis = b && binder ? angle(f, binder) - PI / 2 : front;
+    const lane = openLane(f, players, lead, axis, follow, b ? 1.54 : end ? 0.57 : 1.04);
+    // A new strike may change the subject, but it must not whip the lens
+    // through the boss. Handoffs are limited to a short arc.
+    const crop = b && !b.partner ? 1.4 : down ? 0.12 : kind === 'chain' ? 0.62 : 0.88;
+    s.pairAxis = follow + clamp(wrap(lane - follow), -crop, crop);
+    s.pairSide = sin(s.pairAxis - axis) >= 0 ? 1 : -1;
+    s.slate = r.since;
+    s.partner = b?.partner;
+  }
+  const sign = s.pairSide;
+  const points = (s.fitPoints = [
+    [crown[0], crown[2], head, 4],
+    [f.x, f.y, lift, 8],
+  ]);
+  let x = f.x,
+    y = f.y,
+    h = center,
+    yaw = s.pairAxis,
+    pitch = 0.2,
+    boom = 294,
+    weight = 1,
+    speed = 19,
+    arc = 2.5,
+    focus = 0;
+  let actors = players;
+  s.silkPoint = null;
+  if (b) {
+    const stretch = smooth(0, 0.33, t),
+      wind = smooth(0.02, 0.42, b.wind || 0);
+    const snap = b.point ? smooth(0, 0.157, b.impact || 0) : 0;
+    const target = binder || g.p;
+    const ally = other && dist(f, other) < 230 ? other : target;
+    const handover = smooth(0, 0.68, b.wind || 0);
+    const pull = 0.49 - 0.19 * handover;
+    x = mix(f.x, mix(target.x, ally.x, handover), pull);
+    y = mix(f.y, mix(target.y, ally.y, handover), pull);
+    h = mix(center, 43, pull);
+    pitch = 0.3 - 0.208 * stretch + 0.19 * wind - 0.13 * snap;
+    yaw += sign * (0.14 - 0.23 * stretch + 0.24 * wind - 0.21 * snap);
+    boom = 346 - 96 * stretch + 64 * wind - 32 * snap;
+    speed = 20;
+    focus = 0.059 * stretch + 0.048 * snap;
+    if (point?.length === 3) {
+      const [gx, gz, gy] = point;
+      const aim = b.point ? 0.41 : 0.26 * stretch * (1 - 0.5 * wind);
+      x = mix(x, gx, aim);
+      y = mix(y, gy, aim);
+      h = mix(h, gz, 0.61 * aim);
+      s.silkPoint = point;
+      points.push([gx, gy, gz, 15]);
+    }
+    actors = other && dist(f, other) > 230 ? [target] : players;
+  } else if (kind === 'break') {
+    // Widen as the formation opens, descend to the launcher’s shoulder.
+    const pull = smooth(0, 0.7, t);
+    yaw += sign * (0.19 - 0.37 * pull);
+    pitch = 0.24 - 0.21 * pull;
+    boom = 277 + 75 * sin(PI * pull);
+    h = center - 8 * pull;
+  } else if (kind === 'chain') {
+    const drive = smooth(0.04, 0.29, t);
+    const release = smooth(0.31, 0.59, t);
+    const launch = r.index === 0;
+    const climb = launch ? smooth(0.21, 0.52, t) : 0;
+    const side = [1, -1, -1, 1][r.index % 4];
+    yaw += sign * (0.188 - 0.286 * drive + 0.046 * release);
+    pitch = launch ? 0.066 - 0.202 * climb : mix(0.14 + 0.184 * side, 0.043 - 0.072 * side, drive);
+    boom = 322 - 61 * drive + 47 * release + climb * 35;
+    speed = 23;
+    arc = 2.62;
+    if (lead) {
+      const weight = 0.19 + 0.19 * drive - 0.13 * release;
+      x = mix(f.x, lead.x, weight);
+      y = mix(f.y, lead.y, weight);
+      h = mix(center, lead.form.z + 42, 0.29) + climb * 14;
+      actors = [lead];
+      if (r.index === 3) h = mix(h, 0.5 * (head + min(lead.form.z, lift)), release);
+    }
+    focus = 0.068 * sin(PI * u);
+  } else if (end) {
+    const dive = smooth(0.62, 1.27, t),
+      press = smooth(0.27, 0.794, t);
+    yaw += sign * (-0.23 + 0.26 * press + 0.17 * dive);
+    pitch = 0.166 - 0.256 * press + 0.51 * dive;
+    boom = 357 - 77 * press + 108 * dive;
+    focus = 0.085 * press * (1 - dive);
+    h = mix(center, 0.5 * (head + min(lift, ...players.map((p) => p.form.z))), 0.89) + 7 * press - 9 * dive;
+    speed = 21;
+  } else if (down) {
+    // Travel with the falling boss, looking down past the shoulders, then
+    // settle at a wide angle as the fragments hit the ground.
+    const snap = smooth(0.006, 0.426, t);
+    pitch = 0.42 + [0.33, 0.24, 0.61, 0.41][f.variant || 0] * snap - 0.098 * smooth(0.58, 0.96, t);
+    yaw += sign * (0.39 * snap + 0.13 * smooth(0.53, 1, t));
+    boom = 369 + 135 * snap;
+    h = mix(center, max(28, lift + 32), 0.68 * snap);
+    speed = 31;
+    weight = 1 - smooth(0.73, 1, u);
+  }
+  for (const p of actors) {
+    const z = p.form.z;
+    points.push([p.x, p.y, z, 9], [p.x, p.y, z + 74, 9]);
+  }
+  const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H)) * (1 + focus);
+  boom = max(boom, safeBoom(points, x, y, h, cos(follow), sin(follow), cos(pitch), sin(pitch), focal));
+  return { x, y, h, boom, weight, pitch, orbit: wrap(yaw - base), arc, speed, focus };
+}
 // Look along the attack axis from the boss's side of the arena. Camera
 // movement lives entirely on this client and never contributes to aim.
 function bossDirection(g, shot, s, base) {
@@ -18498,6 +19748,14 @@ const silkCues = {
     [0.48, -0.09, 0.15, 182, 0.38],
     [1, 0.06, 0.285, 203, 0.14],
   ],
+  seize: [
+    [0, 0.078, 0.12, 163, 0.28],
+    [0.265, 0.31, 0.186, 174, 0.39],
+    [0.49, 0.135, 0.305, 194, 0.53],
+    [0.744, -0.185, 0.083, 155, 0.64],
+    [0.89, -0.213, 0.023, 169, 0.31],
+    [1, -0.136, 0.182, 228, 0.12],
+  ],
   throw: [
     [0, 0.07, 0.19, 194, 0.27],
     [0.41, 0.22, 0.56, 211, 0.24],
@@ -18607,9 +19865,11 @@ function silkDirection(g, m, s, base) {
       ? 0
       : kind === 'catch'
         ? smooth(0, 0.86, u)
-        : kind === 'throw'
-          ? 1 - smooth(0, 0.52, u)
-          : 1;
+        : kind === 'seize'
+          ? 1 - smooth(0.01, 0.34, u)
+          : kind === 'throw'
+            ? 1 - smooth(0, 0.52, u)
+            : 1;
   const bend = [-0.24, 0.36, -0.34, 0.22][p.weapon] * track;
   let yaw = s.silkAxis + s.silkSide * (cue.orbit + bend);
   const pitch =
@@ -18643,6 +19903,15 @@ function silkDirection(g, m, s, base) {
   } else {
     // Lead the turn into the release, on the same side as the bind. A full
     // two-radian spin would outrun the camera and reverse screen direction.
+    if (kind === 'seize') {
+      const draw = smooth(0.28, 0.755, u);
+      x = mix(x, p.x, 0.51 * draw);
+      y = mix(y, p.y, 0.51 * draw);
+      h += 6 * sin(PI * draw);
+      boom += max(0, Arms.reach(act.arm || 1) - 49) * draw;
+      speed = 22;
+      arc = 2.75;
+    }
     if (kind === 'throw') {
       const axis = act.dir + (cos(act.dir - s.silkAxis) < 0 ? PI : 0);
       const pivot = axis + (act.side || 1) * 1.22 * smooth(0.02, 0.91, u);
@@ -18713,7 +19982,7 @@ function actionCamera(g, dt) {
       opener.airAction,
     a = !r && !opening && !g.won && !p.acro && localReveal(g),
     base = g.yaw - (g.framing || 0) * 0.84;
-  const b = g.bossShot;
+  const b = pinShot(g) || g.bossShot;
   const shot =
     b &&
     g.time >= b.since - 0.02 &&
@@ -18750,7 +20019,9 @@ function actionCamera(g, dt) {
   if ((s.boss || s.silk) && s.base != null) s.orbit = wrap(s.orbit + s.base - base);
   s.base = base;
   if (shot) {
-    ({ x, y, h, pitch, boom, weight, orbit, speed, arc } = bossDirection(g, shot, s, base));
+    if (shot.bound && g.boss) {
+      ({ x, y, h, pitch, boom, weight, orbit, speed, arc, focus } = boundDirection(g, shot, s, base));
+    } else ({ x, y, h, pitch, boom, weight, orbit, speed, arc } = bossDirection(g, shot, s, base));
     if (!s.boss && g.trial && g.time < 0.2 && shot.kind === 'enter' && !s.weight) {
       Object.assign(s, { x, y, h, pitch, weight, orbit, dist: boom });
     }
@@ -18839,6 +20110,8 @@ function actionCamera(g, dt) {
   }
   // During hit stop the pose clock is stationary, but the dolly still moves.
   // Rate limits also absorb skipped or late snapshots on LAN.
+  s.bound = !!(shot?.bound && g.boss);
+  if (!s.bound) s.fitPoints = null;
   s.boss = shot?.kind || null;
   if (!shot && !silk && !r && !opening && !a && s.silkSerial != null) {
     arc = 2.48;
@@ -18849,7 +20122,7 @@ function actionCamera(g, dt) {
   s.weight = mix(s.weight, weight, k);
   s.lens = mix(s.lens || 0, focus, k);
   const target = weight ? s.orbit + wrap(orbit - s.orbit) : 0;
-  const turn = silk && weight === 1 ? target : weight * clamp(target, -2.31, 2.31);
+  const turn = (silk || s.bound) && weight === 1 ? target : weight * clamp(target, -2.31, 2.31);
   s.orbit += clamp((turn - s.orbit) * k, -dt * arc, dt * arc);
   s.x = mix(s.x, x, k);
   s.y = mix(s.y, y, k);
@@ -18912,7 +20185,11 @@ function frameCamera() {
   const x = mix(p.x + cs * offset + v * (shot?.x || 0), take?.x || 0, focus),
     y = mix(p.y + si * offset + v * (shot?.y || 0), take?.y || 0, focus),
     z = mix(followZ, take?.h || 0, focus);
-  const dolly = mix(followDist, ((take?.dist || 0) + 30 * narrow) / zoom, focus);
+  let dolly = mix(followDist, ((take?.dist || 0) + 30 * narrow) / zoom, focus);
+  if (take?.fitPoints && focus > 0.15) {
+    const safe = safeBoom(take.fitPoints, x, y, z, cs, si, co, s, focal);
+    dolly = mix(dolly, max(dolly, safe), smooth(0.15, 0.44, focus));
+  }
   const shake =
     g.intensity * min(W / 1150, 1) * mix(1, 0.57, v) * (take?.boss || take?.silk ? 1 - 0.5 * focus : 1);
   let cx = W * 0.5 + shake * sin(g.time * 152.4),
@@ -19265,7 +20542,7 @@ function drawEnemy(f) {
   fighter(x, y - lift * k, s * k, facing, f.phase, f.kind, {
     tech: martial,
     rod:
-      f.snare && g.paper
+      f.snare && f.arm && g.paper
         ? Snared.shaft(f, martial).map(([px, h, py]) => {
             const q = project(px, py, h);
             return [((q.x - x) * facing) / (s * k), (q.y - y) / (s * k)];
@@ -19697,6 +20974,16 @@ function drawActors() {
           marker: g.paper,
           cloak,
           sweep: turning ? paperSweep(p, root, facing) : p.silk ? boundCloak(p, root, facing) : null,
+          transfer: tech?.transfer
+            ? Seize.ends(
+                Ink3.frame(Ink3.I, [p.x, p.form.z, p.y], PI / 2 - p.heading, 0, 0, 1.08),
+                tech.transfer,
+              ).map(([x, z, y]) => {
+                const q = project(x, y, z),
+                  k = root.k * 1.11;
+                return [((q.x - root.x) * facing) / k, (q.y - root.y) / k];
+              })
+            : null,
           paper: g.paper ? '#fcfdf8' : cream,
           swing,
           time: t,
@@ -20146,14 +21433,30 @@ function battleVolume() {
   Fracture.draw(g);
   // Keep the actual weapon bind clear of actors crossing the foreground.
   // Fading is local and depth-tested, so the two principals stay solid.
-  const featured = g.take?.silk && g.foes.find((o) => o.uid === g.take.silkUid);
-  const contact = g.take?.silk && g.take.silkPoint;
+  const bound = g.take?.bound && g.boss && (g.boss.bind || g.bossShot?.bound);
+  const featured = bound ? g.boss : g.take?.silk && g.foes.find((o) => o.uid === g.take.silkUid);
+  const contact = (g.take?.silk || bound) && g.take.silkPoint;
+  const important = (id) =>
+    bound &&
+    (g.boss.bind
+      ? id === g.boss.bind.pid || id === g.boss.bind.partner
+      : g.bossShot.kind === 'chain'
+        ? id === g.bossShot.pid
+        : g.bossShot.members.includes(id));
   const marks = featured
     ? [
         screenPoint(p, p.form.z + 44),
         screenPoint(featured, (featured.toss?.z ?? featured.juggle?.z ?? 0) + 34 * Clash.scale(featured)),
       ]
     : [];
+  if (bound) {
+    const f = g.boss;
+    const lift = (Duel.motion(f)?.lift || 0) * Clash.scale(f);
+    marks.length = 0;
+    marks.push(screenPoint(f, lift + 65), screenPoint(f, lift + 130));
+    for (const { id, p } of g.party || g.team || [])
+      if (important(id)) marks.push(screenPoint(p, p.form.z + 39));
+  }
   if (contact) marks.push(project(contact[0], contact[2], contact[1]));
   const clearance = (q, r) => {
     let obstruction = 0;
@@ -20254,7 +21557,10 @@ function battleVolume() {
       sin(t * 28) > 0
         ? 0.72
         : 1;
-    if (!me && !(p.acro && p.acro.mate === g.p.pid)) {
+    if (bound) {
+      const loc = screenPoint(p, 38 + form.z);
+      a.fade *= smooth(17, 60, loc.den) * (important(p.pid) ? 1 : clearance(loc, 28));
+    } else if (!me && !(p.acro && p.acro.mate === g.p.pid)) {
       const loc = screenPoint(p, 38 + form.z);
       a.fade *= min(allyVisibility(loc), clearance(loc, 25));
     }
@@ -20282,8 +21588,9 @@ function battleVolume() {
       tilt: -0.22 * (1 - v),
       close: u > 0.37,
     });
-    if (!g.take?.silk) a.fade = 1;
+    if (!g.take?.silk && !bound) a.fade = 1;
     if (p.cloak) Cloak.draw(g, p, f, heroRig);
+    if (p.silk?.kind === 'seize' || p.silk?.bossBind) knotSparks(p.silk);
     const pet = a.frame(a.I, [b.x, b.z, b.y], PI * 0.5 - b.h, 0, 0, Companions.size(g));
     const qPet = screenPoint(b, b.z + 19);
     a.fade =
@@ -20328,12 +21635,75 @@ function battleVolume() {
     }
     a.fade = 1;
   }
+  if (g.bossShot?.bound && g.boss) liftWake(g.boss, g.bossShot, t);
   if (g.relay?.point) relaySparks(g.relay, t);
   spiritShow(false);
   a.flush(true);
   a.paint();
   Quill.ribbon('avatar', view, t, p.weapon);
   if (g.party) for (const s of g.party) if (s.p !== p) Quill.ribbon('ally' + s.id, view, t, s.p.weapon);
+}
+// Two short filaments rotate about the measured axis while the handoff
+// is moving. They stay outside the shaft and inherit its orientation.
+function knotSparks(s) {
+  const { A, M, unit, cross, stick, I } = Ink3;
+  const n = s.axis,
+    o = s.anchor;
+  if (!n || !o) return;
+  const u = s.kind === 'seize' ? clamp(s.t / s.duration) : clamp(s.t / 0.58);
+  const tug = s.kind === 'seize' ? smooth(0.235, 0.35, u) * (1 - smooth(0.73, 0.843, u)) : sin(PI * u);
+  if (tug < 0.01) return;
+  const x = unit(cross(n, abs(n[1]) > 0.91 ? [0, 0, 1] : [0, 1, 0]));
+  const y = cross(n, x);
+  const radius = (s.bossBind ? 10.4 : 5.7) + 7 * tug;
+  for (let j = 0; j < 2; j++) {
+    const draw = (i) => {
+      const v = i / 9;
+      const a = s.t * 13 + PI * j + 2.84 * v;
+      const radial = A(M(x, cos(a)), M(y, sin(a)));
+      return A(o, A(M(n, (v - 0.5) * 19), M(radial, radius)));
+    };
+    let a = draw(0);
+    for (let i = 1; i <= 9; i++) {
+      const b = draw(i);
+      stick(
+        I,
+        a,
+        b,
+        tug * (0.28 + (0.76 * i) / 9),
+        i === 9 ? 0xffffbf : j ? 0xff7725 : 0xffcd43,
+        2,
+        0.02,
+        'blade',
+        1.08,
+      );
+      a = b;
+    }
+    const d = M(unit(Ink3.D(a, o)), tug * (8 + j * 5));
+    stick(I, a, A(a, d), 0.78 * tug, 0xffffbb, 2, 0.03, 'tip', 1.03);
+  }
+}
+// The ascending dust is anchored at the feet of the launched boss. It
+// reverses into a vertical wake on the way down and stops at ground contact.
+function liftWake(f, r, t) {
+  const drop = r.kind === 'fall',
+    lift = (Duel.motion(f)?.lift || 0) * Clash.scale(f);
+  const age = t - r.since;
+  if (!r.flight || lift < 6 || (drop && age >= 0.42)) return;
+  const hue = [0xffab28, 0x4feaff, 0xff4319, 0x3de29f][r.variant || 0];
+  const force = drop ? 1 : 0.65;
+  for (let i = 0; i < 17; i++) {
+    const phase = (t * 2.2 + i * 0.617) % 1;
+    const a = 2.4 * i + phase * 0.14;
+    const d = 45 + 24 * sin(i * 5.4) + 20 * phase;
+    const length = (drop ? 39 : 19) * (1 + 0.57 * sin(6.8 * i));
+    const h = drop ? lift + 17 + phase * 61 : lift * (1 - phase);
+    const span = sin(PI * phase) * force * smooth(6, 36, lift);
+    if (span < 0.025) continue;
+    const loc = [f.x + d * cos(a), h, f.y + d * sin(a)];
+    const tail = [loc[0] + 3 * cos(a), max(1, h + (drop ? 1 : -1) * span * length), loc[2] + 3 * sin(a)];
+    Ink3.stick(Ink3.I, loc, tail, 0.84 * span, i % 3 ? hue : 0xffefb8, 2, 0.03, 'blade', 1.12);
+  }
 }
 // Tangential chips originate at the traced contact, so an orbiting camera
 // sees their depth and fighters occlude them naturally.
@@ -22113,16 +23483,25 @@ function updateHUD() {
     p.nextArm != null && p.nextArm !== hand
       ? (innerWidth > 470 ? Arms.names[hand] + ' ' : '') + '› ' + Arms.names[p.nextArm]
       : Arms.names[hand];
+  const canTake =
+    p.silk && !p.silk.bossBind && !p.silk.seek && ['catch', 'kick', 'palm', 'weapon'].includes(p.silk.kind);
+  if (canTake) gear[0].textContent = p.silk.queue.includes('seize') ? '夺取中' : '夺兵';
+  gear[0].parentElement.title = canTake ? 'Z 卷走兵器' : 'Z 换武器 · F ' + Arms.moves[hand];
+  gear[0].parentElement.classList.toggle('cue', !!canTake);
   gear[1].textContent = cd > 0.05 ? cd.toFixed(1) + 's' : Stunts.names[g.pet];
   gear[1].parentElement.classList.toggle('cool', cd > 0.05);
   gear[2].textContent = Realms.current().name;
   const cloth = gear[4];
   cloth.textContent = p.silk
-    ? p.silk.kind === 'parry'
-      ? '迎击'
-      : p.silk.kind === 'throw'
-        ? '甩投'
-        : '甩出'
+    ? p.silk.bossBind
+      ? '牵制'
+      : p.silk.kind === 'seize'
+        ? '夺兵'
+        : p.silk.kind === 'parry'
+          ? '迎击'
+          : p.silk.kind === 'throw'
+            ? '甩投'
+            : '甩出'
     : p.hemCD > 0.04
       ? p.hemCD.toFixed(1) + 's'
       : Duel.active(p)
@@ -22137,7 +23516,7 @@ function updateHUD() {
   if (!relayButton.hidden) {
     const next = Relay.label(g, p);
     gear[3].textContent = next;
-    relayButton.classList.toggle('cue', ['追击', '重砸', '合击', '处决'].includes(next));
+    relayButton.classList.toggle('cue', ['追击', '重砸', '合击', '处决', '破势'].includes(next));
   }
   const guard = p.block,
     action = $('[data-act=block]'),
@@ -22304,6 +23683,8 @@ function updateHUD() {
   if (p.silk || g.training?.silk) {
     const s = p.silk;
     const label = {
+      bind: '金丝锁兵',
+      seize: '卷刃夺兵',
       parry: '披风迎击',
       catch: '金丝缠兵',
       palm: '寸劲崩拳',
@@ -22326,7 +23707,50 @@ function updateHUD() {
           ? '来招时点旋袍'
           : '来招时按 I 迎击';
   }
+  if (p.lastSeize && g.time - p.lastSeize.t < 1.12 && !p.silk)
+    $('#clock').textContent = '已夺得　' + Arms.names[p.lastSeize.arm];
+  if (b?.bind) {
+    const lock = b.bind,
+      holder = lock.pid === p.pid;
+    $('#objective').textContent = lock.point
+      ? '破势 · 挑空'
+      : lock.partner
+        ? 'P' + lock.partner + ' · 破势突进'
+        : 'P' + lock.pid + ' · ' + (b.arm ? '缠住' + Arms.names[b.arm] : '锁臂');
+    $('#clock').textContent = lock.point
+      ? '空中接力'
+      : lock.partner
+        ? 'P' + lock.pid + ' 牵制　·　P' + lock.partner + ' 破势'
+        : holder
+          ? g.support
+            ? '搭档接应中'
+            : '等待队友破势'
+          : (touch ? '点破势' : '按 U 或 F 破势') + '　' + max(0, lock.duration - lock.t).toFixed(1) + 's';
+    $('#progress').style.setProperty('--fill', clamp(1 - lock.t / lock.duration) * 100 + '%');
+  } else if (g.bossShot?.bound) {
+    const r = g.bossShot;
+    $('#clock').textContent =
+      r.kind === 'break'
+        ? '合围　·　挑空'
+        : r.kind === 'chain'
+          ? '凌空接力　·　' + r.links + ' 击'
+          : r.kind === 'finish'
+            ? r.finishing
+              ? '合力处决'
+              : '合力重砸'
+            : '破地';
+  } else if (
+    b &&
+    g.party?.length > 1 &&
+    !b.rite &&
+    !p.airAction &&
+    !p.hemCD &&
+    !(b.bindCD > g.time) &&
+    dist(p, b) < 166
+  )
+    $('#clock').textContent = (touch ? '点旋袍' : '按 I') + (b.arm ? '缠住首领兵器' : '锁住首领前臂');
   const state = [
+    !!b?.bind,
     !!g.training?.silk,
     !!p.silk,
     !!g.training?.trio,
@@ -22360,11 +23784,14 @@ function updateHUD() {
         : '<kbd>L</kbd> 托举　<kbd>J</kbd> 借力　<kbd>H</kbd> 后空翻　<kbd>F</kbd> 反击';
     else if (!touch && !g.paper) text += '　<kbd>H</kbd> 后空翻';
     if (g.party?.length > 1 && !touch) text += '<span>　<kbd>U</kbd> 接力</span>';
-    $('#controls').innerHTML =
-      p.silk || g.training?.silk
+    $('#controls').innerHTML = b?.bind
+      ? touch
+        ? '队友点破势突进'
+        : '队友按 <kbd>U</kbd> 或 <kbd>F</kbd> 破势'
+      : p.silk || g.training?.silk
         ? touch
-          ? '盾牌出拳　踢击　点战场接兵器　点旋袍甩出'
-          : '<kbd>I</kbd> 缠兵 / 甩出　<kbd>L</kbd> 出拳　<kbd>K</kbd> 踢击　<kbd>F</kbd> 兵器'
+          ? '点兵器夺兵　盾牌出拳　点战场追击　旋袍甩出'
+          : '<kbd>I</kbd> 缠兵 / 甩出　<kbd>Z</kbd> 夺兵　<kbd>L</kbd> 出拳　<kbd>K</kbd> 踢击　<kbd>F</kbd> 兵器'
         : g.training?.trio
           ? touch
             ? '右上角换位 · 按金色提示接招'
@@ -22459,7 +23886,7 @@ function renderPanel() {
   if (panel === 'realms') {
     html =
       title('BOSS TRIALS', '首领试炼') +
-      `<p><label style="cursor:pointer"><input type="checkbox" id="with-allies" style="accent-color:#ca3d1b"> 三人讨伐 · 携两位搭档，破防时${touch ? '点合击' : '按 U 合击'}</label></p><div class="realm-grid">` +
+      `<p><label style="cursor:pointer"><input type="checkbox" id="with-allies" style="accent-color:#ca3d1b"> 三人讨伐 · ${touch ? '贴近点旋袍' : '近身按 I'}，搭档接力破势</label></p><div class="realm-grid">` +
       Realms.list
         .map(
           (r, i) =>
@@ -22492,7 +23919,7 @@ function renderPanel() {
       `<div class="rulebook">
       <div><h3>${icon('map')}解开三处封印</h3><p>自由选择 ＋、×、π 的顺序。走进圈内累计 6 秒，击败守卫。三处全亮后击败本境首领，可带着全部笔法进入下一卷。</p></div>
       <div><h3>${icon('sword')}腾跃与翻滚</h3><p>${touch ? '拖动移动，翻滚躲闪。跳起后轻点下劈。' : 'WASD 移动，空格翻滚，J 跳跃。空中 F 下劈。'}自动变招，${touch ? '点踢击' : '按 K'}前蹬、扫腿或飞踢。按 Z 或点兵器换装，F 使出专属招式。按 H 或按住格挡再跳跃后空翻，翻身中按 F 或再点跳跃可接飞踢、下劈或扫腿。队友按住格挡时靠近按 J 踩肩或踏杆。按 X 让灵宠翻滚出击。${touch ? '点转笔' : '按 R 转笔'}反弹近身飞弹。</p></div>
-      <div><h3>${icon('swap')}旋袍扫击</h3><p>${touch ? '轻点「旋袍」扫击，长按约半秒穿脱斗篷。' : '按 I 旋袍，按 Y 穿脱斗篷。'}对方挥棍或出枪时旋袍，缠住后借力甩出。也可先按住格挡再旋袍。${touch ? '缠住后点盾牌出拳，点踢击出腿，点战场接兵器，再点旋袍甩出。' : '缠住后 L 出拳、K 踢击、F 接兵器，最多三段。再按 I 甩出。'}首领不受擒拿。</p></div>
+      <div><h3>${icon('swap')}旋袍扫击</h3><p>${touch ? '轻点「旋袍」扫击，长按约半秒穿脱斗篷。' : '按 I 旋袍，按 Y 穿脱斗篷。'}对方挥棍或出枪时旋袍，缠住后借力甩出。也可先按住格挡再旋袍。${touch ? '缠住后点盾牌出拳，点踢击出腿，点战场接兵器，再点旋袍甩出。' : '缠住后 L 出拳、K 踢击、F 接兵器，最多三段。再按 I 甩出。'}缠住普通敌人后${touch ? '点兵器' : '按 Z'}夺兵。多人近身缠住首领，队友${touch ? '点「破势」' : '按 U 或 F'}，命中后挑空接力。变身后半血以内可以合力处决。</p></div>
       <div><h3>${icon('shield')}格挡反击</h3><p>${touch ? '按住盾牌' : '按住 L'}挡正面，临近命中出现金光时按下可精准格挡。挡住后松开反击。背后攻击和地面红圈要躲开。</p></div>
       <div><h3>${icon('paw')}灵宠与笔法</h3><p>${touch ? '长按地面或敌人指挥灵宠，头像亮起时点按释放绝技。' : '右键指挥灵宠前往或集火，C 召回，E 施放绝技。'}默认自动学习笔法，点书本可切换手选和查看奇遇。</p></div>
       <div><h3>${icon('cube')}视角与画风</h3><p>${touch ? '点画笔切换手绘白板，重劈能把小怪打出板外。点右上角切换视角，拖动右半屏转向，点准星锁定。' : 'T 切换手绘白板，重劈能把小怪打出板外。V 切换第三人称，拖动转向，Q 锁定敌人。M 地图，Esc 暂停。'}</p></div>

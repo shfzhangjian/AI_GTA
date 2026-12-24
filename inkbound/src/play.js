@@ -1030,7 +1030,7 @@ function monsterAI(dt) {
   }
   for (let i = 0; i < g.foes.length; i++) {
     let f = g.foes[i];
-    if (f.hp <= 0 || f.flying || f.juggle || f.rite || f.crack) continue;
+    if (f.hp <= 0 || f.flying || f.juggle || f.bind || f.rite || f.crack) continue;
     if (g.team) {
       // Don't turn a committed attack toward a bystander on target loss.
       const previous = g.team.find((s) => s.id === f.pursuit && s.p.hp > 0)?.p;
@@ -1074,7 +1074,7 @@ function monsterAI(dt) {
         dx = f.x - q.x,
         dy = f.y - q.y,
         r = (f.r + q.r) * 0.94;
-      if (abs(dx) > r || abs(dy) > r || q.hp <= 0 || q.flying || q.juggle) continue;
+      if (abs(dx) > r || abs(dy) > r || q.hp <= 0 || q.flying || q.juggle || q.bind) continue;
       const gap = hypot(dx, dy);
       if (gap < r) {
         const planted = (o) => o.kind === 'boss' || (o.art && abs(o.art.wind - o.art.t) < 0.18);
@@ -1404,6 +1404,7 @@ function simulate(dt) {
     return;
   }
   Silk.step(g, dt);
+  BossBind.step(g, dt);
   Relay.step(g, dt);
   Crown.step(g, dt);
   if (g.won) return;

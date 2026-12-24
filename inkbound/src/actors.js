@@ -234,28 +234,49 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       col,
       5,
     );
-    line([lean, hy + 14, lean + 7, ay + 2, ax, ay], col, 5);
-    c.save();
-    c.translate(ax, ay);
-    const cut = Quill.cut(slash);
-    c.rotate(
-      mix(
-        mix(0.61 + 0.08 * sin(phase) - 0.47 * cut.wind - 1.94 * cut.snap - 0.89 * jump, -0.73, spin.weight),
-        act?.flat || 0,
-        wt,
-      ),
-    );
-    c.save();
-    c.rotate(-spin.theta);
-    c.translate(-12 * spin.weight - (act?.slide || 0), 0);
-    if (opts.arm) Arms.flat(opts.arm, opts.ext ?? 1, opts.time);
-    else if (opts.marker) {
-      c.scale(1 - 0.74 * tuck, 1);
-      Doodle.brush(opts.time, spin.weight > 0.05, cut.snap > 0.05 || act?.trail);
-    } else paintBrush(0.89);
-    c.restore();
-    disc(0, 0, 4, col);
-    c.restore();
+    // During transfer the board derives both the hand and the loose
+    // shaft from the same projected segment as the knot.
+    if (opts.transfer) {
+      const [[a, b], [d, e]] = opts.transfer,
+        id = act.transfer.id;
+      const length = Arms.butt[id] + Arms.reach(id);
+      const x = mix(a, d, Arms.butt[id] / length),
+        y = mix(b, e, Arms.butt[id] / length);
+      const handX = act.loose ? ax : x,
+        handY = act.loose ? ay : y;
+      line([lean, hy + 14, lean + 7, handY + 2, handX, handY], col, 5);
+      c.save();
+      c.translate(x, y);
+      c.rotate(atan2(e - b, d - a));
+      c.scale(hypot(d - a, e - b) / length, 1);
+      Arms.flat(id, 1, opts.time);
+      c.restore();
+      disc(handX, handY, 4, col);
+    } else {
+      line([lean, hy + 14, lean + 7, ay + 2, ax, ay], col, 5);
+      c.save();
+      c.translate(ax, ay);
+      const cut = Quill.cut(slash);
+      c.rotate(
+        mix(
+          mix(0.61 + 0.08 * sin(phase) - 0.47 * cut.wind - 1.94 * cut.snap - 0.89 * jump, -0.73, spin.weight),
+          act?.flat || 0,
+          wt,
+        ),
+      );
+      c.save();
+      c.rotate(-spin.theta);
+      c.translate(-12 * spin.weight - (act?.slide || 0), 0);
+      if (act?.stash != null) c.scale(act.stash, act.stash);
+      if (opts.arm) Arms.flat(opts.arm, opts.ext ?? 1, opts.time);
+      else if (opts.marker) {
+        c.scale(1 - 0.74 * tuck, 1);
+        Doodle.brush(opts.time, spin.weight > 0.05, cut.snap > 0.05 || act?.trail);
+      } else paintBrush(0.89);
+      c.restore();
+      disc(0, 0, 4, col);
+      c.restore();
+    }
   } else {
     for (let k of [-1, 1]) {
       const v = k * stride,

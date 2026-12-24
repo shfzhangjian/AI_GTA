@@ -27,6 +27,7 @@ const Arms = (() => {
     if (!playing()) return;
     if (Net.action('weapon', id)) return;
     const p = G.p;
+    if (id == null && p.silk && Silk.follow('seize')) return;
     id = Number.isInteger(id) && id >= 0 && id <= 3 ? id : ((p.nextArm ?? p.weapon ?? 0) + 1) % 4;
     if (p.airAction || p.acro || p.spin > 0 || p.tech || p.dash > 0 || p.pendingSmash || Duel.active(p)) {
       p.nextArm = id;

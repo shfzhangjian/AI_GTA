@@ -332,6 +332,7 @@ const Technique = (() => {
   }
   function state(p) {
     if (p.silk) return Silk.pose(p);
+    if (p.airAction?.breach) return p.airAction.motion;
     if (p.mantle) return Cloak.pose(p);
     if (p.airAction?.repulsed) return Rebuff.pose(p);
     const m = sample(p.tech, part(p), p.form.z);

@@ -213,6 +213,26 @@ const Snared = (() => {
         [13, floor, -11],
       ];
       take = smooth(0, min(0.117, 0.63 * b.duration), t);
+    } else if (b.kind === 'seize') {
+      // The disarming twist straightens the weapon arm. After separation
+      // the now-empty wrist recoils and the trailing heel catches the weight.
+      const lunge = smooth(0.04, 0.3, u),
+        skid = smooth(0.3, 0.67, u),
+        flinch = sin(PI * smooth(0.29, 0.81, u));
+      m.hip = [2 + 3 * flinch, 24 - 5 * lunge + 5 * skid, -6 + 6 * lunge - 10 * skid];
+      m.twist = -0.2 - 0.59 * lunge + 0.77 * skid;
+      m.lean = 0.26 + 0.23 * lunge - 0.81 * flinch - 0.28 * skid;
+      m.bank = -0.09 - 0.15 * lunge + 0.31 * flinch;
+      m.wrist = [-14 - 6 * flinch, -5 + 14 * flinch, 9 - 7 * skid];
+      m.guard = [20 - 9 * skid, -7 + 11 * lunge - 10 * skid + 6 * flinch, 10 + 4 * lunge - 8 * skid];
+      m.pitch = 1.64 - 0.35 * lunge;
+      m.arc = 0.1 * lunge;
+      m.slide = (b.arm === 1 ? 6 : b.arm === 2 ? 14 : 0) * (1 - lunge);
+      m.feet = [
+        [-12, floor + 6 * sin(PI * lunge), 8 + 6 * lunge],
+        [13, floor + 12 * flinch, -9 - 7 * skid],
+      ];
+      m.drive = flinch;
     } else if (b.kind === 'throw') {
       const v = clamp(t / (b.release || 0.435));
       const coil = smooth(0.08, 0.58, v),

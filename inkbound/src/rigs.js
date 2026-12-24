@@ -337,7 +337,16 @@ const Rigs = (() => {
         band(f, elbow, wrist, 0.84, thick * 1.25, 1.37, hero ? vermilion : brass, 0);
         band(f, elbow, wrist, 0.45, thick * 1.27, 0.78, brass);
       }
-      if (hero && k < 0 && draw > 0.006) {
+
+      if (hero && k < 0 && moveSet?.loose) {
+        const item = moveSet.transfer;
+        const flying = Seize.mount(f, item);
+        Arms.rig(flying, item.id, t, 1, null, false, false, stream);
+        if (drape) drape.push([...Seize.ends(f, item), 3.16]);
+        bead(f, wrist, 3.61, col);
+      } else if (hero && k < 0 && moveSet?.stash < 0.005) {
+        bead(f, wrist, 3.61, col);
+      } else if (hero && k < 0 && draw > 0.006) {
         const rest = 1.16 + (pose.lower || 0) * 1.15 + walk * 0.26 + jump * 0.83 - cast * 0.83;
         const rot = mix(
           rest + 0.45 * cut.wind - 2.45 * cut.snap + 0.12 * cut.kick,
@@ -355,7 +364,7 @@ const Rigs = (() => {
           ),
           mix(rot, PI * 0.5 - shoulderTilt, tuck) * (1 - wt),
         );
-        const handle = Quill.mount(palm, whirl, draw);
+        const handle = Quill.mount(palm, whirl, draw * (moveSet?.stash ?? 1));
         const pole = pose.arm ? Arms.mount(handle, pose.arm, pose.ext ?? 1, moveSet?.slide || 0) : handle;
         if (drape)
           drape.push([

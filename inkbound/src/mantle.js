@@ -14,6 +14,7 @@ const Mantle = (() => {
       playSound('swish', 0.27, 0.89);
       return;
     }
+    if (BossBind.cast(g, p)) return;
     if (Silk.brace(g, p)) return;
     if ((p.hemCD || 0) > 0 || p.pendingSmash || p.form.age >= 0 || Duel.active(p) || p.block.broken > 0)
       return;

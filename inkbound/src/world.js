@@ -377,6 +377,214 @@ function lensCue(keys, t) {
   }
   return { orbit: channel(1), pitch: channel(2), distance: channel(3), aim: channel(4) };
 }
+// The lens first rides beside the captured shaft. Once the other fighter
+// closes, both clients stay on one side of the pair's line of action.
+function pinShot(g) {
+  const f = g.boss,
+    b = f?.bind;
+  if (!b || g.won || dist(g.p, f) > 580) return null;
+  const ids = [b.pid, b.partner].filter(Boolean);
+  return {
+    kind: 'bind',
+    uid: f.uid,
+    x: f.x,
+    y: f.y,
+    dir: f.heading,
+    bind: b,
+    members: ids,
+    bound: true,
+    shared: true,
+    pid: b.partner || b.pid,
+    since: g.time - b.t,
+    duration: b.duration,
+    binder: b.pid,
+    breaker: b.partner,
+  };
+}
+// Score the projected positions, not the order of the seats. A different
+// party, reach or side of attack can change which shoulder is exposed.
+function openLane(f, players, lead, axis, follow, limit) {
+  let best = -Infinity,
+    choice = axis;
+  for (let i = -13; i <= 13; i++) {
+    const a = axis + (i * limit) / 13;
+    const lanes = [];
+    let score = -1.38 * abs(wrap(a - follow)) - 0.48 * abs(wrap(a - axis));
+    for (const p of players) {
+      const dir = p.airAction?.slot ?? angle(f, p);
+      const lane = dir - a;
+      const reach = min(134, max(66, dist(f, p)));
+      const x = (cos(lane) * reach) / (1 - (sin(lane) * reach) / 394);
+      score += (p === lead ? 3 : 1.4) * smooth(8, 61, abs(x));
+      for (const l of lanes) score += 1.45 * smooth(10, 52, abs(x - l));
+      lanes.push(x);
+    }
+    if (score > best) {
+      choice = a;
+      best = score;
+    }
+  }
+  return choice;
+}
+// Fit the heads, heels, and moving knot again in the *damped* camera frame.
+// This catches abrupt vertical acceleration and lost snapshots without
+// making the camera lag behind both attacker and victim while they descend.
+function safeBoom(points, x, y, z, cs, si, co, s, focal) {
+  let need = 0;
+  for (const [px, py, pz, radius] of points) {
+    const dx = px - x,
+      dy = py - y,
+      dz = pz - z;
+    const across = dx * cs + dy * si,
+      depth = dx * si - dy * cs;
+    const vertical = depth * s + dz * co;
+    const span = max(
+      (abs(across) + radius) / (0.444 * W),
+      (abs(vertical) + radius) / ((vertical > 0 ? 0.398 : 0.413) * H),
+    );
+    need = max(need, focal * span + dz * s - depth * co);
+  }
+  return need;
+}
+function boundDirection(g, r, s, base) {
+  const f = g.boss,
+    b = r.bind,
+    kind = r.kind,
+    scale = Clash.scale(f);
+  const party = g.party || g.team || [];
+  const players = party
+    .filter((v) => r.members.includes(v.id) && v.p.hp > 0 && dist(v.p, f) < 385)
+    .map((v) => v.p);
+  const player = (id) => players.find((p) => p.pid === id);
+  const binder = player(r.binder),
+    other = player(r.breaker),
+    lead = player(r.pid);
+  const t = max(0, g.time - r.since),
+    u = clamp(t / r.duration);
+  const follow = base + s.orbit;
+  const pose = Duel.motion(f),
+    lift = (pose?.lift || 0) * scale;
+  const crown = Clash.body(f, g.p, pose)[1][0];
+  const head = crown[1] + (f.variant === 2 ? 28 : 24) * scale;
+  const center = (lift + head) / 2;
+  const front = (r.dir ?? f.heading ?? angle(f, g.p)) - PI / 2;
+  const point = b?.point || binder?.silk?.anchor;
+  const down = kind === 'fall',
+    end = kind === 'finish';
+  const first =
+    !s.bound ||
+    s.boss !== kind ||
+    (kind === 'chain' && s.slate !== r.since) ||
+    (b && b.partner !== s.partner);
+  if (first) {
+    const axis = b && binder ? angle(f, binder) - PI / 2 : front;
+    const lane = openLane(f, players, lead, axis, follow, b ? 1.54 : end ? 0.57 : 1.04);
+    // A new strike may change the subject, but it must not whip the lens
+    // through the boss. Handoffs are limited to a short arc.
+    const crop = b && !b.partner ? 1.4 : down ? 0.12 : kind === 'chain' ? 0.62 : 0.88;
+    s.pairAxis = follow + clamp(wrap(lane - follow), -crop, crop);
+    s.pairSide = sin(s.pairAxis - axis) >= 0 ? 1 : -1;
+    s.slate = r.since;
+    s.partner = b?.partner;
+  }
+  const sign = s.pairSide;
+  const points = (s.fitPoints = [
+    [crown[0], crown[2], head, 4],
+    [f.x, f.y, lift, 8],
+  ]);
+  let x = f.x,
+    y = f.y,
+    h = center,
+    yaw = s.pairAxis,
+    pitch = 0.2,
+    boom = 294,
+    weight = 1,
+    speed = 19,
+    arc = 2.5,
+    focus = 0;
+  let actors = players;
+  s.silkPoint = null;
+  if (b) {
+    const stretch = smooth(0, 0.33, t),
+      wind = smooth(0.02, 0.42, b.wind || 0);
+    const snap = b.point ? smooth(0, 0.157, b.impact || 0) : 0;
+    const target = binder || g.p;
+    const ally = other && dist(f, other) < 230 ? other : target;
+    const handover = smooth(0, 0.68, b.wind || 0);
+    const pull = 0.49 - 0.19 * handover;
+    x = mix(f.x, mix(target.x, ally.x, handover), pull);
+    y = mix(f.y, mix(target.y, ally.y, handover), pull);
+    h = mix(center, 43, pull);
+    pitch = 0.3 - 0.208 * stretch + 0.19 * wind - 0.13 * snap;
+    yaw += sign * (0.14 - 0.23 * stretch + 0.24 * wind - 0.21 * snap);
+    boom = 346 - 96 * stretch + 64 * wind - 32 * snap;
+    speed = 20;
+    focus = 0.059 * stretch + 0.048 * snap;
+    if (point?.length === 3) {
+      const [gx, gz, gy] = point;
+      const aim = b.point ? 0.41 : 0.26 * stretch * (1 - 0.5 * wind);
+      x = mix(x, gx, aim);
+      y = mix(y, gy, aim);
+      h = mix(h, gz, 0.61 * aim);
+      s.silkPoint = point;
+      points.push([gx, gy, gz, 15]);
+    }
+    actors = other && dist(f, other) > 230 ? [target] : players;
+  } else if (kind === 'break') {
+    // Widen as the formation opens, descend to the launcher’s shoulder.
+    const pull = smooth(0, 0.7, t);
+    yaw += sign * (0.19 - 0.37 * pull);
+    pitch = 0.24 - 0.21 * pull;
+    boom = 277 + 75 * sin(PI * pull);
+    h = center - 8 * pull;
+  } else if (kind === 'chain') {
+    const drive = smooth(0.04, 0.29, t);
+    const release = smooth(0.31, 0.59, t);
+    const launch = r.index === 0;
+    const climb = launch ? smooth(0.21, 0.52, t) : 0;
+    const side = [1, -1, -1, 1][r.index % 4];
+    yaw += sign * (0.188 - 0.286 * drive + 0.046 * release);
+    pitch = launch ? 0.066 - 0.202 * climb : mix(0.14 + 0.184 * side, 0.043 - 0.072 * side, drive);
+    boom = 322 - 61 * drive + 47 * release + climb * 35;
+    speed = 23;
+    arc = 2.62;
+    if (lead) {
+      const weight = 0.19 + 0.19 * drive - 0.13 * release;
+      x = mix(f.x, lead.x, weight);
+      y = mix(f.y, lead.y, weight);
+      h = mix(center, lead.form.z + 42, 0.29) + climb * 14;
+      actors = [lead];
+      if (r.index === 3) h = mix(h, 0.5 * (head + min(lead.form.z, lift)), release);
+    }
+    focus = 0.068 * sin(PI * u);
+  } else if (end) {
+    const dive = smooth(0.62, 1.27, t),
+      press = smooth(0.27, 0.794, t);
+    yaw += sign * (-0.23 + 0.26 * press + 0.17 * dive);
+    pitch = 0.166 - 0.256 * press + 0.51 * dive;
+    boom = 357 - 77 * press + 108 * dive;
+    focus = 0.085 * press * (1 - dive);
+    h = mix(center, 0.5 * (head + min(lift, ...players.map((p) => p.form.z))), 0.89) + 7 * press - 9 * dive;
+    speed = 21;
+  } else if (down) {
+    // Travel with the falling boss, looking down past the shoulders, then
+    // settle at a wide angle as the fragments hit the ground.
+    const snap = smooth(0.006, 0.426, t);
+    pitch = 0.42 + [0.33, 0.24, 0.61, 0.41][f.variant || 0] * snap - 0.098 * smooth(0.58, 0.96, t);
+    yaw += sign * (0.39 * snap + 0.13 * smooth(0.53, 1, t));
+    boom = 369 + 135 * snap;
+    h = mix(center, max(28, lift + 32), 0.68 * snap);
+    speed = 31;
+    weight = 1 - smooth(0.73, 1, u);
+  }
+  for (const p of actors) {
+    const z = p.form.z;
+    points.push([p.x, p.y, z, 9], [p.x, p.y, z + 74, 9]);
+  }
+  const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H)) * (1 + focus);
+  boom = max(boom, safeBoom(points, x, y, h, cos(follow), sin(follow), cos(pitch), sin(pitch), focal));
+  return { x, y, h, boom, weight, pitch, orbit: wrap(yaw - base), arc, speed, focus };
+}
 // Look along the attack axis from the boss's side of the arena. Camera
 // movement lives entirely on this client and never contributes to aim.
 function bossDirection(g, shot, s, base) {
@@ -644,6 +852,14 @@ const silkCues = {
     [0.48, -0.09, 0.15, 182, 0.38],
     [1, 0.06, 0.285, 203, 0.14],
   ],
+  seize: [
+    [0, 0.078, 0.12, 163, 0.28],
+    [0.265, 0.31, 0.186, 174, 0.39],
+    [0.49, 0.135, 0.305, 194, 0.53],
+    [0.744, -0.185, 0.083, 155, 0.64],
+    [0.89, -0.213, 0.023, 169, 0.31],
+    [1, -0.136, 0.182, 228, 0.12],
+  ],
   throw: [
     [0, 0.07, 0.19, 194, 0.27],
     [0.41, 0.22, 0.56, 211, 0.24],
@@ -753,9 +969,11 @@ function silkDirection(g, m, s, base) {
       ? 0
       : kind === 'catch'
         ? smooth(0, 0.86, u)
-        : kind === 'throw'
-          ? 1 - smooth(0, 0.52, u)
-          : 1;
+        : kind === 'seize'
+          ? 1 - smooth(0.01, 0.34, u)
+          : kind === 'throw'
+            ? 1 - smooth(0, 0.52, u)
+            : 1;
   const bend = [-0.24, 0.36, -0.34, 0.22][p.weapon] * track;
   let yaw = s.silkAxis + s.silkSide * (cue.orbit + bend);
   const pitch =
@@ -789,6 +1007,15 @@ function silkDirection(g, m, s, base) {
   } else {
     // Lead the turn into the release, on the same side as the bind. A full
     // two-radian spin would outrun the camera and reverse screen direction.
+    if (kind === 'seize') {
+      const draw = smooth(0.28, 0.755, u);
+      x = mix(x, p.x, 0.51 * draw);
+      y = mix(y, p.y, 0.51 * draw);
+      h += 6 * sin(PI * draw);
+      boom += max(0, Arms.reach(act.arm || 1) - 49) * draw;
+      speed = 22;
+      arc = 2.75;
+    }
     if (kind === 'throw') {
       const axis = act.dir + (cos(act.dir - s.silkAxis) < 0 ? PI : 0);
       const pivot = axis + (act.side || 1) * 1.22 * smooth(0.02, 0.91, u);
@@ -859,7 +1086,7 @@ function actionCamera(g, dt) {
       opener.airAction,
     a = !r && !opening && !g.won && !p.acro && localReveal(g),
     base = g.yaw - (g.framing || 0) * 0.84;
-  const b = g.bossShot;
+  const b = pinShot(g) || g.bossShot;
   const shot =
     b &&
     g.time >= b.since - 0.02 &&
@@ -896,7 +1123,9 @@ function actionCamera(g, dt) {
   if ((s.boss || s.silk) && s.base != null) s.orbit = wrap(s.orbit + s.base - base);
   s.base = base;
   if (shot) {
-    ({ x, y, h, pitch, boom, weight, orbit, speed, arc } = bossDirection(g, shot, s, base));
+    if (shot.bound && g.boss) {
+      ({ x, y, h, pitch, boom, weight, orbit, speed, arc, focus } = boundDirection(g, shot, s, base));
+    } else ({ x, y, h, pitch, boom, weight, orbit, speed, arc } = bossDirection(g, shot, s, base));
     if (!s.boss && g.trial && g.time < 0.2 && shot.kind === 'enter' && !s.weight) {
       Object.assign(s, { x, y, h, pitch, weight, orbit, dist: boom });
     }
@@ -985,6 +1214,8 @@ function actionCamera(g, dt) {
   }
   // During hit stop the pose clock is stationary, but the dolly still moves.
   // Rate limits also absorb skipped or late snapshots on LAN.
+  s.bound = !!(shot?.bound && g.boss);
+  if (!s.bound) s.fitPoints = null;
   s.boss = shot?.kind || null;
   if (!shot && !silk && !r && !opening && !a && s.silkSerial != null) {
     arc = 2.48;
@@ -995,7 +1226,7 @@ function actionCamera(g, dt) {
   s.weight = mix(s.weight, weight, k);
   s.lens = mix(s.lens || 0, focus, k);
   const target = weight ? s.orbit + wrap(orbit - s.orbit) : 0;
-  const turn = silk && weight === 1 ? target : weight * clamp(target, -2.31, 2.31);
+  const turn = (silk || s.bound) && weight === 1 ? target : weight * clamp(target, -2.31, 2.31);
   s.orbit += clamp((turn - s.orbit) * k, -dt * arc, dt * arc);
   s.x = mix(s.x, x, k);
   s.y = mix(s.y, y, k);
@@ -1058,7 +1289,11 @@ function frameCamera() {
   const x = mix(p.x + cs * offset + v * (shot?.x || 0), take?.x || 0, focus),
     y = mix(p.y + si * offset + v * (shot?.y || 0), take?.y || 0, focus),
     z = mix(followZ, take?.h || 0, focus);
-  const dolly = mix(followDist, ((take?.dist || 0) + 30 * narrow) / zoom, focus);
+  let dolly = mix(followDist, ((take?.dist || 0) + 30 * narrow) / zoom, focus);
+  if (take?.fitPoints && focus > 0.15) {
+    const safe = safeBoom(take.fitPoints, x, y, z, cs, si, co, s, focal);
+    dolly = mix(dolly, max(dolly, safe), smooth(0.15, 0.44, focus));
+  }
   const shake =
     g.intensity * min(W / 1150, 1) * mix(1, 0.57, v) * (take?.boss || take?.silk ? 1 - 0.5 * focus : 1);
   let cx = W * 0.5 + shake * sin(g.time * 152.4),

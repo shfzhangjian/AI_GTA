@@ -8,12 +8,19 @@ const Ensemble = (() => {
       prev = r.lastArm;
     const rising = prev === 1 || prev === 3,
       high = prev === 0 || prev === 2;
-    const kind = finish
-      ? ['drop', 'chop', 'thrust', 'rise'][w]
-      : [rising ? 'rise' : 'slash', high ? 'sweep' : 'chop', 'thrust', rising ? 'short' : 'rise'][w];
+    const lift = r.bound && !finish && r.index === 0;
+    const kind = lift
+      ? 'rise'
+      : finish
+        ? ['drop', 'chop', 'thrust', 'rise'][w]
+        : [rising ? 'rise' : 'slash', high ? 'sweep' : 'chop', 'thrust', rising ? 'short' : 'rise'][w];
     const a = Technique.create(kind, b.lane % 2 === 0 ? 1 : -1, angle(p, G.boss), p.heading);
     a.weapon = w;
     a.siege = true;
+    if (r.bound) {
+      a.bound = true;
+      a.launch = lift;
+    }
     a.relayStep = role;
     a.closer = finish;
     a.hit = finish ? [0.54, 0.58, 0.52, 0.47][w] : [0.53, 0.59, 0.5, 0.46][w];
@@ -21,6 +28,7 @@ const Ensemble = (() => {
     a.height = finish
       ? [0.83, 0.78, 0.51, 0.31][w]
       : [0.62, 0.34, 0.56, 0.28][w] + (rising ? 0.14 : high ? -0.13 : 0);
+    if (lift) a.height = 0.24;
     return a;
   }
   // Local key poses at the end of the backswing. The feet and off-hand
@@ -56,7 +64,9 @@ const Ensemble = (() => {
           [[-14, -4, 11], 0.98, 0.16, -0.72, 0.08, 22],
           [[-11, upstroke ? -9 : 7, 7], -0.87, upstroke ? -0.53 : 0.89, -0.86, 0.38, 17],
         ];
-    const [cock, az, el, coil, lean, level] = bend[w];
+    const [cock, az, el, coil, lean, level] = a.launch
+      ? [[-13, -10, 11], -0.59, -0.44, -0.58, 0.44, 15]
+      : bend[w];
     const mix3 = (x, y, k) => mix(mix(x, y, lift), k, drive);
     const grip = [
       [-9, -3, 18],
@@ -74,6 +84,7 @@ const Ensemble = (() => {
     m.weight = 1;
     m.slide = 0;
     m.wrist = Ink3.blend(Ink3.blend(r.wrist, cock, lift), grip, drive);
+    if (a.bound && w === 0 && !fin) m.wrist[0] -= 4.2 * sin(PI * drive);
     m.twist = mix3(r.twist, coil, [0.48, -0.6, 0.36, 0.78][w]);
     m.lean = mix3(r.lean, lean, [fin ? 0.61 : 0.22, 0.44, 0.56, 0.1][w]);
     m.bank = mix3(r.bank, -0.22 * sign, [0.18, -0.23, -0.05, 0.28][w]);
@@ -83,7 +94,7 @@ const Ensemble = (() => {
     const run = max(2, (a.gap || 80) / 1.08 - arm.wrist[2]);
     const yaw = atan2(-arm.wrist[0], run);
     const pitch = atan2((a.level ?? 34) / 1.08 - arm.wrist[1], hypot(run, arm.wrist[0]));
-    m.lat = mix3(r.lat, az + (w === 0 ? 0.23 * side : 0), yaw);
+    m.lat = mix3(r.lat, az + (w === 0 ? (a.bound && !fin ? 0.21 : 0.23 * side) : 0), yaw);
     m.up = mix3(r.up, el, pitch);
     m.trail = t > 0.34;
     if (w === 1 || w === 2) {
@@ -129,7 +140,7 @@ const Ensemble = (() => {
       r.lastArm = id;
       r.handoffs = (r.handoffs || 0) + Number(mixHit);
       if (a.after === 0) charge(5);
-      if (a.after === 1) Fracture.impact(q, 73, a.aim, 160, 1);
+      if (a.after === 1 && (!a.bound || q.z < 57)) Fracture.impact(q, 73, a.aim, 160, 1);
       if (a.after === 3) g.slow = max(g.slow, 0.155);
     }
     fx('spark', q, 0.23, { z: q.z, r: [23, 30, 18, 22][id], col: colors[id] });

@@ -159,7 +159,11 @@ const Cloak = (() => {
       open = s.kind === 'parry';
     const same = previous && previous.serial === s.serial;
     const wasOpen = open || s.counter || (same && previous.wasOpen);
-    const spread = open ? 1 : s.kind === 'catch' && wasOpen ? 1 - smooth(0, 0.097, s.t) : 0;
+    const spread = open
+      ? 1
+      : (s.kind === 'catch' || s.kind === 'bind') && wasOpen
+        ? 1 - smooth(0, 0.097, s.t)
+        : 0;
     const side = s.side < 0 ? -1 : 1,
       pull = clamp(s.tension);
     const axis = unit(s.axis),
@@ -174,7 +178,7 @@ const Cloak = (() => {
           : f?.arm === 3
             ? mix(2.86, 1.98, smooth(0.44, 0.75, grip))
             : 2.65;
-    const radius = max(1.96, gauge * scale + 0.49);
+    const radius = max(1.96, (s.bossBind && !f?.arm ? 6.3 : gauge) * scale + 0.49);
     const right = open ? axis : [sin(s.dir), 0, -cos(s.dir)];
     const shoulder = pt(rig.spine, [side * 29, 10, 2]);
     const along = D(shoulder, s.anchor);
@@ -187,7 +191,12 @@ const Cloak = (() => {
     if (dot(normal, normal) < 0.001) normal = project(abs(axis[1]) < 0.86 ? [0, 1, 0] : right);
     normal = unit(normal);
     if (last && dot(last, last) > 0.09 && dot(last, normal) < -0.56) normal = unit(last);
-    const wind = s.kind === 'catch' ? smooth(wasOpen ? 0.082 : transfer ? 0.009 : 0.051, 0.166, s.t) : 1;
+    const wind =
+      s.kind === 'bind'
+        ? smooth(0, 0.205, s.t)
+        : s.kind === 'catch'
+          ? smooth(wasOpen ? 0.082 : transfer ? 0.009 : 0.051, 0.166, s.t)
+          : 1;
     const turns = open ? 0 : 1.76 * wind * (transfer ? 1 : smooth(0.8, 1, pull));
     const reach = transfer ? 1 : smooth(0.02, 0.79, pull);
     const spring = sin((1 - pull) * PI);

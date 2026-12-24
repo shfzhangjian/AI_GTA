@@ -18,14 +18,30 @@ function battleVolume() {
   Fracture.draw(g);
   // Keep the actual weapon bind clear of actors crossing the foreground.
   // Fading is local and depth-tested, so the two principals stay solid.
-  const featured = g.take?.silk && g.foes.find((o) => o.uid === g.take.silkUid);
-  const contact = g.take?.silk && g.take.silkPoint;
+  const bound = g.take?.bound && g.boss && (g.boss.bind || g.bossShot?.bound);
+  const featured = bound ? g.boss : g.take?.silk && g.foes.find((o) => o.uid === g.take.silkUid);
+  const contact = (g.take?.silk || bound) && g.take.silkPoint;
+  const important = (id) =>
+    bound &&
+    (g.boss.bind
+      ? id === g.boss.bind.pid || id === g.boss.bind.partner
+      : g.bossShot.kind === 'chain'
+        ? id === g.bossShot.pid
+        : g.bossShot.members.includes(id));
   const marks = featured
     ? [
         screenPoint(p, p.form.z + 44),
         screenPoint(featured, (featured.toss?.z ?? featured.juggle?.z ?? 0) + 34 * Clash.scale(featured)),
       ]
     : [];
+  if (bound) {
+    const f = g.boss;
+    const lift = (Duel.motion(f)?.lift || 0) * Clash.scale(f);
+    marks.length = 0;
+    marks.push(screenPoint(f, lift + 65), screenPoint(f, lift + 130));
+    for (const { id, p } of g.party || g.team || [])
+      if (important(id)) marks.push(screenPoint(p, p.form.z + 39));
+  }
   if (contact) marks.push(project(contact[0], contact[2], contact[1]));
   const clearance = (q, r) => {
     let obstruction = 0;
@@ -126,7 +142,10 @@ function battleVolume() {
       sin(t * 28) > 0
         ? 0.72
         : 1;
-    if (!me && !(p.acro && p.acro.mate === g.p.pid)) {
+    if (bound) {
+      const loc = screenPoint(p, 38 + form.z);
+      a.fade *= smooth(17, 60, loc.den) * (important(p.pid) ? 1 : clearance(loc, 28));
+    } else if (!me && !(p.acro && p.acro.mate === g.p.pid)) {
       const loc = screenPoint(p, 38 + form.z);
       a.fade *= min(allyVisibility(loc), clearance(loc, 25));
     }
@@ -154,8 +173,9 @@ function battleVolume() {
       tilt: -0.22 * (1 - v),
       close: u > 0.37,
     });
-    if (!g.take?.silk) a.fade = 1;
+    if (!g.take?.silk && !bound) a.fade = 1;
     if (p.cloak) Cloak.draw(g, p, f, heroRig);
+    if (p.silk?.kind === 'seize' || p.silk?.bossBind) knotSparks(p.silk);
     const pet = a.frame(a.I, [b.x, b.z, b.y], PI * 0.5 - b.h, 0, 0, Companions.size(g));
     const qPet = screenPoint(b, b.z + 19);
     a.fade =
@@ -200,12 +220,75 @@ function battleVolume() {
     }
     a.fade = 1;
   }
+  if (g.bossShot?.bound && g.boss) liftWake(g.boss, g.bossShot, t);
   if (g.relay?.point) relaySparks(g.relay, t);
   spiritShow(false);
   a.flush(true);
   a.paint();
   Quill.ribbon('avatar', view, t, p.weapon);
   if (g.party) for (const s of g.party) if (s.p !== p) Quill.ribbon('ally' + s.id, view, t, s.p.weapon);
+}
+// Two short filaments rotate about the measured axis while the handoff
+// is moving. They stay outside the shaft and inherit its orientation.
+function knotSparks(s) {
+  const { A, M, unit, cross, stick, I } = Ink3;
+  const n = s.axis,
+    o = s.anchor;
+  if (!n || !o) return;
+  const u = s.kind === 'seize' ? clamp(s.t / s.duration) : clamp(s.t / 0.58);
+  const tug = s.kind === 'seize' ? smooth(0.235, 0.35, u) * (1 - smooth(0.73, 0.843, u)) : sin(PI * u);
+  if (tug < 0.01) return;
+  const x = unit(cross(n, abs(n[1]) > 0.91 ? [0, 0, 1] : [0, 1, 0]));
+  const y = cross(n, x);
+  const radius = (s.bossBind ? 10.4 : 5.7) + 7 * tug;
+  for (let j = 0; j < 2; j++) {
+    const draw = (i) => {
+      const v = i / 9;
+      const a = s.t * 13 + PI * j + 2.84 * v;
+      const radial = A(M(x, cos(a)), M(y, sin(a)));
+      return A(o, A(M(n, (v - 0.5) * 19), M(radial, radius)));
+    };
+    let a = draw(0);
+    for (let i = 1; i <= 9; i++) {
+      const b = draw(i);
+      stick(
+        I,
+        a,
+        b,
+        tug * (0.28 + (0.76 * i) / 9),
+        i === 9 ? 0xffffbf : j ? 0xff7725 : 0xffcd43,
+        2,
+        0.02,
+        'blade',
+        1.08,
+      );
+      a = b;
+    }
+    const d = M(unit(Ink3.D(a, o)), tug * (8 + j * 5));
+    stick(I, a, A(a, d), 0.78 * tug, 0xffffbb, 2, 0.03, 'tip', 1.03);
+  }
+}
+// The ascending dust is anchored at the feet of the launched boss. It
+// reverses into a vertical wake on the way down and stops at ground contact.
+function liftWake(f, r, t) {
+  const drop = r.kind === 'fall',
+    lift = (Duel.motion(f)?.lift || 0) * Clash.scale(f);
+  const age = t - r.since;
+  if (!r.flight || lift < 6 || (drop && age >= 0.42)) return;
+  const hue = [0xffab28, 0x4feaff, 0xff4319, 0x3de29f][r.variant || 0];
+  const force = drop ? 1 : 0.65;
+  for (let i = 0; i < 17; i++) {
+    const phase = (t * 2.2 + i * 0.617) % 1;
+    const a = 2.4 * i + phase * 0.14;
+    const d = 45 + 24 * sin(i * 5.4) + 20 * phase;
+    const length = (drop ? 39 : 19) * (1 + 0.57 * sin(6.8 * i));
+    const h = drop ? lift + 17 + phase * 61 : lift * (1 - phase);
+    const span = sin(PI * phase) * force * smooth(6, 36, lift);
+    if (span < 0.025) continue;
+    const loc = [f.x + d * cos(a), h, f.y + d * sin(a)];
+    const tail = [loc[0] + 3 * cos(a), max(1, h + (drop ? 1 : -1) * span * length), loc[2] + 3 * sin(a)];
+    Ink3.stick(Ink3.I, loc, tail, 0.84 * span, i % 3 ? hue : 0xffefb8, 2, 0.03, 'blade', 1.12);
+  }
 }
 // Tangential chips originate at the traced contact, so an orbiting camera
 // sees their depth and fighters occlude them naturally.

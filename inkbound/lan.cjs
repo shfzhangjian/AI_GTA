@@ -27,6 +27,8 @@ function engine() {
     'mantle',
     'snared',
     'silk',
+    'seize',
+    'boss-bind',
     'ensemble',
     'crown',
     'clash',

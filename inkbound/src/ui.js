@@ -107,16 +107,25 @@ function updateHUD() {
     p.nextArm != null && p.nextArm !== hand
       ? (innerWidth > 470 ? Arms.names[hand] + ' ' : '') + '› ' + Arms.names[p.nextArm]
       : Arms.names[hand];
+  const canTake =
+    p.silk && !p.silk.bossBind && !p.silk.seek && ['catch', 'kick', 'palm', 'weapon'].includes(p.silk.kind);
+  if (canTake) gear[0].textContent = p.silk.queue.includes('seize') ? '夺取中' : '夺兵';
+  gear[0].parentElement.title = canTake ? 'Z 卷走兵器' : 'Z 换武器 · F ' + Arms.moves[hand];
+  gear[0].parentElement.classList.toggle('cue', !!canTake);
   gear[1].textContent = cd > 0.05 ? cd.toFixed(1) + 's' : Stunts.names[g.pet];
   gear[1].parentElement.classList.toggle('cool', cd > 0.05);
   gear[2].textContent = Realms.current().name;
   const cloth = gear[4];
   cloth.textContent = p.silk
-    ? p.silk.kind === 'parry'
-      ? '迎击'
-      : p.silk.kind === 'throw'
-        ? '甩投'
-        : '甩出'
+    ? p.silk.bossBind
+      ? '牵制'
+      : p.silk.kind === 'seize'
+        ? '夺兵'
+        : p.silk.kind === 'parry'
+          ? '迎击'
+          : p.silk.kind === 'throw'
+            ? '甩投'
+            : '甩出'
     : p.hemCD > 0.04
       ? p.hemCD.toFixed(1) + 's'
       : Duel.active(p)
@@ -131,7 +140,7 @@ function updateHUD() {
   if (!relayButton.hidden) {
     const next = Relay.label(g, p);
     gear[3].textContent = next;
-    relayButton.classList.toggle('cue', ['追击', '重砸', '合击', '处决'].includes(next));
+    relayButton.classList.toggle('cue', ['追击', '重砸', '合击', '处决', '破势'].includes(next));
   }
   const guard = p.block,
     action = $('[data-act=block]'),
@@ -298,6 +307,8 @@ function updateHUD() {
   if (p.silk || g.training?.silk) {
     const s = p.silk;
     const label = {
+      bind: '金丝锁兵',
+      seize: '卷刃夺兵',
       parry: '披风迎击',
       catch: '金丝缠兵',
       palm: '寸劲崩拳',
@@ -320,7 +331,50 @@ function updateHUD() {
           ? '来招时点旋袍'
           : '来招时按 I 迎击';
   }
+  if (p.lastSeize && g.time - p.lastSeize.t < 1.12 && !p.silk)
+    $('#clock').textContent = '已夺得　' + Arms.names[p.lastSeize.arm];
+  if (b?.bind) {
+    const lock = b.bind,
+      holder = lock.pid === p.pid;
+    $('#objective').textContent = lock.point
+      ? '破势 · 挑空'
+      : lock.partner
+        ? 'P' + lock.partner + ' · 破势突进'
+        : 'P' + lock.pid + ' · ' + (b.arm ? '缠住' + Arms.names[b.arm] : '锁臂');
+    $('#clock').textContent = lock.point
+      ? '空中接力'
+      : lock.partner
+        ? 'P' + lock.pid + ' 牵制　·　P' + lock.partner + ' 破势'
+        : holder
+          ? g.support
+            ? '搭档接应中'
+            : '等待队友破势'
+          : (touch ? '点破势' : '按 U 或 F 破势') + '　' + max(0, lock.duration - lock.t).toFixed(1) + 's';
+    $('#progress').style.setProperty('--fill', clamp(1 - lock.t / lock.duration) * 100 + '%');
+  } else if (g.bossShot?.bound) {
+    const r = g.bossShot;
+    $('#clock').textContent =
+      r.kind === 'break'
+        ? '合围　·　挑空'
+        : r.kind === 'chain'
+          ? '凌空接力　·　' + r.links + ' 击'
+          : r.kind === 'finish'
+            ? r.finishing
+              ? '合力处决'
+              : '合力重砸'
+            : '破地';
+  } else if (
+    b &&
+    g.party?.length > 1 &&
+    !b.rite &&
+    !p.airAction &&
+    !p.hemCD &&
+    !(b.bindCD > g.time) &&
+    dist(p, b) < 166
+  )
+    $('#clock').textContent = (touch ? '点旋袍' : '按 I') + (b.arm ? '缠住首领兵器' : '锁住首领前臂');
   const state = [
+    !!b?.bind,
     !!g.training?.silk,
     !!p.silk,
     !!g.training?.trio,
@@ -354,11 +408,14 @@ function updateHUD() {
         : '<kbd>L</kbd> 托举　<kbd>J</kbd> 借力　<kbd>H</kbd> 后空翻　<kbd>F</kbd> 反击';
     else if (!touch && !g.paper) text += '　<kbd>H</kbd> 后空翻';
     if (g.party?.length > 1 && !touch) text += '<span>　<kbd>U</kbd> 接力</span>';
-    $('#controls').innerHTML =
-      p.silk || g.training?.silk
+    $('#controls').innerHTML = b?.bind
+      ? touch
+        ? '队友点破势突进'
+        : '队友按 <kbd>U</kbd> 或 <kbd>F</kbd> 破势'
+      : p.silk || g.training?.silk
         ? touch
-          ? '盾牌出拳　踢击　点战场接兵器　点旋袍甩出'
-          : '<kbd>I</kbd> 缠兵 / 甩出　<kbd>L</kbd> 出拳　<kbd>K</kbd> 踢击　<kbd>F</kbd> 兵器'
+          ? '点兵器夺兵　盾牌出拳　点战场追击　旋袍甩出'
+          : '<kbd>I</kbd> 缠兵 / 甩出　<kbd>Z</kbd> 夺兵　<kbd>L</kbd> 出拳　<kbd>K</kbd> 踢击　<kbd>F</kbd> 兵器'
         : g.training?.trio
           ? touch
             ? '右上角换位 · 按金色提示接招'
@@ -453,7 +510,7 @@ function renderPanel() {
   if (panel === 'realms') {
     html =
       title('BOSS TRIALS', '首领试炼') +
-      `<p><label style="cursor:pointer"><input type="checkbox" id="with-allies" style="accent-color:#ca3d1b"> 三人讨伐 · 携两位搭档，破防时${touch ? '点合击' : '按 U 合击'}</label></p><div class="realm-grid">` +
+      `<p><label style="cursor:pointer"><input type="checkbox" id="with-allies" style="accent-color:#ca3d1b"> 三人讨伐 · ${touch ? '贴近点旋袍' : '近身按 I'}，搭档接力破势</label></p><div class="realm-grid">` +
       Realms.list
         .map(
           (r, i) =>
@@ -486,7 +543,7 @@ function renderPanel() {
       `<div class="rulebook">
       <div><h3>${icon('map')}解开三处封印</h3><p>自由选择 ＋、×、π 的顺序。走进圈内累计 6 秒，击败守卫。三处全亮后击败本境首领，可带着全部笔法进入下一卷。</p></div>
       <div><h3>${icon('sword')}腾跃与翻滚</h3><p>${touch ? '拖动移动，翻滚躲闪。跳起后轻点下劈。' : 'WASD 移动，空格翻滚，J 跳跃。空中 F 下劈。'}自动变招，${touch ? '点踢击' : '按 K'}前蹬、扫腿或飞踢。按 Z 或点兵器换装，F 使出专属招式。按 H 或按住格挡再跳跃后空翻，翻身中按 F 或再点跳跃可接飞踢、下劈或扫腿。队友按住格挡时靠近按 J 踩肩或踏杆。按 X 让灵宠翻滚出击。${touch ? '点转笔' : '按 R 转笔'}反弹近身飞弹。</p></div>
-      <div><h3>${icon('swap')}旋袍扫击</h3><p>${touch ? '轻点「旋袍」扫击，长按约半秒穿脱斗篷。' : '按 I 旋袍，按 Y 穿脱斗篷。'}对方挥棍或出枪时旋袍，缠住后借力甩出。也可先按住格挡再旋袍。${touch ? '缠住后点盾牌出拳，点踢击出腿，点战场接兵器，再点旋袍甩出。' : '缠住后 L 出拳、K 踢击、F 接兵器，最多三段。再按 I 甩出。'}首领不受擒拿。</p></div>
+      <div><h3>${icon('swap')}旋袍扫击</h3><p>${touch ? '轻点「旋袍」扫击，长按约半秒穿脱斗篷。' : '按 I 旋袍，按 Y 穿脱斗篷。'}对方挥棍或出枪时旋袍，缠住后借力甩出。也可先按住格挡再旋袍。${touch ? '缠住后点盾牌出拳，点踢击出腿，点战场接兵器，再点旋袍甩出。' : '缠住后 L 出拳、K 踢击、F 接兵器，最多三段。再按 I 甩出。'}缠住普通敌人后${touch ? '点兵器' : '按 Z'}夺兵。多人近身缠住首领，队友${touch ? '点「破势」' : '按 U 或 F'}，命中后挑空接力。变身后半血以内可以合力处决。</p></div>
       <div><h3>${icon('shield')}格挡反击</h3><p>${touch ? '按住盾牌' : '按住 L'}挡正面，临近命中出现金光时按下可精准格挡。挡住后松开反击。背后攻击和地面红圈要躲开。</p></div>
       <div><h3>${icon('paw')}灵宠与笔法</h3><p>${touch ? '长按地面或敌人指挥灵宠，头像亮起时点按释放绝技。' : '右键指挥灵宠前往或集火，C 召回，E 施放绝技。'}默认自动学习笔法，点书本可切换手选和查看奇遇。</p></div>
       <div><h3>${icon('cube')}视角与画风</h3><p>${touch ? '点画笔切换手绘白板，重劈能把小怪打出板外。点右上角切换视角，拖动右半屏转向，点准星锁定。' : 'T 切换手绘白板，重劈能把小怪打出板外。V 切换第三人称，拖动转向，Q 锁定敌人。M 地图，Esc 暂停。'}</p></div>

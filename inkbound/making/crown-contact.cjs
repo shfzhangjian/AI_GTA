@@ -147,11 +147,15 @@ function instrument() {
     return { part: skull > torso ? 'head' : 'torso', depth: max(skull, torso) };
   }
 
-  function observe(out, stages) {
+  function observe(out, stages, includeBind = false) {
     const g = G,
       f = g.boss,
-      r = f?.rite;
-    if (!r || !['break', 'chain', 'finish', 'fall'].includes(r.kind)) return;
+      bind = includeBind && f?.bind;
+    // A held shaft is a precondition for a break and has no boss shot yet.
+    const r = bind
+      ? { kind: bind.partner ? 'wind' : 'capture', since: g.time - (bind.partner ? bind.wind : bind.t) }
+      : f?.rite;
+    if (!bind && !['break', 'chain', 'finish', 'fall'].includes(r?.kind)) return;
     out.frames++;
     const bodies = [pose(f, true), ...g.team.map(({ p }) => pose(p))];
     for (const actor of bodies) {

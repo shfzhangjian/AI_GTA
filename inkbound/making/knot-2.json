@@ -1,0 +1,329 @@
+{
+  "seed": 722,
+  "realm": 2,
+  "arms": [
+    1,
+    3,
+    2,
+    0
+  ],
+  "events": [
+    {
+      "f": 0,
+      "kind": "enter",
+      "pid": 0
+    },
+    {
+      "f": 56,
+      "kind": "reach",
+      "hp": 0.984593163216177
+    },
+    {
+      "f": 63,
+      "kind": "bind",
+      "hp": 0.984593163216177,
+      "by": 0
+    },
+    {
+      "f": 84,
+      "kind": "wind",
+      "hp": 0.984593163216177,
+      "by": 2
+    },
+    {
+      "f": 98,
+      "kind": "breach",
+      "hp": 0.984593163216177,
+      "grip": 0.03708445099071378,
+      "by": 2
+    },
+    {
+      "f": 116,
+      "kind": "break",
+      "pid": 0,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 152,
+      "kind": "chain",
+      "pid": 1,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 177,
+      "kind": "chain",
+      "pid": 2,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 196,
+      "kind": "chain",
+      "pid": 3,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 217,
+      "kind": "chain",
+      "pid": 4,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 237,
+      "kind": "finish",
+      "pid": 0,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 301,
+      "kind": "fall",
+      "pid": 0,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 370,
+      "kind": "cast",
+      "pid": 0
+    },
+    {
+      "f": 409,
+      "kind": "morph",
+      "pid": 0
+    },
+    {
+      "f": 465,
+      "kind": "repulse",
+      "pid": 0
+    },
+    {
+      "f": 548,
+      "kind": "cast",
+      "pid": 0
+    },
+    {
+      "f": 597,
+      "kind": "break",
+      "pid": 0,
+      "kill": true
+    },
+    {
+      "f": 633,
+      "kind": "chain",
+      "pid": 1,
+      "kill": true
+    },
+    {
+      "f": 653,
+      "kind": "chain",
+      "pid": 2,
+      "kill": true
+    },
+    {
+      "f": 672,
+      "kind": "chain",
+      "pid": 3,
+      "kill": true
+    },
+    {
+      "f": 694,
+      "kind": "chain",
+      "pid": 4,
+      "kill": true
+    },
+    {
+      "f": 714,
+      "kind": "finish",
+      "pid": 0,
+      "kill": true
+    },
+    {
+      "f": 777,
+      "kind": "fall",
+      "pid": 0,
+      "kill": true
+    }
+  ],
+  "counters": [
+    {
+      "f": 465,
+      "blast": true,
+      "ranges": [
+        232,
+        228,
+        163,
+        168
+      ],
+      "hits": [
+        {
+          "x": 343.6498236040358,
+          "y": -37.96081586391865,
+          "z": 10,
+          "pid": 2,
+          "t": 12.954293333333519
+        },
+        {
+          "x": 398.9745823603432,
+          "y": 91.61304594012431,
+          "z": 10,
+          "pid": 3,
+          "t": 12.954293333333519
+        },
+        {
+          "x": 400.96511030696735,
+          "y": -83.20800693933987,
+          "z": 10,
+          "pid": 4,
+          "t": 12.954293333333519
+        }
+      ]
+    }
+  ],
+  "cloak": [
+    56,
+    464
+  ],
+  "moments": [
+    [
+      159,
+      "chain",
+      [
+        1
+      ]
+    ],
+    [
+      183,
+      "chain",
+      [
+        2
+      ]
+    ],
+    [
+      203,
+      "chain",
+      [
+        3
+      ]
+    ],
+    [
+      223,
+      "chain",
+      [
+        4
+      ]
+    ],
+    [
+      265,
+      "finish",
+      [
+        2
+      ]
+    ],
+    [
+      268,
+      "finish",
+      [
+        2,
+        4
+      ]
+    ],
+    [
+      272,
+      "finish",
+      [
+        2,
+        4,
+        1
+      ]
+    ],
+    [
+      275,
+      "finish",
+      [
+        2,
+        4,
+        1,
+        3
+      ]
+    ],
+    [
+      489,
+      "repulse",
+      [
+        2,
+        3,
+        4
+      ]
+    ],
+    [
+      638,
+      "chain",
+      [
+        1
+      ]
+    ],
+    [
+      659,
+      "chain",
+      [
+        2
+      ]
+    ],
+    [
+      679,
+      "chain",
+      [
+        3
+      ]
+    ],
+    [
+      700,
+      "chain",
+      [
+        4
+      ]
+    ],
+    [
+      740,
+      "finish",
+      [
+        2
+      ]
+    ],
+    [
+      747,
+      "finish",
+      [
+        2,
+        4
+      ]
+    ],
+    [
+      751,
+      "finish",
+      [
+        2,
+        4,
+        1,
+        3
+      ]
+    ]
+  ],
+  "length": 857,
+  "framesChecked": 1008,
+  "pairsChecked": 25200,
+  "hits": 16,
+  "assists": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "victory": true,
+  "geometry": []
+}

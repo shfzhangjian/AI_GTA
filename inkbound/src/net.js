@@ -207,14 +207,15 @@ const Net = (() => {
       const previous = new Map(g.foes.map((f) => [f.uid, f]));
       for (const f of data.foes) {
         const old = previous.get(f.uid);
-        if (f.snare) {
+        if (f.snare || f.bind) {
           // Interpolate the pivot, never the target independently. A straight
           // chord across the arc would shorten the shaft-to-shoulder distance.
-          const p = data.party.find((x) => x.id === f.snare.pid)?.p;
+          const p = data.party.find((x) => x.id === (f.snare || f.bind).pid)?.p;
           if (p?.silk?.uid === f.uid) {
             const prior = g.party.find((x) => x.id === p.pid)?.p;
             const dir = angle(p, f);
-            const delta = prior && old?.snare?.pid === p.pid ? wrap(angle(prior, old) - dir) : 0;
+            const delta =
+              prior && (old?.snare || old?.bind)?.pid === p.pid ? wrap(angle(prior, old) - dir) : 0;
             binds.push({ p, foe: f, dir, delta, r: dist(p, f), actor: p.heading, heading: f.heading });
           }
         } else track(old, f);

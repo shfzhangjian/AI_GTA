@@ -434,7 +434,48 @@ const Regalia = (() => {
         }
       }
     } else return null;
+    if (row.bound) skyPose(f, m, row, t, id);
     return m;
+  }
+  function skyPose(f, m, row, t, id) {
+    if (row.kind === 'break' && row.prior) {
+      const q = row.prior,
+        k = smooth(0, 0.164, t);
+      m.weight = 1;
+      for (const key of ['hip', 'wrist', 'guard']) if (q[key]) m[key] = blend(q[key], m[key], k);
+      if (q.feet) m.feet = m.feet.map((v, i) => blend(q.feet[i], v, k));
+      for (const key of ['lean', 'twist', 'bank', 'pitch', 'arc', 'slide'])
+        m[key] = mix(q[key] || 0, m[key] || 0, k);
+      return;
+    }
+    if (!row.flight) return;
+    const height = Crown.altitude(row, G.time);
+    m.lift = height / Clash.scale(f);
+    const air = smooth(0, 58, height),
+      drop = row.kind === 'fall' ? smooth(0, 0.35, t) : 0;
+    const v = clamp((row.flight.speed - (G.time - row.flight.at) * row.flight.gravity) / 250, -1, 1);
+    const pull = air * (1 - drop);
+    const side = [1, -1, 1, -1][id];
+    m.hip[1] += 6.3 * pull;
+    m.lean -= pull * (0.29 + v * 0.135);
+    m.bank += side * pull * (0.11 + 0.064 * v);
+    m.twist += side * 0.09 * pull;
+    m.feet = m.feet.map((point, i) => {
+      const high = i === id % 2;
+      return blend(
+        point,
+        [i ? 10 : -12, high ? 9 + 4 * v : 4, high ? 14 : -16 + 3 * v],
+        air * (1 - 0.68 * drop),
+      );
+    });
+    m.wrist[1] += pull * (6.2 + 2 * v);
+    if (f.arm) m.guard[2] -= 1.2 * pull;
+    if (row.kind === 'fall' && !row.finishing) {
+      const recover = smooth(0.65, 0.99, t);
+      m.weight = 1 - recover;
+      m.lean *= 1 - recover * 0.48;
+      m.hip[1] += recover * 15;
+    }
   }
   const palettes = [
     [0xfa9625, 0xffe79e, 0x8f2522, 0x33182b],
@@ -704,6 +745,7 @@ const Regalia = (() => {
         1 - 0.68 * smooth(0.04, 0.24, age) * (1 - (row.formed ? 0 : smooth(0.88, 1, age / row.duration)))
       );
     if (row.kind === 'chain' || row.kind === 'finish') return 0.32;
+    if (row.bound && row.kind === 'fall' && !row.finishing) return 0.32 + 0.68 * smooth(0.49, 0.98, age);
     if (row.kind === 'fall') return 0.32 * (1 - smooth(0.15, 0.42, age));
     if (row.kind === 'enter') return smooth(0.015, 0.46, age);
     return 1;
@@ -1006,7 +1048,7 @@ const Regalia = (() => {
     if (p > 0.006) armor(rig, p, t, colors);
     if (!row && !p) return;
     const alpha = Ink3.fade;
-    Ink3.fade = alpha * (mode === 'fall' ? 1 - smooth(0.39, 0.82, age) : 1);
+    Ink3.fade = alpha * (mode === 'fall' && (!row.bound || row.finishing) ? 1 - smooth(0.39, 0.82, age) : 1);
     vanes(ring, p, t, colors, mode, age, row, f.variant || 0);
     Ink3.fade = alpha;
     if (!row) return;

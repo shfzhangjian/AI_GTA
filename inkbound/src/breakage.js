@@ -610,6 +610,7 @@ const Fracture = (() => {
   function strike(target = null) {
     if (Net.action('strike', target)) return;
     if (Silk.follow('weapon')) return;
+    if (playing() && G.boss?.bind && dist(G.p, G.boss) < 264 && BossBind.request(G, G.p)) return;
     if (!playing() || G.p.airAction || Acro.counter(false) || Duel.counter() || G.p.smash > 0) return;
     Duel.resetHold(G.p);
     const p = G.p,
