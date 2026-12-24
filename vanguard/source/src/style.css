@@ -439,3 +439,219 @@ body.fp :is(#ledger,#supply){display:none}
  #sheet #zoneInfo p{height:37px;font:11px/1.55 var(--font)}
  #sheet .planet-layout button,#sheet .planet-layout select{padding:4px 9px;font-size:12px;min-height:32px}
 }
+
+/* Matchmaking */
+#side{color:#74dcff;font-weight:650}
+.red #side{color:#ffc3bc}
+#lan{border-color:#4884a8}
+#sheet header .atlas-link{margin:0 9px 0 auto;width:auto;min-height:34px;padding:6px 12px;color:#abeaff;border-color:#377da3;background:#0b446b}
+#modal:has(.multiplayer){padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#sheet.multiplayer{max-width:100%;background:linear-gradient(142deg,#1b374e,#10253a 65%,#0c2033)}
+#sheet.multiplayer.wide{width:min(860px,96vw)}
+#sheet.multiplayer header{margin-bottom:14px}
+#sheet.multiplayer h4{display:flex;justify-content:space-between;align-items:center;margin:0 0 9px;font-size:15px;color:#e5f2fc;min-height:23px}
+#sheet.multiplayer a{color:#96eaff;text-underline-offset:3px;white-space:nowrap}
+#sheet.multiplayer button:disabled{pointer-events:none}
+#sheet.multiplayer #status{min-height:0;overflow-wrap:anywhere}
+#sheet.multiplayer #status:empty{margin:0}
+#sheet.multiplayer.connecting #status{display:flex;align-items:center;gap:9px;color:var(--cyan)}
+#sheet.multiplayer.connecting #status:before{content:"";border:2px solid var(--line);border-top-color:var(--cyan);width:13px;height:13px;border-radius:50%;animation:spin .7s linear infinite}
+#sheet.multiplayer .actions{margin-top:14px;flex-wrap:wrap}
+#sheet.multiplayer .actions .room-help{margin-right:auto}
+#sheet.multiplayer .actions button{white-space:nowrap}
+#sheet.multiplayer .room-help,#sheet.multiplayer .room-hint,#sheet #room-rule{font-size:13px;line-height:1.6;color:#b5cfdf}
+#sheet.multiplayer .room-hint{margin:8px 0 0;color:#a1c2d7}
+#sheet #code{min-width:0;width:100%;background:#051727aa;border-color:#3e6787;font:600 16px/1.5 var(--number);letter-spacing:1px;user-select:text;-webkit-user-select:text}
+#code::placeholder{font:400 14px var(--font);letter-spacing:0;color:#9ab7cd}
+.room-join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.room-join:has([data-menu=scan]){grid-template-columns:minmax(0,1fr) auto auto}
+#sheet .room-join button{padding:8px 17px;min-height:44px}
+#sheet .room-join [data-menu=join]{border-color:#328ac3;background:#124467}
+.room-config,.lobby-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px}
+#sheet .room-maps .map-list{gap:7px}
+#sheet .room-maps .map-list button{height:clamp(70px,10.6vh,98px);font-size:13px}
+#sheet .room-maps .map-list canvas{touch-action:pan-y}
+#sheet .room-maps [data-menu=editor]{min-height:24px;padding:1px 6px;border:0;background:#0000;color:var(--cyan);font-size:13px}
+.room-modes{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#sheet .room-modes button{min-height:54px;gap:10px;padding:7px;justify-content:flex-start;padding-left:clamp(10px,1.6vw,21px)}
+#sheet .room-modes button:not(.active),#sheet.multiplayer .race-list button:not(.active){background:#1b344b;border-color:#405e78}
+.room-modes button span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.room-modes small{font:550 12px var(--font);color:#b4d7ee}
+#sheet .room-modes .active svg{color:#8deeff}
+#sheet #room-rule{min-height:4.8em;margin:9px 0 15px}
+#sheet.multiplayer .race-list{gap:6px;align-items:stretch}
+#sheet.multiplayer .race-list button{min-width:0;padding:6px 2px 9px;flex-direction:column;justify-content:flex-start}
+#sheet.multiplayer .race-list img{width:min(80px,100%)}
+#sheet.multiplayer .race-list span{text-align:center;font-size:13px}
+#sheet.multiplayer .race-list small{font-size:11px;white-space:normal;line-height:1.4}
+#sheet.multiplayer .race-list img{filter:drop-shadow(0 3px 3px #01152880)}
+.invite-code{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px}
+.invite-code label,.invite small{font-size:13px;color:#b5d5eb}
+#sheet .invite-code #code{font-size:clamp(18px,4.8vw,25px);text-align:center;letter-spacing:2px}
+#sheet.invited .actions .primary{flex:1}
+#sheet .room-map{display:flex;position:relative;align-items:center;justify-content:space-between;isolation:isolate;border-radius:6px;overflow:hidden;padding:14px 16px;background:#123858;min-height:88px}
+.room-map img,.room-map:after{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;z-index:-1}
+.room-map:after{content:"";background:linear-gradient(100deg,#071627fa,#07162740 80%,#07162796)}
+.room-map small{font-size:13px;color:#99e6ff}
+.room-map>div b{display:block;font-size:20px;letter-spacing:1px;margin-top:3px}
+.room-map>span{display:flex;gap:7px;align-items:center;padding:5px 9px;background:#071627bb;border-radius:5px;font-family:var(--number)}
+.lobby-grid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:18px}
+#teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:11px}
+#teams.coop{display:block}
+#teams.coop .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.squad{--stripe:#70d4ff;--tint:#064f83;border:1px solid var(--line);border-radius:6px;background:linear-gradient(178deg,var(--tint),#0c1f31 75%);overflow:hidden}
+.squad.red{--stripe:#ffae9d;--tint:#743143}
+.squad-head,.slot{display:flex;align-items:center;gap:7px;font-size:13px}
+.squad-head{min-height:48px;flex-wrap:wrap;padding:7px 9px;border-top:2px solid var(--stripe)}
+.squad-head b{color:var(--stripe);font-size:14px}
+.squad-head small{color:#d0dfed;font-size:12px}
+#sheet .squad-head button{min-height:32px;margin-left:auto;padding:4px 8px;background:#00122255;border-color:#d0e0fa60;font-size:12px}
+#sheet .squad-head button:disabled{border-color:transparent;background:none;opacity:1;color:var(--stripe);padding:4px}
+.slots{display:grid;padding:0 8px 8px;gap:6px}
+.slot{min-height:44px;padding:6px 10px;border-radius:4px;background:#091928bc}
+.slot.me{box-shadow:inset 0 0 0 1px var(--stripe)}
+.slot:has([data-swap]){padding:2px 4px 2px 8px;gap:4px;white-space:nowrap}
+#sheet .slot [data-swap]{margin-left:auto;min-height:34px;padding:3px 10px;font-size:12px;border-color:var(--stripe);color:#fff;background:#ff998225}
+.slot.empty{color:#98afc2;background:#04132250}
+.slot em{margin-left:auto;color:var(--stripe);font-style:normal;font-size:12px}
+#sheet .lineup .room-help{margin:10px 0 0}
+.invite{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:14px;border-radius:6px;background:#091d2eaa;border:1px solid var(--line);text-align:center}
+.invite-image{min-width:0}
+#sheet #qr{margin:0;width:clamp(138px,20vh,172px)!important;max-width:100%;border-radius:5px;touch-action:pan-y}
+#sheet #roomcode{font:700 clamp(16px,2vw,21px)/1.45 ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:.045em;padding:4px 0 9px;user-select:all;-webkit-user-select:all}
+#sheet .invite [data-menu=copy]{min-height:39px;color:#9ce4ff;border-color:#327fa4;background:#143e5b}
+#addresses{display:grid;gap:3px;font-size:12px;line-height:1.45;max-height:6em;overflow:auto}
+.address{user-select:all;-webkit-user-select:all}
+#sheet.room-lobby .actions{padding-top:13px;border-top:1px solid var(--line)}
+#sheet.room-lobby #waiting{margin:0 0 0 auto}
+@media(max-width:860px),(max-height:660px){
+ #sheet.multiplayer{padding:15px}
+ #sheet.multiplayer header{margin-bottom:9px}
+ #sheet.multiplayer .room-config,#sheet.multiplayer .lobby-grid{gap:12px}
+ .room-join{margin-bottom:11px;padding-bottom:11px;gap:7px}
+ #sheet .room-modes button{min-height:42px;padding:5px 8px;gap:7px;font-size:13px}
+ #sheet .room-modes small{font-size:11px}
+ #sheet .room-rules .race-list img{width:56px}
+ #sheet.multiplayer .race-list small{font-size:10px}
+ #sheet #room-rule{font-size:12px;margin:7px 0 10px}
+ #sheet .room-maps .map-list button{font-size:12px}
+ .squad-head{gap:4px}
+ .squad-head small{font-size:11px}
+ #sheet .lineup .room-help,#sheet.multiplayer .room-hint{font-size:12px}
+ .invite{padding:10px}
+ #sheet #roomcode{font-size:16px}
+}
+@media(max-width:599px){
+ #sheet.multiplayer{padding:12px}
+ .room-config,.lobby-grid{grid-template-columns:minmax(0,1fr)}
+ #sheet .room-maps .map-list button{height:clamp(50px,7.8vh,85px)}
+ #sheet.multiplayer h4{font-size:14px;min-height:20px;margin-bottom:5px}
+ #sheet.multiplayer .race-list button{padding:2px 1px 5px}
+ #sheet.multiplayer .race-list span{font-size:12px}
+ #sheet #room-rule{min-height:0;margin:6px 0}
+ #sheet.multiplayer .actions{margin-top:10px;gap:6px}
+ #sheet.multiplayer .actions .room-help:not(#waiting){flex-basis:100%;font-size:12px}
+ #sheet.room-setup .actions .primary{flex:1}
+ #sheet.multiplayer .actions button{padding:7px 14px;font-size:14px}
+ #sheet .room-map{min-height:66px;padding:8px 12px}
+ #teams{gap:6px;margin-top:7px}
+ .squad-head{padding:5px;min-height:43px}
+ .slots{padding:0 5px 5px;gap:4px}
+ .slot{min-height:36px;padding:5px 7px;font-size:12px}
+ .invite{display:grid;grid-template-columns:minmax(94px,.8fr) minmax(166px,1.2fr);gap:7px;padding:8px}
+ #sheet #qr{margin:auto;width:136px!important}
+ #sheet #roomcode{font-size:clamp(14px,4vw,18px);letter-spacing:0}
+ #addresses{grid-column:1/-1;font-size:11px}
+ #sheet.room-lobby #waiting{font-size:12px}
+}
+@media(max-width:485px){
+ .room-join:has([data-menu=scan]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .room-join:has([data-menu=scan]) #code{grid-column:1/-1}
+ #sheet .room-join button{padding:6px 9px;min-height:40px}
+ #sheet .room-join #code{padding:7px 9px;font-size:16px}
+ #sheet .room-join #code::placeholder{font-size:13px}
+ #sheet .room-modes button{justify-content:center}
+ #sheet .room-modes button span{gap:2px 5px}
+ #sheet .room-maps .map-list{gap:5px}
+ #sheet.multiplayer .actions button{padding:7px 10px}
+ #sheet.multiplayer .race-list small{font-size:10px;white-space:normal}
+ #sheet.multiplayer .room-rules .race-list img{width:48px}
+}
+@media(max-width:381px){
+ #sheet.multiplayer .room-modes small,#sheet.room-lobby .actions svg,.squad-head small{display:none}
+ #sheet.room-lobby #waiting{order:-1;width:100%;text-align:right}
+ #sheet.room-lobby .actions [data-menu=leave]{margin-right:auto}
+ #sheet .invite{padding:6px;grid-template-columns:minmax(90px,1fr) minmax(145px,1.3fr)}
+ #sheet .invite #roomcode{font-size:14px}
+ #sheet .slot [data-swap]{padding-inline:7px}
+ #hud nav{gap:3px}
+ #hud #lan,#hud nav button{width:34px}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:600px){
+ #modal:has(.multiplayer){padding-top:4px;padding-bottom:4px}
+ #sheet.multiplayer{padding:8px 12px}
+ #sheet.multiplayer header{margin:0 0 5px}
+ #sheet.room-setup{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px}
+ #sheet.room-setup header .close{display:none}
+ #sheet.room-setup header{align-self:start;min-height:36px}
+ #sheet.room-setup .actions,#sheet.room-setup #status,.room-config{grid-column:1/-1}
+ #sheet.room-setup .room-rules h4:nth-of-type(2){display:none}
+ #sheet.room-setup .room-join{gap:5px}
+ #sheet.room-setup .room-join button{font-size:13px;padding:4px 9px}
+ #sheet.room-setup .room-modes button{min-height:36px}
+ #sheet.room-setup .room-modes{gap:5px}
+ #sheet.room-setup .race-list button{flex-direction:row;justify-content:center}
+ #sheet.room-setup .race-list img{width:42px}
+ #sheet.room-setup .race-list span{font-size:12px}
+ #sheet.room-setup .race-list small{font-size:10px}
+ #sheet.room-setup .room-modes small{white-space:nowrap}
+ #sheet.room-setup .room-modes button span{flex-wrap:nowrap}
+
+ #sheet.room-setup #room-rule{margin:6px 0}
+ #sheet.room-lobby .room-hint{margin-top:4px}
+ #sheet.multiplayer h2{font-size:17px}
+ #sheet.multiplayer h4{margin-bottom:4px;font-size:13px}
+ #sheet.multiplayer .room-help,#sheet.multiplayer .room-hint{font-size:12px}
+ #sheet .room-join{padding-bottom:6px;margin-bottom:6px}
+ #sheet .room-join button,#sheet .room-join input{min-height:36px;padding-block:4px}
+ #sheet #room-rule{min-height:0;line-height:1.35}
+ #sheet.multiplayer .race-list img{width:46px}
+ #sheet.multiplayer .race-list button{padding:2px}
+ #sheet .room-maps .map-list button{height:clamp(50px,16.5vh,73px)}
+ #sheet.multiplayer .actions{margin-top:6px}
+ #sheet.multiplayer .actions button{min-height:37px;padding-block:5px}
+ #sheet .room-map{min-height:54px;padding:5px 10px}
+ #sheet .room-map b{font-size:16px}
+ #sheet .invite{gap:4px;padding:7px}
+ #sheet #qr{width:115px!important}
+ #sheet .invite [data-menu=copy]{min-height:32px;padding:5px 9px}
+ #sheet .invite #roomcode{padding:2px 0}
+ #sheet .slot{min-height:34px}
+ #sheet .slot [data-swap]{min-height:30px}
+ #sheet.multiplayer .room-hint{margin-top:6px}
+ #sheet.room-lobby .actions{padding-top:6px}
+}
+
+@media(orientation:landscape) and (min-width:600px) and (max-width:770px){
+ #sheet.room-setup header{min-height:38px}
+ #sheet.room-setup header h2{gap:6px;font-size:15px}
+ #sheet.room-setup .room-join button svg,#sheet.room-setup .room-modes small{display:none}
+ #sheet.room-setup .room-modes button{justify-content:center}
+ #sheet.room-setup .race-list button{flex-direction:column}
+ #sheet.room-setup .race-list img{width:39px}
+ #sheet.room-setup .room-maps .map-list{gap:5px}
+ #sheet.room-setup .map-list button span{padding-inline:4px}
+ #sheet.room-lobby .squad-head small{display:none}
+ #sheet.room-lobby .slot [data-swap]{min-height:30px;padding-inline:6px}
+ #map-label small #mode,#map-label small #side{display:inline}
+ #map-label small:has(#side:not([hidden])) time{display:none}
+}
+@media(max-width:1130px){
+ #hud #lan{flex-direction:column;gap:0;font-size:10px}
+ #hud #lan span{display:inline}
+ #hud #lan i svg{width:17px;height:17px}
+}
+@media(max-width:348px){
+ #hud #map-label time{display:none}
+ #hud #badge{width:37px}
+}

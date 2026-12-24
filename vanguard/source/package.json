@@ -1,24 +1,31 @@
 {
   "name": "vanguard",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
-    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs",
+    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs && node tests/rooms.mjs",
     "test:browser": "node tests/browser.mjs && node tests/modes.mjs",
     "test:lan-browser": "node tests/lan-browser.mjs",
-    "verify": "npm run build && npm test && npm run test:browser && npm run test:lan-browser"
+    "verify": "npm run build && npm test && npm run test:browser && npm run test:lan-browser",
+    "test:web": "node tests/web-room.mjs",
+    "test:scanner": "node tests/scanner.mjs",
+    "test:web-ui": "node tests/web-team.mjs"
   },
   "dependencies": {
+    "fflate": "0.8.2",
+    "jsqr": "1.4.0",
     "lucide": "^0.468.0",
+    "peerjs": "1.5.5",
     "qrcode": "^1.5.4",
     "three": "0.180.0",
     "ws": "^8.18.3"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
-    "playwright": "1.66.1"
+    "playwright": "1.66.1",
+    "pngjs": "5.0.0"
   }
 }

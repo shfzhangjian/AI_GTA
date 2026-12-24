@@ -4,7 +4,8 @@ import {createMap,coastZ} from './maps.js'
 import {World} from './world.js'
 import {Hud,$} from './hud.js'
 import {Dialog} from './dialog.js'
-import {Session,hosted} from './network.js'
+import {Session,hosted,pages} from './network.js'
+import {scanInvitation,invitation} from './scan.js'
 import {bridge} from './bridge.js'
 import {major,oceanMap} from './scale.js'
 import {bindVoice} from './voice.js'
@@ -27,11 +28,15 @@ class Game{
     if(mode==='earth')this.dialog.earth(startMap==null?7:Number(startMap))
     this.lastTime=performance.now()
     $('loading').hidden=true;$('hud').hidden=false
-    const room=new URLSearchParams(location.search).get('room')
-    if(room&&hosted&&/^\d{6}$/.test(room)){
-      this.dialog.setup(true,room)
-      this.dialog.joinCode=room
+    const invite=()=>{
+      const room=invitation(location.href)
+      if(room&&(pages||hosted)&&!this.network&&!this.net?.token){
+        this.dialog.setup(true,room)
+        this.dialog.joinCode=room
+      }else if(pages&&!this.network&&mode==='online')this.dialog.setup(true)
     }
+    invite()
+    window.addEventListener('hashchange',invite)
     requestAnimationFrame(t=>this.frame(t))
   }
   get player(){return this.state.players[this.team]}
@@ -74,11 +79,24 @@ class Game{
   disconnect(){
     this.net?.close();this.net=null;this.network=false;this.lost=false
   }
+  scan(){
+    scanInvitation(code=>{
+      this.dialog.joinCode=code
+      this.dialog.setup(true,code)
+    })
+  }
   connect(msg){
     this.disconnect()
-    this.net=new Session(m=>{
-      if(m.type==='seat'&&!this.network&&m.team===0)this.dialog.lobby()
-      if(m.type==='error'){
+    const session=this.net=new Session(m=>{
+      if(session!==this.net)return
+      const net=this.net
+      if(m.type==='seat'&&!this.network&&net.id===0&&!msg.mode)this.dialog.lobby()
+      if(m.type==='lobby'&&!this.network){
+        this.lost=false
+        this.dialog.lobby(m)
+      }
+      if(m.type==='error'||m.type==='notice'){
+        if(m.type==='error')this.dialog.pending(false)
         if($('status'))$('status').textContent=m.reason
         else this.hud.flash(m.reason)
       }
@@ -86,21 +104,22 @@ class Game{
         if(!this.network){
           this.network=true;this.live=true
           const {mapId,seed,edits}=m.config
-          this.begin(createMap(mapId,seed,edits),this.net.team,m.state)
-          this.hud.flash((this.team?'红方':'蓝方')+'已就位，摧毁敌方指挥中心')
+          this.begin(createMap(mapId,seed,edits),net.team,m.state)
+          this.hud.flash(net.mode==='coop'?'合作守塔 · 和队友守住六波攻势':(this.team?'红方':'蓝方')+'已就位，摧毁敌方指挥中心')
         }else{
           this.lost=false;this.closeVoice()
-    this.dialog.close();this.update(m.state)
+          this.dialog.close();this.update(m.state)
         }
       }
       if(m.type==='tick')this.update(m.state)
+      if(m.type==='roster')this.hud.flash('有玩家退出 · 剩余 '+m.players.length+' 人')
       if(m.type==='disconnected'||m.type==='retry'){
         this.lost=true
-        this.dialog.interrupted((m.type==='retry'?'正在尝试重新连接房主':'对手已掉线，战斗暂停')+'，最多等待 45 秒。')
+        this.dialog.interrupted((m.type==='retry'?'正在尝试重新连接房主':'有玩家掉线，战斗暂停')+'，最多等待 45 秒。')
       }
-      if(m.type==='end'&&this.state.winner==null){this.lost=true;this.dialog.interrupted(m.reason,true)}
+      if(m.type==='end'&&(!this.network||this.state.winner==null)){this.lost=true;this.dialog.interrupted(m.reason,true)}
     })
-    this.net.connect(msg)
+    session.connect(msg)
   }
   issue(cmd){
     if(this.lost||this.state.winner!=null)return false
@@ -119,10 +138,10 @@ class Game{
     w.accept(s);this.bridge.events(s)
     this.ids=this.ids.filter(id=>this.available(id))
     if(w.view.fps&&!this.available(w.view.fps)){
-      const injured=w.units.has(w.view.fps)
+      const injured=w.units.has(w.view.fps),occupied=w.units.get(w.view.fps)?.e.pilot!=null
       this.stopInput();w.leave();this.hud.mode()
       if(document.pointerLockElement)document.exitPointerLock()
-      this.hud.flash(injured?'受伤或参与救援，已交还控制权':'所控单位已阵亡，已返回指挥视角')
+      this.hud.flash(occupied?'队友已接管此单位':injured?'受伤或参与救援，已交还控制权':'所控单位已阵亡，已返回指挥视角')
     }
     for(const e of s.events){
       if(e.type==='wave')this.hud.flash('第 '+e.wave+' 波来袭'+(e.boss?' · 重装首领出现':''),1700)
@@ -147,12 +166,13 @@ class Game{
   }
   available(id){
     const u=this.world.units.get(id)?.e
-    return u?.team===this.team&&!u.wave&&!u.down&&!u.evac
+    return u?.team===this.team&&!u.wave&&!u.down&&!u.evac&&(!this.network||u.pilot==null||u.pilot===this.net.id)
   }
   pilot(kind){
     const w=this.world
     if(DEFS[kind].naval&&!oceanMap(w.map.id))return this.hud.flash('请切换到深蓝海峡或海岸战场')
-    const list=this.own.filter(u=>u.kind===kind&&!u.wave)
+    const list=this.own.filter(u=>u.kind===kind&&this.available(u.id))
+    if(!list.length&&this.own.some(u=>u.kind===kind&&u.pilot!=null))return this.hud.flash('队友正在驾驶'+DEFS[kind].name)
     if(!list.length){this.hud.tab(DEFS[kind].naval?'fleet':'air');return this.hud.flash('请先生产'+DEFS[kind].name)}
     if(w.view.fps)this.action('fps')
     const u=list.find(e=>e.deck==='parked')||list.sort((a,b)=>Math.hypot(a.x-w.view.x,a.z-w.view.z)-Math.hypot(b.x-w.view.x,b.z-w.view.z))[0]
@@ -304,6 +324,7 @@ class Game{
           const u=army.filter(u=>DEFS[u.kind].damage&&u.kind!=="usv").sort((a,b)=>score(a)-score(b))[0]
           if(!u){this.hud.flash('请先生产作战单位');return}
           this.select([u.id]);w.enter(u);this.lastControl=0;this.hud.sync()
+          if(this.network)this.issue({type:'control',id:u.id,dx:0,dz:0,yaw:w.view.yaw,pitch:w.view.up})
           if(matchMedia('(pointer:fine)').matches&&w.canvas.requestPointerLock){
             try{w.canvas.requestPointerLock()?.catch(()=>{})}catch{}
           }

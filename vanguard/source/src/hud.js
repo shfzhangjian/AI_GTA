@@ -90,7 +90,12 @@ export class Hud{
     this.lastQ=null;this.lastPortrait=''
     const {world,team,network}=this.a
     $('mapname').textContent=names[world.map.id]
-    $('mode').textContent=this.a.state.defense?(team?'进攻方':'守塔模式'):network?'局域网对战':this.a.current?.campaign?'地球战役':'人机遭遇战'
+    const mode=network&&this.a.net.mode
+    $('side').hidden=!network
+    $('side').textContent=network?(team?'红方':'蓝方'):''
+    $('lan').querySelector('span').textContent=network?'房间':'联机'
+    $('lan').setAttribute('aria-label',network?'当前联机房间':'多人联机')
+    $('mode').textContent=mode==='versus'?'组队对抗':mode==='coop'?'合作守塔':this.a.state.defense?(team?'进攻方':'守塔模式'):network?'局域网对战':this.a.current?.campaign?'地球战役':'人机遭遇战'
     $('battle').classList.toggle('red',team===1)
     $('badge').title=races[this.a.player.race]
     $('pause').hidden=network

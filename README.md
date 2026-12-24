@@ -11,7 +11,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
-| [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　旋转地球选择战区，建设矿站和船坞，切换第一视角驾驶坦克、舰艇与战机。支持六波守塔和双人局域网攻防。 | Three.js + WebGL 2 + Web Audio + Node.js + WebSocket | [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
+| [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　旋转地球选择战区，建设矿站和船坞，切换第一视角驾驶坦克、舰艇与战机。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
 | [`inkbound/`](./inkbound/) | **白板幸存者 · INKBOUND**　火柴人从白板走进四境。用斗篷缠住来枪，接拳脚连击，把对手甩出白板。三只灵宠、四种兵器，下载版支持四人局域网合作。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
 | [`market-dash/`](./market-dash/) | **超市大作战 · MARKET DASH**　1–4 人超市派对。房主布置卖场、下达任务，好友扫码进房，分头采购、改价、收银。小心小票上多出来的苹果！ | Blender + Three.js + WebGL 2 + Node.js + WebSocket | [网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) |
 | [`poffy/`](./poffy/) | **团子消消乐 · POFFY**　四种消除玩法，沿藤蔓从森林攀到星空。救出冰封和藤锁中的动物，组合萌宠大招挑战守卫。支持键盘、鼠标与触屏。 | JavaScript + Canvas 2D + CSS 3D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/poffy/) · [实机视频](https://shfzhangjian.github.io/AI_GTA/poffy/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/poffy/Poffy.zip) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/poffy) |
@@ -98,7 +98,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
-- vanguard → [项目说明](./vanguard/README.md) · [中文手册](./vanguard/source/README.md) · [模拟与渲染](./vanguard/source/src/) · [联机服务](./vanguard/source/server.mjs)
+- vanguard → [项目说明](./vanguard/README.md) · [中文手册](./vanguard/source/README.md) · [模拟与渲染](./vanguard/source/src/) · [网页联机](./vanguard/source/src/web-room.js) · [房间规则](./vanguard/source/src/room.js) · [局域网服务](./vanguard/source/server.mjs)
 - inkbound → [操作与开房](./inkbound/README.md) · [斗篷与缠兵](./inkbound/src/silk.js) · [联机主机](./inkbound/lan.cjs) · [实机录制](./inkbound/making/silk-film.cjs)
 - market-dash → [玩法与开房](./market-dash/README.md) · [房间服务](./market-dash/source/src/host.js) · [Blender 模型](./market-dash/source/art/) · [实机录制](./market-dash/source/capture/README.md)
 - poffy → [玩法与操作](./poffy/README.md) · [消除规则](./poffy/src/game.js) · [萌宠进化](./poffy/src/evolution.js) · [游戏封面](./poffy/media/cover.webp)
@@ -184,7 +184,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
 
-# 钢铁前线 · 地球战役，可直接打开 vanguard/index.html 单机游玩。联机房主使用 8717 端口
+# 钢铁前线 · 地球战役，网页可直接创建多人房间。以下命令用于启动独立局域网服务，端口为 8717
 (cd vanguard/source && npm ci && npm run build && npm start)
 
 # 白板幸存者，单机双击 inkbound/白板幸存者.html。局域网房主使用 Node.js 18 或更高版本
@@ -420,9 +420,9 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 ## 钢铁前线 · 地球战役 VANGUARD
 
-[地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒战役与 21 秒守塔实录](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [联机下载](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) · [源码与说明](./vanguard/)
+[扫码组队](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒战役与 21 秒守塔实录](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [联机下载](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) · [源码与说明](./vanguard/)
 
-拿下一个战区后，相邻战场会获得额外晶矿。用运输车把矿石送回总部，在海岸建造船坞，再派无人机标记目标。按 **J** 登上舰载机，**L** 弹射起飞，**F** 返回指挥。网页支持单机。下载版支持局域网双人对抗和守塔攻防。
+拿下一个战区后，相邻战场会获得额外晶矿。用运输车把矿石送回总部，在海岸建造船坞，再派无人机标记目标。按 **J** 登上舰载机，**L** 弹射起飞，**F** 返回指挥。网页支持 2–4 人联机。房主创建房间后，朋友用手机或电脑扫码加入。可分两队对战，也可以同守一座基地，迎击六波攻势。
 
 [![在地球仪上选择红海海峡，点击进入战役](./vanguard/media/earth.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7)
 

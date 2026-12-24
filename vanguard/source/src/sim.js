@@ -392,13 +392,21 @@ function formation(g,units,order,x,z) {
   }
 }
 
-export function command(g,team,cmd) {
-  if(team!==0 && team!==1) return '玩家无效'
+// The transport supplies the seat. A client cannot impersonate a teammate
+// by including a player number in the command payload.
+export function releasePilot(g,pilot) {
+  for(const u of g.entities)if(u.control?.pilot===pilot)idle(u)
+}
+
+export function command(g,team,cmd,pilot=team) {
+  if((team!==0 && team!==1)||!Number.isInteger(pilot)||pilot<0||pilot>3) return '玩家无效'
   if(g.winner!==null) return '战斗已结束'
-  if(!cmd || typeof cmd!=='object') return '无效指令'
+  if(!cmd || typeof cmd!=='object'||Array.isArray(cmd)||typeof cmd.type!=='string') return '无效指令'
   const {type,kind,key,x,z,id}=cmd, e=g.byId.get(id),p=g.players[team]
   if(type==='nextWave')return launchWave(g,team,simAPI)||''
   const valid=e && !e.wave && e.team===team && active(e)
+  const occupied=u=>u.control!=null && u.control.pilot!==pilot
+  if(valid&&occupied(e))return '队友正在驾驶该单位'
   if(type==='build') {
     const error=buildError(g,g.map,team,kind,x,z)
     if(error)return error
@@ -406,7 +414,17 @@ export function command(g,team,cmd) {
     spawn(g,team,kind,x,z,['dock','mine','jammer'].includes(kind)?0:kind==='factory'?.58:kind==='turret'? (team?-1.7:1.7):-.45,0)
     return ''
   }
-  if(type==='deck')return valid?deckCommand(g,e,simAPI):'请选择己方航母或战斗机'
+  if(type==='deck'){
+    if(!valid)return '请选择己方航母或战斗机'
+    if(e.kind==='carrier'){
+      // Carrier shortcuts also act on a fighter. Preserve occupied decks
+      // while excluding teammates' airborne fighters from automatic recall.
+      if(g.entities.some(u=>u.carrier===e.id&&u.deck==='parked'&&occupied(u)))return '队友正在驾驶舰载机'
+      const entities=g.entities.filter(u=>u.kind!=='fighter'||u.deck||!occupied(u))
+      return deckCommand({...g,entities},e,simAPI)
+    }
+    return deckCommand(g,e,simAPI)
+  }
   if(type==='special')return valid?navalSpecial(g,e,simAPI):'请选择己方潜艇或登陆舰'
   if(type==='torpedo'){
     if(!valid||!DEFS[e.kind].torpedoRange)return '请选择己方驱逐舰或潜艇'
@@ -451,10 +469,10 @@ export function command(g,team,cmd) {
     if(!e.control) {
       // A commander can occupy one unit at a time. Switching vehicles
       // relinquishes the previous one even if a release message was lost.
-      for(const u of g.entities) if(u.team===team && u.control)idle(u)
+      releasePilot(g,pilot)
       assign(e,'control')
     }
-    e.control={dx:dx/len,dz:dz/len,yaw:angle(yaw),pitch:clamp(pitch||0,-1.49,1.49),
+    e.control={pilot,dx:dx/len,dz:dz/len,yaw:angle(yaw),pitch:clamp(pitch||0,-1.49,1.49),
       fire:fire===true,aim:cmd.aim===true,climb:clamp(cmd.climb||0,-1,1),
       sprint:cmd.sprint===true && cmd.aim!==true && fire!==true && onFoot(e) && len>0,until:g.time+.45}
     e.aim=e.control.yaw
@@ -493,8 +511,10 @@ export function command(g,team,cmd) {
     recalc(g)
     return ''
   }
-  if(!Array.isArray(cmd.ids) || cmd.ids.length>200) return '请选择单位'
-  const group=[...new Set(cmd.ids)].map(i=>g.byId.get(i)).filter(b=>b?.team===team && !b.wave&&active(b))
+  if(!Array.isArray(cmd.ids)||!cmd.ids.length||cmd.ids.length>200||!cmd.ids.every(Number.isSafeInteger))return '请选择单位'
+  const selected=[...new Set(cmd.ids)].map(i=>g.byId.get(i)).filter(b=>b?.team===team&&!b.wave&&active(b))
+  const group=selected.filter(u=>!occupied(u))
+  if(selected.length&&!group.length)return '队友正在驾驶所选单位'
   if(type==='bombard'){
     if(!bounded(x,z))return '目标超出战场'
     const trucks=group.filter(u=>u.kind==='missile')
@@ -553,7 +573,7 @@ export function snapshot(g) {
     entities:g.entities.map(e=>({
       ...(e.wave&&{wave:e.wave,boss:e.boss}),
       id:e.id,team:e.team,kind:e.kind,x:round(e.x),y:round(e.y),z:round(e.z),yaw:round(e.yaw),aim:round(e.aim),
-      moving:e.moving,hp:Math.min(e.maxHp,Math.ceil(e.hp)),maxHp:e.maxHp,progress:round(e.progress),repairing:e.repairing,
+      pilot:e.control?.pilot??null,moving:e.moving,hp:Math.min(e.maxHp,Math.ceil(e.hp)),maxHp:e.maxHp,progress:round(e.progress),repairing:e.repairing,
       queue:e.queue.map(q=>({key:q.key,progress:round(q.progress)})),
       grenadeCooldown:round(e.grenadeCooldown),cover:covered(g,e),
       aiming:!!(e.control?.aim && g.time<=e.control.until),

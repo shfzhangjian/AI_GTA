@@ -2,7 +2,7 @@ import {globeMenu} from './campaign.js'
 import QRCode from 'qrcode'
 import {icon} from './icons.js'
 import {$,races,names,fmt} from './hud.js'
-import {hosted,pages} from './network.js'
+import {hosted,pages,validCode} from './network.js'
 import {createMap,canPaint,HALF_W,HALF_H} from './maps.js'
 import {paintMap} from './minimap.js'
 import {audible,musicEnabled,toggleMusic} from './audio.js'
@@ -10,6 +10,20 @@ import {audible,musicEnabled,toggleMusic} from './audio.js'
 const covers=MAP_COVERS
 const btn=(id,label,ic='',style='')=>'<button class="'+style+'" data-menu="'+id+'">'+(ic?icon(ic,17):'')+label+'</button>'
 const active=b=>b?'active':''
+const groupMode=mode=>mode==='versus'||mode==='coop'
+const roomTitles={duel:'双人对战',defense:'守塔攻防',versus:'组队对抗',coop:'合作守塔'}
+const roomRules={
+  duel:'1 对 1，第二位指挥官加入后自动开战。',
+  defense:'房主守塔，加入者进攻。两人到齐后自动开战。',
+  versus:'每队最多 2 人。进房后可选蓝方或红方，由房主开战。',
+  coop:'2–4 人同守蓝方基地，迎击六波进攻。由房主开战。'
+}
+const sharedRule='同队共享基地、部队和资源，队内首位指挥官决定种族。'
+function readCode(value){
+  const text=value.trim()
+  const match=text.match(/[?#&]room=([^&#\s]*)/i)
+  return (match?match[1]:text).replace(/[\s-]/g,'').toUpperCase()
+}
 const info=['山谷和松林环绕两座基地。沿道路推进，摧毁敌方指挥中心。','海陆空交战。按 J 驾驶战斗机，锁定后按 E 发射飞弹。','岩柱和狭窄山道将部队分开。适合埋伏和远程火力支援。','单人战中，受损基地正遭突袭，按 R 维修。联机时双方在山口交锋。','两岸可造巡逻艇。控制海峡，从近岸炮击敌方基地。','用种子生成地形，或在地图编辑器里放置树林与岩壁。','装甲纵队正沿海岸公路向东推进。接管先头部队或调派舰艇掩护。','双方舰队已接敌。J 驾驶舰载机，L 起降。K 航母、Y 驱逐舰、I 潜艇、N 登陆舰。','航母编队在远海展开。先练习起降，再分派护航、反潜与登陆任务。']
 export class Dialog{
   constructor(a){
@@ -19,12 +33,18 @@ export class Dialog{
       const saved=JSON.parse(localStorage.getItem('vanguard-map'))
       if(saved&&Number.isInteger(saved.seed)&&Array.isArray(saved.edits))Object.assign(this.config,{seed:saved.seed,edits:saved.edits})
     }catch{}
+    this.roomMode=pages?'versus':'duel'
     this.addresses=[]
-    if(hosted)fetch('/api/lan').then(r=>r.json()).then(x=>this.addresses=x.addresses).catch(()=>{})
+    if(hosted)fetch('/api/lan').then(r=>r.json()).then(x=>{
+      this.addresses=x.addresses
+      if(this.page==='lobby')this.invite()
+    }).catch(()=>{})
     $('sheet').addEventListener('click',e=>{
       const b=e.target.closest('button')
       if(!b)return
       const d=b.dataset
+      if(d.team!==undefined)this.a.net?.action({type:'switch',team:+d.team})
+      if(d.swap!==undefined)this.a.net?.action({type:'swap',id:+d.swap})
       if(d.map!==undefined){
         this.config.mapId=+d.map;this.setup(this.lan)
       }
@@ -43,6 +63,7 @@ export class Dialog{
   earth(initial=this.config.mapId){
     this.lan=false
     globeMenu(this,initial)
+    $('sheet').querySelector('header .close').insertAdjacentHTML('beforebegin',btn('lan','多人联机','Users','atlas-link'))
   }
   disposeGlobe(){
     this.globe?.dispose()
@@ -65,14 +86,14 @@ export class Dialog{
   }
   escape(){
     if(!this.closable)return
-    if(this.a.state?.winner!=null&&!this.a.network&&this.page==='setup')return this.result()
+    if(this.page==='setup'&&!this.a.network){
+      this.a.disconnect()
+      if(this.a.state?.winner!=null)return this.result()
+    }
     if(this.page==='earth')this.setup(false)
     else if(this.page==='editor')this.setup(this.lan)
     else if(this.page==='leave')this.settings()
-    else{
-      if(this.page==='setup'&&!this.a.network)this.a.disconnect()
-      this.close()
-    }
+    else this.close()
   }
   setup(lan=false,code=''){
     const a=this.a
@@ -80,19 +101,20 @@ export class Dialog{
     this.lan=lan
     const cfg=this.config
     const grid=[0,7,8,1,2,3,4,6,5].map(i=>'<button data-map="'+i+'" class="'+active(i===cfg.mapId)+'">'+(covers[i]?'<img alt="" src="'+covers[i]+'">':'<canvas width="288" height="216"></canvas>')+'<span>'+names[i]+'</span>'+(i===cfg.mapId?'<i>'+icon('Check',14)+'</i>':'')+'</button>').join('')
-    const cards=races.map((name,i)=>'<button data-race="'+i+'" class="'+active(i===cfg.race)+'"><img src="'+a.world.portrait('tank',0,i)+'" alt=""><span>'+name+'<small>'+['收入 +15%','耐久 +25%　速度 −10%','速度 +25%　耐久 −10%'][i]+'</small></span></button>').join('')
-    const opt=(options,current)=>options.map((name,i)=>'<option value="'+i+'" '+(i===current?'selected':'')+'>'+name+'</option>').join('')
-    const join='<div class="row"><input id="code" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="6" aria-label="房间号" placeholder="输入 6 位房间号">'+btn('join','加入房间','ArrowRight')+'</div>'
-    this.open('setup',lan?'局域网对战':'新建对战',lan?'Wifi':'Swords',
-      '<div class="row mode-row">'+btn('solo','遭遇战','Cpu',active(!lan&&!cfg.defense))+btn('earth','地球战役','Globe')+btn('defense','守塔模式','Shield',active(!!cfg.defense))+btn('lan','局域网','Wifi',active(lan))+'</div>'+
-      (cfg.defense?'<p class="form-note">守住指挥中心，击退六波攻势。第 3、6 波有重装首领。'+(lan?'房主守塔，加入者率军进攻。':'准备时可建炮塔、升级科技或提前迎战。')+'</p>':'')+
-      (lan&&pages?'<p>网页版支持单人游玩。双人联机请由房主<a href="./Vanguard-LAN.zip" download style="color:#7ce5ff">下载局域网版</a>，在电脑上安装 Node.js 18 或更高版本，解压后运行启动联机脚本。</p>':'')+
-      (lan&&!hosted?'<p>请先运行游戏目录中的「启动联机.command」或「启动联机.bat」，通过打开的网页创建房间。另一台设备连接同一网络，访问房间里显示的地址即可加入。</p>':'')+
-      '<h4>选择战场'+(lan?' · 由房主设置':'')+'</h4><div class="map-list">'+grid+'</div>'+
-      '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</div>'+
-      '<h4>我的种族</h4><div class="row race-list">'+cards+'</div>'+
-      (lan?(hosted?'<h4>加入已有房间</h4>'+join:''):'<h4>电脑对手</h4><div class="row"><select id="enemy" aria-label="电脑种族">'+opt(races,cfg.computer)+'</select><select id="difficulty" aria-label="电脑难度">'+opt(['简单','标准','困难'],cfg.difficulty)+'</select></div>')+
-      '<div id="status"></div><div class="actions">'+btn('close','返回')+(lan?(hosted?btn('host','创建房间','Wifi','primary'):''):btn('start','开始对战','Play','primary'))+'</div>',true)
+    const stats=lan?['收入 +15%','耐久 +25%<br>速度 −10%','速度 +25%<br>耐久 −10%']:['收入 +15%','耐久 +25%　速度 −10%','速度 +25%　耐久 −10%']
+    const cards=races.map((name,i)=>'<button data-race="'+i+'" class="'+active(i===cfg.race)+'"><img src="'+a.world.portrait('tank',0,i)+'" alt=""><span>'+name+'<small>'+stats[i]+'</small></span></button>').join('')
+    const raceList='<h4>我的种族</h4><div class="row race-list">'+cards+'</div>'
+    if(lan)this.rooms(code,grid,raceList)
+    else{
+      const opt=(options,current)=>options.map((name,i)=>'<option value="'+i+'" '+(i===current?'selected':'')+'>'+name+'</option>').join('')
+      this.open('setup','新建对战','Swords',
+        '<div class="row mode-row">'+btn('solo','遭遇战','Cpu',active(!cfg.defense))+btn('earth','地球战役','Globe')+btn('defense','守塔模式','Shield',active(!!cfg.defense))+btn('lan','多人联机','Users')+'</div>'+
+        (cfg.defense?'<p class="form-note">守住指挥中心，击退六波攻势。第 3、6 波有重装首领。准备时可建炮塔、升级科技或提前迎战。</p>':'')+
+        '<h4>选择战场</h4><div class="map-list">'+grid+'</div>'+
+        '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</div>'+
+        raceList+'<h4>电脑对手</h4><div class="row"><select id="enemy" aria-label="电脑种族">'+opt(races,cfg.computer)+'</select><select id="difficulty" aria-label="电脑难度">'+opt(['简单','标准','困难'],cfg.difficulty)+'</select></div>'+
+        '<div id="status"></div><div class="actions">'+btn('close','返回')+btn('start','开始对战','Play','primary')+'</div>',true)
+    }
     for(const c of $('sheet').querySelectorAll('canvas')){
       const id=+c.parentElement.dataset.map
       paintMap(c,createMap(id,cfg.seed,cfg.edits))
@@ -101,11 +123,75 @@ export class Dialog{
       $('enemy').onchange=e=>cfg.computer=+e.target.value
       $('difficulty').onchange=e=>cfg.difficulty=+e.target.value
     }
-    if($('code')){
-      $('code').value=code||this.joinCode||''
-      $('code').oninput=e=>{this.joinCode=e.target.value=e.target.value.replace(/\D/g,'')}
-      $('code').onkeydown=e=>{if(e.key==='Enter')this.action('join')}
+    const input=$('code')
+    if(input){
+      input.value=this.joinCode=readCode(code||this.joinCode||'')
+      input.oninput=()=>{
+        const cleaned=readCode(input.value)
+        if(input.value!==cleaned)input.value=cleaned
+        this.joinCode=cleaned
+        $('status').textContent=''
+      }
+      input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();this.action('join')}}
     }
+  }
+  rooms(code,grid,raceList){
+    if(!hosted&&!pages){
+      this.open('setup','多人联机','Users','<p>用电脑运行游戏目录中的「启动联机.command」或「启动联机.bat」，在自动打开的网页创建房间。朋友连接同一 Wi-Fi 后即可扫码加入。</p><div class="actions">'+btn('close','返回')+'</div>')
+      return
+    }
+    const input='<input id="code" type="text" spellcheck="false" autocomplete="off" autocapitalize="characters" enterkeyhint="go" aria-label="房间号" '+(pages?'placeholder="16 位房间号或邀请链接"':'inputmode="numeric" placeholder="6 位房间号或邀请链接"')+'>'
+    const status='<div id="status" role="status"></div>'
+    const back=btn('close','返回')
+    if(code){
+      this.open('setup','加入好友房间','Users',
+        '<div class="invite-code"><label for="code">房间号</label>'+input+'</div>'+
+        raceList+'<p class="room-help">队友已选择种族时，将沿用该队种族。</p>'+
+        status+'<div class="actions">'+back+btn('join','加入房间','ArrowRight','primary')+'</div>')
+    }else{
+      const modes=(pages?['versus','coop']:['duel','defense','versus','coop']).map(mode=>
+        btn(mode,'<span>'+roomTitles[mode]+'<small>'+(groupMode(mode)?'2–4 人':'2 人')+'</small></span>',({duel:'Crosshair',defense:'Shield',versus:'Swords',coop:'ShieldCheck'})[mode],active(this.roomMode===mode))).join('')
+      const join='<div class="room-join">'+input+btn('join','加入房间','ArrowRight')+(pages?btn('scan','扫码加入','ScanLine'):'')+'</div>'
+      const battlefield='<div class="room-maps"><h4>选择战场'+(this.config.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</h4><div class="map-list">'+grid+'</div></div>'
+      const rules='<div class="room-rules"><h4>创建新房间</h4><div class="room-modes">'+modes+'</div><p id="room-rule"></p>'+raceList+'</div>'
+      this.open('setup','多人联机','Users',join+
+        '<div class="room-config">'+rules+battlefield+'</div>'+
+        status+'<div class="actions"><span class="room-help">'+(pages?'建议使用同一 Wi-Fi · <a href="./Vanguard-LAN.zip" download>下载局域网版</a>':'局域网 · 请连接同一 Wi-Fi')+'</span>'+back+btn('host','创建房间','Plus','primary')+'</div>',true)
+      this.chooseMode(this.roomMode)
+    }
+    $('sheet').classList.add('multiplayer',code?'invited':'room-setup')
+  }
+  chooseMode(mode){
+    this.roomMode=mode
+    for(const b of $('sheet').querySelectorAll('.room-modes button')){
+      b.classList.toggle('active',b.dataset.menu===mode)
+      b.setAttribute('aria-pressed',b.dataset.menu===mode)
+    }
+    $('room-rule').textContent=roomRules[mode]+(groupMode(mode)?sharedRule:'')
+  }
+  pending(value){
+    if(this.page!=='setup'||!this.lan)return
+    const sheet=$('sheet')
+    sheet.classList.toggle('connecting',value)
+    for(const control of sheet.querySelectorAll('button:not([data-menu="close"]),input'))control.disabled=value
+    const back=sheet.querySelector('.actions [data-menu="close"]')
+    if(back)back.textContent=value?'取消连接':'返回'
+  }
+  connect(join){
+    if(!$('code')||$('code').disabled)return
+    const code=readCode($('code').value)
+    if(join&&!validCode(code)){
+      $('status').textContent=pages?'请输入 16 位字母数字房间号，或粘贴邀请链接。':'请输入 6 位数字房间号，或粘贴邀请链接。'
+      $('code').focus()
+      return
+    }
+    this.pending(true)
+    $('status').textContent=join?'正在连接房主…':'正在创建房间…'
+    $('status').scrollIntoView({block:'nearest'})
+    const mode=this.roomMode
+    const create={type:'create',...this.config,defense:mode==='defense'||mode==='coop'}
+    if(groupMode(mode))create.mode=mode
+    this.a.connect(join?{type:'join',code,race:this.config.race}:create)
   }
   edit(){
     const cfg=this.config
@@ -135,16 +221,88 @@ export class Dialog{
     paintMap($('editor'),this.preview)
     $('status').textContent=''
   }
-  lobby(){
+  invite(){
     const {code}=this.a.net
-    const urls=this.addresses.length?this.addresses:[location.origin]
-    this.url=urls[0]+'/?room='+code
-    this.open('lobby','等待另一位指挥官','Wifi','<p>在同一局域网的另一台电脑或手机上扫码或打开下方地址，选择种族并点「加入房间」。</p><canvas id="qr" aria-label="手机扫码加入"></canvas><div id="roomcode">'+code+'</div><div id="addresses"></div><p>'+names[this.config.mapId]+'　·　'+races[this.config.race]+'　·　1 / 2</p><div id="status"></div><div class="actions">'+btn('leave','解散房间')+btn('copy','复制邀请链接','Copy','primary')+'</div>',false,false)
-    QRCode.toCanvas($('qr'),this.url,{width:168,margin:2,color:{dark:'#102030',light:'#ffffff'}}).catch(()=>{})
-    for(const url of urls){const el=document.createElement('div');el.className='address';el.textContent=url+'/?room='+code;$('addresses').append(el)}
+    const urls=pages?[location.origin+location.pathname+'#room='+code]:
+      (this.addresses.length?this.addresses:[location.origin]).map(base=>base+'/?room='+code)
+    this.url=urls[0]
+    $('roomcode').textContent=code
+    $('addresses').replaceChildren(...urls.map(url=>{
+      const el=document.createElement('div')
+      el.className='address'
+      const sep=url.indexOf('room=')
+      el.append(url.slice(0,sep-1),document.createElement('wbr'),url.slice(sep-1))
+      return el
+    }))
+    QRCode.toCanvas($('qr'),this.url,{width:240,margin:3,color:{dark:'#091d2d',light:'#ffffff'}}).catch(()=>{
+      $('qr').hidden=true
+    })
+  }
+  lobby(m){
+    const net=this.a.net
+    const cfg=m?.config??net.message??this.config
+    const mode=m?.mode??cfg.mode
+    const grouped=groupMode(mode),coop=mode==='coop',host=(net.id??0)===0
+    const players=m?.players??[{id:0,team:0,race:this.config.race,connected:true}]
+    const mine=players.find(p=>p.id===net.id)?.team??net.team
+    const limit=grouped?4:2
+    if(this.page!=='lobby'||this.lobbyMode!==mode){
+      this.lobbyMode=mode
+      const id=Number(cfg.mapId??this.config.mapId)
+      const label=roomTitles[grouped?mode:cfg.defense?'defense':'duel']
+      const map='<div class="room-map">'+(covers[id]?'<img alt="" src="'+covers[id]+'">':'')+
+        '<div><small>'+label+'</small><b>'+names[id]+'</b></div><span>'+icon('Users',17)+'<b id="occupancy"></b></span></div>'
+      const hint='<p class="room-hint">'+(pages?'同一 Wi-Fi 优先。房主请保持页面在前台。':'请连接同一 Wi-Fi。')+'邀请链接请勿公开。</p>'
+      const teams='<div class="lineup">'+map+'<div id="teams" aria-live="polite"></div>'+
+        '<p class="room-help">'+(grouped?sharedRule:roomRules[cfg.defense?'defense':'duel'])+'</p>'+hint+'</div>'
+      const invite='<div class="invite"><div class="invite-image"><canvas id="qr" aria-label="扫码加入房间"></canvas></div>'+
+        '<div><small>扫码加入 · 房间号</small><div id="roomcode"></div>'+btn('copy','复制邀请链接','Copy')+'</div>'+
+        '<div id="addresses"></div></div>'
+      this.open('lobby','联机房间','Users','<div class="lobby-grid">'+teams+invite+'</div>'+
+        '<div id="status" role="status"></div><div class="actions">'+btn('leave',host?'解散房间':'离开房间')+
+        '<span class="room-help" id="waiting"></span>'+(host&&grouped?btn('launch','开始对战','Play','primary'):'')+'</div>',true,false)
+      $('sheet').classList.add('multiplayer','room-lobby')
+      this.invite()
+    }
+    const teamLine=team=>{
+      const members=players.filter(p=>p.team===team)
+      const capacity=coop?4:grouped?2:1
+      const self=mine===team
+      const leader=members[0]
+      const canSwap=host&&mode==='versus'&&!self&&players.length===4
+      const switcher=mode==='versus'?'<button data-team="'+team+'" '+(self||members.length>=capacity?'disabled':'')+'>'+
+        (self?'我方':canSwap?'可互换':members.length>=capacity?'已满':'换到'+(team?'红方':'蓝方'))+'</button>':''
+      const slots=Array.from({length:capacity},(_,i)=>{
+        const p=members[i]
+        if(!p)return '<div class="slot empty">'+icon('Plus',15)+'等待加入</div>'
+        const me=p.id===(net.id??0)
+        const title=p.id===0?'房主':'指挥官 '+(Number(p.id)+1)
+        const label=p.connected===false?'重连中':me?'我':''
+        const swap=canSwap&&p.connected!==false?'<button data-swap="'+Number(p.id)+'" aria-label="与'+title+'互换队伍">互换</button>':''
+        return '<div class="slot'+(me?' me':'')+'" data-player="'+Number(p.id)+'">'+
+          '<i class="online" '+(p.connected===false?'hidden':'')+'></i>'+title+(label?'<em>'+label+'</em>':'')+swap+'</div>'
+      }).join('')
+      return '<section class="squad '+(team?'red':'blue')+'"><div class="squad-head"><b>'+
+        (team?'红方':'蓝方')+'</b><small>'+(leader?races[Number(leader.race)]:'')+'</small>'+switcher+'</div>'+
+        '<div class="slots">'+slots+'</div></section>'
+    }
+    $('teams').classList.toggle('coop',coop)
+    $('teams').innerHTML=teamLine(0)+(coop?'':teamLine(1))
+    $('occupancy').textContent=players.filter(p=>p.connected!==false).length+' / '+limit
+    $('waiting').textContent=!grouped?'等待对手加入':m?.canStart?(host?'已就绪':'等待房主开战'):
+      players.some(p=>p.connected===false)?'等待重新连接':coop?'至少 2 人可开战':'双方各需至少 1 人'
+    const launch=$('sheet').querySelector('[data-menu="launch"]')
+    if(launch)launch.disabled=!m?.canStart
   }
   session(){
-    this.open('leave','当前对战','Wifi','<p>房间 '+this.a.net.code+'　·　'+names[this.a.world.map.id]+'　·　'+races[this.a.player.race]+'</p><p>局域网对战持续进行。退出会结束双方的对局。</p><div class="actions">'+btn('leave','结束对局')+btn('back','继续战斗','Play','primary')+'</div>')
+    const {net,team,world,player}=this.a
+    const mode=groupMode(net.mode)?roomTitles[net.mode]:this.a.state.defense?'守塔攻防':'双人对战'
+    const label=net.id===0?'房主':'指挥官 '+(Number(net.id)+1)
+    const online=net.players?.filter(p=>p.connected!==false).length
+    const identity='<p>'+label+'　·　'+(team?'红方':'蓝方')+'　·　'+races[player.race]+'</p>'
+    this.open('leave','当前对战','Users','<p>'+mode+'　·　'+names[world.map.id]+(online?'　·　'+online+' 人在线':'')+'</p>'+identity+
+      '<div id="roomcode"></div><p>联机战斗仍在进行。房主退出或双人对局中任意一人退出，战斗即结束。</p><div class="actions">'+btn('leave','退出对局')+btn('back','继续战斗','Play','primary')+'</div>')
+    $('roomcode').textContent=net.code
   }
   interrupted(reason,terminal=false){
     this.open('lost',terminal?'对战已结束':'正在等待连接','Unplug','<p id="reason"></p><div class="actions">'+btn('leave',terminal?'返回单人战场':'退出对局')+'</div>',false,false)
@@ -180,9 +338,15 @@ export class Dialog{
       case 'close':this.escape();break
       case 'back':this.close();break
       case 'solo':cfg.defense=false;this.setup(false);break
-      case 'defense':cfg.defense=!cfg.defense;this.setup(this.lan);break
+      case 'duel':case 'versus':case 'coop':this.chooseMode(id);break
+      case 'defense':
+        if(this.lan)this.chooseMode(id)
+        else{cfg.defense=!cfg.defense;this.setup(false)}
+        break
       case 'earth':this.earth();break
-      case 'lan':this.setup(!this.lan);break
+      case 'lan':this.setup(true);break
+      case 'scan':this.a.scan();break
+      case 'launch':a.net.action({type:'launch'});break
       case 'start':a.solo(cfg,true);break
       case 'restart':a.solo(a.current,true);break
       case 'new':a.disconnect();a.solo(cfg,false);this.setup(false);break
@@ -203,19 +367,27 @@ export class Dialog{
       case 'screen':
         ;(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).then(()=>this.settings(this.page==='pause')).catch(()=>{})
         break
-      case 'join':case 'host':
-        if(id==='join'&&!/^\d{6}$/.test($('code').value)){$('status').textContent='请输入 6 位房间号';return}
-        $('status').textContent='连接中…'
-        a.connect(id==='join'?{type:'join',code:$('code').value,race:cfg.race}:{type:'create',...cfg})
-        break
+      case 'join':case 'host':this.connect(id==='join');break
       case 'leave':{
         const multi=a.network;a.disconnect()
         if(multi)a.solo(cfg,false)
         this.close();break
       }
       case 'copy':
-        if(!navigator.clipboard){$('status').textContent='请选中上方地址复制';return}
-        navigator.clipboard.writeText(this.url).then(()=>{if($('status'))$('status').textContent='邀请链接已复制'}).catch(()=>{if($('status'))$('status').textContent='请选择上方地址手动复制'})
+        if(navigator.clipboard){
+          const status=$('status')
+          navigator.clipboard.writeText(this.url).then(()=>status.textContent='邀请链接已复制').catch(()=>this.copyAddress())
+        }else this.copyAddress()
     }
+  }
+  copyAddress(){
+    const link=$('addresses')?.firstElementChild
+    if(!link)return
+    const selection=window.getSelection()
+    selection.selectAllChildren(link)
+    let copied=false
+    try{copied=document.execCommand('copy')}catch{}
+    if(copied)selection.removeAllRanges()
+    $('status').textContent=copied?'邀请链接已复制':'请复制选中的邀请链接'
   }
 }

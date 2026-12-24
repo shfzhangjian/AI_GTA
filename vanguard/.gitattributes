@@ -1,3 +1,3 @@
-index.html linguist-generated=true -diff
+/index.html linguist-generated=true -diff
 source/src/*-textures.js linguist-generated=true -diff
 source/*.bat whitespace=cr-at-eol

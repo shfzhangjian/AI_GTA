@@ -16,7 +16,7 @@
  <header>
   <button id="battle" class="panel" data-action="setup" title="切换地图、种族或对战模式">
    <span id="badge"></span>
-   <span id="map-label"><strong><b id="mapname"></b><i data-icon="ChevronDown"></i></strong><small><i class="online"></i><span id="mode"></span><time>00:00</time></small></span>
+   <span id="map-label"><strong><b id="mapname"></b><i data-icon="ChevronDown"></i></strong><small><i class="online"></i><span id="mode"></span><span id="side" hidden></span><time>00:00</time></small></span>
   </button>
   <div id="resources" class="panel">
    <span title="晶矿 · 固定产出和运输车送达的货物"><i id="crystal"></i><b id="money"></b><small id="income"></small></span>
@@ -24,7 +24,7 @@
    <span title="已击毁的敌方单位"><i data-icon="Crosshair"></i><b id="kills"></b></span>
   </div>
   <nav>
-   <button class="panel" data-action="lan" id="lan"><i data-icon="Wifi"></i><span>局域网</span></button>
+   <button class="panel" data-action="lan" id="lan" aria-label="多人联机" title="多人联机 · 创建或加入房间"><i data-icon="Users"></i><span>联机</span></button>
    <button class="panel" data-action="voice" aria-label="语音下令" title="语音下令 · T"><i data-icon="Mic"></i></button>
    <button class="panel" data-action="sound" id="sound" aria-label="切换声音" title="声音"></button>
    <button class="panel" data-action="pause" id="pause" aria-label="暂停" title="暂停 · P"><i data-icon="Pause"></i></button>
