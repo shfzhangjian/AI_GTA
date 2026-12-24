@@ -1,0 +1,122 @@
+/* Only the single local view in a LAN room installs the touch pad. */
+#hud.lan .touch-pad{display:none}
+#hud.lan.touch-active{
+ --tl:max(10px,env(safe-area-inset-left));--tr:max(10px,env(safe-area-inset-right));
+ --tt:max(9px,env(safe-area-inset-top));--tb:max(12px,env(safe-area-inset-bottom));
+ --stick:clamp(96px,min(31vw,31dvh),142px);
+ --sprint:clamp(63px,min(18vw,19dvh),82px);
+ --pad-width:clamp(138px,39vw,158px);
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
+}
+#hud.lan.touch-active>.round{top:var(--tt);right:var(--tr);width:40px;height:40px}
+#hud.lan.touch-active .touch-pad{display:contents}
+#hud.lan.touch-active :is(.keyhelp,kbd){display:none}
+#hud.lan.touch-active .view{font-size:13px}
+#hud.lan.touch-active .touch-pad button{position:absolute;transform:none;touch-action:none}
+#hud.lan.touch-active :is(.touch-stick,.touch-dash){
+ border:2px solid #fff9dfde;border-radius:50%;color:white;
+ box-shadow:0 4px 0 #63422647,0 4px 14px #4a230d40,inset 0 2px 3px #fff5;
+}
+#hud.lan.touch-active .touch-stick{
+ left:calc(var(--tl) + 4px);bottom:calc(var(--tb) + 3px);
+ width:var(--stick);height:var(--stick);background:#123f3899
+}
+#hud.lan.touch-active .touch-stick>.ic{position:absolute;color:#fffae8}
+#hud.lan.touch-active .touch-stick>.ic:nth-child(1){top:2%}
+#hud.lan.touch-active .touch-stick>.ic:nth-child(2){right:2%}
+#hud.lan.touch-active .touch-stick>.ic:nth-child(3){bottom:2%}
+#hud.lan.touch-active .touch-stick>.ic:nth-child(4){left:2%}
+#hud.lan.touch-active .touch-stick span{
+ display:grid;place-items:center;width:46%;height:46%;border-radius:50%;color:#146355;
+ background:linear-gradient(#fffef4,#ffdf9d);border:2px solid white;
+ box-shadow:0 3px 0 #bc8348,0 4px 9px #1a1b1499;pointer-events:none
+}
+#hud.lan.touch-active .touch-stick.held{background:#046259c7}
+#hud.lan.touch-active .touch-dash{
+ right:calc(var(--tr) + 5px);bottom:calc(var(--tb) + 53px);
+ width:var(--sprint);height:var(--sprint);flex-direction:column;gap:1px;
+ background:linear-gradient(#10ad8f,#006852);font-size:13px;font-weight:850
+}
+#hud.lan.touch-active .touch-dash.held{background:#f66126;box-shadow:inset 0 3px 4px #a2371e}
+#hud.lan.touch-active :is(.hNav,.touch-undo){bottom:var(--tb);font-size:12px}
+#hud.lan.touch-active .hNav{right:var(--tr)}
+#hud.lan.touch-active :is(.hNav button,.touch-undo){
+ width:calc((var(--pad-width) - 6px) / 2);height:41px;font-size:12px;gap:4px;padding:0;border-radius:24px
+}
+#hud.lan.touch-active .touch-undo{
+ right:calc(var(--tr) + (var(--pad-width) + 6px) / 2);color:#804628;
+ border:2px solid #fffaf0;background:#fff2d7f5;box-shadow:0 3px 0 #b98447
+}
+#hud.lan.touch-active .hTop{top:var(--tt);font-size:12px}
+#hud.lan.touch-active .topChip span{max-width:100px;text-overflow:ellipsis;overflow:hidden}
+#hud.lan.touch-active :is(.hOrder,.hBag){font-size:12px;top:var(--tt)}
+#hud.lan.touch-active .hOrder{left:var(--tl);width:145px}
+#hud.lan.touch-active .hBag{
+ right:calc(var(--tr) + 49px);width:130px;overflow:auto;scrollbar-width:thin;pointer-events:auto;
+ max-height:calc(100dvh - var(--tt) - var(--tb) - var(--sprint) - 62px);padding-bottom:5px
+}
+#hud.lan.touch-active .ticketTitle{padding:.42em .6em;font-size:11px}
+#hud.lan.touch-active .need{padding:.27em .5em;min-height:32px;gap:3px;font-size:11.5px}
+#hud.lan.touch-active .need img{width:21px;height:21px}
+#hud.lan.touch-active .lastStep{padding:.44em .25em;min-height:33px;font-size:11px}
+#hud.lan.touch-active .slip{max-height:calc(100dvh - var(--tt) - var(--tb) - var(--stick) - 86px)}
+#hud.lan.touch-active .contents{max-height:79px;grid-template-columns:repeat(3,1fr)}
+#hud.lan.touch-active .basket{padding:6px 7px}
+#hud.lan.touch-active .tiny{min-height:36px;font-size:9px}
+#hud.lan.touch-active .desklist button{min-height:36px;white-space:normal;font-size:11px}
+#hud.lan.touch-active .mini{
+ display:block;top:var(--tt);bottom:auto;left:calc(var(--tl) + 154px);
+ width:clamp(66px,min(11vw,50vw - var(--tl) - 275px),105px);padding:3px
+}
+#hud.lan.touch-active .callout{
+ bottom:calc(var(--tb) + 5px);font-size:13px;gap:6px;
+ width:calc(100% - var(--tl) - var(--tr) - var(--pad-width) * 2 - 8px)
+}
+#hud.lan.touch-active .callout :is(.badge,.feedback,.take,.way){
+ max-width:100%;white-space:normal;text-align:center;line-height:1.3
+}
+#hud.lan.touch-active .callout :is(.take,.way){min-height:42px;padding:5px 10px}
+#hud.lan.touch-active .callout .take{font-size:14px}
+#hud.lan.touch-active .callout .way{font-size:12px}
+#hud.lan.touch-active .callout.job-calls{width:calc(100% - var(--tl) - var(--tr))}
+#hud.lan.touch-active .job-calls .take{min-width:108px}
+#hud.lan.touch-active .elevator{
+ z-index:3;font-size:14px;min-width:min(265px,90vw);
+ max-width:96vw;max-height:calc(100dvh - var(--tt) - var(--tb));
+ top:calc((100% + var(--tt) - var(--tb)) / 2);overflow:auto;
+ box-shadow:0 4px 0 #ba894b,0 6px 16px #35200f55,0 0 0 200vmax #1022175c
+}
+#hud.lan.touch-active .elevator button{min-height:40px;min-width:44px}
+#hud.lan.touch-active .elevator:not(.audit)>small{display:none}
+#hud.lan.touch-active .repricer button.active{min-width:76px}
+#hud.lan.touch-active .audit small{font-size:12px}
+#hud.lan.touch-active .view:has(.elevator,.delivered) :is(.touch-pad,.hNav){display:none}
+#hud.lan.touch-active .view:has(.elevator,.delivered) :is(.hOrder,.hBag) *{pointer-events:none}
+@media (max-width:720px){
+ #hud.lan.touch-active .mini{left:var(--tl);top:auto;bottom:calc(var(--tb) + var(--stick) + 16px);width:clamp(72px,21vw,100px)}
+ #hud.lan.touch-active .slip{max-height:max(60px,min(31dvh,calc(100dvh - var(--tt) - var(--tb) - var(--stick) - 241px)))}
+ #hud.lan.touch-active .hBag{right:var(--tr);top:calc(var(--tt) + 49px);max-height:calc(100dvh - var(--tt) - var(--tb) - var(--sprint) - 200px)}
+ #hud.lan.touch-active .hTop{left:var(--tl);transform:none}
+ #hud.lan.touch-active .hOrder{top:calc(var(--tt) + 49px)}
+ #hud.lan.touch-active .callout:not(.job-calls){
+  left:calc(var(--tl) + var(--stick) + 12px);right:calc(var(--tr) + var(--sprint) + 11px);
+  transform:none;width:auto;bottom:calc(var(--tb) + 53px)
+ }
+ #hud.lan.touch-active .callout :is(.feedback,.badge){font-size:11px}
+}
+@media (max-width:720px) and (orientation:landscape){
+ #hud.lan.touch-active .hTop{left:calc((100% + var(--tl) - var(--tr) - 33px) / 2);transform:translateX(-50%)}
+ #hud.lan.touch-active .hOrder{top:var(--tt)}
+ #hud.lan.touch-active .slip{max-height:calc(100dvh - var(--tt) - var(--tb) - var(--stick) - 85px)}
+ #hud.lan.touch-active .hBag{right:calc(var(--tr) + 48px);top:var(--tt);max-height:calc(100dvh - var(--tt) - var(--tb) - var(--sprint) - 63px)}
+ #hud.lan.touch-active .topChip span{max-width:clamp(39px,100vw - var(--tl) - var(--tr) - 475px,100px)}
+ #hud.lan.touch-active .mini{top:calc(var(--tt) + 47px);left:calc(var(--tl) + 152px);bottom:auto;width:61px}
+ #hud.lan.touch-active .callout:not(.job-calls){left:calc(var(--tl) + 153px);right:calc(var(--tr) + var(--pad-width) + 8px);bottom:var(--tb)}
+}
+/* Keep prices and checkout prompts below the avatar on short screens. */
+@media (orientation:landscape) and (max-height:490px){
+ #hud.lan.touch-active .callout:not(.job-calls){display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;justify-items:center}
+ #hud.lan.touch-active .callout:not(.job-calls) :is(.feedback,.badge){grid-column:1/-1}
+ #hud.lan.touch-active .callout:not(.job-calls) .feedback:has(+ .badge){font-size:10px;padding:3px 8px}
+ #hud.lan.touch-active .callout:not(.job-calls) :is(.way:first-child,.take:last-child,.badge + .way,.feedback + .way){grid-column:1/-1}
+}

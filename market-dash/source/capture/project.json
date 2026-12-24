@@ -1,0 +1,8 @@
+{
+ "output":"../dist/超市大作战-35秒实机集锦.mp4",
+ "clips":[{"src":"picture.mp4"}],
+ "audio":{"replace":"mix.wav"},
+ "loudness":{"lufs":-14,"tp":-1.6},
+ "export":{"preset":"youtube","crf":17,"normalize":false},
+ "check":{"platform":"youtube","content":true}
+}

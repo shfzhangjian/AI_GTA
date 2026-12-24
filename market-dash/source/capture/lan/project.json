@@ -1,0 +1,24 @@
+{
+  "output": "work/master.mp4",
+  "clips": [
+    {
+      "src": "work/frames.mp4"
+    }
+  ],
+  "audio": {
+    "replace": "work/mix.wav"
+  },
+  "loudness": {
+    "lufs": -14,
+    "tp": -1.6
+  },
+  "export": {
+    "preset": "youtube",
+    "crf": 18,
+    "normalize": false
+  },
+  "check": {
+    "platform": "youtube",
+    "content": true
+  }
+}

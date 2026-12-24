@@ -1,0 +1,8 @@
+{
+ "output":"../dist/超市大作战-45秒宣传介绍.mp4",
+ "clips":[{"src":"promo.mp4"}],
+ "audio":{"replace":"promo-mix.wav"},
+ "loudness":{"lufs":-14,"tp":-1.6},
+ "export":{"preset":"youtube","crf":17,"normalize":false},
+ "check":{"platform":"youtube","content":true}
+}

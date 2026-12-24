@@ -1,0 +1,169 @@
+/* A shop awning above a cream sales slip. */
+.menu .onlineBtn{color:#fff;background:linear-gradient(#1eb699,#00836e 88%);border-color:#e8ffef;box-shadow:inset 0 3px 0 #66d6b8,0 4px 0 #055744,0 8px 0 #53280c31,0 10px 20px #5221132e}
+.home .entry{top:48%;gap:3vh;width:min(36vw,53vh)}
+.home .menu{width:77%;gap:clamp(12px,1.92vh,23px)}
+.roomWrap{
+ pointer-events:auto;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+ padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+ background:radial-gradient(ellipse at 50% 100%,#00745c75,#00544700 65%),repeating-linear-gradient(45deg,#fff1 0 2px,transparent 2px 38px),repeating-linear-gradient(-45deg,#fff1 0 2px,transparent 2px 38px),linear-gradient(156deg,#188f78,#075047 90%);color:#154e43
+}
+.roomWrap::before,.roomWrap::after{
+ content:'';position:absolute;pointer-events:none;border:3vw solid #fff1;border-radius:50%;width:24vw;height:24vw;transform:rotate(-14deg);left:-12vw;bottom:-12vw
+}
+.roomWrap::after{right:-12vw;top:-12vw;left:auto;bottom:auto}
+.roomCard,.door{z-index:1;display:flex;flex-direction:column;max-width:100%;max-height:100%;border:4px solid #fffcf0;border-radius:28px;box-shadow:0 6px #dcb777,0 24px 60px #002d2859;background:var(--paper);overflow:hidden}
+.roomCard{width:934px;font-size:15px}
+.roomCard.visiting{width:610px}
+.roomHead,.roomFoot,.mySeat,.seatTitle,.roomCode,.workOrder b,.invite>b,.door>.flex b,.seatTitle b,.mySeat b,.shopInfo,.seat,.emptySeat,.netStatus:not(:empty){display:flex;align-items:center;gap:8px}
+.roomHead,.roomFoot,.seatTitle{justify-content:space-between}
+.roomHead,.roomFoot{padding:14px 23px 16px;flex-shrink:0;background:#fff1d5;border-bottom:2px dashed #e3cfa9}
+.roomHead{position:relative;padding-top:26px}
+.roomHead:before,.door:before{content:'';position:absolute;inset:0 0 auto;height:13px;background:repeating-linear-gradient(90deg,#ed5b35 0 33px,#fff9e9 33px 66px);box-shadow:0 2px #71501b13}
+.roomHead .round,.door .round{width:37px;height:37px;border:1px solid white;box-shadow:0 3px #c59f68}
+.roomHead strong{font-weight:950;font-size:24px;letter-spacing:.02em}
+.roomHead span{display:inline-flex;align-items:center;gap:5px;margin-left:14px;color:var(--green);font-size:14px}
+.roomHead>.flex{gap:14px}
+.roomCode b{font-size:27px;letter-spacing:.1em;font-variant-numeric:tabular-nums;color:#db4826}
+.roomFoot{border-top:2px dashed #e3cfa9;border-bottom:0;background:#fff4de;padding:12px 23px 16px}
+.roomFoot .sub{height:45px;padding:0 18px;border-radius:30px}
+.roomWarn{color:#bd3a17}
+.roomBody{display:flex;overflow:auto;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+.invite,.roomCore{padding:21px 24px}
+.invite{flex:0 0 294px;text-align:center;border-right:2px dashed #e3cfa9;background:#fff7e6}
+.invite>b{font-size:18px;justify-content:center}
+.matrix{display:block;max-width:100%;width:218px;margin:13px auto 8px;border-radius:14px;background:#fff;box-shadow:0 3px 0 #eadfc6,0 0 0 1.5px #e8ddc0}
+.roomCard small,.door p,.coach p,.staffDesc p{color:#657363}
+.copyLink,.invite .link{font-size:14px;font-weight:800;margin:4px auto 0;color:#00745d;font-variant-numeric:tabular-nums}
+.manager{padding-top:14px;margin-top:14px;border-top:2px dashed #e3cfa9;display:grid;gap:8px}
+.manager button{font-weight:750;border-radius:15px;display:grid;grid-template-columns:20px 1fr auto;justify-items:start;gap:8px;text-align:left;background:#fffdf5;border:1.5px solid #eadcbf;padding:10px 15px;box-shadow:0 2px #e8d5af}
+.manager button span{font-size:12px;color:white;border-radius:15px;background:var(--green);padding:1px 8px}
+.roomCore{flex:1;min-width:0}
+.roomNo{font:bold 14px/1 "Avenir Next",sans-serif;background:var(--slot);color:white;display:grid;place-items:center;height:26px;min-width:32px;border-radius:9px;padding:0 5px}
+.mySeat{font-size:17px;margin-bottom:11px}
+.mySeat .sub{font-size:14px;padding:6px 14px}
+.shopInfo{font-size:13px;color:#66734f;gap:4px}
+.roleSelect{display:flex;background:#f2e8d3;border-radius:25px;padding:4px;gap:3px}
+.roleSelect button{font-weight:800;height:35px;border-radius:24px;flex:1;gap:5px}
+.roleSelect button:disabled{transform:none;filter:none;cursor:default;opacity:.57}
+.roleSelect button small{font-size:11px}
+.roleSelect .active{box-shadow:0 2px 0 #065343}
+.roomCard .faces,.roomCard .carts{margin:11px 0 15px;gap:9px}
+.roomCard .faces img{height:clamp(51px,7.4vh,72px)}
+.roomCard .carts img{height:52px}
+.roomCard .toggle button{font-size:14px;padding:5px 14px}
+.roomCard .toggle{padding:3px}
+.workOrder{padding:11px 14px;margin-top:13px;background:#fff0cd;border-radius:15px;font-size:14px;color:#864220}
+.groceryRow{margin-top:5px;display:flex;gap:3px 12px;flex-wrap:wrap;align-items:center;font-size:13px}
+.groceryRow span{display:inline-flex;gap:3px;align-items:center}
+.groceryRow img{width:25px;height:25px}
+.seatTitle{margin:15px 0 8px}
+.seatTitle strong{font-size:14px}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seat,.emptySeat{height:52px;border-radius:14px;padding:5px 10px;background:#f4ebd8;gap:6px}
+.seat.mine{background:#dcf2df}
+.seat img{height:37px;width:37px}
+.seat>div{min-width:0;flex:1}
+.seat>div b,.seat small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat>div b{font-size:14px}
+.seat small{font-size:12px}
+.seat>svg{color:var(--green)}
+.emptySeat{justify-content:center;color:#a59272;border:1.5px dashed #e2cda8;font-weight:650;background:transparent;font-size:13px}
+.emptySeat span{font-size:20px}
+.removeSeat{height:24px;width:24px;background:#fff9ed;border-radius:50%;color:#a94d2e}
+.coach{display:flex;flex-direction:column;align-items:center;padding:20px;text-align:center}
+.coach img{height:125px;margin:0 0 8px}
+.coach p{max-width:340px;line-height:1.65}
+.staffDesc{display:flex;align-items:center;padding:18px 10px;gap:16px;min-height:185px}
+.staffDesc p{line-height:1.65;margin:.45em 0}
+.staffDesc img{width:28%;max-width:135px}
+.door{width:410px;padding:28px 25px;position:relative;text-align:center;gap:14px;overflow:auto}
+.door>*{flex-shrink:0}
+.door i{width:37px}
+.door h1,.door a{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0}
+.door h1{font-size:25px}
+.door p{font-size:14px;line-height:1.7;margin:0 auto}
+.door .sub{height:45px;border-radius:25px}
+.door input{width:100%;height:46px;background:white;border:2px solid #e8d9b9;border-radius:14px;font-size:16px;text-align:center}
+.doorArt img{width:31%;transform:rotate(-9deg)}
+.doorArt img:nth-child(2){transform:scale(1.18) translateY(-4%);position:relative;z-index:1}
+.doorArt img:last-child{transform:rotate(9deg)}
+.netStatus:not(:empty){position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);max-width:96%;width:max-content;background:#fff4d8;z-index:20;padding:13px 18px;border:3px solid white;box-shadow:var(--shadow);border-radius:18px;justify-content:center;flex-wrap:wrap}
+.watchPlayer{position:absolute;bottom:18px;right:18px;color:white;background:#104e42ed;border-radius:35px;padding:12px 18px;box-shadow:var(--shadow)}
+#hud.spectating .view button{pointer-events:none;cursor:default}
+#hud.spectating :is(.keyhelp,.hNav,kbd){display:none}
+@media(max-width:930px){
+ .home .entry{width:min(44vw,53vh)}
+ .hosting .invite{flex-basis:250px;padding:17px}
+ .roomCore{padding:17px}
+}
+@media(max-width:764px){
+ .roomWrap{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .roomCard{font-size:14px;border-radius:20px;border-width:3px}
+ .roomHead,.roomFoot{padding:10px 14px 13px}
+ .roomHead{padding-top:19px}
+ .roomHead strong{font-size:17px}
+ .roomHead>.flex{gap:9px}
+ .roomHead span{display:flex;font-size:11px;margin-left:0}
+ .roomHead::before{height:9px}
+ .roomCode{gap:3px}
+ .roomCode b{font-size:19px;letter-spacing:.03em}
+ .roomCode small{font-size:11px}
+ .roomBody{display:block}
+ .roomCore{padding:13px}
+ .hosting .invite{border-bottom:2px dashed #e3cfa9;border-right:0}
+ .manager{grid-template-columns:1fr 1fr}
+ .manager button{padding:10px 8px;font-size:13px;gap:5px}
+ .mySeat{font-size:14px}
+ .mySeat>b{overflow:hidden;white-space:nowrap}
+ .shopInfo{font-size:11px;flex-shrink:0}
+ .roomCard .faces,.roomCard .carts{gap:6px}
+ .roomCard .faces img{height:clamp(40px,14vw,62px)}
+ .roomCard .carts button{flex-direction:column;text-align:center;font-size:13px}
+ .roomCard .carts img{width:100%;height:clamp(28px,10vw,58px)}
+ .roomCard .carts small{font-size:10px}
+ .roomCard .faces button{font-size:13px}
+ .roomCard .faces .ic{width:16px;height:16px;top:3px;right:3px}
+ .roomCard .toggle button{padding:6px 12px;font-size:13px}
+ .roleSelect button{font-size:13px;gap:3px}
+ .roleSelect button:disabled .ic{display:none}
+ .seat,.emptySeat{padding:4px 7px;height:48px;gap:5px}
+ .seat img{display:none}
+ .seat small{font-size:10px}
+ .seat>div b{font-size:12px}
+ .roomNo{height:23px;min-width:26px;font-size:12px}
+ .workOrder{padding:9px;font-size:13px}
+ .groceryRow{font-size:12px;gap:2px 7px}
+ .groceryRow img{width:20px;height:20px}
+ .roomFoot span{font-size:12px}
+ .roomFoot button{padding:0 14px;height:42px;font-size:14px}
+ .staffDesc{gap:9px;padding:12px 4px;font-size:13px}
+ .toast{width:max-content;max-width:90%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .roomHead{padding:8px 16px}
+ .roomHead:before{display:none}
+ .roomFoot{padding:7px 16px 11px}
+ .roomFoot button{height:36px}
+ .home .entry{width:min(38vw,49vh);gap:1vh}
+ .home .menu{gap:9px}
+}
+@media(max-aspect-ratio:.92){
+ .home .entry{width:min(68vw,40vh);top:9%;gap:1vh}
+ .home .menu{width:min(78vw,340px);gap:14px}
+}
+body:has(.roomWrap) .toast{bottom:auto;top:max(58px,calc(env(safe-area-inset-top) + 42px));font-size:14px;padding:10px 17px}
+.teamName:not([hidden]){display:flex;align-items:center;gap:4px;position:absolute;left:0;top:0;border-radius:20px;white-space:nowrap;font-size:12px;color:white;padding:2px 8px 2px 2px;border:1.4px solid #fffef3e6;background:#123e35dc;box-shadow:0 2px 5px #48260f42;will-change:transform}
+.teamName b{font:bold 11px/17px "Avenir Next",sans-serif;background:var(--slot);padding:1px 5px;border-radius:10px}
+.teamName span{max-width:5.4em;overflow:hidden;text-overflow:ellipsis}
+.touch-active .teamName{font-size:11px}
+.touch-active .teamName span{max-width:4.1em}
+#hud.lan .scores footer{justify-content:center}
+@media(max-height:540px) and (orientation:landscape){
+ .visiting.roomCard{width:740px}
+ .visiting .staffDesc{padding:6px;min-height:110px;font-size:13px;gap:10px}
+ .visiting .staffDesc p{margin:.12em 0}
+ .visiting .staffDesc img{width:78px}
+ .visiting .roomCore{padding:10px 16px}
+ .visiting .mySeat{margin-bottom:6px}
+ .visiting .workOrder{margin-top:4px}
+}

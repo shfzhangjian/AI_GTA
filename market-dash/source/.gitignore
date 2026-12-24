@@ -1,0 +1,15 @@
+.DS_Store
+.sound/
+node_modules/
+checks/
+capture/*.html
+capture/*.wav
+capture/*.mp4
+capture/*-report.json
+capture/*-dry.json
+capture/*-work*/
+capture/*/
+*.blend1
+
+!capture/lan/
+capture/lan/*/

@@ -1,0 +1,56 @@
+{
+  "fps": 30,
+  "frames": 1350,
+  "cuts": [
+    {
+      "frame": 0,
+      "source": "frames",
+      "start": 0,
+      "end": 41
+    },
+    {
+      "frame": 41,
+      "source": "intro",
+      "start": 5,
+      "end": 163
+    },
+    {
+      "frame": 199,
+      "source": "frames",
+      "start": 41,
+      "end": 541
+    },
+    {
+      "frame": 699,
+      "source": "intro",
+      "start": 173,
+      "end": 315
+    },
+    {
+      "frame": 841,
+      "source": "frames",
+      "start": 541,
+      "end": 1050
+    }
+  ],
+  "titles": [
+    [
+      41,
+      124,
+      "楼层、货架、价格",
+      "你来定"
+    ],
+    [
+      126,
+      199,
+      "发清单",
+      "还能限预算"
+    ],
+    [
+      702,
+      826,
+      "同机四人",
+      "分屏开抢！"
+    ]
+  ]
+}

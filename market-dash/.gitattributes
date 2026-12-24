@@ -1,0 +1,10 @@
+source/launcher/*.bat text eol=crlf
+*.mp4 binary
+*.glb binary
+*.blend binary
+*.mp3 binary
+*.zip binary
+*.jpg binary
+*.png binary
+game.js linguist-generated=true
+style.css linguist-generated=true

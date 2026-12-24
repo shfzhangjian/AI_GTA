@@ -11,6 +11,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
+| [`market-dash/`](./market-dash/) | **超市大作战 · MARKET DASH**　1–4 人超市派对。房主布置卖场、下达任务，好友扫码进房，分头采购、改价、收银。小心小票上多出来的苹果！ | Blender + Three.js + WebGL 2 + Node.js + WebSocket | [网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) |
 | [`poffy/`](./poffy/) | **团子消消乐 · POFFY**　四种消除玩法，沿藤蔓从森林攀到星空。救出冰封和藤锁中的动物，组合萌宠大招挑战守卫。支持键盘、鼠标与触屏。 | JavaScript + Canvas 2D + CSS 3D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/poffy/) · [实机视频](https://shfzhangjian.github.io/AI_GTA/poffy/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/poffy/Poffy.zip) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/poffy) |
 | [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
 | [`iron-punch/`](./iron-punch/) | **决战拳台 · IRON PUNCH**　60 秒第一人称拳击。摄像头识别左右拳和格挡，支持不限时试拳、触屏与键盘。 | Blender + Three.js + MediaPipe + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/iron-punch/) · [12 秒实机视频](https://shfzhangjian.github.io/AI_GTA/hub/previews/iron-punch.mp4) · [源代码](https://github.com/shfzhangjian/AI_GTA/tree/main/iron-punch/src) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/iron-punch/IronPunch.zip) |
@@ -95,6 +96,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
+- market-dash → [玩法与开房](./market-dash/README.md) · [房间服务](./market-dash/source/src/host.js) · [Blender 模型](./market-dash/source/art/) · [实机录制](./market-dash/source/capture/README.md)
 - poffy → [玩法与操作](./poffy/README.md) · [消除规则](./poffy/src/game.js) · [萌宠进化](./poffy/src/evolution.js) · [游戏封面](./poffy/media/cover.webp)
 - vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
 - iron-punch → [玩法与运行](./iron-punch/README.md) · [体感识别](./iron-punch/src/motion.js) · [对战判定](./iron-punch/src/fight.js) · [Blender 工程](./iron-punch/model/Kai.blend) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/iron-punch/IronPunch.zip)
@@ -177,6 +179,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ```bash
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
+
+# 超市大作战，使用 Node.js 22。房主访问 http://127.0.0.1:5417/#host，同一 Wi-Fi 下的手机扫码进房
+(cd market-dash/source && npm ci && npm start)
 
 # 团子消消乐，可双击 poffy/index.html。也可运行以下命令后访问 http://localhost:8080/
 (cd poffy && python3 -m http.server 8080)
@@ -402,6 +407,14 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 按 **M** 选择六张地图、四档尺寸和初始资金，也可以自己摆放基地与矿区。iPad 支持双指缩放。网页可直接挑战电脑，下载版可在局域网内双人对抗，也可以共用一座基地合作对战电脑。
 
 [![松林隘口的指挥视角，点击试玩钢铁前线](./iron-front/media/command.jpg)](https://shfzhangjian.github.io/AI_GTA/iron-front/)
+
+## 超市大作战 · MARKET DASH
+
+[网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) · [玩法与开房](./market-dash/README.md) · [游戏与 Blender 源码](./market-dash/source/)
+
+年货清单只有一颗苹果，小票上怎么收了两份钱？房主规划 1–5 层超市，设置货架、特卖价和采购预算。采购员要提防理货员临时改价和收银员重复扫码，买齐后还得把推车送到一楼，核对小票并付款。网页可同机分屏，下载版支持手机扫码联机。
+
+[![超市大作战，点击观看 45 秒春节年货局域网联机实录](./market-dash/media/cover.jpg)](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html)
 
 ## 团子消消乐 · POFFY
 
