@@ -11,6 +11,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
+| [`inkbound/`](./inkbound/) | **白板幸存者 · INKBOUND**　火柴人从白板走进四境。用斗篷缠住来枪，接拳脚连击，把对手甩出白板。三只灵宠、四种兵器，下载版支持四人局域网合作。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
 | [`market-dash/`](./market-dash/) | **超市大作战 · MARKET DASH**　1–4 人超市派对。房主布置卖场、下达任务，好友扫码进房，分头采购、改价、收银。小心小票上多出来的苹果！ | Blender + Three.js + WebGL 2 + Node.js + WebSocket | [网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) |
 | [`poffy/`](./poffy/) | **团子消消乐 · POFFY**　四种消除玩法，沿藤蔓从森林攀到星空。救出冰封和藤锁中的动物，组合萌宠大招挑战守卫。支持键盘、鼠标与触屏。 | JavaScript + Canvas 2D + CSS 3D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/poffy/) · [实机视频](https://shfzhangjian.github.io/AI_GTA/poffy/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/poffy/Poffy.zip) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/poffy) |
 | [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
@@ -96,6 +97,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
+- inkbound → [操作与开房](./inkbound/README.md) · [斗篷与缠兵](./inkbound/src/silk.js) · [联机主机](./inkbound/lan.cjs) · [实机录制](./inkbound/making/silk-film.cjs)
 - market-dash → [玩法与开房](./market-dash/README.md) · [房间服务](./market-dash/source/src/host.js) · [Blender 模型](./market-dash/source/art/) · [实机录制](./market-dash/source/capture/README.md)
 - poffy → [玩法与操作](./poffy/README.md) · [消除规则](./poffy/src/game.js) · [萌宠进化](./poffy/src/evolution.js) · [游戏封面](./poffy/media/cover.webp)
 - vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
@@ -179,6 +181,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ```bash
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
+
+# 白板幸存者，单机双击 inkbound/白板幸存者.html。局域网房主使用 Node.js 18 或更高版本
+(cd inkbound && node lan.cjs)
 
 # 超市大作战，使用 Node.js 22。房主访问 http://127.0.0.1:5417/#host，同一 Wi-Fi 下的手机扫码进房
 (cd market-dash/source && npm ci && npm start)
@@ -407,6 +412,14 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 按 **M** 选择六张地图、四档尺寸和初始资金，也可以自己摆放基地与矿区。iPad 支持双指缩放。网页可直接挑战电脑，下载版可在局域网内双人对抗，也可以共用一座基地合作对战电脑。
 
 [![松林隘口的指挥视角，点击试玩钢铁前线](./iron-front/media/command.jpg)](https://shfzhangjian.github.io/AI_GTA/iron-front/)
+
+## 白板幸存者 · INKBOUND
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) · [操作与源码](./inkbound/README.md)
+
+用毛笔挑飞对手，让队友跃起追击，最后合力砸碎地面。按 **V** 切换俯视和第三人称，按 **T** 回到手绘白板。主菜单按 **O** 进入缠兵演武，来招时按 **I** 卷住兵器，再接 **L → K → F** 完成三击甩投。
+
+[![白板幸存者，点击观看 45 秒缠兵破阵实机剪辑](./hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
 
 ## 超市大作战 · MARKET DASH
 

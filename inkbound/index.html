@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>白板幸存者 · Whiteboard Survivors</title>
+<meta name="theme-color" content="#f9efdd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle r='16' cx='20' cy='18' fill='%23fff7e6' stroke='%23171410' stroke-width='4'/%3E%3Cpath stroke='%23171410' stroke-width='3' d='M9 15l8 6m6 0 8-6'/%3E%3Cpath fill='%23e62b17' d='M2 27l28 3 9-5-5 12-28 1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/game.css">
+</head>
+<body>
+<main id="stage" data-screen="intro">
+  <div id="painting" hidden></div>
+  <canvas id="world" aria-label="白板幸存者 游戏画面"></canvas>
+  <div id="cinema">
+    <button data-act="sound" class="round" aria-label="开启声音"><i data-icon="muted"></i></button>
+    <button data-act="skip">跳过序幕 <i data-icon="skip"></i></button>
+  </div>
+  <section id="menu" aria-label="主菜单" hidden>
+    <header id="tools">
+      <button class="entry" data-act="realms"><i data-icon="map"></i>首领试炼</button>
+      <button class="entry" data-act="lan"><i data-icon="link"></i>联机</button>
+      <button data-act="sound" class="round" title="开启声音" aria-label="开启声音"><i data-icon="muted"></i></button>
+      <button data-act="full" class="round" title="全屏" aria-label="全屏"><i data-icon="full"></i></button>
+    </header>
+    <div class="wordmark">
+      <h1><img src="assets/title.webp" alt="白板幸存者"></h1>
+      <div class="latin"><b></b>WHITEBOARD SURVIVORS<b></b></div>
+    </div>
+    <nav>
+      <button class="swipe main-cta" data-act="start"><span>开始冒险</span><i data-icon="arrow"></i></button>
+      <div class="side-links">
+        <button class="board-entry" data-act="paper" title="手绘白板 T"><i data-icon="pen"></i>手绘白板</button><em></em>
+        <button data-act="pets"><i data-icon="paw"></i>灵宠图鉴</button><em></em>
+        <button data-act="guide"><i data-icon="book"></i>玩法指南</button>
+      </div>
+    </nav>
+    <button data-act="studio" class="studio-link"><i data-icon="cube"></i>立体鉴赏</button>
+    <button class="replay" data-act="replay"><i data-icon="replay"></i>重播序幕</button>
+  </section>
+  <section id="hud" aria-label="战斗操作" hidden>
+    <div class="stats">
+      <div class="player-avatar" aria-hidden="true"></div>
+      <div class="meterbox">
+        <div class="statline"><b id="level"></b><span id="hptext"></span></div>
+        <div class="bar life"><b id="life"></b></div>
+        <div class="bar exp"><b id="exp"></b></div>
+      </div>
+    </div>
+    <div id="track"><strong id="objective"></strong><div id="progress"></div><small id="clock"></small></div>
+    <div class="util">
+      <button data-act="exit-spar" class="hud-btn" title="退出对练 Esc" aria-label="退出对练"><i data-icon="x"></i></button>
+      <button data-act="view" id="toggle-view" class="hud-btn" title="切换视角 V"><i data-icon="cube"></i><span>2D</span><kbd>V</kbd></button>
+      <button data-act="switch-role" id="switch-role" class="hud-btn" title="切换合练位置 T" aria-label="换位" hidden><i data-icon="swap"></i></button>
+      <button data-act="paper" id="paper-button" class="hud-btn" title="手绘白板 T" aria-label="手绘白板" aria-pressed="false"><i data-icon="pen"></i></button>
+      <button data-act="book" class="hud-btn" id="book" title="笔法与奇遇 B" aria-label="笔法与奇遇"><i data-icon="book"></i><small hidden></small></button>
+      <button data-act="map" class="hud-btn" title="地图 M" aria-label="地图"><i data-icon="map"></i></button>
+      <button data-act="pause" class="hud-btn" title="暂停 Esc" aria-label="暂停"><i data-icon="pause"></i></button>
+    </div>
+    <div id="notice" aria-live="polite"></div>
+    <div id="controls"></div>
+    <div id="roster"></div>
+    <div id="gear">
+      <button data-act="weapon" title="切换武器 Z 或 1–4"><i data-icon="sword"></i><span>毛笔</span><kbd>Z</kbd></button>
+      <button data-act="stunt" title="灵宠特技 X"><i data-icon="paw"></i><span>滚扑</span><kbd>X</kbd></button>
+      <button data-act="realm" title="切换场景 N"><i data-icon="map"></i><span>枫庭</span><kbd>N</kbd></button>
+      <button data-act="relay" title="空中接力 U" hidden><span>挑飞</span><kbd>U</kbd></button>
+      <button data-act="mantle" title="斗篷回旋 I · 穿脱 Y"><span>旋袍</span><kbd>I</kbd></button>
+    </div>
+    <button data-act="lock" class="hud-btn" title="锁定或解除 Q" aria-label="锁定或解除" hidden><i data-icon="lock"></i></button>
+    <div class="moves">
+      <button data-act="block" class="move" title="按住格挡，松开反击 L" aria-label="格挡与反击"><span><i data-icon="shield"></i></span><b>格挡 <kbd>L</kbd></b></button>
+      <button data-act="jump" class="move" title="跳跃 J"><span><i data-icon="jump"></i></span><b>跳跃 <kbd>J</kbd></b></button>
+      <button data-act="kick" class="move" title="踢击 K"><span><i data-icon="kick"></i></span><b>踢击 <kbd>K</kbd></b></button>
+      <button data-act="spin" class="move" title="转笔格挡 R"><span><i data-icon="spin"></i></span><b>转笔 <kbd>R</kbd></b></button>
+      <button data-act="dash" class="move" title="翻滚冲刺 空格"><span><i data-icon="dash"></i></span><b>翻滚 <kbd>空格</kbd></b></button>
+      <button data-act="ult" class="move" title="灵宠绝技 E"><span><i class="face"></i></span><b>绝技 <kbd>E</kbd></b></button>
+    </div>
+  </section>
+  <div id="layer" hidden></div>
+  <div id="fade"></div>
+  <div id="paper"></div>
+</main>
+<audio id="score" src="assets/journey.mp3" loop preload="auto"></audio>
+<script src="src/base.js"></script>
+<script src="src/actors.js"></script>
+<script src="src/volume.js"></script>
+<script src="src/brush.js"></script>
+<script src="src/martial.js"></script>
+<script src="src/arms.js"></script>
+<script src="src/techniques.js"></script>
+<script src="src/tactics.js"></script>
+<script src="src/acro.js"></script>
+<script src="src/relay.js"></script>
+<script src="src/regalia.js"></script>
+<script src="src/rebuff.js"></script>
+<script src="src/cloak.js"></script>
+<script src="src/mantle.js"></script>
+<script src="src/snared.js"></script>
+<script src="src/silk.js"></script>
+<script src="src/ensemble.js"></script>
+<script src="src/crown.js"></script>
+<script src="src/clash.js"></script>
+<script src="src/realms.js"></script>
+<script src="src/stunts.js"></script>
+<script src="src/team.js"></script>
+<script src="src/net.js"></script>
+<script src="src/duel.js"></script>
+<script src="src/rigs.js"></script>
+<script src="src/garden.js"></script>
+<script src="src/breakage.js"></script>
+<script src="src/prologue.js"></script>
+<script src="src/companions.js"></script>
+<script src="src/play.js"></script>
+<script src="src/world.js"></script>
+<script src="src/action.js"></script>
+<script src="src/battle3.js"></script>
+<script src="src/doodle.js"></script>
+<script src="src/cinema.js"></script>
+<script src="src/ui.js"></script>
+</body>
+</html>
