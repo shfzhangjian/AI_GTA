@@ -1,0 +1,35 @@
+body.observing :is(#command,#production,#barrage,#target-action,#supply,#ledger,#ship-orders,#wing,#fleet,#map-label svg,#hud nav button:not(#sound),#maptools button[data-action=base]){display:none!important}
+body.observing #battle{pointer-events:none}
+#watch-bar{position:fixed;z-index:11;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:6px;gap:7px;max-width:98vw}
+#watch-bar div{text-align:center;min-width:76px}
+#watch-bar small{display:block;font-variant-numeric:tabular-nums;color:#bed3e3;font-size:13px}
+#watch-bar strong{font-size:13px}
+#watch-bar button,#watch-popup button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;min-height:42px;background:#25445e;border:1px solid #527189;border-radius:5px;color:white;font-size:14px}
+#watch-bar button[data-watch-team]{flex-direction:column;gap:0;min-width:100px;padding:5px 10px;background:#133e67;border-color:#408acc;color:#88d3ff}
+#watch-bar button[data-watch-team="1"]{background:#542b36;border-color:#a34556;color:#ffaca6}
+#watch-bar button.follow{border-color:white}
+#watch-bar button b{font-size:12px;color:#fff;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;max-width:105px}
+#watch-popup{max-width:min(92vw,410px);max-height:92dvh;overflow:auto;padding:20px;margin:auto;font-size:15px;background:#11283b;color:#e5f7ff;border:1px solid #50809c;border-radius:12px;text-align:center}
+#watch-popup::backdrop{background:#061320ad}
+#watch-popup h2{font-size:20px;margin:0}
+#watch-popup p{color:#c6dceb;line-height:1.6}
+#watch-popup footer{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#watch-popup input{color:#8ae4ff;background:#091c2c;font-size:13px;user-select:text;-webkit-user-select:text;width:100%;height:34px;margin:10px auto}
+#watch-popup canvas{width:min(216px,53vw);height:auto}
+#watch-popup button{font-size:13px;padding:8px;margin:auto}
+@media(max-width:920px){
+ #watch-bar{bottom:max(9px,env(safe-area-inset-bottom));left:auto;right:6px;transform:none;gap:3px;padding:4px}
+ #watch-bar div{min-width:61px}
+ #watch-bar :is(small,strong){font-size:11px}
+ #watch-bar button,#watch-bar button[data-watch-team]{min-width:62px;font-size:12px;padding:4px 6px}
+ #watch-bar button b{font-size:10px;max-width:65px}
+}
+@media(max-width:550px){#watch-bar{bottom:calc(8px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)}#watch-bar button{white-space:nowrap}}
+@media(max-width:920px) and (orientation:portrait){
+ body.observing #minicluster{bottom:calc(76px + env(safe-area-inset-bottom))}
+ body.observing #ai-console{--ai-top:96px}
+}
+@media(orientation:landscape) and (max-height:470px){
+ body.observing #ai-console{--ai-top:54px}
+ body.observing #ai-details{max-height:calc(100dvh - 156px)}
+}

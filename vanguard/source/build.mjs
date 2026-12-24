@@ -11,7 +11,7 @@ for(let i=0;i<9;i++){
  if(existsSync(file))covers[i]='data:image/webp;base64,'+read(file).toString('base64')
 }
 const app=await build({entryPoints:['src/main.js'],bundle:true,write:false,format:'iife',minify:true,define:{MAP_COVERS:JSON.stringify(covers),AUDIO_FILES:JSON.stringify(sounds)},target:['safari16','chrome105']})
-const html=read('src/index.html','utf8').replace('/* style */',()=>read('src/style.css','utf8')).replace('/* script */',()=>app.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
+const html=read('src/index.html','utf8').replace('/* style */',()=>['style','ai','audience'].map(name=>read('src/'+name+'.css','utf8')).join('\n')).replace('/* script */',()=>app.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
 mkdirSync('dist',{recursive:true})
 write('dist/index.html',html)
 await build({entryPoints:['server.mjs'],platform:'node',target:'node18',bundle:true,minify:true,format:'cjs',outfile:'dist/server.cjs',external:['bufferutil','utf-8-validate']})

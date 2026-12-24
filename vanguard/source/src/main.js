@@ -1,3 +1,6 @@
+import {AiUI} from './ai-ui.js'
+import {Commander} from './ai-control.js'
+import {Audience} from './audience.js'
 import {supply,captureRegion} from './campaign.js'
 import {createGame,snapshot,command,step,DEFS,TECH,buildError} from './sim.js'
 import {createMap,coastZ} from './maps.js'
@@ -25,10 +28,20 @@ class Game{
     const mode=new URLSearchParams(location.search).get('mode')
     if(mode==='defense')this.dialog.config.defense=true
     this.solo(this.dialog.config,mode==='defense')
+    this.audience=new Audience(this)
+    this.ai=new Commander(this)
+    this.aiUI=new AiUI(this,this.ai)
+    if(mode==='ai'||mode==='duel'){
+      if(mode==='duel')this.ai.settings.side='duel'
+      this.dialog.setup(false)
+      this.aiUI.settings()
+    }
     if(mode==='earth')this.dialog.earth(startMap==null?7:Number(startMap))
     this.lastTime=performance.now()
     $('loading').hidden=true;$('hud').hidden=false
     const invite=()=>{
+      const watch=invitation(location.href,'watch')
+      if(watch&&pages)return this.audience.join(watch)
       const room=invitation(location.href)
       if(room&&(pages||hosted)&&!this.network&&!this.net?.token){
         this.dialog.setup(true,room)
@@ -39,6 +52,8 @@ class Game{
     window.addEventListener('hashchange',invite)
     requestAnimationFrame(t=>this.frame(t))
   }
+  shareWatch(){this.audience.share()}
+  get observing(){return !!(this.spectator||this.ai?.duel)}
   get player(){return this.state.players[this.team]}
   get own(){return this.state.entities.filter(e=>e.team===this.team)}
   get chosen(){return this.ids.map(id=>this.world.units.get(id)?.e).filter(Boolean)}
@@ -75,12 +90,14 @@ class Game{
     this.rate=1
     $('ledger').hidden=true
     this.hud.reset();this.hud.mode()
+    this.ai?.newMatch()
   }
   disconnect(){
     this.net?.close();this.net=null;this.network=false;this.lost=false
   }
   scan(){
-    scanInvitation(code=>{
+    scanInvitation((code,watch)=>{
+      if(watch)return this.audience.join(code)
       this.dialog.joinCode=code
       this.dialog.setup(true,code)
     })
@@ -122,7 +139,7 @@ class Game{
     session.connect(msg)
   }
   issue(cmd){
-    if(this.lost||this.state.winner!=null)return false
+    if(this.observing||this.lost||this.state.winner!=null)return false
     this.live=true
     if(this.network)this.net.send(cmd)
     else{
@@ -158,10 +175,10 @@ class Game{
       }
     }
     if(s.winner!=null&&old.winner==null){
-      if(!this.network&&this.current.campaign&&s.winner===this.team)this.territory=captureRegion(w.map.id)
+      if(!this.observing&&!this.network&&this.current.campaign&&s.winner===this.team)this.territory=captureRegion(w.map.id)
       if(document.pointerLockElement)document.exitPointerLock()
       if(w.view.fps)w.leave()
-      this.hud.mode();this.endAt=performance.now()+1450
+      this.hud.mode();if(!this.observing)this.endAt=performance.now()+1450
     }
   }
   available(id){
@@ -179,6 +196,7 @@ class Game{
     this.select([u.id]);this.action('fps')
   }
   select(ids,add=false){
+    if(this.observing)return
     ids=ids.filter(id=>this.available(id))
     this.cancel()
     if(add){
@@ -218,6 +236,7 @@ class Game{
     return p
   }
   action(id){
+    if(this.observing&&!['in','out','base','sound'].includes(id))return
     const w=this.world,c=this.chosen
     switch(id){
       case 'wave':if(this.issue({type:'nextWave'}))this.action('front');break
@@ -334,6 +353,7 @@ class Game{
     }
   }
   order(pos,target){
+    if(this.observing)return
     const ids=this.ids,u=this.chosen[0]
     if(this.bombard){
       if(this.issue({type:'bombard',ids,x:pos.x,z:pos.z})){
@@ -354,6 +374,7 @@ class Game{
     }
   }
   produce(key){
+    if(this.observing)return
     if(this.build===key){this.cancel();return}
     this.cancel()
     const d=DEFS[key]||TECH[key]
@@ -397,6 +418,7 @@ class Game{
     this.world.ghost(this.build,p.x,p.z,!p.error)
   }
   placeAt(pos){
+    if(this.observing)return
     pos=this.coast({...pos})
     const error=buildError(this.state,this.world.map,this.team,this.build,pos.x,pos.z)
     if(error){this.hud.flash(error);return}
@@ -411,15 +433,18 @@ class Game{
     const dt=this.lastTime?Math.min(.18,(t-this.lastTime)/1000):.016
     this.lastTime=t
     if(this.endAt&&t>this.endAt){this.endAt=0;this.dialog.result()}
-    const paused=this.lost||(!this.network&&!!this.dialog.page)
+    this.ai.tick()
+    const paused=this.lost||(!this.network&&(!!this.dialog.page||this.aiUI.dialog.open||this.ai.duel&&this.ai.paused))
     this.poll(dt,t)
-    if(!paused&&!this.network&&this.live&&this.state.winner==null){
+    if(!paused&&!this.spectator&&!this.network&&this.live&&this.state.winner==null){
+      this.local.modelOpponent=this.ai.redBotReplaced
       this.accumulator+=dt*this.rate
       if(this.accumulator>=.05){
         while(this.accumulator>=.05&&this.local.winner==null){step(this.local,.05);this.accumulator-=.05}
         this.update(snapshot(this.local))
       }
     }
+    this.audience.tick()
     if(t>=this.syncAt){
       this.hud.sync();this.bridge.update()
       ambience(this.state.entities,this.world.view,paused||this.state.winner!=null)

@@ -46,7 +46,7 @@ export function bind(a){
     $('stick').firstChild.style.transform=''
   }
   a.poll=(dt,t)=>{
-    if(a.dialog.page||a.lost)return
+    if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
     const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joy.y
     const r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-((keys.has('KeyA')&&(v.fps||t-leftAt>=190))||keys.has('ArrowLeft')?1:0)+joy.x
     if(v.fps){
@@ -105,7 +105,7 @@ export function bind(a){
     if(e.button===0)fire=false
   })
   c.addEventListener('pointerdown',e=>{
-    if(a.dialog.page||a.lost)return
+    if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
     const x=e.clientX,y=e.clientY,touch=e.pointerType==='touch'
     if(!document.pointerLockElement)c.setPointerCapture(e.pointerId)
     if(v.fps){
@@ -240,7 +240,8 @@ export function bind(a){
   window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyG')release()})
   window.addEventListener('keydown',e=>{
     const k=e.code
-    if(e.repeat)return
+    if(e.repeat||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return
+    if(a.observing&&!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space'].includes(k))return
     unlock()
     if(a.dialog.page){if(k==='Escape')a.dialog.escape();return}
     if(k==='KeyT'){a.voice();return}

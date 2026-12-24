@@ -613,7 +613,7 @@ export function step(g,dt=.05) {
   }
   g.time+=dt
   g.tick++
-  if(g.bot && g.time>=g.bot.think) botTurn(g)
+  if(g.bot && !g.modelOpponent && g.time>=g.bot.think) botTurn(g)
   for(const p of g.players) p.credits=Math.min(99999,p.credits+p.income*dt)
   stepMedical(g,dt,simAPI)
   let changed=false

@@ -2,10 +2,10 @@
 import jsQR from 'jsqr'
 import {validCode} from './network.js'
 
-export function invitation(value){
+export function invitation(value,kind='room'){
   try{
     const u=new URL(value)
-    const code=new URLSearchParams(u.hash.slice(1)).get('room')||u.searchParams.get('room')
+    const code=new URLSearchParams(u.hash.slice(1)).get(kind)||u.searchParams.get(kind)
     const dir=url=>url.pathname.replace(/index\.html$/,'')
     if(u.origin===location.origin&&dir(u)===dir(location)&&code&&validCode(code))return code
   }catch{}
@@ -65,9 +65,10 @@ export function scanInvitation(onCode){
     const image=ctx.getImageData(0,0,canvas.width,canvas.height)
     const result=jsQR(image.data,image.width,image.height,{inversionAttempts:'dontInvert'})
     if(!result)return false
-    const code=invitation(result.data)
+    const watch=invitation(result.data,'watch')
+    const code=watch||invitation(result.data)
     if(!code){status.textContent='请使用本游戏的房间邀请二维码';return true}
-    close();onCode(code);return true
+    close();onCode(code,!!watch);return true
   }
   function poll(){
     if(!stream)return

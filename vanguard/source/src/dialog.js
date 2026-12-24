@@ -63,7 +63,7 @@ export class Dialog{
   earth(initial=this.config.mapId){
     this.lan=false
     globeMenu(this,initial)
-    $('sheet').querySelector('header .close').insertAdjacentHTML('beforebegin',btn('lan','多人联机','Users','atlas-link'))
+    $('sheet').querySelector('header .close').insertAdjacentHTML('beforebegin',btn('ai','AI 指挥','Cpu','atlas-ai')+btn('lan','多人联机','Users','atlas-link'))
   }
   disposeGlobe(){
     this.globe?.dispose()
@@ -113,7 +113,7 @@ export class Dialog{
         '<h4>选择战场</h4><div class="map-list">'+grid+'</div>'+
         '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</div>'+
         raceList+'<h4>电脑对手</h4><div class="row"><select id="enemy" aria-label="电脑种族">'+opt(races,cfg.computer)+'</select><select id="difficulty" aria-label="电脑难度">'+opt(['简单','标准','困难'],cfg.difficulty)+'</select></div>'+
-        '<div id="status"></div><div class="actions">'+btn('close','返回')+btn('start','开始对战','Play','primary')+'</div>',true)
+        '<div id="status"></div><div class="actions">'+btn('ai','AI 指挥','Cpu','setup-ai')+btn('close','返回')+btn('start','开始对战','Play','primary')+'</div>',true)
     }
     for(const c of $('sheet').querySelectorAll('canvas')){
       const id=+c.parentElement.dataset.map
@@ -319,6 +319,7 @@ export class Dialog{
     const a=this.a
     const setting=(label,id,txt,ic)=>'<div class="option">'+label+btn(id,txt,ic)+'</div>'
     this.open(pause?'pause':'settings',pause?'战斗已暂停':'设置与指挥手册',pause?'Pause':'Settings',
+      setting('AI 指挥官','ai',a.aiUI?.controller.connected?'管理模型':'接入模型','Cpu')+
       setting('战斗配乐','music',musicEnabled()?'开启':'关闭',musicEnabled()?'Volume2':'VolumeX')+
       setting('全部声音','sound',audible()?'开启':'关闭',audible()?'Volume2':'VolumeX')+
       setting('画面质量','quality',a.world.high?'精细':'流畅','Eye')+
@@ -337,6 +338,14 @@ export class Dialog{
     switch(id){
       case 'close':this.escape();break
       case 'back':this.close();break
+      case 'ai':
+        if(this.page==='earth'){
+          cfg.mapId=+$('zones').querySelector('.active').dataset.zone
+          cfg.race=+$('faction').value
+          cfg.difficulty=+$('power').value
+        }
+        a.aiUI.settings()
+        break
       case 'solo':cfg.defense=false;this.setup(false);break
       case 'duel':case 'versus':case 'coop':this.chooseMode(id);break
       case 'defense':

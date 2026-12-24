@@ -1,6 +1,6 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.0
+# 钢铁前线 · 地球战役 VANGUARD 6.1
 
-[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [两段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
+[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [两段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
 
@@ -19,6 +19,16 @@
 拖框选择部队，点地面移动或点敌人集火。选中可接管的单位按 **F** 切换第一视角，按住右键瞄准，左键开火。在有舰载机的地图按 **J** 登机、**L** 弹射。更多操作见[中文玩家手册](./source/README.md)。
 
 [![舰队交锋，点击观看战役和守塔实录](./media/fleet.webp)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html)
+
+## 本地 AI 对战与扫码观战
+
+[配置双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) 或在地球仪上选好地图后点「AI 指挥」。**默认不连接模型。** 房主在自己的电脑上启动模型服务，分别给蓝方、红方选协议，填入服务地址、模型名和可选密钥，点「测试并接入」。支持两台服务，也可让同一服务用两个独立会话对战。
+
+两边都返回有效指令才会开始新遭遇战。控制台显示双方最近的决定、说明和实际执行结果。点「邀请观战」可让最多 6 人通过二维码或专用链接观看，观众可切换红蓝视角、平移和缩放。只有房主调用模型，观众不能操作部队。点「停止分享」可让观众离开，模型对战继续。
+
+[![本机 Qwen4 两个独立会话的开局实测，双方各自调动战车工厂](./media/ai-duel.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel)
+
+可使用提供 OpenAI 兼容聊天接口的 Qwen4 或其他本地模型，也可选 Ollama。模型名留空会尝试读取服务列出的第一个模型。[中文手册](./source/README.md)包含配置示例、跨域问题和自动指挥说明。
 
 ## 网页扫码联机
 
@@ -49,6 +59,6 @@ npm run build
 npm start
 ```
 
-在源码目录执行 `npm test` 检查模拟和联机协议，安装 Google Chrome 后可执行 `npm run verify` 验证打包、桌面和触屏操作及局域网对局。另可执行 `npm run test:scanner` 检查模拟摄像头，`npm run test:web` 检查网页四人重连，`npm run test:web-ui -- --full` 实测四人扫码、换队和合作守塔。后两项需联网。
+在源码目录执行 `npm test` 检查模拟和联机协议，安装 Google Chrome 后可执行 `npm run verify` 验证打包、桌面和触屏操作及局域网对局。另可执行 `npm run test:scanner` 检查模拟摄像头，`npm run test:web` 检查网页四人重连，`npm run test:web-ui -- --full` 实测四人扫码、换队和合作守塔。后两项需联网。执行 `npm run test:ai` 验证模拟模型接口与控制台，`npm run test:watch` 验证六人只读观战。
 
 [源码与测试](./source/) · [素材来源](./source/TERRAIN-CREDITS.txt) · [返回游戏合集](../README.md)
