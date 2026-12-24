@@ -1,0 +1,1080 @@
+{
+  "cfg": {
+    "mapId": 7,
+    "seed": 42,
+    "races": [
+      0,
+      1
+    ],
+    "edits": [],
+    "ai": true,
+    "defense": false,
+    "difficulty": 1
+  },
+  "interval": 20,
+  "styles": [
+    "蓝方，偏好机动和空中支援，主动争取速胜。",
+    "红方，偏好科技、联合兵种和反击，主动争取速胜。"
+  ],
+  "turns": [
+    {
+      "tick": 0,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94,
+              95,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              89,
+              90,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94,
+              95,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              89,
+              90,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              94,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 1200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              90,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 1600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 2000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 2400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 2800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 3200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 3600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              14,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 4000,
+      "orders": [
+        {
+          "action": "fortify",
+          "cmd": {
+            "type": "build",
+            "kind": "turret",
+            "x": -3682,
+            "z": 1061
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 4400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 4800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 5200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 5600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 6000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 6400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 6800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 7200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 7600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 8000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 8400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 8800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 9200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 9600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 10000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 10400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 10800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70,
+              71,
+              72,
+              73,
+              75
+            ],
+            "target": 1
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "tick": 10832,
+    "time": 541.6,
+    "winner": 0,
+    "kills": [
+      22,
+      22
+    ]
+  }
+}

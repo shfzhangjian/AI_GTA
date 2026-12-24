@@ -1,5 +1,7 @@
 import {AiUI} from './ai-ui.js'
 import {Commander} from './ai-control.js'
+import {Director} from './director.js'
+import {Replay} from './replay.js'
 import {Audience} from './audience.js'
 import {supply,captureRegion} from './campaign.js'
 import {createGame,snapshot,command,step,DEFS,TECH,buildError} from './sim.js'
@@ -28,9 +30,11 @@ class Game{
     const mode=new URLSearchParams(location.search).get('mode')
     if(mode==='defense')this.dialog.config.defense=true
     this.solo(this.dialog.config,mode==='defense')
+    this.director=new Director(this)
     this.audience=new Audience(this)
     this.ai=new Commander(this)
     this.aiUI=new AiUI(this,this.ai)
+    if(mode==='replay'&&!location.hash)this.startReplay()
     if(mode==='ai'||mode==='duel'){
       if(mode==='duel')this.ai.settings.side='duel'
       this.dialog.setup(false)
@@ -52,6 +56,16 @@ class Game{
     window.addEventListener('hashchange',invite)
     requestAnimationFrame(t=>this.frame(t))
   }
+  startReplay(){
+    this.ai.disconnect()
+    this.disconnect()
+    this.spectator=true
+    this.replay=new Replay()
+    this.local=this.replay.game
+    this.live=true
+    this.begin(this.local.map,0,snapshot(this.local))
+    this.audience.sync()
+  }
   shareWatch(){this.audience.share()}
   get observing(){return !!(this.spectator||this.ai?.duel)}
   get player(){return this.state.players[this.team]}
@@ -69,6 +83,7 @@ class Game{
     this.begin(this.local.map,0,snapshot(this.local))
   }
   begin(map,team,state){
+    this.director?.stop()
     this.closeVoice()
     this.dialog.close()
     this.stopInput()
@@ -153,14 +168,16 @@ class Game{
   update(s){
     const w=this.world,old=this.state;this.state=s
     w.accept(s);this.bridge.events(s)
+    this.director?.observe(s)
+    this.audience?.observe(s)
     this.ids=this.ids.filter(id=>this.available(id))
-    if(w.view.fps&&!this.available(w.view.fps)){
+    if(w.view.fps&&!this.director.active&&!this.available(w.view.fps)){
       const injured=w.units.has(w.view.fps),occupied=w.units.get(w.view.fps)?.e.pilot!=null
       this.stopInput();w.leave();this.hud.mode()
       if(document.pointerLockElement)document.exitPointerLock()
       this.hud.flash(occupied?'队友已接管此单位':injured?'受伤或参与救援，已交还控制权':'所控单位已阵亡，已返回指挥视角')
     }
-    for(const e of s.events){
+    if(!this.observing)for(const e of s.events){
       if(e.type==='wave')this.hud.flash('第 '+e.wave+' 波来袭'+(e.boss?' · 重装首领出现':''),1700)
       if(e.type==='waveClear')this.hud.flash('第 '+e.wave+' 波已清除 · 守军获得 '+e.reward+' 晶矿')
       if(e.team===this.team){
@@ -177,7 +194,7 @@ class Game{
     if(s.winner!=null&&old.winner==null){
       if(!this.observing&&!this.network&&this.current.campaign&&s.winner===this.team)this.territory=captureRegion(w.map.id)
       if(document.pointerLockElement)document.exitPointerLock()
-      if(w.view.fps)w.leave()
+      if(w.view.fps&&!this.director.active)w.leave()
       this.hud.mode();if(!this.observing)this.endAt=performance.now()+1450
     }
   }
@@ -237,6 +254,7 @@ class Game{
   }
   action(id){
     if(this.observing&&!['in','out','base','sound'].includes(id))return
+    if(this.observing&&id!=='sound')this.audience.manual()
     const w=this.world,c=this.chosen
     switch(id){
       case 'wave':if(this.issue({type:'nextWave'}))this.action('front');break
@@ -434,23 +452,28 @@ class Game{
     this.lastTime=t
     if(this.endAt&&t>this.endAt){this.endAt=0;this.dialog.result()}
     this.ai.tick()
-    const paused=this.lost||(!this.network&&(!!this.dialog.page||this.aiUI.dialog.open||this.ai.duel&&this.ai.paused))
+    const paused=this.lost||this.replay?.paused||(!this.network&&(!!this.dialog.page||this.aiUI.dialog.open||this.ai.duel&&this.ai.paused))
     this.poll(dt,t)
-    if(!paused&&!this.spectator&&!this.network&&this.live&&this.state.winner==null){
-      this.local.modelOpponent=this.ai.redBotReplaced
+    if(!paused&&(!this.spectator||this.replay)&&!this.network&&this.live&&this.state.winner==null){
+      this.local.modelOpponent=!!this.replay||this.ai.redBotReplaced
       this.accumulator+=dt*this.rate
       if(this.accumulator>=.05){
-        while(this.accumulator>=.05&&this.local.winner==null){step(this.local,.05);this.accumulator-=.05}
+        while(this.accumulator>=.05&&this.local.winner==null&&!this.replay?.paused){
+          if(this.replay)this.replay.step()
+          else step(this.local,.05)
+          this.accumulator-=.05
+        }
         this.update(snapshot(this.local))
       }
     }
+    if(this.director.active)this.director.update(this.state,paused?0:dt)
     this.audience.tick()
     if(t>=this.syncAt){
       this.hud.sync();this.bridge.update()
       ambience(this.state.entities,this.world.view,paused||this.state.winner!=null)
       this.syncAt=t+100
     }
-    if(!paused||!this.frozen||this.world.w!==this.prevWidth||this.world.h!==this.prevHeight){
+    if(!paused||this.observing||!this.frozen||this.world.w!==this.prevWidth||this.world.h!==this.prevHeight){
       this.world.rings(this.world,this.ids,this.hover,this.live,this.cinema)
       this.world.render(paused?0:Math.min(dt,.08))
       this.hud.draw()

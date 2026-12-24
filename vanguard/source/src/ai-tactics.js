@@ -4,8 +4,8 @@ import {DEFS,TECH,buildError} from './sim.js'
 import {metric} from './scale.js'
 
 export const orders=Object.freeze({
-  defend:'守卫基地',advance:'推进进攻',hold:'保持现有指令',
-  infantry:'生产步兵',tank:'生产坦克',engineer:'派工程兵抢修',repair:'晶矿维修',
+  defend:'守卫基地',advance:'地空部队进攻敌方指挥中心',hold:'保持现有指令',
+  infantry:'生产步兵',tank:'生产坦克',bomber:'生产轰炸机',missile:'生产巡航导弹车',engineer:'派工程兵抢修',repair:'晶矿维修',
   upgrade:'升级科技',fortify:'增建炮塔',antiair:'加强防空',reactor:'扩充人口',
   air:'空军支援',navy:'调动舰队'
 })
@@ -52,7 +52,7 @@ function choices(c){
   const options={hold:skip('保留现有指令，不消耗晶矿')}
   const available=kind=>units.filter(u=>u.kind===kind&&u.queue.length<6)
     .sort((a,b)=>a.queue.length-b.queue.length)[0]
-  for(const kind of ['infantry','tank']){
+  for(const kind of ['infantry','tank','bomber','missile']){
     const d=DEFS[kind],at=available(d.producer)
     if(at&&p.pop+d.pop<=p.cap&&p.credits>=d.cost)options[kind]={
       cmd:{type:'train',kind,id:at.id},detail:name(at)+'生产'+d.name+'，消耗 '+d.cost+' 晶矿'}
@@ -86,18 +86,19 @@ function choices(c){
     }
   }
 
-  // Keep detachments small. Ground orders never send support personnel or
-  // transports. Air and naval orders use only eligible mobile game pieces.
+  // An explicit target keeps the offensive moving beyond incidental combat.
+  // The normal attack order still uses each unit's own navigation and weapons.
   const ground=units.filter(u=>land.has(u.kind))
+  const wings=units.filter(u=>air.has(u.kind)).slice(0,6)
+  const assault=units.filter(u=>(land.has(u.kind)&&u.kind!=='infantry')||wings.includes(u)).slice(0,30)
+  const group=assault.length?assault:ground.slice(0,12)
+  if(group.length)options.advance={cmd:{type:'attack',ids:ids(group),target:goal.id},
+    detail:'调动 '+group.length+' 个作战单位进攻敌方指挥中心'}
   if(ground.length){
-    const group=ground.sort((a,b)=>distance(a,goal)-distance(b,goal)).slice(0,12)
-    options.advance={cmd:{type:'attackMove',ids:ids(group),x:goal.x,z:goal.z},
-      detail:'调动 '+group.length+' 个地面单位向敌方指挥中心推进'}
     const guards=ground.sort((a,b)=>distance(b,base)-distance(a,base)).slice(0,12)
     options.defend={cmd:{type:'move',ids:ids(guards),x:base.x+84*Math.cos(facing),z:base.z+84*Math.sin(facing)},
       detail:'调动 '+guards.length+' 个地面单位回防指挥中心'}
   }
-  const wings=units.filter(u=>air.has(u.kind)).slice(0,6)
   if(wings.length){
     const at=nearest(nearby.filter(u=>!u.submerged),base)||goal
     options.air={cmd:{type:'attack',ids:ids(wings),target:at.id},
@@ -132,7 +133,9 @@ export function brief(state,team){
     base:{hp:base.hp,maxHp:base.maxHp,repairing:base.repairing,
       damagedBuildings:own.filter(u=>structure(u)&&ready(u)&&u.hp<u.maxHp).length,
       towers:count(own.filter(ready),'turret'),sam:count(own.filter(ready),'sam')},
-    tech:{...p.tech},queues,forces:forces(own),wounded:own.filter(u=>u.down).length,
+    tech:{...p.tech},queues,forces:forces(own),
+    readyBombers:count(c.units,'bomber'),readyMissiles:count(c.units,'missile'),
+    attackingHQ:c.units.filter(u=>u.order==='attack'&&u.target===goal.id).length,wounded:own.filter(u=>u.down).length,
     enemy:{...forces(enemy),basePct:pct(goal),nearBase:nearby.length,
       nearest:threat?{kind:name(threat),meters:metric(distance(threat,base))}:null},
     defense:d?{wave:d.wave,total:d.total,phase:d.phase,countdown:Math.ceil(d.countdown),remaining:d.remaining||0,boss:!!d.boss}:null,

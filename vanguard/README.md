@@ -1,6 +1,6 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.1
+# 钢铁前线 · 地球战役 VANGUARD 6.2
 
-[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [两段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
+[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [三段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
 
@@ -20,11 +20,19 @@
 
 [![舰队交锋，点击观看战役和守塔实录](./media/fleet.webp)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html)
 
+## 深蓝海峡 · 双 AI 对决
+
+[![深蓝海峡双 AI 实战，点击观看 60 秒集锦](./media/duel.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#duel)
+
+[观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#duel) · [整局回放与自动导播](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [查看双方的实战指令](./source/src/match.json)
+
+蓝方和红方由本机 Qwen4 的两个独立会话指挥。每 20 个游戏秒同时决策一次，28 轮后分出胜负。回放直接用游戏引擎执行这 56 条指令，无需接入模型。点击「自动导播」或按 **V** 开关自动切镜，点选阵营查看基地。回放支持暂停、1×、2×、4× 和赛后重播。
+
 ## 本地 AI 对战与扫码观战
 
 [配置双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) 或在地球仪上选好地图后点「AI 指挥」。**默认不连接模型。** 房主在自己的电脑上启动模型服务，分别给蓝方、红方选协议，填入服务地址、模型名和可选密钥，点「测试并接入」。支持两台服务，也可让同一服务用两个独立会话对战。
 
-两边都返回有效指令才会开始新遭遇战。控制台显示双方最近的决定、说明和实际执行结果。点「邀请观战」可让最多 6 人通过二维码或专用链接观看，观众可切换红蓝视角、平移和缩放。只有房主调用模型，观众不能操作部队。点「停止分享」可让观众离开，模型对战继续。
+两边都返回有效指令才会开始新遭遇战。控制台显示双方最近的决定、说明和实际执行结果。点「邀请观战」可让最多 6 人通过二维码或专用链接观看，每位观众可以独立切换导播或自由镜头，查看双方指令和基地耐久度。只有房主调用模型，观众不能操作部队。点「停止分享」可让观众离开，模型对战继续。
 
 [![本机 Qwen4 两个独立会话的开局实测，双方各自调动战车工厂](./media/ai-duel.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel)
 

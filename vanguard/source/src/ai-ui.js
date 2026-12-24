@@ -39,6 +39,7 @@ const settingsMarkup=`
       <button type="button" id="ai-close" aria-label="关闭 AI 设置">${icon('X')}</button>
     </div>
     <p class="ai-intro">接入后，游戏会定期向你指定的模型服务发送战局摘要。仅连接可信的服务，密钥不会保存到本机。</p>
+    <a id="ai-replay" href="?mode=replay" target="_blank" rel="noopener">观看 Qwen4 双 AI 实战回放 ↗ <small>无需接入模型</small></a>
     <fieldset id="ai-fields">
       <label>指挥对象
         <select id="ai-side">

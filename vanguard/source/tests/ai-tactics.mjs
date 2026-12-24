@@ -50,6 +50,13 @@ for(let mapId=0;mapId<=8;mapId++){
     step(g)
   }
 }
+// Production can consume the starting treasury before the last building.
+{
+  const g=createGame({ai:false})
+  const {kind}=issue(g,'reactor')
+  assert.equal(kind,'reactor')
+  passed.add(kind)
+}
 assert.deepEqual(passed,new Set(Object.keys(orders).filter(k=>k!=='hold')))
 
 // Check finished work in the simulation, not just submitted commands.
@@ -70,7 +77,8 @@ assert.deepEqual(passed,new Set(Object.keys(orders).filter(k=>k!=='hold')))
   assert.deepEqual(['infantry','tank','turret'].map(howMany),before.map(n=>n+1))
   assert.deepEqual(brief(snapshot(g),0).queues,{})
   const army=issue(g,'advance')
-  assert.equal(army.type,'attackMove')
+  assert.equal(army.type,'attack')
+  assert.equal(army.target,first(g,'hq',1).id)
   const leader=g.byId.get(army.ids[0])
   const {x,z}=leader
   step(g,3)
@@ -175,4 +183,43 @@ assert.deepEqual(passed,new Set(Object.keys(orders).filter(k=>k!=='hold')))
   assert.deepEqual(brief(s,0).actions,[])
   assert.equal(plan(s,0,'advance',g.map).cmd,null)
 }
+// Run both sides through the exact plan -> command -> 50 ms step path.
+// As in the AI duel UI, turn off the built-in red commander. The only input
+// from either seat is one advertised action at 20-second game intervals.
+const wins=new Set()
+for(const races of [[0,1],[1,0]]){
+  const g=createGame({mapId:7,seed:42,races,ai:true})
+  g.modelOpponent=true
+  let state=snapshot(g)
+  const bases=state.entities.filter(e=>e.kind==='hq')
+  for(let round=0;round<12&&state.winner===null;round++){
+    const key=round%2?'advance':'bomber'
+    const views=[0,1].map(team=>brief(state,team))
+    for(const team of [0,1]){
+      assert.ok(views[team].actions.includes(key))
+      const {cmd}=plan(state,team,key,g.map)
+      assert.ok(cmd)
+      if(key==='advance'){
+        assert.equal(cmd.target,bases.find(u=>u.team!==team).id)
+        if(round===1){
+          const units=cmd.ids.map(id=>g.byId.get(id))
+          assert.ok(units.some(u=>u.kind==='tank'))
+          assert.ok(units.filter(u=>u.kind==='bomber').length>=2)
+        }
+      }
+      assert.equal(command(g,team,cmd),'')
+      state=snapshot(g)
+    }
+    for(let i=0;i<400&&g.winner===null;i++)step(g,.05)
+    state=snapshot(g)
+  }
+  assert.ok([0,1].includes(state.winner),'production and joint attacks must finish the duel')
+  const loser=bases.find(u=>u.team!==state.winner)
+  assert.ok(state.events.some(e=>e.type==='death'&&e.id===loser.id))
+  assert.deepEqual(state.entities.filter(e=>e.kind==='hq').map(e=>e.team),[state.winner])
+  assert.deepEqual(brief(state,state.winner).actions,[])
+  wins.add(state.winner)
+  console.log('AI duel: map 7, seed 42, races',races,'winner',state.winner,'time',state.time)
+}
+assert.equal(wins.size,2)
 console.log('AI tactics passed: nine maps, both teams, virtual production, upgrades, tower defense, repairs, movement, protected crews and invalid actions.')

@@ -49,6 +49,7 @@ export function bind(a){
     if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
     const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joy.y
     const r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-((keys.has('KeyA')&&(v.fps||t-leftAt>=190))||keys.has('ArrowLeft')?1:0)+joy.x
+    if(a.observing&&(v.fps||a.director.active))return
     if(v.fps){
       const unit=w.units.get(v.fps)?.e
       if(unit?.deck){
@@ -86,6 +87,7 @@ export function bind(a){
   })
   c.addEventListener('wheel',e=>{
     e.preventDefault()
+    if(a.observing)a.audience.manual()
     if(v.fps||a.dialog.page)return
     w.zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-120,120)*.0038),e.clientX,e.clientY)
   },{passive:false})
@@ -95,17 +97,18 @@ export function bind(a){
   document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement){fire=false;scope(false)}})
   // A second button on a pressed mouse fires mousedown but no new pointerdown.
   c.addEventListener('mousedown',e=>{
-    if(!v.fps||a.dialog.page||a.lost)return
+    if(a.observing||!v.fps||a.dialog.page||a.lost)return
     if(e.button===2)scope(true)
     if(e.button===0){fire=true;pulseUntil=performance.now()+125}
   })
   window.addEventListener('mouseup',e=>{
-    if(!v.fps)return
+    if(a.observing||!v.fps)return
     if(e.button===2)scope(false)
     if(e.button===0)fire=false
   })
   c.addEventListener('pointerdown',e=>{
     if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
+    if(a.observing)a.audience.manual()
     const x=e.clientX,y=e.clientY,touch=e.pointerType==='touch'
     if(!document.pointerLockElement)c.setPointerCapture(e.pointerId)
     if(v.fps){
@@ -119,7 +122,7 @@ export function bind(a){
       drag={x,y,id:e.pointerId}
       return
     }
-    const p={x,y,sx:x,sy:y,touch,button:e.button,mode:e.button===1||e.altKey?'pan':'tap'}
+    const p={x,y,sx:x,sy:y,touch,button:e.button,mode:a.observing||e.button===1||e.altKey?'pan':'tap'}
     pointers.set(e.pointerId,p)
     clearTimeout(hold)
     if(pointers.size>1){
@@ -210,6 +213,7 @@ export function bind(a){
     return {x:clamp((e.clientX-r.left)/r.width*2*HALF_W-HALF_W,-HALF_W,HALF_W),z:clamp((e.clientY-r.top)/r.height*2*HALF_H-HALF_H,-HALF_H,HALF_H)}
   }
   mini.onpointerdown=e=>{
+    if(a.observing)a.audience.manual()
     const pt=miniPoint(e)
     if(e.button===2||a.attack||a.bombard)return a.order(pt,null)
     mini.setPointerCapture(e.pointerId)
@@ -241,9 +245,15 @@ export function bind(a){
   window.addEventListener('keydown',e=>{
     const k=e.code
     if(e.repeat||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return
+    if(a.observing&&['KeyV','Escape'].includes(k)){
+      if(k==='KeyV')a.audience.toggleDirector()
+      else a.audience.manual()
+      return
+    }
     if(a.observing&&!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space'].includes(k))return
     unlock()
     if(a.dialog.page){if(k==='Escape')a.dialog.escape();return}
+    if(a.observing&&k!=='ShiftLeft'&&k!=='ShiftRight')a.audience.manual()
     if(k==='KeyT'){a.voice();return}
     if(k==='Escape'&&!$('voice-menu').hidden){a.closeVoice();return}
     if(k==='KeyL'){a.action('deck');return}

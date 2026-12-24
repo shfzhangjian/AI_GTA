@@ -33,3 +33,48 @@ body.observing #battle{pointer-events:none}
  body.observing #ai-console{--ai-top:54px}
  body.observing #ai-details{max-height:calc(100dvh - 156px)}
 }
+
+body.observing #fp-controls,body.observing #queue{display:none!important}
+body.observing #game{cursor:grab}
+body.observing #game:active{cursor:grabbing}
+#watch-bar #watch-director{flex-direction:column;padding:4px 8px;min-width:118px;gap:0;background:#182e3e;color:#b9ccdc}
+#watch-director[aria-pressed=true] span{color:#67f5d6}
+#watch-director[aria-pressed=true] span:before{content:"";display:inline-block;margin:0 6px 2px 0;background:currentColor;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px #67f5d68c}
+#replay-controls{display:flex;gap:4px}
+#replay-controls button{font-variant-numeric:tabular-nums;min-width:44px}
+#watch-bar button{white-space:nowrap}
+#watch-bar button:hover{filter:brightness(1.2)}
+body.observing #hud #comms{bottom:calc(88px + env(safe-area-inset-bottom))}
+@media(max-width:1150px){
+ #watch-bar{left:auto;right:8px;transform:none;gap:4px}
+ #watch-bar #watch-director{min-width:88px}
+ #watch-bar button b{max-width:88px}
+}
+@media(max-width:720px){
+ #watch-bar{left:50%;right:auto;transform:translateX(-50%);flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 8px);gap:3px}
+ #watch-bar button,#watch-bar button[data-watch-team],#watch-bar #watch-director{padding:4px;min-width:52px;flex:1}
+ #watch-bar button b{max-width:80px}
+ #watch-bar #watch-exit{min-width:61px}
+ #replay-controls button{min-width:38px}
+ body.observing #minicluster{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media(max-width:490px){
+ #watch-bar{width:min(366px,98vw)}
+ #watch-bar #replay-controls{flex:2;min-width:52%}
+ #watch-bar #watch-exit{min-height:34px}
+ #watch-bar #replay-controls button{min-height:34px}
+ body.observing #minicluster{bottom:calc(112px + env(safe-area-inset-bottom))}
+ body.observing #hud #comms{bottom:calc(118px + env(safe-area-inset-bottom))}
+}
+
+body.observing #hud #sound{display:flex}
+#watch-bar button[data-watch-team]{position:relative;overflow:hidden;padding-bottom:6px}
+#watch-bar button[data-watch-team]::after{position:absolute;content:"";bottom:0;left:0;height:3px;width:var(--integrity,100%);background:currentColor;transition:width .3s}
+#watch-bar button[data-watch-team] small{display:inline;color:inherit;font:600 12px/1.25 system-ui;font-variant-numeric:tabular-nums}
+#watch-bar #watch-director b{max-width:138px}
+@media(max-width:920px){#watch-bar button[data-watch-team] small{font-size:10px} #watch-bar #watch-director b{max-width:106px}}
+@media(max-width:490px){
+ #watch-bar button[data-watch-team]{flex:1 1 58px}
+ #watch-bar #watch-director{flex:1 1 90px}
+ #watch-bar #watch-director b{max-width:96px;font-size:9px}
+}

@@ -184,3 +184,7 @@ body:has(#defense:not([hidden])) #ai-console,body.fp:has(#chase:not([hidden])) #
  #ai-fold{min-height:34px}
  #ai-history{max-height:none;overflow:visible}
 }
+
+#ai-replay{display:flex;gap:10px;align-items:center;color:#83e5ff;text-decoration:none;line-height:1.6;font-weight:600;font-size:13px;margin:-2px 0 10px}
+#ai-replay small{color:var(--ai-muted);font-size:11px}
+#ai-replay:hover{text-decoration:underline}
