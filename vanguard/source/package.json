@@ -1,0 +1,24 @@
+{
+  "name": "vanguard",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/modes.mjs",
+    "test:lan-browser": "node tests/lan-browser.mjs",
+    "verify": "npm run build && npm test && npm run test:browser && npm run test:lan-browser"
+  },
+  "dependencies": {
+    "lucide": "^0.468.0",
+    "qrcode": "^1.5.4",
+    "three": "0.180.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,227 @@
+import * as T from 'three'
+import {coastZ, mapRandom, HALF_W, HALF_H, BASE_X, BASE_Z} from './maps.js'
+import {cliffMaterial,forest,mountains,meadow} from './terrain-natural.js'
+import {addSurface} from './terrain-surface.js'
+
+const tau = 2*Math.PI
+const rgb = hex=>new T.Color(hex).toArray()
+const shade = (c,s)=>[c[0]*s,c[1]*s,c[2]*s]
+const granite=[0x82786a,0x8d8175,0x948675,0x776d65,0x8c8275,0x766d68].map(rgb)
+const ochre=[0xbc8049,0xaa6c3c,0xb77643,0xc78b4e,0xa76640,0xca905a].map(rgb)
+
+// Triangle batches have local bounds so that the command camera and shadow pass
+// can cheaply reject the distant half of the level.
+class Sector {
+  pos=[]
+  color=[]
+  tri(a,b,c,ca,cb=ca,cc=ca) {
+    this.pos.push(...a,...b,...c)
+    this.color.push(...ca,...cb,...cc)
+  }
+  mesh(mat) {
+    const g=new T.BufferGeometry()
+    g.setAttribute('position',new T.Float32BufferAttribute(this.pos,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(this.color,3))
+    g.computeVertexNormals()
+    g.computeBoundingBox()
+    g.computeBoundingSphere()
+    const mesh=new T.Mesh(g,mat)
+    mesh.receiveShadow=true
+    mesh.castShadow=true
+    mesh.name='Escarpments and groves'
+    return mesh
+  }
+}
+
+export function makeTerrain(map) {
+  const root=new T.Group(), clock={value:0}, sectors=new Map(), contacts=[]
+  root.name='Terrain'
+  const rand=mapRandom(map.id*3863+36+(map.id===5 ? map.seed : 0))
+  const between=(a,b)=>a+rand()*(b-a)
+  const choose=arr=>arr[(arr.length*rand())|0]
+  const desert=map.id===2
+  const stones=desert ? ochre : granite
+  const cap=rgb(desert?0xd9a561:0x778846)
+  const sand=rgb(0xcaa66c)
+  const trees=[]
+  const sector=(x,z)=>{
+    const key=Math.floor(x/1120)*100+Math.floor(z/1120)
+    if (!sectors.has(key)) sectors.set(key,new Sector())
+    return sectors.get(key)
+  }
+  // Irregular stone columns, with a narrow beveled rim, brighter top plane
+  // and a band of cool, recessed faces at the foot.
+  function block(x,z,r,height,plateau=false,y=0,color=choose(stones),surface=cap) {
+    const s=sector(x,z)
+    if(r<.35){
+      const apex=[x-.09*r,y+height,z+.14*r]
+      const rim=[[x+r,y-.023,z+.09*r],[x+.21*r,y-.023,z+r],[x-r,y-.023,z+.16*r],[x+.14*r,y-.023,z-r*.71]]
+      for(let i=0;i<4;i++)s.tri(rim[i],apex,rim[(i+1)%4],color)
+      return
+    }
+    const n=plateau?21+Math.floor(rand()*6):7
+    const theta=rand()*tau
+    const dx=between(-.18,.18)*r,dz=between(-.18,.18)*r
+    const sx=between(.88,1.05),sz=between(.86,1.13)
+    const base=[], middle=[], top=[]
+    const lip=plateau?between(.59,.76):between(.27,.59)
+    const bevel=plateau?between(.49,.68):between(.25,.6)
+    const baseY=y<-.2?-43:y-height*.15
+    for (let j=0;j<n;j++) {
+      const a=theta+tau*(j+between(-.16,.16))/n
+      const rr=r*between(.87,1.11)
+      const px=rr*Math.cos(a)*sx, pz=rr*Math.sin(a)*sz
+      const k=plateau ? between(.73,.94):between(.63,.92)
+      const l=lip*between(.67,1.09)
+      base.push([x+px,baseY,z+pz])
+      middle.push([x+px*k+dx*.52,y+height*(bevel+between(-.19,.15)),z+pz*k+dz*.52])
+      top.push([x+px*l+dx,y+height*(1+between(-.17,.08)),z+pz*l+dz])
+    }
+    const faceColor=plateau?shade(surface,between(.87,1.12)):shade(color,1.035)
+    for (let j=0;j<n;j++) {
+      const k=(j+1)%n
+      const ca=shade(color,between(.83,1.1)),cb=shade(ca,between(.9,1.04))
+      const darkA=shade(ca,.53), darkB=shade(cb,.59)
+      s.tri(base[j],middle[j],base[k],darkA,ca,darkA)
+      s.tri(base[k],middle[j],middle[k],darkB,cb,cb)
+      const warm=shade(ca,1.08)
+      s.tri(middle[j],top[j],middle[k],ca,warm,ca)
+      s.tri(middle[k],top[j],top[k],cb,warm,warm)
+      s.tri(top[j],[x+dx,y+height,z+dz],top[k],faceColor,shade(faceColor,1.08),faceColor)
+    }
+    if (y<=0 && r>.16) contacts.push([x,z,r*1.52+.19,r>1?1.12:.84])
+  }
+
+  function cliff({x,z,r,h,shelf,islet}) {
+    const tint=choose(stones)
+    if(islet) {
+      block(x,z,r,h,true,-.34,tint,cap)
+      for(let n=0;n<5;n++) {
+        const a=n*tau/5, rr=r*between(.19,.52)
+        block(x+Math.sin(a)*r*.66,z+Math.cos(a)*r*.66,rr,h*between(.34,.7),false,-.31)
+      }
+      return
+    }
+    block(x,z,r,h,true,0,tint,shelf?sand:cap)
+    const a=rand()*tau
+    for (let n=0;n<9;n++) {
+      const theta=a+(n+between(-.28,.28))*tau/9
+      const k=between(.2,.45)
+      const off=r*(.99-k*.74)
+      const px=x+off*Math.cos(theta),pz=z+off*Math.sin(theta)
+      const ridgeH=h*between(.37,.98)
+      block(px,pz,r*k,ridgeH,false,0,shade(tint,between(.78,1.13)))
+      if (n%2===0) {
+        const d=between(.94,1.14)*r
+        const u=x+d*Math.cos(theta),v=z+d*Math.sin(theta)
+        const rr=between(1.52,8.64)
+        block(u,v,rr,rr*between(.54,1.4))
+        for(let j=0;j<2;j++) {
+          const sz=between(.48,2.25)
+          block(u+between(-7.8,7.8),v+between(-7.8,7.8),sz,sz*between(.33,.97))
+        }
+      }
+    }
+  }
+
+  // Plant stands, not scaled-up trees. Each atlas tree is the seed of a
+  // small copse, and the soft obstacles contain larger patches of woodland.
+  function copse(x,z,r,count,y=0){
+    for(let i=0;i<count;i++){
+      const a=i*2.39996,dist=r*Math.sqrt(rand())
+      const px=x+Math.cos(a)*dist,pz=z+Math.sin(a)*dist
+      if(y===0&&pz>coastZ(map,px)-16)continue
+      const h=between(5,15.2)*(1-.17*dist/r)
+      trees.push({x:px,y,z:pz,h,r:h*between(.15,.238)})
+    }
+    if(!y)contacts.push([x,z,r*1.4,.65])
+  }
+
+  for (const o of map.obstacles) {
+    if(o.soft){
+      copse(o.x,o.z,o.r,Math.floor(o.r*o.r/65))
+      continue
+    }
+    cliff(o)
+    if(!desert&&(!o.islet||o.r>78)){
+      const n=o.islet?2:3
+      for(let i=0;i<n;i++){
+        const theta=rand()*tau
+        copse(o.x+Math.cos(theta)*o.r,o.z+Math.sin(theta)*o.r,42,18)
+      }
+    }
+  }
+  if(!desert){
+    for(const t of map.trees)copse(t.x,t.z,between(18,36),12)
+    if(map.id!==5){
+      // Windbreaks outside the deployment yards, with open gates for convoys.
+      for(const sign of [-1,1]){
+        for(const [x,z,r] of [[-118,-126,29],[-79,-123,28],[52,-138,43],
+          [121,-132,33],[143,106,24],[119,141,27],[-155,115,32],[-181,78,26],
+          [-212,-85,31],[-245,-157,54],[14,-215,51],[204,-52,25],[242,-7,42]]){
+          copse((x-BASE_X)*sign,(z+BASE_Z)*sign,r,Math.round(r*1.18))
+        }
+      }
+      // Low pine belts break the long sightlines between stands. The camera
+      // sees individual trunks from the ground and a continuous canopy aloft.
+      for(let i=0;i<940;i++){
+        const x=between(-HALF_W,HALF_W),z=between(-HALF_H,HALF_H)
+        if(z>coastZ(map,x)-32||Math.abs(z+x*.295)<260||
+            (Math.abs(Math.abs(x)-BASE_X)<390&&Math.abs(Math.abs(z)-BASE_Z)<550))continue
+        copse(x,z,between(16,52),15)
+      }
+    }
+  }
+  for(let i=0;i<205;i++){
+    const a=tau*(i+rand()*.6)/205,co=Math.cos(a),si=Math.sin(a)
+    const dist=1/Math.max(Math.abs(co)/(HALF_W+550),Math.abs(si)/(HALF_H+550))
+    const x=co*dist,z=si*dist
+    if(z>coastZ(map,x))continue
+    block(x,z,between(219,470),between(175,485),false)
+  }
+  if(Number.isFinite(coastZ(map,0))){
+    for(let i=0;i<520;i++){
+      const x=between(-HALF_W,HALF_W),z=coastZ(map,x)+between(-3.35,1.4)
+      for(let j=0;j<4;j++){
+        const r=between(.15,1.16)
+        block(x+between(-3,3),z+between(-.58,.58),r,r*between(.53,1.32),false,-.16)
+      }
+    }
+  }
+  const pathAt=addSurface(root,map,contacts,clock)
+  const skyline=mountains(root,map)
+  const updatePines=forest(root,trees,clock)
+  const updateGrass=meadow(root,map,clock,pathAt)
+  const material=cliffMaterial(),landCells=[]
+  for(const batch of sectors.values()) {
+    const m=batch.mesh(material)
+    landCells.push(m)
+    root.add(m)
+    batch.pos=batch.color=null
+  }
+  sectors.clear()
+  contacts.length=0
+  return {
+    root,
+    update(t,cam){
+      clock.value=t
+      const fp=!!cam?.isPerspectiveCamera
+      skyline.visible=!fp||cam.position.y>-.15
+      pathAt.update(cam)
+      for(const m of landCells){
+        const b=m.geometry.boundingSphere
+        const distance=fp?cam.position.distanceTo(b.center)-b.radius:0
+        m.visible=!fp||distance<(cam.position.y<-.15?120:cam.position.y<7?4800:15400)
+      }
+      updatePines(cam)
+      updateGrass(cam)
+    },
+    dispose(){
+      const mats=new Set(root.userData.treeMaterials),geoms=new Set(root.userData.forest)
+      root.traverse(n=>{if(n.isMesh){geoms.add(n.geometry);mats.add(n.material);if(n.isInstancedMesh)n.dispose()}})
+      for(const g of geoms)g.dispose()
+      for(const m of mats)m.dispose()
+      root.removeFromParent()
+    }
+  }
+}

@@ -1,0 +1,46 @@
+战场材质来源 / Battlefield surface credits
+
+Poly Haven 提供下列 CC0 1.0 材质。游戏内使用压缩后的 WebP 漫反射纹理和 OpenGL 法线贴图，离线可用。
+The diffuse and OpenGL normal maps below were converted to WebP for local use in this game.
+
+Leafy Grass — Charlotte Baglioni
+https://polyhaven.com/a/leafy_grass
+
+Grass Path 2 — Rob Tuytel
+https://polyhaven.com/a/grass_path_2
+
+Sandy Gravel — Charlotte Baglioni
+https://polyhaven.com/a/sandy_gravel
+
+Rock Face 03 — Dario Barresi (photography), Rico Cilliers (processing)
+https://polyhaven.com/a/rock_face_03
+
+Poly Haven asset license
+https://polyhaven.com/license
+
+Creative Commons CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+星球模式地表、灯光与云层 / Planet campaign imagery
+
+NASA Earth Observatory
+Blue Marble Next Generation, July 2004, topography and bathymetry
+Reto Stöckli, NASA Goddard Space Flight Center
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
+
+Black Marble, Earth at Night, 2016
+NASA Earth Observatory, Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA GSFC
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+The Blue Marble, 2002, global cloud composite
+Reto Stöckli and Robert Simmon, NASA Earth Observatory
+https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/
+
+NASA images and media usage guidelines
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+NASA Earth Observatory 的全球观测图像经 WebP 压缩，作为本地三维可视化纹理。
+游戏中的光照、云层动态、路线、战区及战况均为虚构。NASA 未参与或认可本游戏。
+NASA Earth Observatory imagery was converted to WebP for offline 3D visualization.
+Lighting, cloud animation, routes, sectors and campaign events are fictional.
+NASA has not endorsed or sponsored this game.

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07131f">
+<title>钢铁前线 · 地球战役 | 实机影像</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cyan:#70e6f5;--line:#274051;--muted:#a2b9c9}
+body{margin:0;background:radial-gradient(ellipse at 68% 0,#102c3c,transparent 48%),#07131f;color:#f6fbff;font:16px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main,header,footer{max-width:1100px;width:90%;margin:auto}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:20px 0;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+header b,small{color:var(--cyan);font:700 13px/1.6 ui-monospace,monospace;letter-spacing:.16em}
+header b{display:flex;align-items:center;gap:12px}
+a{color:inherit;text-decoration:none}
+a:hover,nav a,section .row a{color:var(--cyan)}
+nav a:hover,section .row a:hover{text-decoration:underline}
+a:focus-visible{outline:3px solid #ffbf69;outline-offset:4px}
+.play{background:var(--cyan);padding:10px 22px;font-weight:750;color:#07131f;border-radius:4px}
+.play:hover{color:#07131f;background:#bcf8ff}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,42px);letter-spacing:.025em;line-height:1.3}
+h2{font-size:clamp(20px,2.5vw,26px)}
+p,footer{color:var(--muted)}
+.intro{padding-top:36px}
+nav{justify-content:flex-start;font-size:14px;gap:24px;margin-top:14px}
+section{padding:32px 0;scroll-margin-top:8px}
+section+section,footer{border-top:1px solid var(--line)}
+.row{margin:4px 0 8px}
+section .row a{font-size:15px;font-weight:600}
+video{width:100%;aspect-ratio:16/9;display:block;background:#020b10;box-shadow:0 12px 32px #02091250;outline:1px solid var(--line);margin-top:18px}
+footer{padding-bottom:42px;align-items:flex-start}
+footer a{color:#fff}
+@media(max-width:600px){header{padding:14px 0}nav{gap:14px}.intro{align-items:flex-start;padding-top:24px;flex-direction:column}.play{padding:8px 16px}section{padding:22px 0}.row{gap:6px}p{font-size:14px}main{width:92%}}
+</style>
+</head>
+<body>
+<header>
+<b><svg width="28" height="25" viewBox="0 0 28 25" fill="currentColor" aria-hidden="true"><path d="M0 1h6l8 14L22 1h6L14 25zM10 1h8l-4 7z"/></svg> VANGUARD</b>
+<a href="../">← 返回游戏大厅</a>
+</header>
+<main>
+<div class="row intro"><h1>钢铁前线 · 地球战役</h1><a class="play" href="./?mode=earth&amp;map=7">进入战役 →</a></div>
+<nav aria-label="视频和下载"><a href="#defense">跳至守塔实录 ↓</a><a href="./Vanguard-LAN.zip" download>下载局域网版</a><a href="https://github.com/shfzhangjian/AI_GTA/tree/main/vanguard/source#readme">中文手册 ↗</a></nav>
+<section id="campaign">
+<small>01 / CAMPAIGN　·　60 秒</small>
+<div class="row"><h2>海陆空联合作战</h2><a href="./?map=7">试玩深蓝海峡 →</a></div>
+<p>从建造船坞到舰载机升空。按 J 登机，按 L 弹射起飞，按 F 切回指挥视角。</p>
+<video controls playsinline preload="metadata" poster="./media/fleet.webp" src="./media/campaign.mp4" aria-label="海陆空联合作战实录">
+<track src="./media/campaign.vtt" kind="subtitles" srclang="zh" label="简体中文" default>
+<a href="./media/campaign.mp4">观看战役视频</a>
+</video>
+</section>
+<section id="defense">
+<small>02 / DEFENSE　·　21 秒</small>
+<div class="row"><h2>六波守塔</h2><a href="./?mode=defense">开始布防 →</a></div>
+<p>沿橙色箭头寻找敌军来向。首波前架设炮塔，第四波前补上防空阵地，波次间派工程兵抢修。</p>
+<video controls playsinline preload="metadata" poster="./media/defense.jpg" src="./media/defense.mp4" aria-label="守塔攻防实录">
+<track src="./media/defense.vtt" kind="subtitles" srclang="zh" label="简体中文" default>
+<a href="./media/defense.mp4">观看守塔视频</a>
+</video>
+</section>
+</main>
+<footer>两段实录均由脚本操作游戏录制，经剪辑和混音，网页以 720p 播放。<a href="#campaign">回到战役实录 ↑</a></footer>
+<script>
+const clips = document.querySelectorAll('video')
+for (const clip of clips) clip.addEventListener('play', () => {
+  for (const other of clips) if (other !== clip) other.pause()
+})
+</script>
+</body>
+</html>

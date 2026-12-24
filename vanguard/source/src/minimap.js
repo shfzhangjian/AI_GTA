@@ -1,0 +1,296 @@
+import {WORLD_SCALE as S,coastZ,mapRandom,brushRadius,laneRadius,HALF_W,HALF_H,BASE_X,BASE_Z} from './maps.js'
+import {DEFS} from './sim.js'
+
+const twoPI=Math.PI*2, WIDTH=HALF_W*2, HEIGHT=HALF_H*2
+const cache=new WeakMap()
+const elevations=new Map()
+const colors=['#39b4ff','#ff5d51']
+const outlines=['#062d5a','#56131b']
+const rect=(c,x,y,w,h,fill)=>{ c.fillStyle=fill;c.fillRect(x,y,w,h) }
+function disk(c,x,z,r,fill){
+  c.beginPath();c.arc(x,z,r,0,twoPI);c.fillStyle=fill;c.fill()
+}
+function contour(c,path){
+  c.beginPath()
+  for(const [x,z] of path)c.lineTo(x,z)
+}
+function marker(c,x,z,team,size=1) {
+  c.save()
+  c.translate(x,z)
+  c.scale(size,size)
+  c.rotate(Math.PI*.25)
+  rect(c,-3.9,-3.9,7.8,7.8,outlines[team])
+  rect(c,-3.25,-3.25,6.5,6.5,'#e6f5ff')
+  rect(c,-2.74,-2.74,5.48,5.48,colors[team])
+  rect(c,-1,-1,2,2,'#fff')
+  c.restore()
+}
+
+// Continuous bands and a sunward slope tint help small variations stay legible
+// when a 576 px map is downsampled to 160 px on a touch screen.
+function relief(c,map) {
+  const key=map.id===5?'custom'+map.seed:map.id
+  const saved=elevations.get(key)
+  if(saved){c.drawImage(saved,-HALF_W,-HALF_H,WIDTH,HEIGHT);return}
+  const rand=mapRandom(513+map.id*27+(map.id===5?map.seed:0))
+  const img=c.createImageData(432,324),pixels=img.data
+  const points=Float32Array.from({length:64*64},rand)
+  const soft=t=>t*t*(3-2*t)
+  function noise(x,z){
+    const i=x|0,j=z|0,s=soft(x-i),t=soft(z-j),k=i+j*64
+    return (points[k]*(1-s)+points[k+1]*s)*(1-t)+(points[k+64]*(1-s)+points[k+65]*s)*t
+  }
+  const desert=map.id===2, dusk=map.id===3
+  const base=desert?[144,104,70]:dusk?[57,73,74]:[77,106,71]
+  const top=desert?[215,176,117]:dusk?[120,132,115]:[149,158,92]
+  let k=0
+  for(let z=0;z<324;z++){
+    let prev=0
+    for(let x=0;x<432;x++){
+      const elevation=noise(x/72,z/72)*.56+noise(x/24,z/24)*.31+noise(x/10,z/10)*.13
+      const line=elevation*10%1
+      const shade=.87+(rand()-.5)*.086+(elevation-prev)*1.6+(line>.92?.047:0)
+      for(let j=0;j<3;j++)pixels[k++]=(base[j]+(top[j]-base[j])*elevation)*shade
+      pixels[k++]=255
+      prev=elevation
+    }
+  }
+  const layer=document.createElement('canvas')
+  layer.width=432;layer.height=324
+  layer.getContext('2d').putImageData(img,0,0)
+  if(elevations.size>=10)elevations.delete(elevations.keys().next().value)
+  elevations.set(key,layer)
+  c.drawImage(layer,-HALF_W,-HALF_H,WIDTH,HEIGHT)
+}
+
+function water(c,map) {
+  if(!Number.isFinite(coastZ(map,0)))return
+  const shore=[]
+  for(let x=-HALF_W-S;x<=HALF_W+S;x+=S)shore.push([x,coastZ(map,x)])
+  contour(c,shore)
+  c.lineJoin='round'
+  for(const [w,color] of [[9,'#bea16966'],[5,'#e0bc79bd'],[.85,'#ffebba']]){
+    c.lineWidth=S*(map.id===6&&w>1?w*1.45:w);c.strokeStyle=color;c.stroke()
+  }
+  c.lineTo(HALF_W+2,HALF_H+1);c.lineTo(-HALF_W-2,HALF_H+1)
+  const sea=c.createLinearGradient(0,-8,0,HALF_H)
+  sea.addColorStop(0,'#397c86');sea.addColorStop(1,'#203f59')
+  c.fillStyle=sea;c.fill()
+  c.save()
+  c.clip()
+  for(let i=1;i<=7;i++){
+    contour(c,shore.map(([x,z])=>[x,z+S*(1.1*i*i+Math.sin(x*.4/S+i)*.4)]))
+    c.strokeStyle='#8cf9ef33';c.lineWidth=.65*S;c.stroke()
+  }
+  c.restore()
+}
+
+function rocks(c,map) {
+  const random=mapRandom(2462)
+  const desert=map.id===2
+  const items=map.obstacles.filter(o=>!o.soft).sort((a,b)=>a.z-b.z)
+  const rims=items.map(o=>{
+    const a=random()*twoPI
+    return Array.from({length:9},(_,i)=>{
+      const angle=a+i*twoPI/9
+      const r=o.r*(.8+.36*random())
+      return [Math.cos(angle)*r,Math.sin(angle)*r]
+    })
+  })
+  for(const [scale,dz,tint] of [[1.25,.7,'#091f2980'],[1,.25,desert?'#824e30':'#514e46'],
+    [.93,0,desert?'#b57342':'#857c6e'],[.73,-.3,desert?'#dda962':'#b3a88e']]){
+    for(let i=0;i<items.length;i++){
+      const o=items[i]
+      c.beginPath()
+      for(const [dx,dy] of rims[i])c.lineTo(o.x+dx*scale,o.z+dy*scale+dz*S)
+      c.fillStyle=tint
+      c.fill()
+    }
+  }
+  for(const o of map.obstacles)if(o.soft)disk(c,o.x,o.z,o.r*.97,'#132f30a3')
+  c.beginPath()
+  for(const t of map.trees){
+    const r=t.r*18
+    c.moveTo(t.x+r,t.z)
+    c.arc(t.x,t.z,r,0,twoPI)
+  }
+  c.fillStyle='#1e472fcc';c.fill()
+}
+
+function reserved(c) {
+  c.save()
+  c.setLineDash([2.5*S,2.5*S])
+  c.lineWidth=.65*S
+  c.strokeStyle='#e4f4ff8c'
+  const a=BASE_X-19*S-brushRadius,z=a*BASE_Z/BASE_X, dz=(laneRadius+brushRadius)*Math.hypot(BASE_Z,BASE_X)/BASE_X
+  contour(c,[[-a,z-dz],[a,-z-dz],[a,dz-z],[-a,z+dz]])
+  c.closePath()
+  c.fillStyle='#c4efff13';c.fill();c.stroke()
+  for(const sign of [-1,1]) {
+    c.beginPath()
+    const x=sign*BASE_X-19*S-brushRadius, y=-sign*BASE_Z-15*S-brushRadius
+    const w=38*S+brushRadius*2, h=30*S+brushRadius*2
+    if(c.roundRect)c.roundRect(x,y,w,h,brushRadius)
+    else c.rect(x,y,w,h)
+    c.fillStyle=sign===1?'#fb62571c':'#35bcff21'
+    c.fill()
+    c.stroke()
+  }
+  c.restore()
+}
+
+export function paintMap(canvas,map,showBases=true) {
+  const c=canvas.getContext('2d')
+  c.save()
+  c.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,canvas.width/2,canvas.height/2)
+  relief(c,map)
+  c.lineJoin=c.lineCap='round'
+  for(const {w,path} of map.roads) {
+    contour(c,path)
+    c.lineWidth=2.05*S;c.strokeStyle='#d3bb861c';c.stroke()
+    c.lineWidth=.85*S;c.strokeStyle='#f2d5994a';c.stroke()
+  }
+  water(c,map)
+  rocks(c,map)
+  const edge=c.createRadialGradient(0,0,64*S,0,0,HALF_W*1.28)
+  edge.addColorStop(0,'#041e3112');edge.addColorStop(.5,'#061c3140');edge.addColorStop(1,'#051428b0')
+  rect(c,-HALF_W,-HALF_H,WIDTH,HEIGHT,edge)
+  c.beginPath()
+  for(let x=-HALF_W+36*S;x<HALF_W;x+=36*S){c.moveTo(x,-HALF_H);c.lineTo(x,HALF_H)}
+  for(let z=-HALF_H+36*S;z<HALF_H;z+=36*S){c.moveTo(-HALF_W,z);c.lineTo(HALF_W,z)}
+  c.lineWidth=.46*S;c.strokeStyle='#cdf6ff38';c.stroke()
+  if(showBases){
+    if(map.id===5 && canvas.width>=500)reserved(c)
+    marker(c,-BASE_X,BASE_Z,0,1.65*S)
+    marker(c,BASE_X,-BASE_Z,1,1.65*S)
+  }
+  c.restore()
+}
+
+export function updateMini(canvas,world,selectedIds=[]) {
+  const {map,state,view}=world
+  if(!map||!state)return
+  let buf=cache.get(canvas)
+  if(!buf || buf.map!==map || buf.c.width!==canvas.width || buf.c.height!==canvas.height){
+    const c=document.createElement('canvas')
+    c.width=canvas.width;c.height=canvas.height
+    paintMap(c,map,false)
+    cache.set(canvas,buf={map,c})
+  }
+  const c=canvas.getContext('2d')
+  c.save()
+  c.setTransform(1,0,0,1,0,0)
+  c.drawImage(buf.c,0,0)
+  // Draw symbols in fixed cartographic units, so a scout remains a pixel
+  // or two even though the actual vehicle is under ten metres long.
+  c.setTransform(canvas.width*S/WIDTH,0,0,canvas.height*S/HEIGHT,canvas.width/2,canvas.height/2)
+  c.lineJoin='round'
+  const focused=new Set(selectedIds),overlay=[],bases=[]
+  const range=(x,z,r,color,width=1.4)=>{
+    c.beginPath();c.arc(x,z,r,0,twoPI);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+  }
+  function unit(e,active){
+    const x=e.x/S,z=e.z/S,k=e.kind
+    const tint=active?'#caffff':colors[e.team],border=active?'#027087':outlines[e.team]
+    if(e.spot>state.time&&e.team!==world.team)range(x,z,6.4,'#ffb13b')
+    if(e.deck==='parked'&&!active)return
+    if(k==='drone'||k==='usv'||k==='jammer'){
+      if(active)range(x,z,DEFS[k].range/S,'#a0edff8a',1.12)
+      if(k==='jammer'){
+        rect(c,x-3,z-3,6,6,border)
+        rect(c,x-2,z-2,4,4,tint)
+        rect(c,x-.55,z-4,1.1,5,'white')
+      }else if(k==='drone'){
+        disk(c,x,z,3.55,border)
+        contour(c,[[x-2,z-2],[x+2,z+2]])
+        c.moveTo(x+2,z-2);c.lineTo(x-2,z+2)
+        c.lineWidth=1.6;c.strokeStyle=tint;c.stroke()
+      }else{
+        disk(c,x,z,2.8,border);disk(c,x,z,1.8,tint);disk(c,x,z,.79,'#fff')
+      }
+    }else if(k==='mine'||k==='hauler'){
+      c.save();c.translate(x,z);c.rotate(Math.PI*.25)
+      const r=k==='mine'?3.18:2.2
+      rect(c,-r,-r,r*2,r*2,border)
+      const h=r-.69
+      rect(c,-h,-h,h*2,h*2,k==='mine'||e.load?'#ffd269':tint)
+      if(k==='mine')rect(c,-1,-1,2,2,tint)
+      c.restore()
+    }else if(k==='dock'){
+      rect(c,x-3.5,z-2.25,7,5.1,border)
+      rect(c,x-2.6,z-1.6,5.2,3.5,tint)
+      rect(c,x-.9,z-.65,1.8,2.9,border)
+    }else if(e.naval){
+      const r=k==='carrier'?2.77:k==='boat'?1.47:1.95
+      const l=k==='carrier'?6.5:k==='boat'?2.6:4.7
+      c.save();c.translate(x,z);c.rotate(-e.yaw)
+      contour(c,[[-r,-l],[-r,l*.55],[0,l],[r,l*.55],[r,-l]])
+      c.closePath();c.fillStyle=tint;c.strokeStyle=border;c.lineWidth=1.5;c.stroke();c.fill()
+      if(e.submerged)rect(c,-.64,-l+1,1.28,l*1.2,border)
+      if(k==='carrier')rect(c,-.4,-l+.8,.8,1.6*l,'#fff')
+      c.restore()
+    }else if(e.air){
+      c.save();c.translate(x,z);c.rotate(-e.yaw)
+      contour(c,[[0,4.9],[3.75,-3.4],[0,-1.85],[-3.75,-3.4]])
+      c.closePath();c.fillStyle=tint;c.strokeStyle=border;c.lineWidth=1.62;c.stroke();c.fill();c.restore()
+    }else if(e.down||k==='medic'){
+      disk(c,x,z,2.65,border)
+      rect(c,x-2.2,z-.65,4.4,1.3,'#8bffc1');rect(c,x-.65,z-2.2,1.3,4.4,'#8bffc1')
+    }else if(DEFS[k]?.building){
+      rect(c,x-1.65,z-1.65,3.3,3.3,border)
+      rect(c,x-1.1,z-1.1,2.2,2.2,tint)
+    }else{
+      const r=k==='infantry'||k==='engineer'?1.06:1.75
+      disk(c,x,z,r+.44,border)
+      disk(c,x,z,r,tint)
+    }
+  }
+  for(const e of state.entities){
+    if(e.hp<=0)continue
+    if(e.kind==='hq')bases.push(e)
+    else if(focused.has(e.id)||e.id===view.fps)overlay.push(e)
+    else unit(e,false)
+  }
+  for(const e of bases){
+    if(focused.has(e.id))range(e.x/S,e.z/S,7.6,'#bcffff',1.95)
+    marker(c,e.x/S,e.z/S,e.team,1.21)
+  }
+  // A mine built beside HQ is inside the base symbol at this map scale.
+  // Pull only the mine icon aside, keeping a leader anchored on its true site.
+  for(const e of state.entities){
+    if(e.kind!=='mine'||e.hp<=0)continue
+    const base=bases.find(u=>u.team===e.team)
+    if(!base||Math.hypot(base.x-e.x,base.z-e.z)>S*9)continue
+    const x=e.x/S,z=e.z/S,dx=e.x<base.x?-11:11,dz=e.z<base.z?-7:7
+    contour(c,[[x,z],[x+dx,z+dz]])
+    c.strokeStyle='#e4d394d4';c.lineWidth=1.1;c.stroke()
+    unit({...e,x:e.x+dx*S,z:e.z+dz*S},false)
+  }
+  for(const e of overlay){
+    if(overlay.length<6)range(e.x/S,e.z/S,6.9,'#54f6ff',1.37)
+    unit(e,true)
+  }
+  c.beginPath()
+  const x=view.x/S,z=view.z/S
+  if(view.fps){
+    const yaw=Math.PI*.5-view.yaw
+    const hfov=Math.atan(Math.tan((world.cam?.fov||70)*Math.PI/360)*(world.cam?.aspect||1.5))
+    c.moveTo(x,z);c.arc(x,z,34,yaw-hfov,yaw+hfov);c.closePath()
+  }else{
+    const w=world.width*.5/S,h=world.depth*.5/S
+    const x0=Math.max(-HALF_W/S+1,x-w),z0=Math.max(-HALF_H/S+1,z-h)
+    const x1=Math.min(HALF_W/S-1,x+w),z1=Math.min(HALF_H/S-1,z+h)
+    c.rect(x0,z0,x1-x0,z1-z0)
+    // The true footprint can be subpixel in close-up command view.
+    if(w<11||h<8){
+      const r=10
+      for(const sx of [-1,1])for(const sz of [-1,1]){
+        c.moveTo(x+r*sx,z+4*sz);c.lineTo(x+r*sx,z+r*sz);c.lineTo(x+4*sx,z+r*sz)
+      }
+    }
+  }
+  c.fillStyle='#b2eeff19';c.fill()
+  c.strokeStyle='#03182cb0';c.lineWidth=3.45;c.stroke()
+  c.strokeStyle='#f3fcff';c.lineWidth=1.69;c.stroke()
+  c.restore()
+}
