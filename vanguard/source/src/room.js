@@ -13,6 +13,7 @@ function settings(msg){
     config.defense=true
     config.difficulty=number(msg.difficulty,2,1)
   }
+  if(config.mapId===22&&!config.defense)config.mapId=9
   if(config.mapId===5&&Array.isArray(msg.edits)){
     for(const e of msg.edits.slice(0,140)){
       if(e?.kind==='clear')config.edits.push({kind:'clear'})

@@ -1,3 +1,4 @@
+import {windowArc} from './urban.js'
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const isThreat=(u,e)=>u&&u.hp>0&&u.team!==e.team&&!u.down&&!u.submerged
 export function robotSnapshot(e){
@@ -7,8 +8,13 @@ export function robotStep(g,e,dt,api){
  const def=api.DEFS[e.kind],drone=e.kind==='drone',jam=e.kind==='jammer'
  e.cooldown=Math.max(0,e.cooldown-dt)
  e.moving=false
+ if(drone&&e.jammed>g.time){
+   e.mark=e.focus=null
+   e.speed=e.vx=e.vz=e.vy=0
+   return
+ }
  const forced=g.byId.get(e.target)
- const targetable=u=>isThreat(u,e)&&(jam?u.kind==='drone':drone||(!u.air&&u.kind!=='submarine'))
+ const targetable=u=>isThreat(u,e)&&(!u.garrison||windowArc(u,e,g))&&(jam?u.kind==='drone':drone||(!u.air&&u.kind!=='submarine'))
  if(e.order==='attack'&&!targetable(forced))api.idle(e)
  let best=null,d=def.range
  for(const u of g.entities){

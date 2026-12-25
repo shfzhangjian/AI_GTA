@@ -786,3 +786,25 @@ body.riding #ads{right:var(--edge);bottom:90px}
 @media (orientation:landscape) and (max-height:375px){
  body.fp #hud #ship-orders:has([data-action=garrison]:not([hidden])){left:var(--edge);right:auto;top:64px}
 }
+#ship-orders #field-button{min-height:40px;color:#a6e6ff;border:1px solid #71c9ef72;background:#23496499;border-radius:4px}
+#ship-orders #field-button.unsafe{color:#ffcc7c;border-color:#e5924d}
+#field-panel{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(352px,95vw);padding:9px 13px 14px;z-index:9}
+#field-panel header{position:static;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;color:#d7f0fc}
+#field-panel header button{width:36px;height:32px;font-size:20px}
+#field-panel div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:6px}
+#field-panel div button{padding:8px 0;display:flex;flex-direction:column;font-size:13px;min-height:40px;gap:3px;background:#78bbdc12;border:1px solid var(--line);border-radius:3px}
+#field-panel div button.equipped,#field-panel div button:hover{background:#239ac33b;border-color:#79dcff;color:#cbf8ff}
+#field-panel small{font-size:11px;color:#9ed5f2}
+#field-panel footer{color:var(--dim);font-size:12px;padding-top:5px}
+@media (max-width:800px),(max-height:500px){
+ #hud #ship-orders #field-button{max-width:156px;font-size:11px;padding:5px}
+}
+
+#drill-start{position:absolute;bottom:23%;left:50%;transform:translateX(-50%);padding:13px 24px;border-color:#8ae6ff99;display:flex;flex-direction:column;gap:5px;white-space:nowrap;z-index:4}
+#drill-start b{font-size:17px;letter-spacing:.08em}
+#drill-start span{font-size:12px;color:#98e4ff}
+#drill-start:hover{border-color:white}
+
+#field-button::after{content:'▾';opacity:.8}
+@media(max-width:750px){#field-button::after{display:none}}
+#sheet button[data-menu=drill]{white-space:nowrap;margin-left:8px;background:#164667;color:#bcecff;padding:8px 10px;border-radius:4px}

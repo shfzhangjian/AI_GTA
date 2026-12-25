@@ -7,6 +7,9 @@ import record from './match.json'
 export class Replay {
   constructor(){
     this.game=createGame(record.cfg)
+    // This bundled command recording predates squad spacing and suppression.
+    // Preserve its original rule set so old tick checks stay reproducible.
+    this.game.legacyDuel=true
     this.game.modelOpponent=true
     this.index=0
     this.paused=false

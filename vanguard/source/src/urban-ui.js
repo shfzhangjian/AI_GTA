@@ -28,18 +28,18 @@ export function shelterAction(a,point=null){
     }
     if(point&&near.length)score=-b.z
     if(score>=best)continue
-    const reserved=s.entities.filter(u=>u.garrison===b.bid||u.entering===b.bid)
-    if(reserved.length>=3||reserved.some(u=>u.team!==a.team))continue
+    const reserved=s.entities.filter(u=>u.team===a.team&&(u.garrison===b.bid||u.entering===b.bid))
+    if(reserved.length>=6)continue
     const dist=u=>Math.hypot(u.x-b.x,u.z-b.z)
     best=score
-    choice={type:'garrison',bid:b.bid,ids:near.sort((a,b)=>dist(a)-dist(b)).slice(0,3-reserved.length).map(u=>u.id)}
+    choice={type:'assault',bid:b.bid,ids:near.sort((a,b)=>dist(a)-dist(b)).slice(0,6-reserved.length).map(u=>u.id)}
   }
   return choice
 }
 export function useShelter(a,point){
   const cmd=shelterAction(a,point)
   if(!cmd){
-    if(!point)a.hud.flash('请让步兵靠近有空位的楼房，每栋可驻守 3 人')
+    if(!point)a.hud.flash('请率步兵靠近楼房，每方至多突入 6 人')
     return false
   }
   if(a.issue(cmd)){
@@ -48,7 +48,7 @@ export function useShelter(a,point){
       const b=a.world.map.city.buildings[cmd.bid-1]
       if(!a.world.view.fps)a.hud.ping(b)
       const hint=matchMedia('(pointer: coarse)').matches?'点撤出楼房离开':'再次按 E 撤出'
-      a.hud.flash('进驻窗口 · '+cmd.ids.length+' 人　'+hint,1650)
+      a.hud.flash((a.world.view.fps?'沿楼梯上楼':'逐层搜索 · '+cmd.ids.length+' 人')+'　'+hint,1650)
     }
   }
   return true
@@ -56,7 +56,8 @@ export function useShelter(a,point){
 export function shelterLabel(a,u){
   if(!u.garrison)return u.entering?'前往楼房':null
   const hp=a.state.urban.scars.find(s=>s.id===u.garrison)?.hp??1
-  return '窗口掩护 · 楼体 '+Math.ceil(hp*100)+'%'
+  const location=u.roof?'天台':(u.floor??1)+1+' 层'+(u.stairs?' · 楼梯':'')
+  return location+' · 楼体 '+Math.ceil(hp*100)+'%'
 }
 
 // Keep a single compact marker above the proposed or occupied roof.
@@ -73,7 +74,7 @@ export function markShelter(a,g,post){
   if(roof.x<0||roof.x>w.w||roof.y<22||roof.y>w.h)return
   const hp=a.state.urban.scars.find(p=>p.id===bid)?.hp??1
   const color=hp<.33?'#ffaf7c':'#97f6dd'
-  const label=soldier.garrison?'驻守':soldier.entering?'进驻中':'可进驻'
+  const label=soldier.garrison?soldier.roof?'天台':((soldier.floor??1)+1)+' 层':soldier.entering?'突入中':'可突入'
   g.save()
   g.translate(Math.round(roof.x),Math.round(roof.y))
   g.fillStyle='#071d2bee'

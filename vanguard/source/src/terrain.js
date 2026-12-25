@@ -1,3 +1,4 @@
+import {addAirport,airportPaved} from './airbridge-render.js'
 import * as T from 'three'
 import {coastDistance, groundHeight, coastZ, mapRandom, HALF_W, HALF_H, BASE_X, BASE_Z} from './maps.js'
 import {cliffMaterial,forest,mountains,meadow} from './terrain-natural.js'
@@ -255,7 +256,7 @@ export function makeTerrain(map) {
     }
   }else if(!desert){
     for(const t of map.trees)copse(t.x,t.z,between(18,36),12)
-    if(map.id!==5&&!map.city){
+    if(map.id!==5&&!map.city&&map.id!==22){
       // Windbreaks outside the deployment yards, with open gates for convoys.
       for(const sign of [-1,1]){
         for(const [x,z,r] of [[-118,-126,29],[-79,-123,28],[52,-138,43],
@@ -294,11 +295,12 @@ export function makeTerrain(map) {
   const pathAt=addSurface(root,map,contacts,clock)
   const updateCity=map.city&&addCity(root,map)
   const metropolis=map.id===21&&map.city&&addMetropolis(root,map)
+  const airport=map.id===22&&addAirport(root)
   const skyline=map.geo?null:mountains(root,map)
   const updateTrees=forest(root,trees,clock,map.geo?'broadleaf':'pine')
   const updatePalms=forest(root,palms,clock,'palm')
   const paved=(x,z)=>cityGround(map,x,z)||(map.geo&&trenchDistance(map.geo,x,z,2.33)<2.33)
-  const updateGrass=meadow(root,map,clock,map.city?(x,z)=>paved(x,z)?1:pathAt(x,z):pathAt)
+  const updateGrass=meadow(root,map,clock,airport?(x,z)=>airportPaved(x,z)?1:pathAt(x,z):map.city?(x,z)=>paved(x,z)?1:pathAt(x,z):pathAt)
   const material=cliffMaterial(),landCells=[]
   for(const batch of sectors.values()) {
     const m=batch.mesh(material)
@@ -312,6 +314,7 @@ export function makeTerrain(map) {
     root,
     update(t,cam,world){
       clock.value=t
+      if(airport&&world)airport.update(t,cam,world)
       if(updateCity&&world)updateCity(world)
       if(metropolis)metropolis(t,cam,world?.closeup?.rail!=null&&!world.state.time?{time:world.closeup.rail}:world?.state)
       const fp=!!cam?.isPerspectiveCamera
@@ -328,6 +331,7 @@ export function makeTerrain(map) {
       updateGrass(cam)
     },
     dispose(){
+      if(airport)airport.dispose()
       updateCity?.dispose?.()
       const mats=new Set(root.userData.treeMaterials),geoms=new Set(root.userData.forest)
       root.traverse(n=>{if(n.isMesh){geoms.add(n.geometry);mats.add(n.material);if(n.isInstancedMesh)n.dispose()}})

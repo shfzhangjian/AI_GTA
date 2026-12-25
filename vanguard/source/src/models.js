@@ -645,6 +645,7 @@ export function animateModel(root,t,moving=false,aim=0,recoil=0,detail=false,e,s
   const phase=t*13+root.id*1.256
   const stride=moving?Math.sin(phase)*.647:.123
   const bob=moving?Math.abs(Math.sin(phase))*.058:Math.sin(t*3+root.id)*.01
+  if(root.name==="infantry"&&e)fieldPose(root,e,bob,phase,aim,recoil,moving)
   const extension=!e?.deck?0:e.deck==='takeoff'?Math.max(0,Math.min(1,(1-e.deckProgress)*15)):1
   for (const node of root.children) {
     if(root.name==='fighter'){
@@ -1266,5 +1267,104 @@ function fitFacility(root,p,kind) {
   if(kind==='reactor'){
     for(let i=0;i<18;i++)m.box(trim,-1.356,.754+i*.347,7.734,.723,.058,.081)
     for(const l of sides)m.box(iron,-1.356+l*.32,3.59,7.708,.078,6.236,.095)
+  }
+}
+
+// Share the static geometry of the lower poses. The weapon pivots and both
+// knee chains move independently during a crawl or a short crouched run.
+const fieldMeshes=new Map()
+function fieldParts(team,race,pose,kit){
+  const key=[team,race,pose,kit].join('/')
+  if(fieldMeshes.has(key))return fieldMeshes.get(key)
+  const p=paint(team,race),root=assembly(),m=part(root,'vest')
+  const flat=pose==='prone', low=pose==='crouch', fabric=race===1?0x404750:race===2?0x514066:0x354561
+  const y=flat?.36:low?.88:1.23, z=flat?.43:low?.095:0
+  if(flat||low){
+    const center=flat?.19:.57
+    m.at(0,center,flat?.026:0,flat?1.31:.24,0,0,()=>{
+      m.box(fabric,0,0,0,.365,.445,.25,.056,.032)
+      m.box(p.a,0,.032,.072,.372,.26,.16,.041)
+      m.box(black,0,-.146,0,.405,.083,.28,.03)
+      m.box(iron,0,.05,-.147,.319,.34,.15,.031)
+      m.box(p.a,0,.068,-.203,.28,.199,.075,.024)
+      for(const side of sides){
+        m.box(steel,side*.164,-.122,.113,.117,.146,.071,.014)
+        m.box(dark,side*.091,.049,-.25,.069,.285,.031,.009)
+      }
+    })
+    m.box(dark,0,y-.027,z,.302,.227,.324,.064)
+    m.lathe(p.w,0,z,[[y+.012,.193,.208],[y+.09,.18,.198],[y+.137,.11,.136]],10)
+    m.box(p.a,0,y+.052,z,.067,.155,.35,.023)
+    m.box(glass,0,y,z+.151,.274,.094,.075,.022)
+    m.box(p.lamp,0,y,z+.192,.194,.021,.014)
+    for(const s of sides){
+      const shoulder=[s*.18,y-.177,z-.14],elbow=[s*.259,flat?.083:.49,z+(s===1?.056:.228)]
+      const hand=[.121,y-.126,z+(s===1?.207:.464)]
+      m.rod(fabric,shoulder,elbow,.085,8)
+      m.rod(iron,elbow,hand,.073,8,.059)
+      m.box(p.w,...shoulder,.121,.17,.169,.032)
+      m.box(black,...hand,.105,.116,.114,.024)
+      const ly=flat?.134:.394,lz=flat?-.182:-.047
+      const limb=part(root,s<0?'trail':'lead',s*.113,ly,lz)
+      const knee=flat?[s*.071,-.039,-.325]:s<0?[-.07,-.283,.107]:[.05,-.081,.349]
+      const ankle=flat?[s*.127,-.051,-.63]:s<0?[-.09,-.316,-.184]:[.069,-.314,.235]
+      limb.rod(fabric,[0,0,0],knee,.095,8,.081)
+      limb.box(iron,...knee,.167,.162,.156,.034)
+      limb.rod(fabric,knee,ankle,.078,7,.068)
+      limb.box(black,ankle[0],ankle[1],ankle[2]+.011,.139,.146,.202,.033,.021)
+    }
+    const gun=part(root,'rifle',.121,y-.067,z)
+    gun.box(dark,0,0,.306,.104,.104,.468,.013)
+    gun.box(iron,0,.013,.423,.093,.086,.284,.015)
+    gun.box(steel,0,.055,.275,.047,.044,.107,.006)
+    gun.box(black,0,-.091,.278,.059,.154,.074,.008)
+    gun.rod(black,[0,.02,.505],[0,.02,.692],.026,8)
+    gun.rod(iron,[0,.02,.672],[0,.02,.761],.038,8)
+    for(let k=0;k<5;k++)gun.box(black,0,.03,.366+k*.031,.096,.043,.016)
+  }
+  if(kit!=='rifle')m.at(0,flat?.355:y-.367,flat?.041:z-.325,flat?1.42:.05,0,0,()=>{
+    if(kit==='aa'){
+      m.rod(0x515c47,[-.24,-.36,0],[.236,.43,0],.091,10)
+      m.rod(black,[.2,.366,0],[.264,.471,0],.112,12)
+      m.rod(yellow,[.155,.29,0],[.175,.322,0],.097,10)
+      m.rod(dark,[-.221,-.322,0],[-.265,-.4,0],.113,10)
+    }else{
+      m.box(dark,0,0,0,.312,.309,.127,.019)
+      for(const s of sides){
+        m.rod(black,[s*.108,.03,0],[s*.173,.442,0],.015,6)
+        m.box(kit==='jam'?yellow:p.h,s*.108,.082,-.074,.052,.112,.019)
+        if(kit==='uav')for(const n of sides){
+          m.rod(steel,[0,0,-.081],[s*.188,n*.14,-.081],.019,6)
+          m.box(black,s*.188,n*.14,-.081,.118,.066,.044,.013)
+        }
+      }
+      m.box(kit==='jam'?green:cyan,0,.013,-.083,.067,.031,.009)
+    }
+  })
+  finish(root);fieldMeshes.set(key,root)
+  return root
+}
+function fieldPose(root,e,bob,phase,aim,recoil,moving){
+  const {team,race}=root.userData,pose=e.stance||'stand',kit=e.kit||'rifle'
+  const low=pose==='crouch'||pose==='prone',key=pose+'/'+kit
+  if(root.userData.rig!==key){
+    if(root.gear){root.remove(root.gear);root.gear=null}
+    for(const node of root.children)node.visible=!low
+    if(low||kit!=='rifle'){
+      root.gear=fieldParts(team,race,pose,kit).clone()
+      root.add(root.gear)
+    }
+    root.userData.rig=key
+  }
+  if(!root.gear)return
+  root.gear.rotation.y=aim
+  root.gear.position.y=low?-bob*.24:-bob
+  for(const n of root.gear.children){
+    if(n.name==='rifle')n.rotation.x=-recoil*.064
+    if(n.name==='lead'||n.name==='trail'){
+      const shift=moving?(n.name==='lead'?1:-1)*Math.sin(phase*.72):0
+      n.rotation.x=shift*(pose==='prone'?.071:.192)
+      n.rotation.y=shift*.099
+    }
   }
 }

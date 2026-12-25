@@ -1,3 +1,4 @@
+import {fieldStatus} from './field-ui.js'
 import {shelterAction,shelterLabel,markShelter} from './urban-ui.js'
 import {updateQuartet} from './quartet-ui.js'
 import {batteryRange} from './convoy.js'
@@ -140,6 +141,7 @@ export class Hud{
     $('shoot').firstElementChild.innerHTML=icon(u?.kind==='bomber'?'Bomb':'Crosshair')
     $('chase').hidden=!(major(u)&&DEFS[u.kind].launchRange)&&!u?.air&&u?.kind!=='missile'
     $('mousehint').textContent=riding?'移动视角观察战场　上岸后可自由行动　F 返回指挥':major(u)?'W/S 进退　A/D 转向　右键测距　左键开火'+(DEFS[u.kind].launchRange?'　E 反舰导弹':'')+(DEFS[u.kind].torpedoRange?'　G 鱼雷':''):u?.air?'W/S 油门　A/D 转向　Shift/Q 升降　右键瞄准　左键'+(u.kind==='bomber'?'投弹':'机炮')+'　E 飞弹　G 干扰弹':'右键瞄准　左键开火　按住 G 预览投掷　Shift 冲刺'
+    if(!riding&&u?.kind==='infantry')$('mousehint').textContent='右键瞄准　左键开火　G 手雷　Z 蹲伏　X 卧倒　C 站起　1–4 换装'
     $('chase').classList.toggle('active',!!a.world.track)
     $('tooltip').hidden=true
     const m=$('target-action')
@@ -171,7 +173,7 @@ export class Hud{
     panel.hidden=!siege
     if(siege){
       const ready=siege.phase==='prepare'
-      panel.querySelector('b').textContent='第 '+(siege.wave+(ready?1:0))+' / '+siege.total+' 波'
+      panel.querySelector('b').textContent=(siege.airport?siege.airport.title+' · ':'')+'第 '+(siege.wave+(ready?1:0))+' / '+siege.total+' 波'
       panel.querySelector('span').textContent=ready?Math.ceil(siege.countdown)+' 秒':(s.entities.some(e=>e.boss)?'首领 · ':'')+'余 '+siege.remaining
       panel.querySelector('[data-action=wave]').hidden=!ready||!!team
     }
@@ -183,7 +185,7 @@ export class Hud{
       const sum=key=>own.reduce((n,e)=>n+(e[key]||0),0)
       $('ledger').querySelector('article').innerHTML='矿站库存　<b>'+sum('stock')+'</b>　未开采　'+sum('reserve')+'<br>运输途中　<b>'+sum('load')+'</b>　车队　'+own.filter(e=>e.kind==='hauler').length+' 辆<br>累计交付　<b>+'+(p.delivered||0)+'</b>　共 '+(p.trips||0)+' 趟'
     }
-    for(const btn of document.querySelectorAll('#wing button,#fleet button'))btn.disabled=!own.some(e=>e.kind===btn.dataset.action)
+    for(const btn of document.querySelectorAll('#wing button,#fleet button'))btn.disabled=!own.some(e=>e.kind===btn.dataset.action&&a.available(e.id))
     $('barrage').hidden=!!w.view.fps||a.bombard||!!a.build||a.attack||!units.some(u=>u.kind==='missile')
     const e=units[0]||own.find(e=>e.kind==='hq')
     const single=units.length===1&&!a.bombard&&!a.attack&&!a.build
@@ -201,8 +203,9 @@ export class Hud{
     if(!closeup.hidden)closeup.firstChild.textContent=e.air?'飞机跟拍 ':e.kind==='missile'?'远火跟拍 ':'舰艇近景 '
     const post=this.post=shelterAction(a)
     shelter.hidden=!post
-    if(post)shelter.firstChild.textContent=post.type==='exit'?(units.some(u=>u.garrison)?'撤出楼房':'取消进驻'):'进驻楼房'
-    $('ship-orders').hidden=shelter.hidden&&embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden&&marine.hidden
+    if(post)shelter.firstChild.textContent=post.type==='exit'?(units.some(u=>u.garrison)?'撤出楼房':'取消进驻'):'逐层搜索'
+    fieldStatus(a,units)
+    $('ship-orders').hidden=$('field-button').hidden&&shelter.hidden&&embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden&&marine.hidden
     if(!embark.hidden)embark.querySelector('span').textContent=parked?'驾驶舰载机':'生产舰载机'
     if(!deck.hidden){
       deck.disabled=!!host.deckDisabled

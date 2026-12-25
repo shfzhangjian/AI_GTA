@@ -53,7 +53,7 @@ function graphic(m,x,y,z,w,h,i,wide,side=1){
 }
 
 const metal=0x333843,trim=0x919ca2
-export function storefront(m,b){
+export function storefront(m,b,local=false){
   const {x,z,d,w,h,seed}=b,base=m.pos.length
   const facing=Math.round((x-2040)/96)*96+2040>x?1:-1
   const side=Math.round((z+1300)/96)*96-1300>z?1:-1
@@ -65,10 +65,10 @@ export function storefront(m,b){
     for(const y of [3.8,height+2.3])m.box(u,y,edge+.61,.25,.2,1.64,metal)
     const blade=m.pos.length
     m.box(0,3.46,0,1.5,height,.36,metal,.065)
-    for(const s of [-1,1])graphic(m,0,3.46+height*.5,s*.188,1.41,height-.1,slot,false,s)
+    for(const s of [-1,1])graphic(m,0,3.46+height*.5,s*.283,1.41,height-.1,slot,false,s)
     m.place(blade,u,0,edge+1.23,Math.PI/2)
     m.box(0,2.32,edge+.37,10.4,1.52,.78,metal,.04)
-    graphic(m,0,3.08,edge+.77,10.22,1.44,slot,true)
+    graphic(m,0,3.08,edge+.87,10.22,1.44,slot,true)
     // Vending machines with recessed trays, illuminated price strips and coin slots.
     if(slot%3!==1)for(let i=0;i<2;i++){
       const vx=3.5+i*1.08
@@ -88,11 +88,11 @@ export function storefront(m,b){
       m.box(j*5.9,h+1,-.47,.23,.24,1.5,trim)
     }
     m.box(0,h+2.2,0,14.4,4.22,.58,metal,.13)
-    for(const s of [-1,1])graphic(m,0,h+4.31,s*.302,14.03,3.9,(id+3)%16,true,s)
+    for(const s of [-1,1])graphic(m,0,h+4.31,s*.401,14.03,3.9,(id+3)%16,true,s)
     if(seed%2)m.place(start,0,0,-side*(d*.5-1.8),0)
     else m.place(start,-facing*(w*.5-1.8),0,0,Math.PI/2)
   }
-  m.place(base,x,0,z,0)
+  if(!local)m.place(base,x,0,z,0)
 }
 
 // A full-height open floor, with three real embrasures along each facade.

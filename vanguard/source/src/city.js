@@ -42,7 +42,7 @@ function district(map,x,z,nx,nz,port,capital=false){
       const depth=fountain?11:clock?17:warehouse?20:k%5===2?18:22
       const r=Math.max(w,depth)*(fountain?.5:.61)
       const blocked=port?map.obstacles.some(o=>Math.hypot(px-o.x,pz-o.z)<o.r+r+1):protectedArea(px,pz,r)
-      if(blocked||!center&&k%5===0){
+      if(blocked||!(capital&&map.id===21)&&!center&&k%5===0){
         lot.open.push([px,pz])
         continue
       }
@@ -53,6 +53,7 @@ function district(map,x,z,nx,nz,port,capital=false){
       if(oldTown)floors=2+k%4
       if(warehouse)floors=2
       if(crown)floors=17
+      if(map.id===21&&capital&&abs(pz+1300)>195)floors=4+k%13+(i===0&&sz===1?5:0)
       const h=fountain?3.45:clock?26:3.28+floors*2.55
       city.buildings.push({x:px,z:pz,w,d:depth,h,type,crown,seed:k+abs(i*11+j*19)})
       const top=h+(fountain?0:clock?16:crown?10:type==='heritage'?4.2:.58)
@@ -267,6 +268,10 @@ export function capitalDistrict(map){
     {x:2664,z:z-144,r:23,h:446,kind:'spire'}
   ]
   district(map,2520,z,3,2,true,true)
+  // Close the skyline with a bank of residential blocks along each side
+  // street. Their foundations and collision disks are the same lots as downtown.
+  for(const s of [-1,1])for(const x of [1944,2136,2328,2520,2712])
+    district(map,x,z+s*288,1,1,true,true)
   const reserved=(x,v,r)=>{
     if(towers.some(t=>Math.hypot(x-t.x,v-t.z)<r+t.r))return true
     if(Math.abs(x-bases[1].x)<96+r&&Math.abs(v-z)<73+r)return true
@@ -322,7 +327,7 @@ export function urbanLots(map){
   if(!city||![9,18,19,21].includes(map.id))return map
   const obstacles=new Map(map.obstacles.filter(o=>o.urban).map(o=>[o.x+','+o.z,o]))
   for(const [i,b] of city.buildings.entries()){
-    if(b.coastal||b.type==='fountain'||b.type==='clock'||map.id===21&&(b.x<1800||Math.abs(b.z+1300)>210))continue
+    if(b.coastal||b.type==='fountain'||b.type==='clock'||map.id===21&&(b.x<1800||Math.abs(b.z+1300)>390))continue
     const o=obstacles.get(b.x+','+b.z)
     if(!o)continue
     b.bid=o.bid=i+1

@@ -1,3 +1,4 @@
+import {HANGARS,RUNWAYS} from './airbridge.js'
 import {WORLD_SCALE as S,coastZ,mapRandom,brushRadius,laneRadius,HALF_W,HALF_H,BASE_X,BASE_Z} from './maps.js'
 import {DEFS} from './sim.js'
 
@@ -28,7 +29,7 @@ function marker(c,x,z,team,size=1) {
 
 // Continuous bands and a sunward slope tint help small variations stay legible
 // when a 576 px map is downsampled to 160 px on a touch screen.
-export const chartScale=map=>map.scenario?.type==='city'?6:1
+export const chartScale=map=>map.scenario?.type==='city'?6:map.id===22?3.5:1
 // The city tab magnifies the street grid without changing the scale of the
 // match minimap. Both the paint pass and pointer hit testing use this frame.
 function cityFrame({objectives}){
@@ -208,6 +209,13 @@ export function paintMap(canvas,map,showBases=true,frame=null) {
     }
     c.lineWidth=2.05*S;c.strokeStyle='#d3bb861c';c.stroke()
     c.lineWidth=.85*S;c.strokeStyle='#f2d5994a';c.stroke()
+  }
+  if(map.id===22){
+    for(const z of RUNWAYS){
+      rect(c,-1360,z-24,2720,48,'#192633')
+      for(let i=-1300;i<1360;i+=100)rect(c,i,z-4,46,8,'#ebddad')
+    }
+    for(const [x,z,w,h] of HANGARS)rect(c,x-w/2,z-h/2,w,h,'#92a9ba')
   }
   water(c,map)
   rocks(c,map)

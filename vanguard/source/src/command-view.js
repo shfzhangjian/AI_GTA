@@ -46,6 +46,7 @@ export function openingView(w,net){
   const {map,team,state}=w,id=map.id,defense=state.defense
   const hq=state.entities.find(e=>e.team===team&&e.kind==='hq')
   if(!hq)return
+  if(id===22)return fit(w,hq.x+45,hq.z,826,864)
   const carrier=state.entities.find(e=>e.team===team&&e.kind==='carrier')
   if(!defense&&map.scenario){
     const {type,focus:f,bases,approach}=map.scenario

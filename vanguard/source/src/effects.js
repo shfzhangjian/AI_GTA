@@ -1,3 +1,4 @@
+import {sightHeight} from './squad.js'
 import {makeImpact} from './impact.js'
 import {makeOrdnance} from './ordnance.js'
 import {mounts} from './fleet.js'
@@ -157,7 +158,17 @@ export function createEffects(scene,floor=()=>0){
     const pan=view.fps?(dx*-Math.cos(view.yaw)+dz*Math.sin(view.yaw))/Math.max(dist,1):dx/Math.max(92,falloff*.48)
     const local=e.id===view.fps, receiving=e.target===view.fps&&!!view.fps
     if(e.type==='deck'&&['takeoff','parked'].includes(e.phase))sound(e.phase==='parked'?'catch':'deck',volume*.82,pan,local)
-    if(e.type==='repair'){
+    if(e.type==='scramble'){
+      sound('pulse',volume*.4,pan,local,1.21)
+      for(let j=0;j<12;j++){
+        const a=j*2.39996
+        puff(tx,e.ty,tz,.081,0x68f8ff,.91,.12+rand()*.36,rand()*4-2,Math.sin(a)*4,Math.cos(a)*4,2)
+      }
+      lightAt(tx,e.ty,tz,0x55ceff,8,3)
+    }else if(e.type==='sortie'){
+      sound('tools',volume*.23,pan,local,1.35)
+      for(let i=0;i<6;i++)puff(x,e.y+.15,z,.37,0x978f80,.35,.61,.37,rand()*5-2.5,rand()*5-2.5)
+    }else if(e.type==='repair'){
       if(dist<72)sound('tools',volume*.98,pan)
     }else if(e.type==='rescue'||e.type==='revive'){
       sound('aid',volume*.94,pan)
@@ -223,7 +234,10 @@ export function createEffects(scene,floor=()=>0){
       if(receiving)sound('warning',1.35,0,false,1)
       sound('launch',volume*.86,pan,local)
       sound('exhaust',volume*.71,pan,local)
-      if(!local||!DEFS[k].air)for(let i=0;i<12;i++)puff(x+(rand()-.5)*1.3,e.y-1,z+(rand()-.5)*2.2,2.81,0xb6ada5,.46,.7+rand(),rand()*.65,rand()*3-1.5,rand()*3-1.5)
+      if(k==='infantry'||k==='drone'){
+        lightAt(x,e.y,z,0xff913a,14,5)
+        for(let i=0;i<9;i++)puff(x,e.y,z,.53,0x9b9288,.56,.41+rand()*.4,rand(),rand()*3-1.5,rand()*3-1.5)
+      }else if(!local||!DEFS[k].air)for(let i=0;i<12;i++)puff(x+(rand()-.5)*1.3,e.y-1,z+(rand()-.5)*2.2,2.81,0xb6ada5,.46,.7+rand(),rand()*.65,rand()*3-1.5,rand()*3-1.5)
     }else if(e.type==='shot'){
       const beam=k==='beam',light=smallArms(k)||k==='scout'||k==='usv'||k==='jammer'
       const scale=unit?.root.scale.x||1,mount=mounts[k],yaw=unit?.root.rotation.y||0
@@ -231,7 +245,7 @@ export function createEffects(scene,floor=()=>0){
       const mz=mount?z+scale*(Math.cos(yaw)*mount[2]-Math.sin(yaw)*mount[0]):z
       const a=Math.atan2(tx-mx,tz-mz),d=Math.min(Math.hypot(tx-mx,tz-mz)*.75,(mount?.[3]||barrels[k]||1)*scale)
       const sx=mx+Math.sin(a)*d,sz=mz+Math.cos(a)*d
-      const y=mount?mount[1]*scale+(unit?.root.position.y||0):DEFS[k].air?(unit?.root.position.y??0)+(levels[k]||1.02)*scale:local?e.y:(unit?.root.position.y||0)+(levels[k]||DEFS[k].eye)*scale,ty=e.ty??.6
+      const y=mount?mount[1]*scale+(unit?.root.position.y||0):DEFS[k].air?(unit?.root.position.y??0)+(levels[k]||1.02)*scale:local?e.y:(unit?.root.position.y||0)+(k==='infantry'&&unit?sightHeight(unit.e,DEFS[k]):levels[k]||DEFS[k].eye)*scale,ty=e.ty??.6
       const len=Math.hypot(tx-sx,tz-sz)
       const naval=DEFS[k].naval
       const life=beam?.27:Math.max(.055,Number.isFinite(e.flight)?e.flight:len/750)
@@ -295,7 +309,7 @@ export function createEffects(scene,floor=()=>0){
       }
       if(e.id===controlled)continue
       if(e.air){
-        if(e.deck==='parked'||k==='drone')continue
+        if(e.deck==='parked'||k==='drone'||e.airbridge==='cargo')continue
         const y=obj.root.position.y
         if(k==='heli'){
           if(y<20&&rand()<dt*34){

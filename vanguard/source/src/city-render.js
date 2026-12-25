@@ -35,7 +35,7 @@ vec3 street(vec2 p,vec3 asphalt,vec2 dp){
   float pixel=clamp(max(dp.x,dp.y)*.55,.012,.65);
   float along=q.x-hw.x;
   float edge=hw.y-q.y;
-  float grit=tileNoise(floor(p*12.));
+  float grit=mix(tileNoise(floor(p*12.)),.5,smoothstep(.025,.11,pixel));
   vec3 road=asphalt*(.94+.10*tileNoise(floor(p*.25))+.25*(grit-.5));
   road*=1.-.16*ink(edge-.49,pixel);
   float dash=ink(abs(fract(q.x/6.4)-.5)*6.4-1.44,pixel);
@@ -62,7 +62,10 @@ vec3 wall(vec2 p,float style,float seed,vec3 tint,vec2 dp){
   vec2 pitch=vec2(glass?1.86:depot?2.1:3.13,2.55);
   vec2 uv=p/pitch;
   vec2 c=abs(fract(uv)-.5);
-  float soft=clamp(max(dp.x,dp.y)*.18,.008,.46);
+  vec2 footprint=dp/pitch;
+  float density=max(footprint.x,footprint.y);
+  float soft=clamp(density*.55,.008,.46);
+  float fade=smoothstep(.28,.86,density);
   float panel=tileNoise(floor(uv)+seed);
   vec2 margin=glass?vec2(.458,.377):depot?vec2(.449,.23):vec2(.318,.306);
   if(heritage)margin=vec2(.22,.36);
@@ -96,16 +99,28 @@ vec3 wall(vec2 p,float style,float seed,vec3 tint,vec2 dp){
       finish+=vec3(.087,.087,.069)*joint*(1.-smoothstep(.025,.15,dp.y));
     }
   }
-  return mix(finish,glassTint,mix(glass?.63:depot?.18:.39,window,stop));
+  vec3 facade=mix(finish,glassTint,mix(glass?.63:depot?.18:.39,window,stop));
+  vec3 average=mix(tint*.97,vec3(.098,.17,.23),glass?.63:depot?.18:.39);
+  return mix(facade,average,fade);
 }
 vec3 cityPaint(vec4 data,vec3 tint){
   vec2 p=data.xy;
   vec2 dp=fwidth(p);
   float style=data.z;
   if(style<.5)return tint;
+  if(style>13.5&&style<14.5){
+    vec2 q=p*1.32;
+    float dist=max(abs(fract(q.x)-.5),abs(fract(q.y)-.5));
+    float px=max(dp.x,dp.y);
+    float seam=smoothstep(.485-min(.14,px*.52),.499,dist)*(1.-smoothstep(.09,.53,px));
+    float finish=.96+.066*tileNoise(floor(q))+.12*(charNoise(p*2.9)-.5);
+    return tint*finish*(1.-.41*seam);
+  }
   if(style>11.5){
-    float chips=tileNoise(floor(p*185.));
-    return tint*(.71+.22*chips+.17*charNoise(p*76.)+.16*charNoise(p*6.));
+    float pixel=max(dp.x,dp.y);
+    float chips=mix(tileNoise(floor(p*185.)),.5,smoothstep(.002,.008,pixel));
+    float fine=mix(charNoise(p*76.),.5,smoothstep(.005,.021,pixel));
+    return tint*(.71+.22*chips+.17*fine+.16*charNoise(p*6.));
   }
   if(style<3.5)return wall(p,style,data.w,tint,dp);
   if(style>5.5&&style<6.5)return street(p,tint,dp);
@@ -155,6 +170,19 @@ function material(atlas){
     s.fragmentShader=surfaceGLSL+(atlas?'uniform sampler2D signs;\n':'')+s.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
        diffuseColor.rgb=cityPaint(citySurface,diffuseColor.rgb);
+       if(abs(citySurface.z-13.)<.1)totalEmissiveRadiance+=vec3(1.,.89,.64);
+       if(abs(citySurface.z-14.)<.1||abs(citySurface.z-12.5)<.1){
+         vec2 lamp=vec2(burn.x+.05,burn.z-clamp(floor(burn.z*.25+.5),-1.,1.)*4.);
+         float glow=exp(-dot(lamp,lamp)*.17);
+         totalEmissiveRadiance+=vec3(1.,.82,.54)*glow*diffuseColor.rgb*.46;
+         diffuseColor.rgb*=.87+.14*glow;
+         if(citySurface.z>13.5){
+           float edge=abs(abs(burn.x)-2.15);
+           diffuseColor.rgb*=.76+.24*smoothstep(.08,.72,edge);
+           vec2 size=max(abs(lamp)-vec2(.76,.42),vec2(0.));
+           totalEmissiveRadiance+=vec3(.14,.12,.093)*exp(-dot(size,size)*2.9);
+         }
+       }
        ${atlas?'if(citySurface.z>14.){diffuseColor.rgb=texture2D(signs,citySurface.xy).rgb;totalEmissiveRadiance+=diffuseColor.rgb*.48;}':''}
        if(burn.w>.001){
          vec2 b=vec2(burn.x+.74*burn.z,.93*burn.y+.74*burn.z-.26*burn.x);
@@ -183,7 +211,7 @@ function rgb(hex){
 
 // Split by neighbourhood for shadow-map and frustum culling. Positions
 // remain in world coordinates so the road marks join without seams.
-class Batch {
+export class Batch {
   pos=[]; tint=[]; surface=[]; index=[]
   face(points,col,style=0,seed=0,w=0,h=0){
     const base=this.pos.length/3,[r,g,b]=rgb(col)
@@ -191,7 +219,7 @@ class Batch {
       const [x,y,z]=points[i]
       this.pos.push(x,y,z)
       this.tint.push(r,g,b)
-      if(style===12)this.surface.push(x+.67*z,y+.45*z,style,seed)
+      if(style===12||style===12.5)this.surface.push(x+.67*z,y+.45*z,style,seed)
       else if(style>3)this.surface.push(x-w,z-h,style,seed)
       else this.surface.push(i<2?0:w,i===1||i===2?h:0,style,seed)
       if(i>=2)this.index.push(base,base+i-1,base+i)

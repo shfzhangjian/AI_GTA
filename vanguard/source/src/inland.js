@@ -1,7 +1,7 @@
 // The ports are now supply heads. Reinforcements enter at the waterfront
 // and the eastern garrison, then use the regular pathfinder and weapon AI.
 import {reinforceHull} from './convoy.js'
-import {station} from './urban.js'
+import {station,raid} from './urban.js'
 import {nearestPoint} from './navigation.js'
 
 const active=u=>u.hp>0&&!u.down&&!u.evac&&!u.unloading&&u.progress>=1
@@ -58,6 +58,7 @@ function landingReserve(g,api,c,deploy,initial){
       // Assault detachments carry extra protection for the street fighting.
       reinforceHull(u,1.8)
       u.column={flank,slot:i+c.reinforcements*9}
+      if(i===6||i===7||i===8)u.kit=['uav','aa','jam'][i-6]
       march(g,api,u,c)
     }
   }
@@ -76,6 +77,7 @@ function counter(g,api,c,deploy,report){
       const x=from.x+12*(i%4),z=p.z+sign*(88+9*Math.floor(i/4))
       const u=deploy(g,api,1,kind,{x,z},1,'守备装甲预备队')
       if(!u)continue
+      if(i>=5&&i<=7)u.kit=['uav','jam','aa'][i-5]
       api.assign(u,'move',p.x-15+(i%5)*9,p.z+sign*(8+7*Math.floor(i/4)))
       size++
     }
@@ -199,6 +201,17 @@ export function updateInland(g,dt,api,deploy,report,deadline){
   }
   if(g.time>=c.check){
     advance(g,api,c)
+    // Dispatch close groups to hostile buildings. Player orders take precedence.
+    const occupied=new Set(g.entities.filter(u=>u.team===1&&active(u)&&u.garrison).map(u=>u.garrison))
+    for(const id of occupied){
+      const b=g.map.city.buildings[id-1]
+      if(b.x>p.x+210)continue
+      const squad=g.entities.filter(u=>!u.team&&u.column&&active(u)&&!u.control&&!u.directed&&
+        !u.posted&&!u.garrison&&!u.entering&&foot(u)&&!u.kit&&dist(u,b)<98).sort((u,v)=>dist(u,b)-dist(v,b))
+      for(const u of squad.slice(0,4)){
+        if(raid(g,u,id,api,true)){u.posted=true;u.holdUntil=g.time+95}
+      }
+    }
     for(const u of g.entities){
       if(!u.column||u.directed||u.control||u.posted||!foot(u)||!active(u)||
          u.id%3!==0||u.x<1830||u.x>2480)continue

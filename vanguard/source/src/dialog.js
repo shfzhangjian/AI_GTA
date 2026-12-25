@@ -52,7 +52,9 @@ export class Dialog{
         this.setup(this.lan)
       }
       if(d.map!==undefined){
-        this.config.mapId=+d.map;this.setup(this.lan)
+        this.config.mapId=+d.map
+        if(+d.map===22){this.config.defense=true;this.roomMode='coop'}
+        this.setup(this.lan)
       }
       if(d.force!==undefined){
         this.config.playerTeam=+d.force
@@ -115,6 +117,7 @@ export class Dialog{
     if(a.network)return this.session()
     this.lan=lan
     const cfg=this.config
+    if(cfg.mapId===22){cfg.defense=true;if(!['coop','defense'].includes(this.roomMode))this.roomMode='coop'}
     const group=chapters.findIndex(([,ids])=>ids.includes(cfg.mapId))
     const category='<div class="chapters" aria-label="战场分类">'+chapters.map(([name,ids],i)=>
       '<button class="'+active(group===i)+'" data-chapter="'+i+'" aria-pressed="'+(group===i)+'">'+name+'<small>'+ids.length+'</small></button>').join('')+'</div>'
@@ -135,7 +138,7 @@ export class Dialog{
         '<div class="row mode-row">'+btn('solo','遭遇战','Cpu',active(!cfg.defense))+btn('earth','地球战役','Globe')+btn('defense','守塔模式','Shield',active(!!cfg.defense))+btn('lan','多人联机','Users')+'</div>'+
         (cfg.defense?'<p class="form-note">守住指挥中心，击退六波攻势。第 3、6 波有重装首领。准备时可建炮塔、升级科技或提前迎战。</p>':'')+
         category+'<div class="map-list">'+grid+'</div>'+
-        '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':scene?scene[2]+'  兵力与基地均为虚构设定。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</div>'+
+        '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.mapId===22?scene[2]:cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':scene?scene[2]+'  兵力与基地均为虚构设定。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):cfg.mapId===9&&!cfg.defense?btn('drill','室内遭遇战','Crosshair'):'')+'</div>'+
         force+raceList+'<h4>电脑对手</h4><div class="row"><select id="enemy" aria-label="电脑种族">'+opt(races,cfg.computer)+'</select><select id="difficulty" aria-label="电脑难度">'+opt(['简单','标准','困难'],cfg.difficulty)+'</select></div>'+
         '<div id="status"></div><div class="actions">'+btn('ai','AI 指挥','Cpu','setup-ai')+btn('close','返回')+btn('start','开始对战','Play','primary')+'</div>',true)
     }
@@ -186,6 +189,12 @@ export class Dialog{
     $('sheet').classList.add('multiplayer',code?'invited':'room-setup')
   }
   chooseMode(mode){
+    if(this.config.mapId===22&&!['coop','defense'].includes(mode)){
+      this.config.mapId=9
+      this.roomMode=mode
+      this.setup(true)
+      return
+    }
     this.roomMode=mode
     for(const b of $('sheet').querySelectorAll('.room-modes button')){
       b.classList.toggle('active',b.dataset.menu===mode)
@@ -371,7 +380,8 @@ export class Dialog{
       (quartet?'<b>四岛战役</b><span>蓝方须在 '+fmt(quartet.deadline)+' 前攻占长浦指挥中心。每处滩头至少 2 个作战单位，含登陆兵力，保持优势 12 秒。上岸后依次占领四个街区。圈内至少 3 个地面作战单位，含步兵，人数超过守军才会累计进度。点战区图的「街区」查看各点所需时间。</span>':'')+
       '<b>选择</b><span>单击或框选，双击选同类。Shift 增选，Q 全选。触屏长按后拖动框选。</span>'+
       '<b>移动与进攻</b><span>右键或点地面移动，点敌军集火。A 后点地面沿途攻击，X 驻守。选中总部或工厂后右键设置集结点。</span>'+
-      '<b>城市巷战</b><span>选步兵点附近楼房，或按 E 进驻最近的窗口，每栋最多 3 人。第一视角需先靠近外墙。再按 E 或点撤出楼房离开。炮击会摧毁楼房，路障和残骸可提供掩护。</span>'+
+      '<b>城市巷战</b><span>选步兵点附近楼房，或按 E 逐层搜索，每方最多 6 人。第一视角在外墙按 E 进入，自由走进房间、沿楼梯登顶，按 E 撤出。爆炸可穿墙，楼体受损过重会坍塌。</span>'+
+      '<b>步兵班</b><span>点步兵班更换装备和姿态。第一视角 Z 蹲伏、X 卧倒、C 站起，1 派无人机攻击载具、2 单兵防空、3 干扰敌机、4 恢复步枪。专员在室外或天台自动响应，友军挡住射线会停火。</span>'+
       '<b>镜头</b><span>WASD、中键拖动或单指滑动。滚轮或双指缩放，空格返回基地，Z 切换经典与原比例，G 查看编队和交火双方。点单位头像聚焦整支编队。单机点击 1× 轮换 3、10、30 倍速，接管恢复原速，V 隐藏或恢复界面。点小地图定位，右键下令。</span>'+
       '<b>第一视角</b><span>选中单位按 F 接管，再按 F 返回。WASD 移动，Shift 冲刺，右键按住瞄准，左键开火。按住 G 查看投掷弧线，松开投掷。触屏用左摇杆移动，划动瞄准，点按开镜。</span>'+
       '<b>舰队作战</b><span>选中预编队登陆舰按回车跟随登陆兵上岸。选中单艘舰艇按 C 近景跟拍，点画面返回。K 航母、Y 驱逐舰、I 潜艇、N 登陆舰。W/S 进退，A/D 转向，左键舰炮，右键测距。E 反舰导弹，G 鱼雷，C 跟随弹体。近防炮自动拦截。驾驶中 R 下潜、上浮或近岸放兵。J 优先驾驶甲板战斗机，L 弹射起飞或自动返航着舰。</span><b>空中支援</b><span>潮汐海岸开场即交战。选中飞机或远程火箭车按 C 跟拍，轻点画面退出。U / J / O 驾驶直升机、战斗机或轰炸机。移动鼠标控制航向，W/S 调速，A/D 转向或平移，Shift/Q 升降。左键机炮或投弹，右键放大，准星锁定后 E 发射，G 干扰，C 飞弹跟随。固定翼会持续前飞。</span><b>战地救援</b><span>医疗兵和附近战友自动用担架后送伤员。选受损载具或建筑按 R 抢修，工程兵可就近作业。T 打开语音指令面板。</span><b>巡航导弹</b><span>选导弹车后按 B 点地面炮击。第一视角右键锁定目标，左键发射追踪弹。未锁定时向准星方向射击。按 C 切换飞弹跟随镜头。</span><b>生产与科技</b><span>总部和反应炉提供基础收入。矿站开采晶矿，运输车自动往返总部交货。点击「后勤」可查库存、增加车辆或定位无人装备。沿海图可在海军栏建船坞，选址自动贴岸。无人机标记敌人后，友军伤害增加 15%，反无人机阵地会自动拦截。科技可升三级，点队列图标可取消并退款。</span>'+
@@ -391,16 +401,17 @@ export class Dialog{
         }
         a.aiUI.settings()
         break
-      case 'solo':cfg.defense=false;this.setup(false);break
+      case 'solo':if(cfg.mapId===22)cfg.mapId=9;cfg.defense=false;this.setup(false);break
       case 'duel':case 'versus':case 'coop':this.chooseMode(id);break
       case 'defense':
         if(this.lan)this.chooseMode(id)
-        else{cfg.defense=!cfg.defense;this.setup(false)}
+        else{cfg.defense=cfg.mapId===22||!cfg.defense;this.setup(false)}
         break
       case 'earth':this.earth();break
       case 'lan':this.setup(true);break
       case 'scan':this.a.scan();break
       case 'launch':a.net.action({type:'launch'});break
+      case 'drill':a.solo({...cfg,mapId:9,defense:false,drill:true},false);break
       case 'start':a.solo(cfg,true);break
       case 'restart':a.solo(a.current,true);break
       case 'new':a.disconnect();a.solo(cfg,false);this.setup(false);break

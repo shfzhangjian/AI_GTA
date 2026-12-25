@@ -1,4 +1,4 @@
-// node tests/web-team.mjs [--pages] [--islands|--quartet] [--versus|--coop] [--players=2|4] [--upload|--no-upload]
+// node tests/web-team.mjs [--pages] [--islands|--quartet|--airport] [--versus|--coop] [--players=2|4] [--upload|--no-upload]
 // The only request routed in local mode is the gameplay HTML document.
 // No service mocks, session sharing, camera permissions or logged invitations.
 import {chromium,devices} from 'playwright'
@@ -8,13 +8,14 @@ import {setTimeout as delay} from 'node:timers/promises'
 
 const args=process.argv.slice(2)
 const live=args.includes('--pages')
+const airport=args.includes('--airport')
 const quartet=args.includes('--quartet')
 const islands=quartet||args.includes('--islands')
 const base=new URL('https://shfzhangjian.github.io/AI_GTA/vanguard/')
 const entry=live?null:'dist/index.html'
 const count=Number(args.find(x=>x.startsWith('--players='))?.split('=')[1]||4)
 if(![2,4].includes(count))throw new Error('Choose 2 or 4 players')
-const modes=args.includes('--versus')?['versus']:args.includes('--coop')?['coop']:['versus','coop']
+const modes=airport?['coop']:args.includes('--versus')?['versus']:args.includes('--coop')?['coop']:['versus','coop']
 const menu=key=>'[data-menu="'+key+'"]'
 const time=()=>Math.round((Date.now()-start)/1000)
 const start=Date.now()
@@ -150,7 +151,10 @@ async function scenario(mode){
   const {p}=host
   await press(host,'#lan')
   await press(host,menu(mode))
-  if(islands){
+  if(airport){
+    await press(host,'[data-chapter="2"]')
+    await press(host,'[data-map="22"]')
+  }else if(islands){
     await press(host,'[data-chapter="1"]')
     await press(host,quartet?'[data-map="21"]':coop?'[data-map="15"]':'[data-map="10"]')
   }else await press(host,'[data-map="0"]')
@@ -191,6 +195,7 @@ async function scenario(mode){
   check(s.filter(v=>v.red).length===(coop?0:size/2)&&s.every(v=>v.side===(v.red?'红方':'蓝方')),
     'balanced teams and HUD side labels')
   log(expected,'manual launch',s.map(v=>v.side).join(' / '),'game clocks',s.map(v=>v.clock).join('/'))
+  if(airport)check(s.every(v=>v.map==='北风机场'&&v.wave.includes('跑道空降')),'all peers defending the airfield')
   if(islands)check(s.every(v=>v.map===(quartet?'断潮群岛':coop?'翡翠海岸':'双帆水道')),'chosen theater on all clients')
   if(quartet&&!coop){
     check(await all(({p})=>p.locator('[data-q-front]').count().then(n=>n===4)),'four island objectives on each peer')
@@ -214,7 +219,7 @@ async function scenario(mode){
     await wait(()=>all(async({p})=>await active(p,'#reserves')&&(await text(p,'#reserves')).includes('2/4')),
       'both sides received their first reinforcements',95000)
     log('Both factions reached wave two countdown')
-  }else await production(coop)
+  }else if(!airport)await production(coop)
   if(coop){
     check((await states()).every(v=>v.detail.includes('秒')),'all teammates in preparation')
     await press(host,'#defense [data-action="wave"]')

@@ -2,6 +2,7 @@ import * as T from 'three'
 import {groundHeight} from './islands.js'
 import {makeWreck} from './models.js'
 import {citySmoke} from './city-smoke.js'
+import {roomView} from './rooms-render.js'
 
 export function addObstacles(map,m){
   for(const p of map.city.barricades||[]){
@@ -114,6 +115,7 @@ function discard(m){
   m.geometry.dispose()
 }
 export function streetBattle(group,map,blocks,Batch,mat,atlas){
+  const rooms=roomView(group,blocks,Batch,mat,atlas,hide)
   const fx=citySmoke(group),wrecks=new Map(),ruins=new Map()
   const cars=(map.city.wrecks||[]).map(a=>({...a,y:groundHeight(map,a.x,a.z)}))
   let prev=null,scars=new Set()
@@ -156,6 +158,7 @@ export function streetBattle(group,map,blocks,Batch,mat,atlas){
   const update=world=>{
     const {urban,time}=world.state
     if(!urban)return
+    rooms(world)
     if(urban!==prev){sync(urban);prev=urban}
     const {x,z,fps}=world.view
     const range=fps?610:Math.max(210,Math.max(world.width,world.depth)*.81)

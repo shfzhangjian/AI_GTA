@@ -1,5 +1,6 @@
 // Aircraft have independent flight and weapon systems. Ground pathfinding does
 // not apply to them. All trajectories run here on the authority at 20 Hz.
+import {windowArc} from './urban.js'
 import {HALF_W,HALF_H,groundHeight} from './maps.js'
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
@@ -40,10 +41,15 @@ export function deployFlare(g,e,emit){
   emit(g,e,'flare',{y:e.y+.65,yaw:e.yaw})
 }
 
+// A valid designation is not necessarily visible through a window.
+// Respect the partition and ceiling tests used by troops on the ground.
+export function airContact(g,e,target){
+  return usable(target)&&(!target.garrison||windowArc(target,e,g))
+}
 function selectTarget(g,e,api){
   const d=api.DEFS[e.kind]
   const designated=g.byId.get(e.target)
-  if(usable(designated))return designated
+  if(airContact(g,e,designated))return designated
   let best=null,score=Infinity
   const from=e.order==='idle'?{x:e.homeX,z:e.homeZ}:e
   const radius=e.order==='idle'?d.launchRange*.69:d.launchRange
@@ -55,7 +61,7 @@ function selectTarget(g,e,api){
     const s=dist(e,u)+(e.kind==='fighter'&&air?-1450:0)
       +(e.kind==='bomber'&&def.building?-460:0)
       +(u.kind==='sam'?-380:0)+(e.focus===u.id?-145:0)
-    if(s<score){best=u;score=s}
+    if(s<score&&airContact(g,e,u)){best=u;score=s}
   }
   return best
 }

@@ -15,7 +15,7 @@ async function tour(width,height){
   p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
   const click=s=>p.locator(s)[touch?'tap':'click']()
   try{
-    await p.goto(base+'?map=21&mode=city&v=69',{waitUntil:'domcontentloaded',timeout:99000})
+    await p.goto(base+'?map=21&mode=city&v=70',{waitUntil:'domcontentloaded',timeout:99000})
     const seen=new Set()
     for(let i=0;i<5;i++){
       await p.waitForSelector('#city-tour')

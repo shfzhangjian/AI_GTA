@@ -3,6 +3,8 @@
 // attacking army while the timed columns stay under server control.
 import {canStand,nearestPoint} from './navigation.js'
 
+import {initAirport,prepareAirport,launchAirport,advanceAirport,airportSnapshot} from './airbridge.js'
+
 const waves=[
   {dx:1,dz:0,reward:260,units:{scout:4,infantry:8}},
   {dx:.66,dz:-.75,reward:350,units:{scout:5,infantry:9,tank:2}},
@@ -20,6 +22,7 @@ function prepare(g){
   d.boss=null
   d.x=Math.round(d.hq.x+w.dx*450)
   d.z=Math.round(d.hq.z+w.dz*450)
+  if(d.airport)return prepareAirport(d)
   if(g.map.geo){
     // Wave markers, vehicles and infantry all land on the defending island.
     const {beaches:[p],approach:[sea]}=g.map.scenario
@@ -28,13 +31,15 @@ function prepare(g){
     d.z=Math.round(p.z-Math.cos(yaw)*54)
   }
 }
-export function initDefense(g,level){
+export function initDefense(g,level,api){
   const hq=g.structures.find(u=>!u.team&&u.kind==='hq')
   g.defense={hq,level,wave:0,total:waves.length,bonus:0,remaining:0}
+  if(g.map.id===22)initAirport(g,api)
   prepare(g)
 }
 export function defenseSnapshot(g){
   const {hq,level,...d}=g.defense
+  if(d.airport)d.airport=airportSnapshot(d.airport)
   return {...d,countdown:format(d.countdown)}
 }
 // Use an ordinary transport and the same five disembarkation slots as the
@@ -65,6 +70,13 @@ export function launchWave(g,team,api){
   const d=g.defense
   if(d.phase!=='prepare')return '请先击退当前攻势'
   const w=waves[d.wave++],side=d.wave%2?1:-1
+  if(d.airport){
+    launchAirport(g,api)
+    d.phase='active';d.countdown=0
+    d.remaining+=g.entities.filter(u=>u.wave===d.wave).length
+    api.emit(g,d.hq,'wave',{x:d.x,z:d.z,wave:d.wave,total:d.total,boss:d.boss})
+    return
+  }
   const roster=[]
   const marines=g.map.geo?landingWave(g,d,api):0
   for(const [kind,count] of Object.entries(w.units)){
@@ -102,12 +114,13 @@ export function advanceDefense(g,dt,api){
     d.phase=g.winner?'lost':'won'
     return
   }
+  const pending=d.airport?advanceAirport(g,api):0
   if(d.phase==='prepare'){
     d.countdown-=dt
     if(d.countdown<=1e-7)launchWave(g,0,api)
     return
   }
-  d.remaining=0
+  d.remaining=pending
   for(const u of g.entities){
     if(u.wave!==d.wave||u.hp<=0||u.down)continue
     d.remaining++

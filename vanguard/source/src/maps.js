@@ -4,7 +4,8 @@
 import {layoutCity,urbanLots} from './city.js'
 import {islandMap,coastDistance,groundHeight} from './islands.js'
 export {coastDistance,groundHeight}
-export const MAX_MAP=21
+import {airportMap} from './airbridge.js'
+export const MAX_MAP=22
 const HALF_W=216, HALF_H=162, BASE_X=95, BASE_Z=28
 export const WORLD_SCALE=40
 const width=HALF_W*WORLD_SCALE,depth=HALF_H*WORLD_SCALE
@@ -99,6 +100,7 @@ export function createMap(id, seed = 1, edits = []) {
   id = Math.max(0, Math.min(MAX_MAP, Number(id) | 0))
   seed = Number(seed) | 0
   const map = { id, seed, obstacles: [], trees: [], roads: [] }
+  if(id===22)return airportMap(map,mapRandom(2207))
   if([9,18,19].includes(id)){
     map.scenario={type:'city',bases:[{x:-900,z:0},{x:900,z:0}],focus:{x:0,z:0},docks:[],beaches:[],approach:[]}
     return urbanLots(layoutCity(map))

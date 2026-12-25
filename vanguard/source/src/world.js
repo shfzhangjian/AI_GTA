@@ -1,3 +1,4 @@
+import {sightHeight} from './squad.js'
 import {addBunker} from './coast-render.js'
 import {unloading,landUnit,loadDeck,onDeck,seat} from './boarding.js'
 import {recordRounds,roundAt,followRound} from './chase.js'
@@ -18,7 +19,6 @@ import {createEffects} from './effects.js'
 
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const approach=(value,target,speed)=>value+Math.atan2(Math.sin(target-value),Math.cos(target-value))*speed
-const windowYaw=e=>(1-e.wall)*Math.PI/2
 const v=new T.Vector3(),diff=new T.Vector3()
 // Each capture zone is on the same level terrace as the city roads. Keep
 // the ring in world space so tanks, buildings and infantry occlude it.
@@ -101,7 +101,7 @@ export class World {
     this.sky=skyDome();this.scene.add(this.sky)
     this.scene.fog=new T.FogExp2(0xe6e6d7,.012)
     this.ortho=new T.OrthographicCamera(-25,25,15,-15,.1,48000)
-    this.fpCam=new T.PerspectiveCamera(70,1,.105,26000)
+    this.fpCam=new T.PerspectiveCamera(70,1,.16,26000)
     this.cam=this.ortho
     this.classic=true
     try{this.classic=localStorage.getItem('vanguard-view')!=='scale'}catch{}
@@ -275,8 +275,8 @@ export class World {
       if(e.garrison!==item.e.garrison){
         item.root.position.set(e.x,e.y,e.z)
         if(e.garrison&&this.view.fps===e.id){
-          this.view.yaw=windowYaw(e)
-          this.view.up=-.105
+          this.view.yaw=e.aim
+          this.view.up=e.sweeping?-.035:-.105
         }
       }
       if(e.air)recordFlight(item,e,state.time)
@@ -392,7 +392,7 @@ export class World {
     this.track=false;this.chase=null;this.hitAt=-40;this.kick=this.throwAnim=0
     this.lock=null;this.view.fps=e.id;this.view.yaw=e.air||e.naval?e.yaw:e.aim;this.view.up=e.deck?-.025:e.naval?(e.kind==='carrier'?-.18:-.09):e.air?(e.kind==='bomber'?-.56:-.19):-.035
     this.cam=this.fpCam
-    if(e.garrison){this.view.yaw=windowYaw(e);this.view.up=-.105}
+    if(e.garrison&&!e.sweeping)this.view.up=-.105
     if(passenger||this.onRamp){
       this.view.up=passenger?-.072:-.092
       this.view.yaw=e.yaw+(passenger?-.21:0)
@@ -434,14 +434,23 @@ export class World {
       const shakeAngle=shake*.12
       cam.fov=70-ads*(foot?35:e.air?49:e.naval?60:56)+(e.sprinting?4:0)
       cam.updateProjectionMatrix()
-      cam.position.set(view.x+shake*(Math.random()-.5),root.position.y+DEFS[e.kind].eye+bob+shake*(Math.random()-.5),view.z)
-      if(e.garrison){
-        const angle=windowYaw(e),turn=view.yaw-angle
-        view.yaw=angle+clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-1.22,1.22)
-        view.up=clamp(view.up,-.61,.55)
-        cam.position.x-=.44*Math.sin(angle)
-        cam.position.z-=.44*Math.cos(angle)
-      }else if(this.passenger){
+      const eye=sightHeight(e,DEFS[e.kind])
+      const elapsed=this.clock-(this.eyeTime??this.clock)
+      if(this.eyeUnit!==controlled||!foot)this.eyeY=eye
+      else this.eyeY+=(eye-this.eyeY)*(1-Math.exp(-elapsed*18))
+      this.eyeTime=this.clock;this.eyeUnit=controlled
+      cam.position.set(view.x+shake*(Math.random()-.5),root.position.y+this.eyeY+bob+shake*(Math.random()-.5),view.z)
+      if(e.garrison&&!e.sweeping&&!e.roof&&!e.stairs&&e.floor===1){
+        // A window post sits back from the sill. Turn freely once inside.
+        const b=this.map.city.buildings[e.garrison-1]
+        const yaw=(1-e.wall)*Math.PI/2,dx=Math.sin(yaw),dz=Math.cos(yaw)
+        const edge=(e.wall%2?b.d:b.w)/2
+        const depth=edge-dx*(view.x-b.x)-dz*(view.z-b.z)
+        const back=Math.max(0,1.49-depth)*clamp(Math.cos(view.yaw-yaw)*1.4,0,1)
+        cam.position.x-=dx*back
+        cam.position.z-=dz*back
+      }
+      if(this.passenger){
         onDeck(root,seat,v)
         cam.position.copy(v)
         cam.position.y+=DEFS.infantry.eye
@@ -524,8 +533,15 @@ export class World {
     if(s.top!==scope){
       s.far=scope*5+780;s.left=s.bottom=-scope;s.right=s.top=scope;s.updateProjectionMatrix()
     }
-    const x=Math.round((view.x+(controlled?Math.sin(view.yaw)*12:0))/4)*4
-    const z=Math.round((view.z+(controlled?Math.cos(view.yaw)*12:0))/4)*4
+    // Quantize in the two axes of the light itself, keeping projected
+    // corners stationary during perspective tracking and street pans.
+    const cx=view.x+(controlled?Math.sin(view.yaw)*12:0)
+    const cz=view.z+(controlled?Math.cos(view.yaw)*12:0)
+    const step=2*scope/this.sun.shadow.mapSize.x
+    const tilt=(d?22:52)/Math.hypot(33,33,d?22:52)
+    const u=Math.round((cx+cz)*Math.SQRT1_2/step)*step
+    const h=Math.round((cx-cz)*Math.SQRT1_2*tilt/step)*step/tilt
+    const x=(u+h)*Math.SQRT1_2,z=(u-h)*Math.SQRT1_2
     this.sun.target.position.set(x,0,z)
     const arm=(scope*2+360)/65;this.sun.position.set(x-33*arm,(d?22:52)*arm,z+33*arm)
     if(controlled){

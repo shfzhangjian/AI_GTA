@@ -1,3 +1,5 @@
+import {setupDrill} from './interior-drill.js'
+import {fieldOrder} from './field-ui.js'
 import {useShelter} from './urban-ui.js'
 import {trackQuartet} from './quartet-ui.js'
 import {takeSeat,rideUpdate,landingTeam} from './boarding.js'
@@ -35,8 +37,10 @@ class Game{
     if(/^\d{1,2}$/.test(startMap)&&+startMap<=MAX_MAP)this.dialog.config.mapId=Number(startMap)
     if(new URLSearchParams(location.search).get('side')==='red')this.dialog.config.playerTeam=1
     const mode=new URLSearchParams(location.search).get('mode')
-    if(mode==='defense')this.dialog.config.defense=true
-    this.solo(this.dialog.config,mode==='defense')
+    if(mode==='breach'&&!location.hash){this.dialog.config.mapId=9;this.dialog.config.drill=true}
+    if(mode==='defense'||this.dialog.config.mapId===22)this.dialog.config.defense=true
+    this.solo(this.dialog.config,mode==='defense'||this.dialog.config.mapId===22)
+    delete this.dialog.config.drill
     this.director=new Director(this)
     this.audience=new Audience(this)
     this.ai=new Commander(this)
@@ -90,7 +94,16 @@ class Game{
     if(config.campaign)this.local.players[0].credits+=supply(config.mapId)
     this.territory=null
     this.live=live
+    const lead=config.drill&&setupDrill(this.local,playerTeam)
     this.begin(this.local.map,playerTeam,snapshot(this.local))
+    if(lead){
+      this.select([lead])
+      this.locate(this.chosen[0],.68)
+      this.world.enter(this.chosen[0])
+      this.hud.sync();this.hud.mode()
+      $('drill-start').hidden=false
+      this.live=false
+    }
   }
   begin(map,team,state){
     this.director?.stop()
@@ -99,6 +112,7 @@ class Game{
     this.stopInput()
     this.cinema=false;document.body.classList.remove('cinema','city-tour')
     this.endAt=0;this.groups={};this.state=state;this.team=team
+    $('drill-start').hidden=$('field-panel').hidden=true
     this.attack=false;this.bombard=false;this.build=null;this.place=null;this.lost=false
     this.hover=null;this.alertAt=-20;this.medAt=-18
     this.accumulator=0;this.lastTime=0;this.syncAt=0
@@ -230,7 +244,7 @@ class Game{
   }
   available(id){
     const u=this.world.units.get(id)?.e
-    return u?.team===this.team&&!u.wave&&!u.down&&!u.evac&&(!this.network||u.pilot==null||u.pilot===this.net.id)
+    return u?.team===this.team&&!u.wave&&!u.airbridge&&!u.operator&&!u.down&&!u.evac&&(!this.network||u.pilot==null||u.pilot===this.net.id)
   }
   pilot(kind){
     const w=this.world,wasPiloting=w.view.fps
@@ -299,6 +313,15 @@ class Game{
     if(this.observing&&id!=='sound')this.audience.manual()
     const w=this.world,c=this.chosen
     if((w.passenger||w.onRamp)&&['special','launch','torpedo','chase','deck'].includes(id))return
+    if(id==='begin-drill'){
+      $('drill-start').hidden=true
+      if(matchMedia('(pointer:fine)').matches){
+        try{w.canvas.requestPointerLock?.()?.catch(()=>{})}catch{}
+      }
+      this.live=true
+      return
+    }
+    if(fieldOrder(this,id))return
     switch(id){
       case 'garrison':useShelter(this);break
       case 'view':
@@ -323,7 +346,7 @@ class Game{
         break
       case 'economy':$('ledger').hidden=!$('ledger').hidden;this.hud.sync();break
       case 'dock':case 'mine':case 'hauler':case 'drone':case 'usv':case 'jammer':{
-        const list=this.own.filter(e=>e.kind===id)
+        const list=this.own.filter(e=>e.kind===id&&this.available(e.id))
         const u=list[(list.findIndex(e=>e.id===c[0]?.id)+1)%list.length]
         if(!u){this.produce(id);break}
         this.select([u.id]);this.locate(u,({mine:.47,hauler:.86,dock:.123,usv:.33,drone:1,jammer:.29})[id])

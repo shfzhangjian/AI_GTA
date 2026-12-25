@@ -48,7 +48,7 @@ export function bind(a){
     $('stick').firstChild.style.transform=''
   }
   a.poll=(dt,t)=>{
-    if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
+    if(a.dialog.page||a.lost||a.aiUI?.dialog.open||!$('drill-start').hidden)return
     if(w.closeup)return
     const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joy.y
     const r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-((keys.has('KeyA')&&(v.fps||t-leftAt>=190))||keys.has('ArrowLeft')?1:0)+joy.x
@@ -86,6 +86,7 @@ export function bind(a){
   window.addEventListener('blur',a.stopInput)
   document.addEventListener('visibilitychange',()=>{a.stopInput();a.lastTime=0})
   window.addEventListener('pointerdown',e=>{
+    if(!$('drill-start').hidden&&!e.target.closest('#drill-start'))$('drill-start').hidden=true
     if(a.followFront&&!e.target.closest('#q-event,#q-follow,#city-tour,[data-action="rate"],[data-action="sound"],[data-action="pause"]'))a.followFront=false
     unlock()
     if(e.target.closest('button'))sound('click',.48)
@@ -215,6 +216,12 @@ export function bind(a){
     if(a.build){a.placeAt(ground);return}
     if(!target&&useShelter(a,{x,y}))return
     const own=target?.team===a.team
+    if(!right&&own&&!a.attack&&(target.operator||target.airbridge)){
+      if(target.operator&&a.available(target.operator)){
+        a.select([target.operator]);a.hud.flash('已选中无人机操作员')
+      }else a.hud.flash('运输机正在执行投送任务')
+      return
+    }
     if(!right&&own&&!a.attack){
       if(same&&!DEFS[target.kind].building){
         a.select(a.own.filter(u=>u.kind===target.kind).map(u=>u.id))
@@ -258,6 +265,10 @@ export function bind(a){
   window.addEventListener('keydown',e=>{
     const k=e.code
     if(e.repeat||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return
+    if(!$('drill-start').hidden){
+      $('drill-start').hidden=true
+      if(k==='Enter'||k==='Space'){e.preventDefault();a.action('begin-drill');return}
+    }
     if(a.followFront&&!['KeyM','KeyP'].includes(k))a.followFront=false
     if(a.observing&&['KeyV','Escape'].includes(k)){
       if(k==='KeyV')a.audience.toggleDirector()
@@ -277,6 +288,11 @@ export function bind(a){
     }
     if(k==='KeyT'){a.voice();return}
     if(k==='Escape'&&!$('voice-menu').hidden){a.closeVoice();return}
+    if(k==='Escape'&&!$('field-panel').hidden){a.action('field');return}
+    if(v.fps&&w.units.get(v.fps)?.e.kind==='infantry'){
+      const mapped={KeyZ:'pose-crouch',KeyX:'pose-prone',KeyC:'pose-stand',Digit1:'kit-uav',Digit2:'kit-aa',Digit3:'kit-jam',Digit4:'kit-rifle'}
+      if(mapped[k]){e.preventDefault();a.action(mapped[k]);return}
+    }
     if(k==='KeyL'){a.action('deck');return}
     if(k==='KeyR'&&v.fps){a.action('special');return}
     if(k==='KeyE'&&(v.fps?w.units.get(v.fps)?.e.kind==='infantry':a.chosen.some(u=>u.kind==='infantry'))){

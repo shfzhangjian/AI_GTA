@@ -13,6 +13,9 @@
 <div id="shade"></div>
 <canvas id="overlay"></canvas>
 <main id="hud" hidden>
+ <button id="drill-start" data-action="begin-drill" class="panel" hidden>
+  <b>棱港 · 楼内遭遇战</b><span>跟随队友上二楼　·　点击开始</span>
+ </button>
  <div class="panel" id="city-tour"><strong>长浦</strong><span id="city-place"></span>
   <button data-action="next-place">下一景 <i data-icon="ChevronRight"></i></button>
   <button data-action="cinema">返回指挥</button>
@@ -52,9 +55,26 @@
   <button data-action="deck"><span></span><kbd>L</kbd></button>
   <button data-action="special"><span></span><kbd>R</kbd></button>
   <button data-action="marine" title="跟随登陆兵上岸，随后直接操控"><i data-icon="ScanLine"></i>登陆兵视角<kbd>↵</kbd></button>
-  <button data-action="garrison" hidden title="进驻附近楼房或撤出，最多 3 人"><span></span><kbd>E</kbd></button>
+  <button data-action="garrison" hidden title="逐层搜索附近楼房或撤出，每方最多 6 人"><span></span><kbd>E</kbd></button>
   <button data-action="closeup" title="斜俯视跟拍 · 轻点画面返回指挥">舰艇近景<kbd>C</kbd></button>
+  <button id="field-button" aria-label="步兵班装备与姿态" title="步兵班 · 装备与姿态" data-action="field" hidden><span>步兵班</span></button>
  </div>
+ <section id="field-panel" class="panel" aria-label="步兵班命令" hidden>
+  <header><b>步兵班</b><button data-action="field" aria-label="收起步兵班">×</button></header>
+  <div>
+   <button data-action="kit-uav">无人机组<small>135</small></button>
+   <button data-action="kit-aa">单兵防空<small>100</small></button>
+   <button data-action="kit-jam">电子干扰<small>95</small></button>
+   <button data-action="kit-rifle">步枪手<small>免费</small></button>
+  </div>
+  <div>
+   <button data-action="pose-auto">自动</button>
+   <button data-action="pose-stand">站立</button>
+   <button data-action="pose-crouch">蹲伏</button>
+   <button data-action="pose-prone">卧倒</button>
+  </div>
+  <footer>每四人配备一名专员，余员负责掩护。</footer>
+ </section>
  <section class="panel" id="waves" aria-label="登陆进度" hidden>
   <button data-action="beach"></button>
   <button data-action="flotilla" data-wave="1"><b>1</b><span></span></button>
