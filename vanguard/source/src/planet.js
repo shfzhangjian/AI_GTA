@@ -7,13 +7,6 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 const delta=x=>Math.atan2(Math.sin(x),Math.cos(x))
 const surface=(lon,lat)=>new T.Vector3(Math.cos(lat*rad)*Math.sin(lon*rad),
   Math.sin(lat*rad),Math.cos(lat*rad)*Math.cos(lon*rad))
-const sectors=[
-  [0,'阿尔卑斯',8.6,46.6,-1],[1,'亚得里亚海',16.9,42.3,-1],
-  [4,'直布罗陀',-5.6,35.95,-1],[2,'撒哈拉',9.1,22.8,-1],
-  [6,'黑海海岸',30.6,45.9,1],[3,'高加索山脉',45.1,42.8,1],
-  [7,'红海海峡',43.35,12.64,1],[8,'马六甲海峡',100.2,3.7,1]
-].map(([id,name,lon,lat,side])=>({id,name,lon,lat,side,point:surface(lon,lat)}))
-const links=[[0,1],[0,4],[1,2],[1,6],[6,3],[3,7],[2,4],[2,7],[7,8]]
 const friendly='#4ce8ff',hostile='#ff7768',gold='#ffd379'
 
 // This globe has a self-contained display transform. Samples are in the
@@ -110,9 +103,32 @@ function rounded(ctx,x,y,w,h,r,color,stroke){
   ctx.lineWidth=1;ctx.strokeStyle=stroke;ctx.stroke()
 }
 
+// Labels and pins stay individually selectable when several missions
+// occupy the same stretch of coastline or the same point on the globe.
+function separatePins(ctx,sites,width,height,small){
+  const visible=sites.filter(s=>s.visible)
+  const gap=small?18:24
+  for(const s of visible){s.anchorX=s.x;s.anchorY=s.y}
+  for(let k=0;k<6;k++){
+    for(let i=0;i<visible.length;i++)for(let j=0;j<i;j++){
+      const a=visible[i],b=visible[j],dx=a.x-b.x,dy=a.y-b.y,r=Math.hypot(dx,dy)
+      if(r>=gap)continue
+      const offset=(gap-r)*.5
+      const x=offset*(r?dx/r:a.side),y=offset*(r?dy/r:0)
+      a.x=clamp(a.x+x,8,width-8);b.x=clamp(b.x-x,8,width-8)
+      a.y=clamp(a.y+y,8,height-8);b.y=clamp(b.y-y,8,height-8)
+    }
+  }
+  for(const s of visible)if(Math.hypot(s.x-s.anchorX,s.y-s.anchorY)>4){
+    ctx.beginPath();ctx.moveTo(s.anchorX,s.anchorY);ctx.lineTo(s.x,s.y)
+    ctx.lineWidth=1;ctx.strokeStyle=s.color+'b9';ctx.stroke()
+    circle(ctx,s.anchorX,s.anchorY,1.6,'#d5f6ff',true)
+  }
+}
+
 // Campaign routes are great circles. Markers share the exact sphere rotation
 // and hide on the reverse hemisphere. Labels fan out on compact displays.
-function campaignOverlay(ctx,width,height,r,q,sites,routes,selected,hover,t,owned){
+function campaignOverlay(ctx,width,height,r,q,sites,routes,selected,hover,t,owned,clustered){
   const cx=width*.5,cy=height*.5,small=width<460||height<330
   const v=new T.Vector3()
   const project=(p,point)=>{
@@ -167,6 +183,7 @@ function campaignOverlay(ctx,width,height,r,q,sites,routes,selected,hover,t,owne
       }
     }
   }
+  if(clustered)separatePins(ctx,sites,width,height,small)
   const visible=sites.filter(s=>s.visible)
   const fontSize=small?10.5:Math.min(14,Math.max(12,width/68))
   const badgeHeight=small?21:26,lineHeight=badgeHeight+(small?5:9)
@@ -234,15 +251,19 @@ function campaignOverlay(ctx,width,height,r,q,sites,routes,selected,hover,t,owne
   }
 }
 
-export function planet(canvas,selected,owned,onPick){
-  const sites=sectors.map(s=>({...s})),claims=new Set(owned)
+function flightPaths(sites,edges){
   const find=id=>sites.find(s=>s.id===id)
-  const routes=links.map(([i,j])=>{
+  return edges.map(([i,j])=>{
     const a=find(i),b=find(j)
     const count=Math.max(18,Math.ceil(a.point.angleTo(b.point)*82))
     const points=Array.from({length:count+1},(_,k)=>({position:a.point.clone().lerp(b.point,k/count).normalize()}))
     return {a,b,points}
   })
+}
+
+export function planet(canvas,chapter,selected,owned,onPick){
+  let sites,routes,claims,clustered
+  const find=id=>sites.find(s=>s.id===id)
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'low-power'})
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,3100)
   camera.position.z=1150
@@ -315,7 +336,20 @@ export function planet(canvas,selected,owned,onPick){
     targetZoom=Math.max(targetZoom,1.08)
     idle=performance.now();dirty=true
   }
-  if(selected===8){lon=targetLon=69*rad;lat=targetLat=21*rad}
+  // Reuse the same texture cache, WebGL context, observers and input
+  // handlers on chapter changes, including on memory-constrained phones.
+  const showChapter=(c,id,held)=>{
+    if(disposed)return
+    selected=id;claims=new Set(held)
+    sites=c.sites.map(s=>({...s,point:surface(s.lon,s.lat)}))
+    routes=flightPaths(sites,c.edges)
+    clustered=sites.some(s=>s.id>=9)
+    const [east,north,scale]=id===8?[69,21,1]:c.view
+    lon=targetLon=east*rad;lat=targetLat=north*rad
+    zoom=targetZoom=scale
+    hover=-1;idle=performance.now();dirty=true
+  }
+  showChapter(chapter,selected,owned)
   const oldTouch=canvas.style.touchAction,oldCursor=canvas.style.cursor
   canvas.style.touchAction='none';canvas.style.cursor='grab'
   const listeners=[]
@@ -393,13 +427,13 @@ export function planet(canvas,selected,owned,onPick){
     earth.scale.setScalar(r)
     atmosphere.scale.setScalar(r)
     earth.rotation.set(lat,-lon,0,'XYZ')
-    campaignOverlay(ctx,width,height,r,earth.quaternion,sites,routes,selected,hover,time.value,claims)
+    campaignOverlay(ctx,width,height,r,earth.quaternion,sites,routes,selected,hover,time.value,claims,clustered)
     layer.needsUpdate=true
     renderer.render(scene,camera)
   }
   frame()
   return {
-    focus,
+    focus,showChapter,
     dispose(){
       if(disposed)return
       disposed=true;cancelAnimationFrame(raf);observer.disconnect()

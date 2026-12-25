@@ -41,6 +41,7 @@ export class Commander{
     if(this.duel||this.game.network||this.game.spectator||
         (this.settings.side==='opponent'&&this.game.state.defense))return this.disconnect()
     this.pending=this.suggestion=null;this.entries=[]
+    this.teams=[this.settings.side==='opponent'?1-this.game.team:this.game.team]
     this.next=0
     this.render()
   }
@@ -73,8 +74,8 @@ export class Commander{
     if(side==='opponent'&&a.state.defense)throw Error('守塔战的攻势由波次控制，不能接管敌方')
     const clients=[endpoint(input)]
     if(duel)clients.push(endpoint(input.red))
-    const teams=duel?[0,1]:[side==='opponent'?1:a.team]
-    const cfg={...a.dialog.config,defense:false,campaign:false,races:[a.dialog.config.race,a.dialog.config.computer]}
+    const teams=duel?[0,1]:[side==='opponent'?1-a.team:a.team]
+    const cfg={...a.dialog.config,playerTeam:0,defense:false,campaign:false,races:[a.dialog.config.race,a.dialog.config.computer]}
     const proposed=duel?createGame({...cfg,ai:true}):null
     const state=duel?snapshot(proposed):a.state
     if(state.winner!=null)throw Error('请先选择新的对局')

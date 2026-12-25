@@ -7,7 +7,7 @@ export const orders=Object.freeze({
   defend:'守卫基地',advance:'地空部队进攻敌方指挥中心',hold:'保持现有指令',
   infantry:'生产步兵',tank:'生产坦克',bomber:'生产轰炸机',missile:'生产巡航导弹车',engineer:'派工程兵抢修',repair:'晶矿维修',
   upgrade:'升级科技',fortify:'增建炮塔',antiair:'加强防空',reactor:'扩充人口',
-  air:'空军支援',navy:'调动舰队'
+  air:'空军支援',navy:'调动舰队',land:'登陆舰驶向对岸或放下跳板'
 })
 const land=new Set(['infantry','scout','tank','beam','missile'])
 const air=new Set(['fighter','bomber','heli'])
@@ -44,7 +44,7 @@ function context(state,team){
     .sort((a,b)=>Number(b===base)-Number(a===base)||pct(a)-pct(b))
   const queues={}
   for(const u of own)for(const q of u.queue)queues[q.key]=(queues[q.key]||0)+1
-  return {own,units,base,goal,enemy,enemies,nearby,threat,queues,facing,damaged,p:state.players[team]}
+  return {own,units,base,goal,enemy,enemies,nearby,threat,queues,facing,damaged,p:state.players[team],islands:state.islands}
 }
 
 function choices(c){
@@ -90,12 +90,17 @@ function choices(c){
   // The normal attack order still uses each unit's own navigation and weapons.
   const ground=units.filter(u=>land.has(u.kind))
   const wings=units.filter(u=>air.has(u.kind)).slice(0,6)
-  const assault=units.filter(u=>(land.has(u.kind)&&u.kind!=='infantry')||wings.includes(u)).slice(0,30)
-  const group=assault.length?assault:ground.slice(0,12)
+  const across=u=>distance(u,goal)<distance(u,base)
+  // Keep island garrisons on their own landmass, and give the newly landed
+  // squad a way to continue the assault once the bow ramp is empty.
+  const assault=units.filter(u=>wings.includes(u)||land.has(u.kind)&&
+    (c.islands?across(u)||distance(u,goal)<=DEFS[u.kind].range:u.kind!=='infantry')).slice(0,30)
+  const group=assault.length||c.islands?assault:ground.slice(0,12)
   if(group.length)options.advance={cmd:{type:'attack',ids:ids(group),target:goal.id},
     detail:'调动 '+group.length+' 个作战单位进攻敌方指挥中心'}
-  if(ground.length){
-    const guards=ground.sort((a,b)=>distance(b,base)-distance(a,base)).slice(0,12)
+  const home=c.islands?ground.filter(u=>!across(u)):ground
+  if(home.length){
+    const guards=home.sort((a,b)=>distance(b,base)-distance(a,base)).slice(0,12)
     options.defend={cmd:{type:'move',ids:ids(guards),x:base.x+84*Math.cos(facing),z:base.z+84*Math.sin(facing)},
       detail:'调动 '+guards.length+' 个地面单位回防指挥中心'}
   }
@@ -103,6 +108,13 @@ function choices(c){
     const at=nearest(nearby.filter(u=>!u.submerged),base)||goal
     options.air={cmd:{type:'attack',ids:ids(wings),target:at.id},
       detail:'调动 '+wings.length+' 架飞机支援，目标为敌方'+name(at)}
+  }
+  const transports=units.filter(u=>u.kind==='landing'&&u.cargo)
+  const readyShip=nearest(transports.filter(u=>u.canLand&&(!c.islands||across(u))),goal)
+  if(readyShip)options.land={cmd:{type:'special',id:readyShip.id},detail:'放下登陆舰跳板，派出登陆队'}
+  else if(c.islands&&transports.length){
+    const ship=nearest(transports,goal)
+    options.land={transport:ship.id,detail:'调动登陆舰前往对岸滩头'}
   }
   const ships=units.filter(u=>fleet.has(u.kind))
   if(ships.length){
@@ -149,6 +161,11 @@ export function plan(state,team,action,map){
   if(!c)return skip('战局不可用或已结束')
   const choice=choices(c)[action]
   if(!choice)return skip(orders[action]+'当前不可用，保留现有指令')
+  if(choice.transport){
+    const point=map?.scenario?.approach?.[1-team]
+    if(!point)return skip('当前战场没有登陆点')
+    return {cmd:{type:'move',ids:[choice.transport],x:point.x,z:point.z},detail:choice.detail}
+  }
   if(!choice.build)return choice
   if(!Array.isArray(map?.obstacles))return skip('缺少战场地形，无法建造')
   // A new building still needs the same map validation as a human placement.

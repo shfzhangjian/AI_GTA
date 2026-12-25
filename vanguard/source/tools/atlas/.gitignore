@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.npy
+GSHHS_shp/
+tiles/
+*.zip

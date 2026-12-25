@@ -1,4 +1,4 @@
-// node tests/web-team.mjs [--pages] [--versus|--coop] [--players=2|4] [--upload|--no-upload]
+// node tests/web-team.mjs [--pages] [--islands] [--versus|--coop] [--players=2|4] [--upload|--no-upload]
 // The only request routed in local mode is the gameplay HTML document.
 // No service mocks, session sharing, camera permissions or logged invitations.
 import {chromium,devices} from 'playwright'
@@ -8,6 +8,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 
 const args=process.argv.slice(2)
 const live=args.includes('--pages')
+const islands=args.includes('--islands')
 const base=new URL('https://shfzhangjian.github.io/AI_GTA/vanguard/')
 const entry=live?null:'dist/index.html'
 const count=Number(args.find(x=>x.startsWith('--players='))?.split('=')[1]||4)
@@ -148,7 +149,10 @@ async function scenario(mode){
   const {p}=host
   await press(host,'#lan')
   await press(host,menu(mode))
-  await press(host,'[data-map="0"]')
+  if(islands){
+    await press(host,'[data-chapter="1"]')
+    await press(host,coop?'[data-map="15"]':'[data-map="10"]')
+  }else await press(host,'[data-map="0"]')
   await press(host,menu('host'))
   const invite=await qr(host)
   check(!(await active(p,menu('launch'))&&await p.locator(menu('launch')).isEnabled()),
@@ -186,7 +190,17 @@ async function scenario(mode){
   check(s.filter(v=>v.red).length===(coop?0:size/2)&&s.every(v=>v.side===(v.red?'红方':'蓝方')),
     'balanced teams and HUD side labels')
   log(expected,'manual launch',s.map(v=>v.side).join(' / '),'game clocks',s.map(v=>v.clock).join('/'))
-  await production(coop)
+  if(islands)check(s.every(v=>v.map===(coop?'翡翠海岸':'双帆水道')),'chosen theater on all clients')
+  if(islands&&!coop){
+    const ramp='#ship-orders [data-action="special"]'
+    const landed=async({p})=>await text(p,ramp+' span')==='已登陆'
+    await press(host,ramp)
+    await wait(async()=>(await Promise.all(users.map((u,i)=>s[i].red||landed(u)))).every(Boolean),'landing synchronized for friendly fleet',16000)
+    log('Landing verified across friendly clients')
+    await wait(()=>all(async({p})=>await active(p,'#reserves')&&(await text(p,'#reserves')).includes('2/4')),
+      'both sides received their first reinforcements',95000)
+    log('Both factions reached wave two countdown')
+  }else await production(coop)
   if(coop){
     check((await states()).every(v=>v.detail.includes('秒')),'all teammates in preparation')
     await press(host,'#defense [data-action="wave"]')

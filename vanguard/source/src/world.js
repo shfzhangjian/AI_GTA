@@ -2,7 +2,8 @@ import {modelScale,pitch} from './command-view.js'
 import * as T from 'three'
 import {makeTerrain} from './terrain.js'
 import {makeOptics} from './optic-render.js'
-import {HALF_W,HALF_H} from './maps.js'
+import {dockYaw} from './naval.js'
+import {HALF_W,HALF_H,groundHeight} from './maps.js'
 import {makeModel,animateModel,makeGun,animateGun} from './models.js'
 import {DEFS} from './sim.js'
 import {selectionRings} from './rings.js'
@@ -65,7 +66,7 @@ export class World {
     s.camera.near=.1;s.camera.far=160
     this.ocean=new OceanFX(this.scene)
     this.service=new FieldService(this.scene)
-    this.fx=createEffects(this.scene)
+    this.fx=createEffects(this.scene,(x,z)=>groundHeight(this.map,x,z))
     this.rings=selectionRings(this.scene)
     this.units=new Map();this.portraits=new Map()
     this.gunScene=new T.Scene()
@@ -130,9 +131,13 @@ export class World {
     this.pan(a.x-b.x,a.z-b.z)
   }
   ground(px,py){
-    return {x:this.view.x+(px-this.w*.5)/this.ppm,z:this.view.z+(py-this.h*.5)/(this.ppm*Math.sin(pitch))}
+    const x=this.view.x+(px-this.w*.5)/this.ppm
+    const flat=this.view.z+(py-this.h*.5)/(this.ppm*Math.sin(pitch))
+    let z=flat
+    if(this.map?.geo)for(let i=0;i<6;i++)z=flat+groundHeight(this.map,x,z)/Math.tan(pitch)
+    return {x,z}
   }
-  screen(x,z,y=0){
+  screen(x,z,y=groundHeight(this.map,x,z)){
     if(!this.view.fps)return {x:(x-this.view.x)*this.ppm+this.w*.5,y:((z-this.view.z)*Math.sin(pitch)-y*Math.cos(pitch))*this.ppm+this.h*.5}
     v.set(x,y,z).project(this.fpCam)
     return {x:(v.x+1)*this.w*.5,y:(1-v.y)*this.h*.5,hidden:v.z>1||v.z<0}
@@ -147,7 +152,7 @@ export class World {
       if(e.down||e.evac)continue
       const d=DEFS[e.kind],p=this.unitPoint(e),scale=root.scale.x
       if((d.naval||e.kind==='dock')&&e.kind!=='boat'){
-        const a=e.kind==='dock'?Math.PI*.5:root.rotation.y,dx=(x-p.x)/this.ppm,dz=(y-p.y)/(this.ppm*Math.sin(pitch))
+        const a=e.kind==='dock'?root.rotation.y+Math.PI*.5:root.rotation.y,dx=(x-p.x)/this.ppm,dz=(y-p.y)/(this.ppm*Math.sin(pitch))
         const along=Math.abs(Math.sin(a)*dx+Math.cos(a)*dz),across=Math.abs(Math.cos(a)*dx-Math.sin(a)*dz)
         const pad=(extra+3)/this.ppm
         if(across<d.width*scale*.55+pad&&along<d.length*scale*.5+pad){
@@ -175,7 +180,7 @@ export class World {
     this.map=map
     this.team=team
     this.scene.add(this.terrain.root)
-    const dusk=map.id===3,desert=map.id===2
+    const dusk=map.id===3,desert=map.id===2||!!map.geo?.desert
     this.sun.color.set(dusk?0xffb38b:desert?0xffebca:0xfff1da)
     this.sun.intensity=dusk?1.89:2.54
     this.hemi.color.set(dusk?0x93a0f8:0xd7e9ff)
@@ -202,7 +207,7 @@ export class World {
       let item=this.units.get(e.id)
       if(!item){
         const root=makeModel(e.kind,e.team,state.players[e.team].race)
-        root.rotation.order="YXZ";root.position.set(e.x,e.y||0,e.z);root.rotation.y=e.yaw
+        root.rotation.order="YXZ";root.position.set(e.x,(e.y||0),e.z);root.rotation.y=e.yaw
         item={root,e,aim:e.aim,recoil:0,hit:0}
         this.units.set(e.id,item)
         this.scene.add(root)
@@ -258,7 +263,8 @@ export class World {
       obj.rotation.y=kind==='dock'||kind==='mine'||kind==='jammer'?0:kind==='factory'?.58:kind==='turret'?1.7:-.45
       this.scene.add(obj)
     }
-    this.preview.position.set(x,.09,z);this.preview.material.color.set(valid?0x49f7eb:0xff3b33)
+    if(kind==='dock')this.preview.rotation.y=dockYaw(this.map,x,z)
+    this.preview.position.set(x,.09+groundHeight(this.map,x,z),z);this.preview.material.color.set(valid?0x49f7eb:0xff3b33)
   }
   // Read-only tracking shot. The controls restore the exact command view
   // before accepting another order, so the angled shot never affects picking.
@@ -406,11 +412,17 @@ export class World {
       u.recoil*=Math.exp(-dt*9);u.hit*=Math.exp(-dt*5)
       const visible=this.view.fps||this.closeup?.id===e.id||Math.abs(e.x-this.view.x)<this.width*.6+DEFS[e.kind].r+50&&Math.abs(e.z-this.view.z)<this.depth*.6+(e.y||0)*1.4+DEFS[e.kind].r+50
       root.visible=!!visible&&(e.id!==this.view.fps||['carrier','destroyer','landing','boat'].includes(e.kind))&&!this.service.replaces(e)
-      root.position.lerp(v.set(e.x,e.y||0,e.z),!visible||this.instant?1:smooth)
+      root.position.lerp(v.set(e.x,(e.y||0),e.z),!visible||this.instant?1:smooth)
       if(e.naval)root.position.y=e.y||0
       root.rotation.y=approach(root.rotation.y,e.yaw,this.instant?1:smooth*.8)
       if(e.air){root.rotation.x+=(-e.pitch-root.rotation.x)*smooth;root.rotation.z+=(e.roll-root.rotation.z)*smooth}
       if(e.naval||e.deck)this.ocean.pose(root,e,t,dt)
+      else if(this.map.geo&&!e.air&&DEFS[e.kind].r>1&&!DEFS[e.kind].building){
+        const {x,z}=root.position,a=root.rotation.y
+        const rise=t=>groundHeight(this.map,x+Math.sin(t)*2,z+Math.cos(t)*2)
+        const slope=t=>Math.atan((rise(t)-rise(t+Math.PI))*.25)
+        root.rotation.x=-slope(a);root.rotation.z=slope(a+Math.PI/2)
+      }
       const scale=modelScale(this,e)
       root.scale.set(scale,scale*(e.progress<1?.08+e.progress*.92:1),scale)
       u.aim=approach(u.aim,e.aim,smooth)

@@ -3,7 +3,7 @@
 // original invite, once, after the dedicated data channel has opened.
 import {Peer} from 'peerjs'
 import {deflateSync,inflateSync,strToU8,strFromU8} from 'fflate'
-import {HALF_W,HALF_H} from './maps.js'
+import {HALF_W,HALF_H,MAX_MAP} from './maps.js'
 
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const randomCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>alphabet[n%32]).join('')
@@ -28,7 +28,7 @@ function mapConfig(config){
     }
   }
   return {
-    mapId:Number.isInteger(config.mapId)&&config.mapId>=0&&config.mapId<=8?config.mapId:0,
+    mapId:Number.isInteger(config.mapId)&&config.mapId>=0&&config.mapId<=MAX_MAP?config.mapId:0,
     seed:Number.isInteger(config.seed)?config.seed:1,edits
   }
 }

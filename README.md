@@ -11,7 +11,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
-| [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　框选编队，聚焦交火战线，切换舰艇近景或第一视角驾驶。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
+| [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　三章 20 个战区，支持海岛登陆、海岸防守、舰队交锋、空袭拦截和城市攻坚。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
 | [`inkbound/`](./inkbound/) | **白板幸存者 · INKBOUND**　火柴人从白板走进四境。用斗篷夺下敌兵的武器，或缠住首领，与队友破防、挑空、合力处决。三只灵宠、四种兵器，下载版支持四人局域网合作。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
 | [`market-dash/`](./market-dash/) | **超市大作战 · MARKET DASH**　1–4 人超市派对。房主布置卖场、下达任务，好友扫码进房，分头采购、改价、收银。小心小票上多出来的苹果！ | Blender + Three.js + WebGL 2 + Node.js + WebSocket | [网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) |
 | [`poffy/`](./poffy/) | **团子消消乐 · POFFY**　四种消除玩法，沿藤蔓从森林攀到星空。救出冰封和藤锁中的动物，组合萌宠大招挑战守卫。支持键盘、鼠标与触屏。 | JavaScript + Canvas 2D + CSS 3D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/poffy/) · [实机视频](https://shfzhangjian.github.io/AI_GTA/poffy/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/poffy/Poffy.zip) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/poffy) |
@@ -420,6 +420,12 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 ## 钢铁前线 · 地球战役 VANGUARD
 
+[双帆水道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=10) · [翡翠海岸](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=15) · [林荫大道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=18) · [旧城广场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=19) · [烬湾海战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=17) · [烬湾空袭](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20) · [接管拦截机](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20&side=red)
+
+[![双帆水道登陆战实机画面，点击观看 60 秒集锦](./vanguard/media/islands.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#islands)
+
+新版增加 12 张战场，遭遇战可任选阵营。打开「战区图」定位登陆队，选中已靠岸的登陆舰按 **R** 下兵。新海图有四批双边增援。[观看海岛攻防 60 秒实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#islands)。
+
 [扫码组队](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [本地 AI 指挥](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [舰艇近景、双 AI 对战、战役与守塔实录](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [联机下载](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) · [源码与说明](./vanguard/)
 
 [观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#rts)。经典指挥视角会放大远处小单位。点头像看整支编队，按 **G** 聚焦交火双方，按 **Z** 切换比例。选中单舰，按 **C** 或点「舰艇近景」从侧上方跟拍，轻点画面返回。
@@ -428,7 +434,7 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 观看[深蓝海峡 60 秒集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#duel)，或打开[完整对局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay)。两个独立的 Qwen4 会话分别控制蓝红双方。自动导播会切换到交火区域，点「自动导播」或按 **V** 可以随时切换为自由镜头。
 
-[![在地球仪上选择红海海峡，点击进入战役](./vanguard/media/earth.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7)
+[![在地球仪上选择蓝潮水道，点击进入战役](./vanguard/media/earth.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7)
 
 ## 白板幸存者 · INKBOUND
 

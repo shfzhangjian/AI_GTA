@@ -38,7 +38,7 @@ async function play(name,viewport,touch){
     assert.equal(await el('#zones [data-zone]').count(),8)
     assert.equal(await el('#zones [data-zone="5"]').count(),0)
     assert.equal(await el('#zones .active').getAttribute('data-zone'),'0')
-    // The initial globe is centred on 30°E, 27°N. Project the Red Sea
+    // The initial globe is centred on 30°E, 27°N. Project zone 7’s
     // marker onto the visible disc to test WebGL hit detection as well as
     // the accessible list. No internal gameplay or renderer hooks.
     const globe=el('#earth')
@@ -48,10 +48,21 @@ async function play(name,viewport,touch){
     const radius=.421*Math.min(width,height)
     await press('#earth',{position:{x:width/2+.225*radius,y:height/2+.236*radius}})
     await visible('#zones [data-zone="7"].active')
-    assert.match(await text('#zoneInfo'),/红海海峡.*深蓝海峡/)
+    assert.match(await text('#zoneInfo'),/蓝潮水道.*深蓝海峡/)
     // Allow the globe's animation loop to redraw the selected marker.
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
     await shot('earth')
+    // The same globe must switch campaigns without mixing pins or scores.
+    for(const [chapter,ids] of [['1',[10,11,14,12,13,15,16]],['2',[9,18,19,17,20]]]){
+      await el('#chapter').selectOption(chapter)
+      const actual=await el('#zones [data-zone]').evaluateAll(buttons=>buttons.map(b=>+b.dataset.zone))
+      assert.deepEqual(actual,ids)
+      assert.equal(await text('#zoneProgress'),'0 / '+ids.length)
+      await press('[data-zone="'+ids.at(-1)+'"]')
+      assert.equal(await el('#zones .active').getAttribute('data-zone'),String(ids.at(-1)))
+    }
+    await el('#chapter').selectOption('0')
+    assert.equal(await el('#zones .active').getAttribute('data-zone'),'7')
     const zone=touch?'8':'2'
     const destination=touch?'远洋前哨':'赤砂峡谷'
     await press('[data-zone="'+zone+'"]')

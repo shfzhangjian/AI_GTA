@@ -669,3 +669,62 @@ body.fp :is(#ledger,#supply){display:none}
 @media(orientation:portrait) and (max-width:600px){
  #view-tools button{padding:0 5px;font-size:11px;height:32px}
 }
+
+/* Scenario library and interactive chart */
+#theater{border-left:1px solid var(--line);color:#a7efff}
+#sheet .chapters{display:flex;gap:4px;padding:3px;margin:14px 0 9px;background:#081a2b9e;border:1px solid #83b9dc25;border-radius:7px}
+#sheet .chapters button[data-chapter]{flex:auto;white-space:nowrap;min-height:34px;gap:6px;padding:3px 6px;border:0;background:none;color:#b4cbdc;font-size:13px}
+#sheet .chapters button.active{background:#235777;color:white;box-shadow:inset 0 -2px #62d5ff}
+#sheet .chapters button:hover{color:#fff;background-color:#2a526e}
+.chapters small{font:600 11px var(--number);color:#81aac4}
+.chapters .active small{color:#a5f4ff}
+.map-list em{position:absolute;left:6px;top:6px;border-radius:3px;font-size:11px;font-weight:500;font-style:normal;color:#c4f3ff;background:#051824c4;padding:3px 6px}
+#sheet .map-list button:has(em) canvas{object-fit:fill}
+#sheet .room-maps .chapters{margin:0 0 7px}
+#sheet .room-maps button[data-chapter]{font-size:12px;min-height:28px;gap:4px;padding-inline:2px}
+.room-scene{display:block;margin-top:6px;color:#bbd1df;font-size:12px;line-height:1.5}
+#sheet.chart-panel{width:min(966px,96vw)}
+.chart-grid{display:grid;grid-template-columns:minmax(0,1fr) min(245px,32%);gap:22px}
+#chart{cursor:crosshair;display:block;width:100%;border-radius:5px;outline:1px solid #7099ae}
+.chart-key{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#dbeafa;font-size:13px}
+.chart-side:before{content:'';display:inline-block;background:#39b4ff;border:1px solid white;width:8px;height:8px;margin:0 9px 0 3px;transform:rotate(45deg)}
+.chart-side+.chart-side:before{background:#ff5d51}
+.chart-grid aside>b{font-size:17px;color:var(--cyan)}
+#sheet .chart-grid p{font-size:14px;margin:8px 0 16px}
+.chart-buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+#sheet .chart-buttons button[data-jump]{padding:6px 1px;font-size:13px;gap:5px}
+#sheet .chart-buttons button:hover{background-color:#226ca1}
+.chart-grid small{display:block;font-size:12px;line-height:1.65;margin-top:17px;color:#a3bbcf}
+@media(max-width:680px){
+ .chart-grid{grid-template-columns:100%;gap:15px}
+ #sheet .chart-grid p{margin:4px 0 9px}
+ #sheet .chapters button[data-chapter]{font-size:12px;padding:3px;gap:3px}
+ .chart-grid small{margin-top:8px}
+ .chart-buttons{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:440px),(min-width:681px) and (max-width:900px){
+ .chapters small{display:none}
+ .chart-key{font-size:11px}
+ #sheet .chart-buttons button[data-jump]{font-size:12px}
+}
+@media(max-height:510px){
+ #sheet .chapters button[data-chapter]{min-height:27px}
+ #sheet .chapters{margin:6px 0}
+ #sheet.chart-panel{width:min(750px,96vw);padding:12px}
+ #sheet .chart-grid{grid-template-columns:min(49%,max(38%,calc(133dvh - 159px))) minmax(0,1fr);gap:14px;align-items:center}
+ #sheet .chart-buttons{grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:5px}
+ #sheet .chart-key{margin-top:5px}
+ #sheet .chart-grid p{line-height:1.48;margin:4px 0 7px;font-size:12px}
+ #sheet .chart-buttons button[data-jump]{min-height:32px}
+ .chart-grid small{margin-top:8px;font-size:11px}
+}
+.force-list{display:flex;gap:9px;align-items:center;margin:10px 0}
+#sheet .force-list button[data-force]{flex:auto;min-height:34px;padding:5px 6px}
+.force-list i{width:10px;height:10px;display:inline-block;border:1px solid #eaffff;background:#39b4ff;transform:rotate(45deg);margin-right:3px}
+.force-list [data-force="1"] i{background:#ff594c}
+#sheet .force-list button[data-force="1"].active{background:#803947;border-color:#ff9e95}
+#reserves{position:absolute;left:0;bottom:calc(100% + 49px);padding:5px 10px;color:#aff5e6;background:#0a2333dd;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-height:520px),(max-width:520px){
+ #reserves{bottom:calc(100% + 45px);padding:3px 6px;font-size:10px}
+ #sheet .force-list button[data-force]{font-size:12px}
+}

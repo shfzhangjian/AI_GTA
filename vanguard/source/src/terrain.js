@@ -1,7 +1,9 @@
 import * as T from 'three'
-import {coastZ, mapRandom, HALF_W, HALF_H, BASE_X, BASE_Z} from './maps.js'
+import {coastDistance, groundHeight, coastZ, mapRandom, HALF_W, HALF_H, BASE_X, BASE_Z} from './maps.js'
 import {cliffMaterial,forest,mountains,meadow} from './terrain-natural.js'
 import {addSurface} from './terrain-surface.js'
+import {addCity} from './city-render.js'
+import {cityGround} from './city.js'
 
 const tau = 2*Math.PI
 const rgb = hex=>new T.Color(hex).toArray()
@@ -39,11 +41,11 @@ export function makeTerrain(map) {
   const rand=mapRandom(map.id*3863+36+(map.id===5 ? map.seed : 0))
   const between=(a,b)=>a+rand()*(b-a)
   const choose=arr=>arr[(arr.length*rand())|0]
-  const desert=map.id===2
+  const desert=map.id===2||!!map.geo?.desert
   const stones=desert ? ochre : granite
   const cap=rgb(desert?0xd9a561:0x778846)
   const sand=rgb(0xcaa66c)
-  const trees=[]
+  const trees=[],palms=[]
   const sector=(x,z)=>{
     const key=Math.floor(x/1120)*100+Math.floor(z/1120)
     if (!sectors.has(key)) sectors.set(key,new Sector())
@@ -130,7 +132,7 @@ export function makeTerrain(map) {
     for(let i=0;i<count;i++){
       const a=i*2.39996,dist=r*Math.sqrt(rand())
       const px=x+Math.cos(a)*dist,pz=z+Math.sin(a)*dist
-      if(y===0&&pz>coastZ(map,px)-16)continue
+      if(y===0&&pz>coastZ(map,px)-16||map.city&&cityGround(map,px,pz))continue
       const h=between(5,15.2)*(1-.17*dist/r)
       trees.push({x:px,y,z:pz,h,r:h*between(.15,.238)})
     }
@@ -138,6 +140,7 @@ export function makeTerrain(map) {
   }
 
   for (const o of map.obstacles) {
+    if(o.urban||map.geo||map.city&&Math.abs(o.x)<1200&&Math.abs(o.z)<800)continue
     if(o.soft){
       copse(o.x,o.z,o.r,Math.floor(o.r*o.r/65))
       continue
@@ -151,9 +154,70 @@ export function makeTerrain(map) {
       }
     }
   }
-  if(!desert){
+  if(map.geo){
+    const lanes=[]
+    for(const {path,w} of map.roads){
+      for(let i=1;i<path.length;i++){
+        const [x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z
+        lanes.push({x,z,dx,dz,k:1/Math.max(.01,dx*dx+dz*dz),width:(w+1)**2})
+      }
+    }
+    function paved(x,z){
+      if(cityGround(map,x,z))return true
+      return lanes.some(l=>{
+        const u=x-l.x,v=z-l.z,t=Math.max(0,Math.min(1,(u*l.dx+v*l.dz)*l.k))
+        return (u-t*l.dx)**2+(v-t*l.dz)**2<l.width
+      })
+    }
+    for(const {x,z,h,r} of map.trees){
+      if(paved(x,z))continue
+      const palm=desert||coastDistance(map,x,z)>-90||rand()<.15
+      const group=palm?palms:trees
+      group.push({x,z,h,r:r*(palm?1.46:1.72),y:groundHeight(map,x,z)})
+      contacts.push([x,z,r*1.85,.48])
+    }
+    // Scatter basalt and pale stones along the full contour, including
+    // sheltered coves. Keep the landing beaches and port aprons clear.
+    const {cols,rows,field}=map.geo
+    const {beaches=[],docks=[]}=map.scenario||{}
+    const clear=[...beaches,...docks]
+    // Low coastal scrub and pebbles frame the dry side of the beaches.
+    for(const p of beaches){
+      for(let i=0;i<180;i++){
+        const x=p.x+between(-130,130),z=p.z+between(-130,130)
+        const d=coastDistance(map,x,z)
+        if(d< -46||d> -3||paved(x,z))continue
+        const tone=choose(stones)
+        for(let j=0;j<6;j++){
+          const px=x+between(-3,3),pz=z+between(-3,3),y=groundHeight(map,px,pz)
+          if(d< -16&&rand()<(desert?.08:.55)){
+            const h=between(.38,1.25)
+            trees.push({x:px,z:pz,y:y-.28*h,h,r:h*.92})
+            contacts.push([px,pz,h*1.45,.48])
+          }else{
+            const r=between(.08,.45)
+            block(px,pz,r,r*between(.43,.81),false,y-.03,shade(tone,between(.65,1.23)))
+          }
+        }
+      }
+    }
+    for(let j=1;j<rows-1;j++)for(let i=1;i<cols-1;i++){
+      const k=i+j*cols,d=field[k]
+      if(Math.abs(d)>12||rand()>.14)continue
+      const dx=field[k+1]-field[k-1],dz=field[k+cols]-field[k-cols]
+      const offset=(d+between(-1.8,3))/Math.max(Math.hypot(dx,dz),.1)
+      const x=(2*i/(cols-1)-1)*HALF_W-dx*offset
+      const z=(2*j/(rows-1)-1)*HALF_H-dz*offset
+      if(clear.some(p=>(x-p.x)**2+(z-p.z)**2<95**2))continue
+      const radius=between(.48,2.9),tone=choose(stones)
+      for(let n=0;n<4;n++){
+        const r=n?radius*between(.14,.52):radius
+        block(x+between(-2,2),z+between(-2,2),r,r*between(.48,1.06),false,-.13,shade(tone,between(.64,1.15)))
+      }
+    }
+  }else if(!desert){
     for(const t of map.trees)copse(t.x,t.z,between(18,36),12)
-    if(map.id!==5){
+    if(map.id!==5&&!map.city){
       // Windbreaks outside the deployment yards, with open gates for convoys.
       for(const sign of [-1,1]){
         for(const [x,z,r] of [[-118,-126,29],[-79,-123,28],[52,-138,43],
@@ -172,14 +236,14 @@ export function makeTerrain(map) {
       }
     }
   }
-  for(let i=0;i<205;i++){
+  if(!map.geo)for(let i=0;i<205;i++){
     const a=tau*(i+rand()*.6)/205,co=Math.cos(a),si=Math.sin(a)
     const dist=1/Math.max(Math.abs(co)/(HALF_W+550),Math.abs(si)/(HALF_H+550))
     const x=co*dist,z=si*dist
     if(z>coastZ(map,x))continue
     block(x,z,between(219,470),between(175,485),false)
   }
-  if(Number.isFinite(coastZ(map,0))){
+  if(!map.geo&&Number.isFinite(coastZ(map,0))){
     for(let i=0;i<520;i++){
       const x=between(-HALF_W,HALF_W),z=coastZ(map,x)+between(-3.35,1.4)
       for(let j=0;j<4;j++){
@@ -189,9 +253,11 @@ export function makeTerrain(map) {
     }
   }
   const pathAt=addSurface(root,map,contacts,clock)
-  const skyline=mountains(root,map)
-  const updatePines=forest(root,trees,clock)
-  const updateGrass=meadow(root,map,clock,pathAt)
+  if(map.city)addCity(root,map)
+  const skyline=map.geo?null:mountains(root,map)
+  const updateTrees=forest(root,trees,clock,map.geo?'broadleaf':'pine')
+  const updatePalms=forest(root,palms,clock,'palm')
+  const updateGrass=meadow(root,map,clock,map.city?(x,z)=>cityGround(map,x,z)?1:pathAt(x,z):pathAt)
   const material=cliffMaterial(),landCells=[]
   for(const batch of sectors.values()) {
     const m=batch.mesh(material)
@@ -206,14 +272,15 @@ export function makeTerrain(map) {
     update(t,cam){
       clock.value=t
       const fp=!!cam?.isPerspectiveCamera
-      skyline.visible=!fp||cam.position.y>-.15
+      if(skyline)skyline.visible=!fp||cam.position.y>-.15
       pathAt.update(cam)
       for(const m of landCells){
         const b=m.geometry.boundingSphere
         const distance=fp?cam.position.distanceTo(b.center)-b.radius:0
         m.visible=!fp||distance<(cam.position.y<-.15?120:cam.position.y<7?4800:15400)
       }
-      updatePines(cam)
+      updateTrees(cam)
+      updatePalms(cam)
       updateGrass(cam)
     },
     dispose(){

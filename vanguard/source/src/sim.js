@@ -4,11 +4,12 @@ import {initDefense,advanceDefense,launchWave,defenseSnapshot} from './defense.j
 import {robotStep,robotSnapshot} from './unmanned.js'
 import {economyStep,freightSnapshot} from './economy.js'
 import { METRES } from './scale.js'
-import { createMap, isWater, coastZ, HALF_W, HALF_H, BASE_X, BASE_Z } from './maps.js'
+import { createMap, isWater, groundHeight, coastDistance, coastZ, HALF_W, HALF_H, BASE_X, BASE_Z } from './maps.js'
 import { makeNav, updateNav, canStand, nearestPoint, route, hasCover } from './navigation.js'
 
 import {stepMedical,medicalSnapshot,tryDown} from './medical.js'
-import {sail,initShip,deployNavy,serviceDeck,deckCommand,navalStep,navalSpecial,navalAI,intercept,fireTorpedo,navalLock} from './naval.js'
+import {deployMission,reinforce} from './missions.js'
+import {sail,dockYaw,landingPlan,initShip,deployNavy,serviceDeck,deckCommand,navalStep,navalSpecial,navalAI,intercept,fireTorpedo,navalLock} from './naval.js'
 import {initFlight,fly,deployFlare} from './aviation.js'
 export {bombImpact} from './aviation.js'
 
@@ -88,18 +89,30 @@ const eye=e=>e.y+DEFS[e.kind].eye
 const bounded=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<=HALF_W&&Math.abs(z)<=HALF_H
 const round=n=>Math.round(n*1000)/1000 || 0
 
-export function createGame({mapId=0,seed=1,races=[0,1],edits=[],ai=true,defense=false,difficulty=1}={}) {
+export function createGame({mapId=0,seed=1,races=[0,1],edits=[],ai=true,defense=false,difficulty=1,playerTeam=0}={}) {
   const map=createMap(mapId,seed,edits)
   const players=[0,1].map(i=>({
     race:[0,1,2].includes(races[i])?races[i]:0,credits:1450,income:0,pop:0,cap:0,
     kills:0,tech:{weapons:0,armor:0,drive:0,economy:0}
   }))
   const level=[0,1,2].includes(difficulty)?difficulty:1
+  // Side selection changes ownership, never the scenario's deployment.
+  // Legacy openings and tower mode keep their original fixed sides.
+  const botTeam=map.scenario&&playerTeam===1?0:1
   const g={map,nav:makeNav(map),players,time:0,winner:null,entities:[],byId:new Map(),events:[],
     sequence:1,projectileId:1000000,grenades:[],missiles:[],structures:[],opaque:map.obstacles.filter(o=>!o.soft),tick:0,
-    bot:ai&&!defense ? {level,think:1,train:6,tech:16,build:42,attack:[110,75,48][level],n:0,wave:0} : null}
+    bot:ai&&!defense ? {team:botTeam,level,think:1,train:6,tech:16,build:42,attack:[110,75,48][level],n:0,wave:0} : null}
   for(let team=0;team<2;team++) base(g,team)
   if(defense)initDefense(g,level)
+  if(map.scenario){
+    deployMission(g,simAPI)
+    if(map.geo){
+      if(!defense)g.reserves={wave:1,at:35}
+      for(const e of g.entities)settle(g,e)
+    }
+    recalc(g)
+    return g
+  }
   // Opening encounters use normal orders so either player may immediately take over.
   if(!defense&&mapId===3 && ai){
     // The twilight mission begins with a damaged perimeter and two enemy wedges.
@@ -191,6 +204,12 @@ function maxHealth(g,team,kind) {
   const p=g.players[team]
   return Math.round(DEFS[kind].hp*[1,1.25,.9][p.race]*(1+.2*p.tech.armor))
 }
+// Unit coordinates, projectiles, hit tests and cameras use the same datum.
+function settle(g,e){
+  if(e.naval||e.deck||e.kind==='dock')return
+  const floor=groundHeight(g.map,e.x,e.z)
+  e.y=e.air?Math.max(e.y,floor+5):floor
+}
 function spawn(g,team,kind,x,z,yaw,progress=1) {
   const def=DEFS[kind], maxHp=maxHealth(g,team,kind), id=g.sequence++
   const e={id,team,kind,x,y:0,z,yaw,aim:yaw,r:def.r,hp:maxHp*(.1+.9*progress),maxHp,
@@ -198,6 +217,7 @@ function spawn(g,team,kind,x,z,yaw,progress=1) {
     focus:null,route:null,control:null,cooldown:0,grenadeCooldown:0,scan:id%4*.05,heal:0,rally:null}
   if(def.air)initFlight(e,def)
   if(def.naval)initShip(e)
+  if(g.map.geo)settle(g,e)
   g.entities.push(e)
   g.byId.set(e.id,e)
   if(def.building) {
@@ -209,7 +229,8 @@ function spawn(g,team,kind,x,z,yaw,progress=1) {
 
 function base(g,team) {
   const s=team?-1:1
-  const put=(kind,x,z,yaw)=>spawn(g,team,kind,(x*5.25-BASE_X)*s,(BASE_Z+z*5.25)*s,yaw+(team?Math.PI:0))
+  const home=g.map.scenario?.bases[team]??{x:-BASE_X*s,z:BASE_Z*s}
+  const put=(kind,x,z,yaw)=>spawn(g,team,kind,home.x+x*5.25*s,home.z+z*5.25*s,yaw+(team?Math.PI:0))
   put('hq',0,0,-.52)
   put('factory',-9,6,.58)
   put('factory',14.5,-2.5,-.62)
@@ -236,7 +257,7 @@ function base(g,team) {
     [-1.4,12.4],[-.3,13.8],[7,13.8],[8.25,12.6],[8.12,14.2],
     [12.55,-14.55],[13.95,-14.35],[13.25,-12.6]]
   troops.forEach(([x,z],i)=>put('infantry',x,z,Math.cos(i*2.01)*2.7))
-  if(g.nav.sea) {
+  if(g.nav.sea&&!g.map.scenario) {
     for(const [dx,dz] of [[0,150],[-85,145],[85,155]]) {
       const x=(-BASE_X+dx)*s,z=coastZ(g.map,x)+dz
       const pos=nearestPoint(g.nav,x,z,DEFS.boat.r,true)
@@ -328,7 +349,8 @@ export function buildError(state,map,team,kind,x,z) {
   if(!bounded(x,z) || Math.abs(x)>HALF_W-r || Math.abs(z)>HALF_H-r) return '超出地图边界'
   const dock=kind==='dock',reach=dock?1800:buildRange
   if(dock){
-    if(!Number.isFinite(coastZ(map,x))||Math.abs(z-coastZ(map,x)-10)>22)return '请沿海岸线布置船坞'
+    const gap=map.geo?coastDistance(map,x,z):z-coastZ(map,x)
+    if(!Number.isFinite(gap)||Math.abs(gap-10)>22)return '请沿海岸线布置船坞'
   }else if (isWater(map,x,z))return '请在陆地建造'
   for(let i=0; !dock&&i<12; i++)
     if(isWater(map,x+(r+.2)*Math.cos(i*Math.PI/6),z+(r+.2)*Math.sin(i*Math.PI/6)))
@@ -411,7 +433,7 @@ export function command(g,team,cmd,pilot=team) {
     const error=buildError(g,g.map,team,kind,x,z)
     if(error)return error
     p.credits-=DEFS[kind].cost
-    spawn(g,team,kind,x,z,['dock','mine','jammer'].includes(kind)?0:kind==='factory'?.58:kind==='turret'? (team?-1.7:1.7):-.45,0)
+    spawn(g,team,kind,x,z,kind==='dock'?dockYaw(g.map,x,z):['mine','jammer'].includes(kind)?0:kind==='factory'?.58:kind==='turret'? (team?-1.7:1.7):-.45,0)
     return ''
   }
   if(type==='deck'){
@@ -568,6 +590,8 @@ export function snapshot(g) {
   return {
     time:round(g.time),winner:g.winner,
     ...(g.defense&&{defense:defenseSnapshot(g)}),
+    ...(g.map.geo&&{islands:true}),
+    ...(g.reserves&&{reserves:{...g.reserves}}),
     grenades:g.grenades.map(publicOrdnance),missiles:g.missiles.map(publicOrdnance),
     players:g.players.map(p=>({...p,tech:{...p.tech},credits:Math.floor(p.credits)})),
     entities:g.entities.map(e=>({
@@ -581,6 +605,7 @@ export function snapshot(g) {
       order:e.order,target:e.target??e.focus,tx:e.tx,tz:e.tz,cooldown:round(e.cooldown),
       ...(e.rally && {rally:{...e.rally}}),...medicalSnapshot(g,e),...freightSnapshot(e),...robotSnapshot(e),
       ...(e.repairTarget&&g.time<e.repairUntil?{repairTarget:e.repairTarget}:{}),
+      ...(e.cargo&&!e.wave&&!e.control&&!landingPlan(g,e,DEFS).error&&{canLand:true}),
       ...(e.naval?{naval:true,speed:round(e.speed),vx:round(e.vx),vz:round(e.vz),launchCooldown:round(e.launchCooldown),
         torpedoCooldown:round(e.torpedoCooldown),ciwsCooldown:round(e.ciwsCooldown),specialCooldown:round(e.specialCooldown),
         submerged:!!e.submerged,cargo:e.cargo}:{}),
@@ -613,6 +638,16 @@ export function step(g,dt=.05) {
   }
   g.time+=dt
   g.tick++
+  if(g.reserves&&g.time+1e-7>=g.reserves.at){
+    const {wave,at}=g.reserves
+    for(const team of [0,1]){
+      const count=reinforce(g,team,simAPI,wave)
+      const hq=g.structures.find(u=>u.team===team&&u.kind==='hq')
+      if(count&&hq)emit(g,hq,'reinforce',{wave,count})
+    }
+    g.reserves=wave<4?{wave:wave+1,at:at+70}:null
+    recalc(g)
+  }
   if(g.bot && !g.modelOpponent && g.time>=g.bot.think) botTurn(g)
   for(const p of g.players) p.credits=Math.min(99999,p.credits+p.income*dt)
   stepMedical(g,dt,simAPI)
@@ -649,6 +684,7 @@ export function step(g,dt=.05) {
       e.vx=(e.x-e.lastX)/dt;e.vz=(e.z-e.lastZ)/dt
       e.speed=Math.hypot(e.vx,e.vz)
     }
+    if(g.map.geo)settle(g,e)
     if(e.deck&&alive(e))serviceDeck(g,e,dt,simAPI)
   }
   advanceOrdnance(g,dt)
@@ -672,12 +708,12 @@ function produce(g,e,dt) {
   if(def) {
     const boat=!!def.naval
     if(e.kind==='carrier'&&g.entities.some(u=>u.carrier===e.id&&u.deck))return false
-    const forward=e.r+def.r+1
-    const x=e.x+Math.sin(e.yaw)*forward,z=boat?e.z+e.r+def.r+42:e.z+Math.cos(e.yaw)*forward
+    const forward=e.r+def.r+(boat?42:1)
+    const x=e.x+Math.sin(e.yaw)*forward,z=e.z+Math.cos(e.yaw)*forward
     const pos=def.air?{x:e.x,z:e.z}:nearestPoint(g.nav,x,z,def.r,boat,(a,b)=>g.entities.some(u=>
       !u.air && !DEFS[u.kind].building && sq(a-u.x,b-u.z)<(u.r+def.r+.25)**2))
     if(!pos) return false
-    const u=spawn(g,e.team,q.key,pos.x,pos.z,boat?(e.team?-1.7:1.7):e.yaw)
+    const u=spawn(g,e.team,q.key,pos.x,pos.z,boat&&!g.map.geo?(e.team?-1.7:1.7):e.yaw)
     if(def.air){u.y=e.kind==='carrier'?16:23;u.vy=5}
     if(e.kind==='carrier'){
       u.carrier=e.id;u.deck='parked';u.deckProgress=0
@@ -829,6 +865,15 @@ function intersects(origin,ux,uz,max,o,r) {
 function inSight(g,a,b,d) {
   if(a.kind==='missile'||a.air||b.air||a.kind==='sam')return true
   const dx=(b.x-a.x)/d,dz=(b.z-a.z)/d, max=Math.max(.1,d-b.r*.7)
+  if(g.map.geo&&d>10){
+    const low=a.kind?eye(a):groundHeight(g.map,a.x,a.z)+.2
+    const high=b.y+DEFS[b.kind].height*.55
+    const n=Math.min(96,Math.ceil(d/9))
+    for(let i=1;i<n;i++){
+      const t=i/n
+      if(groundHeight(g.map,a.x+dx*d*t,a.z+dz*d*t)>low+(high-low)*t+.06)return false
+    }
+  }
   for(const o of g.opaque) if(intersects(a,dx,dz,max,o,o.r*.9)) return false
   for(const o of g.structures) {
     if(o!==a && o!==b && alive(o) && intersects(a,dx,dz,max,o,o.r*.89)) return false
@@ -906,6 +951,19 @@ function manualFire(g,e,def) {
   }
   const sy=eye(e)
   if(slope<0) max=Math.min(max,-sy/slope)
+  if(g.map.geo){
+    const above=t=>sy+slope*t-groundHeight(g.map,e.x+ux*t,e.z+uz*t)
+    for(let t=4;t<max+4;t+=4){
+      if(above(Math.min(t,max))>0)continue
+      let lo=t-4,hi=Math.min(t,max)
+      for(let n=0;n<7;n++){
+        const mid=(lo+hi)/2
+        if(above(mid)>0)lo=mid
+        else hi=mid
+      }
+      max=hi;break
+    }
+  }
   let target=null
   function trace(obj,r,height,hittable,base=0){
     const dx=obj.x-e.x,dz=obj.z-e.z,t=dx*ux+dz*uz
@@ -1016,15 +1074,15 @@ function act(g,e,dt) {
 // The opponent issues regular player commands and pays for every unit,
 // repair and technology. Difficulty adjusts response time and force sizes.
 function botTurn(g) {
-  const bot=g.bot,p=g.players[1],k=bot.level,t=g.time
+  const bot=g.bot,team=bot.team,p=g.players[team],k=bot.level,t=g.time
   bot.think=t+1
-  const own=g.entities.filter(e=>e.team===1&&active(e))
+  const own=g.entities.filter(e=>e.team===team&&active(e))
   const buildings=own.filter(e=>DEFS[e.kind].building)
-  const army=own.filter(e=>!DEFS[e.kind].building)
+  const army=own.filter(e=>!DEFS[e.kind].building&&(!g.map.scenario||e.kind!=='hauler'))
   const hq=buildings.find(e=>e.kind==='hq')
-  const enemy=g.structures.find(e=>e.kind==='hq'&&e.team===0)
+  const enemy=g.structures.find(e=>e.kind==='hq'&&e.team!==team)
   if(!hq || !enemy)return
-  const issue=cmd=>!command(g,1,cmd)
+  const issue=cmd=>!command(g,team,cmd)
   const factory=buildings.find(e=>e.kind==='factory'&&!e.queue.length)
   const lab=buildings.find(e=>e.kind==='lab'&&!e.queue.length)
   if(g.nav.sea)navalAI(g,army,enemy,issue)
@@ -1053,7 +1111,7 @@ function botTurn(g) {
     if(kind==='turret'&&buildings.filter(e=>e.kind==='turret').length>=5+k)kind='reactor'
     if(kind!=='reactor'||p.cap<130) {
       for(let i=0;i<24;i++) {
-        const a=(kind==='turret'?Math.PI:0)+Math.sin(i*2.4)*1.2
+        const a=(kind==='turret'?Math.PI:0)+(team?0:Math.PI)+Math.sin(i*2.4)*1.2
         const x=hq.x+Math.cos(a)*(110+i%7*8),z=hq.z+Math.sin(a)*(95+i%7*8)
         if(issue({type:'build',kind,x,z})) break
       }
@@ -1064,19 +1122,23 @@ function botTurn(g) {
     const critical=buildings.filter(e=>!e.repairing && e.hp<e.maxHp*(.3+k*.15))
     if(critical.length)issue({type:'repair',ids:critical.map(e=>e.id)})
   }
-  const close=g.entities.find(u=>u.team===0&&!u.down&&!DEFS[u.kind].building&&d2(u,hq)<265**2)
+  const close=g.entities.find(u=>u.team!==team&&!u.down&&!DEFS[u.kind].building&&d2(u,hq)<265**2)
   if(close) {
     const reserve=army.filter(e=>e.order==='idle' && !e.naval && !e.focus)
     if(reserve.length)issue({type:'attackMove',ids:reserve.map(e=>e.id),x:close.x,z:close.z})
   }
   if(bot.attack<=t) {
-    const wave=army.filter(e=>!e.naval && (e.order==='idle' || !close))
+    const wave=army.filter(e=>!e.naval && (e.order==='idle' || !close)
+      &&(!g.map.geo||!e.deck&&(e.air||d2(e,enemy)<d2(e,hq))))
     wave.sort((a,b)=>d2(a,enemy)-d2(b,enemy))
     const size=Math.min(wave.length, (bot.wave===0?[7,13,20]:[12,21,32])[k]+bot.wave*2)
-    if(size) {
-      issue({type:'attackMove',ids:wave.slice(0,size).map(e=>e.id),x:enemy.x,z:enemy.z})
-      const navy=army.filter(e=>e.naval)
-      if(navy.length)issue({type:'attackMove',ids:navy.map(e=>e.id),x:enemy.x,z:coastZ(g.map,enemy.x)+120})
+    if(size)issue({type:'attackMove',ids:wave.slice(0,size).map(e=>e.id),x:enemy.x,z:enemy.z})
+    if(size||g.map.geo){
+      const navy=army.filter(e=>e.naval&&!(g.map.geo&&e.cargo))
+      if(navy.length){
+        const target=g.map.geo?g.map.scenario.approach[enemy.team]:{x:enemy.x,z:coastZ(g.map,enemy.x)+120}
+        issue({type:'attackMove',ids:navy.map(e=>e.id),x:target.x,z:target.z})
+      }
     }
     bot.wave++
     bot.attack=t+[91,63,44][k]
@@ -1092,7 +1154,7 @@ const controlledRange=e=>DEFS[e.kind].range*1.15*(e.control?.aim?1.32:1)
 export function grenadeLaunch(entity,yaw,pitch) {
   const elevation=clamp(pitch+.22,-1.15,1.4)
   const v=GRENADE.speed*Math.cos(elevation)
-  return {x:entity.x,y:DEFS[entity.kind].eye,z:entity.z,
+  return {x:entity.x,y:(entity.y||0)+DEFS[entity.kind].eye,z:entity.z,
     vx:Math.sin(yaw)*v,vy:Math.sin(elevation)*GRENADE.speed,vz:Math.cos(yaw)*v}
 }
 
@@ -1151,7 +1213,7 @@ function dropBomb(g,e){
 function launchMissile(g,e,target,x,z){
   const def=DEFS[e.kind],sy=eye(e)
   if(target){x=target.x;z=target.z}
-  const ty=target?target.y+DEFS[target.kind].height*.55:.05
+  const ty=target?target.y+DEFS[target.kind].height*.55:groundHeight(g.map,x,z)+.05
   const distance=Math.hypot(x-e.x,z-e.z,ty-sy)
   const cruise=e.kind==='missile'
   const flight=cruise?.8+distance/235:e.naval?.55+distance/263:.33+distance/490
@@ -1193,8 +1255,9 @@ function cylinderTime(p,dx,dy,dz,o,r,h,base=-.25) {
 
 function travel(g,p,x,y,z) {
   const dx=x-p.x,dy=y-p.y,dz=z-p.z
-  const floor=isWater(g.map,x,z)?-.06:.09
-  let hit=!p.torpedo&&y<=floor?clamp((floor-p.y)/dy,0,1):Infinity
+  const floor=isWater(g.map,x,z)?-.06:groundHeight(g.map,x,z)+.09
+  let hit=!p.torpedo&&y<=floor?(dy<0?clamp((floor-p.y)/dy,0,1):1):Infinity
+  if(g.map.geo&&p.torpedo&&floor>0)hit=1
   if(!bounded(x,z)) hit=Math.min(hit,1)
   for(const o of g.opaque) {
     if(Math.abs(o.x-x)>o.r+Math.abs(dx)+.2||Math.abs(o.z-z)>o.r+Math.abs(dz)+.2) continue
@@ -1235,7 +1298,7 @@ function detonate(g,p) {
     const d=Math.hypot(Math.max(0,Math.sqrt(d2(u,p))-u.r),Math.max(0,p.y-u.y-DEFS[u.kind].height,u.y-p.y))
     if(d>=p.radius)continue
     // Solid cover stops blast pressure. Trees only mitigate direct fire.
-    if(p.y<4 && !inSight(g,{x:p.x,z:p.z},u,Math.sqrt(d2(u,p))||.001))continue
+    if(p.y<4+groundHeight(g.map,p.x,p.z) && !inSight(g,{x:p.x,z:p.z},u,Math.sqrt(d2(u,p))||.001))continue
     const amount=Math.min(u.hp,p.strength*(1-(d/p.radius)**1.45))
     hits.push({target:u.id,damage:round(amount)})
     total+=amount
@@ -1291,4 +1354,4 @@ function advanceOrdnance(g,dt){
   }
 }
 
-const simAPI={DEFS,sail,spawn,formation,recalc,assign,idle,advance,damage,emit,slide,speed,shoot,manualFire,dropBomb,launchMissile}
+const simAPI={DEFS,navalSpecial,sail,spawn,formation,recalc,assign,idle,advance,damage,emit,slide,speed,shoot,manualFire,dropBomb,launchMissile}

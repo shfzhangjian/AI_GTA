@@ -1,6 +1,6 @@
 // Sparse broad phase, exact disk/segment tests and adaptive A*. No arrays
 // proportional to the physical area of the map are allocated.
-import {HALF_W,HALF_H,isWater,coastZ} from './maps.js'
+import {HALF_W,HALF_H,coastDistance,coastZ} from './maps.js'
 const SIZE=192
 const key=(a,b)=>a+b*65536
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
@@ -41,6 +41,7 @@ export function hasCover(nav,x,z,r){
 function side(nav,x,z,r,sea){
   if(Math.abs(x)>HALF_W-r||Math.abs(z)>HALF_H-r)return false
   if(!nav.sea)return !sea
+  if(nav.map.geo)return coastDistance(nav.map,x,z)*(sea?1:-1)>=r
   const gap=(z-coastZ(nav.map,x))*(sea?1:-1)
   if(gap<r)return false
   if(gap>r*4+1)return true
@@ -57,14 +58,14 @@ export function nearestPoint(nav,x,z,r,sea=false,avoid){
   if(sea&&!nav.sea)return null
   x=clamp(x,r-HALF_W,HALF_W-r)
   z=clamp(z,r-HALF_H,HALF_H-r)
-  if(nav.sea){
+  if(nav.sea&&!nav.map.geo){
     const coast=coastZ(nav.map,x)
     z=sea?Math.max(z,coast+r+.3):Math.min(z,coast-r-.3)
   }
   const free=(a,b)=>canStand(nav,a,b,r,sea)&&!avoid?.(a,b)
   if(free(x,z))return {x,z}
   // Adaptive rings also handle editor obstacles hundreds of metres across.
-  for(let d=Math.max(.55,r*.35);d<3200;d+=Math.max(.6,r*.32,d*.11)){
+  for(let d=Math.max(.55,r*.35);d<(nav.map.geo?21000:3200);d+=Math.max(.6,r*.32,d*.11)){
     const count=clamp(Math.ceil(6*d/Math.max(1,r*.65)),12,80)
     for(let i=0;i<count;i++){
       const a=i*2*Math.PI/count,px=x+d*Math.cos(a),pz=z+d*Math.sin(a)

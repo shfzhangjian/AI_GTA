@@ -302,3 +302,24 @@ await serve(async open=>{
   await host.recv('end')
 },true)
 console.log('LAN passed: HTTP discovery, custom terrain, lobby, ownership, sync, pause, resume, grenades, ADS, missiles, aircraft, flares, bombs, fleet, takeoff, diving, landing, tower defense, leave and full PvP victory.')
+
+// The host sends the board ID once. Two independent peers see the same
+// cargo manifest and reserve schedule without transferring any DEM arrays.
+await serve(async open=>{
+  const [host,guest]=await Promise.all([open(),open()])
+  host.send({type:'create',mapId:10,race:0})
+  const seat=await host.recv('seat')
+  guest.send({type:'join',code:seat.code,race:1})
+  const [start,other]=await Promise.all([host.recv('start'),guest.recv('start')])
+  assert.deepEqual(start,other)
+  assert.equal(start.config.mapId,10)
+  assert.equal(start.state.reserves.at,35)
+  const ship=start.state.entities.find(u=>u.team===0&&u.kind==='landing'&&u.canLand)
+  assert.ok(ship)
+  host.order({type:'special',id:ship.id})
+  const landed=m=>m.state.events.some(e=>e.type==='special'&&e.id===ship.id&&e.troops?.length===5)
+  const [a,b]=await Promise.all([host.recv('tick',landed),guest.recv('tick',landed)])
+  assert.deepEqual(a.state,b.state)
+  assert.equal(a.state.entities.find(e=>e.id===ship.id).cargo,0)
+})
+console.log('Two LAN peers verified synchronized amphibious deployment and reserve schedule.')

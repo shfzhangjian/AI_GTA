@@ -1,8 +1,18 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.3
+# 钢铁前线 · 地球战役 VANGUARD 6.4
 
 [网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
+
+## 海岛攻防与城市战
+
+[双帆水道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=10) · [翡翠海岸](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=15) · [林荫大道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=18) · [旧城广场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=19) · [烬湾海战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=17) · [烬湾空袭](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20) · [接管拦截机](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20&side=red)
+
+[![双帆水道登陆战实机画面，点击观看 60 秒集锦](./media/islands.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#islands)
+
+[观看新版 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#islands) · [下载视频](./media/islands.mp4)
+
+点左上角地图名即可选图。12 张新图支持单人遭遇战换边。登陆舰靠岸后按 **R** 放下跳板，打开「战区图」可切到船坞、登陆队或导弹车。9 张新海图的普通对战会在第 35、105、175、245 秒为双方增援。海岸线和起伏经过游戏尺度调整，战区名称、城市街区、基地与兵力均为虚构。
 
 [![在地球仪上选择战区](./media/earth.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7)
 
@@ -18,8 +28,8 @@
 
 | 玩法 | 首次行动 |
 | --- | --- |
-| 地球战役 | 从八个战区任选一处进攻。夺取战区后，每个相邻己方战区为下一场战斗多提供 180 晶矿。进度保存在当前浏览器和站点。 |
-| 遭遇战 | 先在苍松谷地练习采矿和生产，或去深蓝海峡接管舰队。八张预设地图和一张自定义战场均采用 21.6 × 16.2 公里的战场尺度。 |
+| 地球战役 | 从三个篇章的 20 个战区任选一处进攻。夺取战区后，每个相邻己方战区为下一场战斗多提供 180 晶矿。进度保存在当前浏览器和站点。 |
+| 遭遇战 | 先在苍松谷地练习采矿和生产，或去深蓝海峡接管舰队。20 张预设地图和一张自定义战场均采用 21.6 × 16.2 公里的战场尺度。 |
 | 守塔 | 开局有 40 秒布防。守住指挥中心并击退六波敌军，或提前摧毁敌方指挥中心。第三波和第六波有首领。 |
 
 星盾联邦擅长经济扩张，熔铁机族耐久更高，灵能星裔机动更快。选好种族后，先看「后勤」里的运输车。晶矿运回指挥中心才能用于生产、升级科技或建设船坞。派侦察无人机标记目标，用反无人机阵地保护基地，派工程兵和医疗兵支援前线。

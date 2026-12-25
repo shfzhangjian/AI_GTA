@@ -1,6 +1,6 @@
 import {openingView,atOpening} from './command-view.js'
 import {major} from './scale.js'
-import {HALF_W,HALF_H} from './maps.js'
+import {chartPoint} from './minimap.js'
 import {DEFS} from './sim.js'
 import {$} from './hud.js'
 import {clamp} from './world.js'
@@ -219,10 +219,7 @@ export function bind(a){
     else a.select([])
   })
   const mini=$('minimap')
-  const miniPoint=e=>{
-    const r=mini.getBoundingClientRect()
-    return {x:clamp((e.clientX-r.left)/r.width*2*HALF_W-HALF_W,-HALF_W,HALF_W),z:clamp((e.clientY-r.top)/r.height*2*HALF_H-HALF_H,-HALF_H,HALF_H)}
-  }
+  const miniPoint=e=>chartPoint(e,mini,w.map)
   mini.onpointerdown=e=>{
     if(a.observing)a.audience.manual()
     const pt=miniPoint(e)
@@ -286,7 +283,7 @@ export function bind(a){
     if(k==='KeyG'&&v.fps)arm()
     if(k==='Space'&&v.fps)pulseUntil=performance.now()+125
     keys.add(k)
-    const acts={KeyC:'closeup',KeyZ:'view',KeyG:'battle',KeyK:'carrier',KeyY:'destroyer',KeyI:'submarine',KeyN:'landing',KeyU:'heli',KeyJ:'fighter',KeyO:'bomber',KeyQ:'all',KeyA:'attack',KeyB:'bombard',KeyX:'stop',KeyR:'repair',KeyF:'fps',Space:'base',Equal:'in',Minus:'out',KeyP:'pause',KeyM:'sound',KeyH:'settings'}
+    const acts={KeyC:'closeup',KeyZ:'view',KeyG:'battle',KeyK:'carrier',KeyY:'destroyer',KeyI:'submarine',KeyN:'landing',KeyU:'heli',KeyJ:'fighter',KeyO:'bomber',KeyQ:'all',KeyA:'attack',KeyB:'bombard',KeyX:'stop',KeyR:a.chosen[0]?.kind==='landing'?'special':'repair',KeyF:'fps',Space:'base',Equal:'in',Minus:'out',KeyP:'pause',KeyM:'sound',KeyH:'settings'}
     if(k==='KeyF'||k==='KeyP'||k==='KeyM')a.action(acts[k])
     else if(!v.fps){
       // A is also the pan-left key. Use attack mode on a short press.

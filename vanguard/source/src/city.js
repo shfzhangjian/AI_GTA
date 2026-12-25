@@ -1,0 +1,189 @@
+// One block is 120 metres wide. Roads, lots and sight blockers are generated
+// once on both peers. The renderer never supplies collision or path data.
+export const BLOCK=96
+const abs=Math.abs
+const protectedArea=(x,z,r)=>Math.hypot(abs(x)-900,z)<230+r||Math.hypot(abs(x)-105,z)<55+r
+
+function district(map,x,z,nx,nz,port){
+  const city=map.city??={districts:[],buildings:[],cover:[]}
+  const boulevard=map.id===18,oldTown=map.id===19
+  const d={x,z,nx,nz,port,lots:[]}
+  city.districts.push(d)
+  const X=nx*BLOCK,Z=nz*BLOCK
+  for(let i=-nx;i<=nx;i++){
+    const px=x+i*BLOCK
+    map.roads.push({w:i?6:8,path:[[px,z-Z],[px,z+Z]]})
+  }
+  for(let j=-nz;j<=nz;j++){
+    const pz=z+j*BLOCK,reach=!j&&!port?840:X
+    map.roads.push({w:j?6:11,path:[[x-reach,pz],[x+reach,pz]]})
+  }
+  for(let i=-nx;i<nx;i++)for(let j=-nz;j<nz;j++){
+    const cx=x+(i+.5)*BLOCK,cz=z+(j+.5)*BLOCK
+    const a=abs(i+.5),b=abs(j+.5),center=b<1&&a<2
+    // Both flanks get the same cover. Palette and individual shopfronts
+    // vary independently. Tall towers stay behind the first intersections.
+    const seed=((a*2+3)*317+(b*2+7)*173+(j<0?15:0))|0
+    const park=!port&&!center&&(boulevard?a===2.5&&b<3||seed%11===2:oldTown?seed%8===4:seed%7===3)
+    const lot={x:cx,z:cz,i,j,park,seed,open:[]}
+    d.lots.push(lot)
+    if(park)continue
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const k=seed+41*sx*Math.sign(cx-x)+71*sz
+      const warehouse=port||a>4||b>3
+      const span=oldTown?14.6:boulevard?17:16
+      const px=cx+sx*span,pz=cz+sz*span
+      const crown=!port&&!oldTown&&!boulevard&&i===-2&&j===-1&&sx===-1&&sz===-1
+      const clock=boulevard&&abs(px)===31&&pz===-31
+      const fountain=oldTown&&abs(px)<35&&abs(pz)<35
+      const type=fountain?'fountain':clock?'clock':warehouse?'depot':oldTown?'heritage':
+        boulevard?(k%3?'panel':'brick'):k%4===1?'flats':'office'
+      const w=fountain?11:clock?17:warehouse?22:k%3===1?19:23
+      const depth=fountain?11:clock?17:warehouse?20:k%5===2?18:22
+      const r=Math.max(w,depth)*(fountain?.5:.61)
+      const blocked=port?map.obstacles.some(o=>Math.hypot(px-o.x,pz-o.z)<o.r+r+1):protectedArea(px,pz,r)
+      if(blocked||!center&&k%5===0){
+        lot.open.push([px,pz])
+        continue
+      }
+      let floors=3+k%7
+      if(b<1&&cz>z)floors=3+k%3
+      if(b<1&&cz<z&&a<1)floors=6+k%4
+      if(b===1.5&&cz<z&&a<2)floors=9+k%6
+      if(oldTown)floors=2+k%4
+      if(warehouse)floors=2
+      if(crown)floors=17
+      const h=fountain?3.45:clock?26:3.28+floors*2.55
+      city.buildings.push({x:px,z:pz,w,d:depth,h,type,crown,seed:k+abs(i*11+j*19)})
+      const top=h+(fountain?0:clock?16:crown?10:type==='heritage'?4.2:.58)
+      map.obstacles.push({x:px,z:pz,r,h:top,urban:true})
+    }
+  }
+  if(!port){
+    // Keep full lanes along both axes. Openings between barricades take
+    // infantry and vehicles of different widths.
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      for(const [dx,dz] of [[34,13],[49,27],[181,31],[269,11],[347,13]]){
+        const x=sx*dx,z=sz*dz
+        city.cover.push({x,z})
+        map.obstacles.push({x,z,r:2.8,h:1.45,urban:true})
+      }
+    }
+  }
+  return map
+}
+
+export function layoutCity(map){
+  district(map,0,0,6,4,false)
+  for(const s of [-1,1]){
+    // Suburban shelter belts sit clear of base pads and main connectors.
+    for(let i=-9;i<=9;i++){
+      map.trees.push({x:i*84,z:s*(461+Math.cos(i*3)*29),h:9,r:2.1})
+      if(abs(i)>1)map.trees.push({x:s*(650+Math.cos(i)*18),z:i*45,h:9,r:2.1})
+    }
+  }
+  return map
+}
+
+// A four-block settlement for a flat coastal terrace. The caller chooses
+// the centre, clear of the shoreline, terrain relief and starting units.
+export function addPortDistrict(map,x,z){
+  return district(map,x,z,1,1,true)
+}
+
+// A local street grid follows the beach. +v goes inland and +u follows
+// the shore. No named locations or pre-authored deployment positions.
+const shoreTypes={
+  beacon:[11,11,24],signal:[12,11,16],hangar:[21,17,9],oil:[14,14,11],
+  quay:[17,14,15],freight:[17,13,5],house:[15,12,8]
+}
+function checkShore({field,cols,rows},x,z){
+  const u=(x/17280+.5)*(cols-1),v=(z/12960+.5)*(rows-1)
+  if(u<0||u>=cols-1||v<0||v>=rows-1)return Infinity
+  const i=Math.floor(u),j=Math.floor(v),k=i+j*cols,a=u-i,b=v-j
+  return (field[k]*(1-a)+field[k+1]*a)*(1-b)+(field[k+cols]*(1-a)+field[k+cols+1]*a)*b
+}
+
+export function addBeachDistrict(map,beach,approach,team){
+  const pads=[]
+  const length=Math.hypot(approach.x-beach.x,approach.z-beach.z)
+  if(!map.geo||length<1)return pads
+  const city=map.city??={districts:[],buildings:[],cover:[]}
+  city.harbors??=[]
+  const c=(beach.z-approach.z)/length,s=(beach.x-approach.x)/length
+  const point=(u,v)=>[beach.x+c*u+s*v,beach.z-s*u+c*v]
+  const {bases,docks}=map.scenario
+  const yaw=Math.atan2(s,c),seed=map.id*41+team*7
+  const fits=(x,z,r)=>{
+    const near=o=>Math.hypot(o.x-x,o.z-z)
+    if(bases.some(p=>near(p)<210+r)||docks.some(p=>near(p)<120+r))return false
+    if(city.districts.some(d=>abs(d.x-x)<d.nx*BLOCK+9+r&&abs(d.z-z)<d.nz*BLOCK+9+r))return false
+    if(map.obstacles.some(o=>near(o)<o.r+r+2))return false
+    if(checkShore(map.geo,x,z)>-r-4)return false
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4
+      if(checkShore(map.geo,x+r*Math.sin(a),z+r*Math.cos(a))>-4)return false
+    }
+    return true
+  }
+  const road=(u1,v1,u2,v2)=>{
+    const n=Math.ceil(Math.hypot(u2-u1,v2-v1)/4)
+    let end
+    for(let i=0;i<=n;i++){
+      const [x,z]=point(u1+(u2-u1)*i/n,v1+(v2-v1)*i/n)
+      if(checkShore(map.geo,x,z)>-7||map.obstacles.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+3.6))break
+      end=[x,z]
+    }
+    const start=point(u1,v1)
+    if(end&&Math.hypot(start[0]-end[0],start[1]-end[1])>12)
+      map.roads.push({path:[start,end],w:5,coastal:true})
+  }
+  for(const side of [-1,1]){
+    const fresh=[],tower=side===(team?1:-1)?'beacon':'signal'
+    const stores=side<0?['hangar','oil','oil','freight']:['hangar','freight','house','hangar']
+    const front=[tower,'hangar','quay','freight']
+    const rear=seed%2?['house','house','hangar','oil']:['oil','house','freight','house']
+    let extent=0
+    for(const [v,row] of [[51,front],[96,stores],[137,rear]]){
+      for(let i=0;i<row.length;i++){
+        const type=row[i],[w,d,h]=shoreTypes[type],r=Math.hypot(w,d)*.5+2
+        for(const [du,dv] of [[0,0],[-4,3],[4,4],[0,-4]]){
+          const u=side*(84+i*35+du)
+          const [x,z]=point(u,v+dv)
+          if(!fits(x,z,r)||fresh.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r))continue
+          const b={x,z,w,d,h,r,type,coastal:true,yaw,seed:seed+v+i*113+side}
+          fresh.push(b)
+          pads.push({x,z,r})
+          extent=Math.max(extent,abs(u))
+          break
+        }
+      }
+    }
+    if(fresh.length<2){
+      pads.length-=fresh.length
+      continue
+    }
+    city.harbors.push({x:beach.x,z:beach.z,side,c,s,extent})
+    for(const b of fresh){
+      city.buildings.push(b)
+      map.obstacles.push({x:b.x,z:b.z,r:b.r-2,h:b.h,urban:true,coastal:true})
+    }
+    road(0,74,side*(extent+8),74)
+    road(0,116,side*(extent+8),116)
+    road(side*63,74,side*63,116)
+    if(extent>147)road(side*136,74,side*136,116)
+  }
+  if(pads.length)road(0,17,0,160)
+  return pads
+}
+
+export function cityGround(map,x,z){
+  if(map.city?.harbors?.some(h=>{
+    const dx=x-h.x,dz=z-h.z,u=(h.c*dx-h.s*dz)*h.side,v=h.s*dx+h.c*dz
+    return u>53&&u<h.extent+18&&v>31&&v<155
+  }))return true
+  return map.city?.districts.some(d=>{
+    const dx=abs(x-d.x),dz=abs(z-d.z)
+    return dx<d.nx*BLOCK+7&&dz<d.nz*BLOCK+7||!d.port&&dz<13&&dx<840
+  })
+}

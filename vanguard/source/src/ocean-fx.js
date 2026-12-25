@@ -1,7 +1,7 @@
 import {modelScale} from './command-view.js'
 import {DECK_LANE} from './scale.js'
 import * as T from 'three'
-import {isWater,coastZ} from './maps.js'
+import {isWater,groundHeight,coastDistance,coastZ} from './maps.js'
 import {DEFS} from './sim.js'
 import {assembly,part,lit,finish} from './model-forge.js'
 import {makeWreck,animateModel} from './models.js'
@@ -48,7 +48,7 @@ export class OceanFX{
   }
   reset(map){
     this.map=map
-    this.root.visible=Number.isFinite(coastZ(map,0))
+    this.root.visible=!!map.geo||Number.isFinite(coastZ(map,0))
     this.depths.reset(map)
     for(const {mesh} of this.wrecks)mesh.removeFromParent()
     for(const shell of this.ammo.values())shell.removeFromParent()
@@ -243,11 +243,12 @@ export class OceanFX{
       const sx=x+dx*march+dz*lane,sz=z+dz*march-dx*lane
       const u=clamp((along-60.7)/(distance+4.62*3.7-60.7))
       const px=sx+(e.x-sx)*u,pz=sz+(e.z-sz)*u
-      const sea=pz-coastZ(this.map,px)
+      const sea=this.map.geo?coastDistance(this.map,px,pz):pz-coastZ(this.map,px)
       const deckY=3.15+wave(x,z,t)*.16
       const slope=clamp((along-52.2)/8.5)
       const waterY=.14*(1-u)+(-.32+wave(px,pz,t)*.31)*smooth(sea,-.12,1.18)
-      root.position.set(px,deckY*(1-slope)+slope*waterY,pz)
+      const footY=this.map.geo&&sea<=0?groundHeight(this.map,px,pz):waterY
+      root.position.set(px,deckY*(1-slope)+slope*footY,pz)
       root.rotation.y=Math.atan2((1-u)*dx+u*(e.x-sx),(1-u)*dz+u*(e.z-sz))
       animateModel(root,t+id*.31,true,0,0,root.userData.detail,e)
       if(sea>0&&slope>.78){

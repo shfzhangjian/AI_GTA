@@ -28,10 +28,44 @@ function marker(c,x,z,team,size=1) {
 
 // Continuous bands and a sunward slope tint help small variations stay legible
 // when a 576 px map is downsampled to 160 px on a touch screen.
+export const chartScale=map=>map.scenario?.type==='city'?6:1
+export function chartPoint(event,canvas,map){
+  const r=canvas.getBoundingClientRect(),scale=chartScale(map)
+  const center=t=>Math.max(-1,Math.min(1,2*t-1))
+  return {x:center((event.clientX-r.left)/r.width)*HALF_W/scale,
+    z:center((event.clientY-r.top)/r.height)*HALF_H/scale}
+}
+
+function islandRelief(c,map,key){
+  const {cols,rows,field,relief,desert}=map.geo
+  const land=desert?[205,157,99]:[109,150,97],rock=desert?[147,88,49]:[178,165,119]
+  const layer=document.createElement('canvas')
+  layer.width=cols;layer.height=rows
+  const ctx=layer.getContext('2d'),img=ctx.createImageData(cols,rows),p=img.data
+  for(let i=0;i<field.length;i++){
+    const d=field[i],h=relief[i],k=4*i
+    if(d>0){
+      const band=Math.exp(-d/204),edge=(d<25?54:0)+(d%110<14?11:0)
+      p[k]=25+18*band+edge;p[k+1]=68+111*band+edge;p[k+2]=96+88*band+edge
+    }else{
+      const slope=((relief[i+1]??h)-(relief[i-1]??h)+(relief[i+cols]??h)-(relief[i-cols]??h))
+      const shade=Math.min(1.42,Math.max(.54,1+slope*.021+(h>0&&h%24<2?.06:0)))
+      const t=Math.min(1,h/105),shore=Math.max(0,1+d/68)
+      for(let j=0;j<3;j++)p[k+j]=((land[j]*(1-t)+rock[j]*t)*shade)*(1-shore)+[249,220,151][j]*shore
+    }
+    p[k+3]=255
+  }
+  ctx.putImageData(img,0,0)
+  if(elevations.size>=14)elevations.delete(elevations.keys().next().value)
+  elevations.set(key,layer)
+  c.drawImage(layer,-HALF_W,-HALF_H,WIDTH,HEIGHT)
+}
+
 function relief(c,map) {
   const key=map.id===5?'custom'+map.seed:map.id
   const saved=elevations.get(key)
   if(saved){c.drawImage(saved,-HALF_W,-HALF_H,WIDTH,HEIGHT);return}
+  if(map.geo)return islandRelief(c,map,key)
   const rand=mapRandom(513+map.id*27+(map.id===5?map.seed:0))
   const img=c.createImageData(432,324),pixels=img.data
   const points=Float32Array.from({length:64*64},rand)
@@ -64,7 +98,7 @@ function relief(c,map) {
 }
 
 function water(c,map) {
-  if(!Number.isFinite(coastZ(map,0)))return
+  if(map.geo||!Number.isFinite(coastZ(map,0)))return
   const shore=[]
   for(let x=-HALF_W-S;x<=HALF_W+S;x+=S)shore.push([x,coastZ(map,x)])
   contour(c,shore)
@@ -86,6 +120,17 @@ function water(c,map) {
 }
 
 function rocks(c,map) {
+  if(map.scenario){
+    for(const d of map.city?.districts||[]){
+      for(const lot of d.lots)rect(c,lot.x-39,lot.z-39,78,78,lot.park?'#497853':'#657378')
+    }
+    for(const b of map.city?.buildings||[]){
+      c.save();c.translate(b.x,b.z);c.rotate(-(b.yaw||0))
+      rect(c,-b.w/2,-b.d/2,b.w,b.d,'#d1c5b0')
+      c.restore()
+    }
+    return
+  }
   const random=mapRandom(2462)
   const desert=map.id===2
   const items=map.obstacles.filter(o=>!o.soft).sort((a,b)=>a.z-b.z)
@@ -142,11 +187,16 @@ function reserved(c) {
 export function paintMap(canvas,map,showBases=true) {
   const c=canvas.getContext('2d')
   c.save()
-  c.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,canvas.width/2,canvas.height/2)
+  const zoom=chartScale(map)
+  c.setTransform(canvas.width*zoom/WIDTH,0,0,canvas.height*zoom/HEIGHT,canvas.width/2,canvas.height/2)
   relief(c,map)
   c.lineJoin=c.lineCap='round'
   for(const {w,path} of map.roads) {
     contour(c,path)
+    if(map.scenario){
+      c.lineWidth=w*2;c.strokeStyle=map.geo?'#f7d49177':'#465056';c.stroke()
+      continue
+    }
     c.lineWidth=2.05*S;c.strokeStyle='#d3bb861c';c.stroke()
     c.lineWidth=.85*S;c.strokeStyle='#f2d5994a';c.stroke()
   }
@@ -158,11 +208,11 @@ export function paintMap(canvas,map,showBases=true) {
   c.beginPath()
   for(let x=-HALF_W+36*S;x<HALF_W;x+=36*S){c.moveTo(x,-HALF_H);c.lineTo(x,HALF_H)}
   for(let z=-HALF_H+36*S;z<HALF_H;z+=36*S){c.moveTo(-HALF_W,z);c.lineTo(HALF_W,z)}
-  c.lineWidth=.46*S;c.strokeStyle='#cdf6ff38';c.stroke()
+  c.lineWidth=.46*S/zoom;c.strokeStyle='#cdf6ff38';c.stroke()
   if(showBases){
     if(map.id===5 && canvas.width>=500)reserved(c)
-    marker(c,-BASE_X,BASE_Z,0,1.65*S)
-    marker(c,BASE_X,-BASE_Z,1,1.65*S)
+    const bases=map.scenario?.bases||[{x:-BASE_X,z:BASE_Z},{x:BASE_X,z:-BASE_Z}]
+    bases.forEach((b,i)=>marker(c,b.x,b.z,i,1.65*S/zoom))
   }
   c.restore()
 }
@@ -183,7 +233,8 @@ export function updateMini(canvas,world,selectedIds=[]) {
   c.drawImage(buf.c,0,0)
   // Draw symbols in fixed cartographic units, so a scout remains a pixel
   // or two even though the actual vehicle is under ten metres long.
-  c.setTransform(canvas.width*S/WIDTH,0,0,canvas.height*S/HEIGHT,canvas.width/2,canvas.height/2)
+  const zoom=chartScale(map),S=WIDTH/432/zoom
+  c.setTransform(canvas.width/432,0,0,canvas.height/324,canvas.width/2,canvas.height/2)
   c.lineJoin='round'
   const focused=new Set(selectedIds),overlay=[],bases=[]
   const range=(x,z,r,color,width=1.4)=>{

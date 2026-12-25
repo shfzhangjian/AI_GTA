@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {coastZ,mapRandom,HALF_W,HALF_H} from './maps.js'
+import {coastDistance,groundHeight,coastZ,mapRandom,HALF_W,HALF_H} from './maps.js'
 import {scan} from './terrain-surface.js'
 
 const tau=Math.PI*2
@@ -246,10 +246,83 @@ function pine(detail){
   return geometry
 }
 
-export function forest(root,trees,clock) {
+// Island trees share the same instanced LOD batches and wind as the pines.
+// The trunk extends below its anchor so that it meets sloped ground.
+function islandTree(palm,level){
+  const g=triangles(),rand=mapRandom(530)
+  const trunkTop=palm?.76:.53,lean=palm?.18:0
+  if(level){
+    const rings=level===2?8:2,sides=level===2?6:4
+    const trunk=(t,a)=>{
+      const r=(.072-.035*t)*(palm?1:1.52)
+      return [lean*t*t+Math.cos(a)*r,(trunkTop+.055)*t-.055,Math.sin(a)*r]
+    }
+    for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){
+      const a=i*tau/sides,b=(i+1)*tau/sides,y=j/rings,k=(j+1)/rings
+      const tone=color(palm?0x956d43:0x665438,.68+.48*rand())
+      g.face(trunk(y,a),trunk(k,a),trunk(k,b),tone)
+      g.face(trunk(y,a),trunk(k,b),trunk(y,b),tone)
+    }
+  }
+  if(palm&&level){
+    // Arc each frond over a raised central vein. The near mesh has separate
+    // leaflets and the middle-distance silhouette retains the long tips.
+    const count=level===2?14:9,steps=level===2?11:3
+    for(let n=0;n<count;n++){
+      const angle=n*2.39996,dx=Math.cos(angle),dz=Math.sin(angle)
+      const open=n/count,reach=.56+.55*open
+      const shade=color(0x315726,.7+rand()*.38)
+      const lit=color(0x91ad41,.78+rand()*.4)
+      const leaf=(t,side)=>{
+        const width=(.03+.158*Math.sin(t*Math.PI))*(1-t**12)
+        const r=t*reach+Math.abs(side)*width*.54
+        return [lean+dx*r+dz*width*side,
+          trunkTop+t*(.43-.21*open)-t*t*(.22+.22*open)-Math.abs(side)*width*.23,
+          dz*r-dx*width*side]
+      }
+      for(let j=0;j<steps;j++)for(const side of [-1,1]){
+        const t=j/steps,k=(j+1)/steps
+        const a=leaf(t,0),b=leaf(k,0),c=leaf(k,side),d=leaf(t+(level===2?.018:0),side)
+        g.face(a,b,c,lit,lit,shade)
+        g.face(a,c,d,lit,shade,shade)
+      }
+    }
+  }else{
+    // A broad layered canopy, simplified to a single cap at long range.
+    const lobes=level===2?6:level===1?3:1,segments=level===2?8:5
+    for(let l=0;l<lobes;l++){
+      const x=l?Math.cos(l*2.4)*.52:0,z=l?Math.sin(l*2.4)*.52:0
+      const y=palm?.82:l?.59:.74,r=l?.59:level?.78:1,h=palm?.16:l?.23:.28
+      const bottom=[x,y-h*1.04,z],peak=[x+r*.13,y+h,z],band=[],rim=[]
+      const dark=color(0x20391c),middle=color(palm?0x4d772d:0x38632a,.75+rand()*.5)
+      const cap=color(palm?0x8ca747:0x799047,.7+rand()*.47)
+      for(let i=0;i<segments;i++){
+        const a=i*tau/segments,k=r*(.86+rand()*.32)
+        band.push([x+k*Math.cos(a),y+rand()*.08-.10,z+k*Math.sin(a)])
+        if(level){
+          const t=k*(.61+rand()*.28)
+          rim.push([x+t*Math.cos(a+.3),y+h*(.43+.27*rand()),z+t*Math.sin(a+.3)])
+        }
+      }
+      for(let i=0;i<segments;i++){
+        const j=(i+1)%segments,a=band[i],b=band[j]
+        if(level){
+          g.face(a,rim[i],b,middle,cap,middle)
+          g.face(rim[i],rim[j],b,cap,middle,middle)
+          g.face(rim[i],peak,rim[j],middle,cap,cap)
+        }else g.face(a,peak,b,middle,cap,middle)
+        g.face(a,b,bottom,middle,middle,dark)
+      }
+    }
+  }
+  return g.finish()
+}
+
+export function forest(root,trees,clock,kind='pine') {
   if(!trees.length)return ()=>{}
-  const close=pine(true),far=pine(false)
-  const mat=new T.MeshLambertMaterial({vertexColors:true})
+  const fir=kind==='pine',palm=kind==='palm'
+  const close=fir?pine(true):islandTree(palm,2),far=fir?pine(false):islandTree(palm,1)
+  const mat=new T.MeshLambertMaterial({vertexColors:true,side:fir?T.FrontSide:T.DoubleSide})
   mat.onBeforeCompile=shader=>{
     shader.uniforms.tick=clock
     shader.vertexShader='uniform float tick;\n'+shader.vertexShader.replace(
@@ -259,21 +332,23 @@ export function forest(root,trees,clock) {
         transformed.x+=.046*breeze*max(0.,position.y*position.y);
       `)
   }
-  const texture=needles()
+  const texture=fir?needles():null
   const branches=new T.MeshLambertMaterial({vertexColors:true,map:texture,side:T.DoubleSide,alphaTest:.32})
   branches.onBeforeCompile=mat.onBeforeCompile
   branches.addEventListener('dispose',()=>texture?.dispose())
-  root.userData.treeMaterials=[mat,branches]
-  // Distant crowns have five faces. Use the full branch mesh only for
+  root.userData.treeMaterials=[...(root.userData.treeMaterials||[]),mat,branches]
+  // Distant crowns have five or ten faces. Use the full branch mesh only for
   // trees within walking distance. All distances are physical, independent
   // of map area. The small near lists are rebuilt only when crossing a cell.
-  const crown=new T.ConeGeometry(1,1,5,1,true).translate(0,.5,0)
-  const tint=[]
-  for(let i=0;i<crown.attributes.position.count;i++){
-    const y=crown.attributes.position.getY(i)
-    tint.push(.022+.044*y,.058+.117*y,.016+.022*y)
+  const crown=fir?new T.ConeGeometry(1,1,5,1,true).translate(0,.5,0):islandTree(palm,0)
+  if(fir){
+    const tint=[]
+    for(let i=0;i<crown.attributes.position.count;i++){
+      const y=crown.attributes.position.getY(i)
+      tint.push(.022+.044*y,.058+.117*y,.016+.022*y)
+    }
+    crown.setAttribute('color',new T.Float32BufferAttribute(tint,3))
   }
-  crown.setAttribute('color',new T.Float32BufferAttribute(tint,3))
   const obj=new T.Object3D(),rand=mapRandom(1067),cells=new Map()
   for(const t of trees){
     const key=Math.floor(t.x/1460)*100+Math.floor(t.z/1460)
@@ -293,7 +368,7 @@ export function forest(root,trees,clock) {
   }
   for(const list of cells.values()){
     const m=new T.InstancedMesh(crown,mat,list.length)
-    m.name='Mountain firs'
+    m.name=fir?'Mountain firs':palm?'Coastal palms':'Island woodland'
     m.receiveShadow=true
     for(let i=0;i<list.length;i++)write(m,list[i],i)
     m.computeBoundingSphere()
@@ -307,12 +382,14 @@ export function forest(root,trees,clock) {
     m.instanceMatrix.setUsage(T.DynamicDrawUsage)
     root.add(m)
   }
-  root.userData.forest=[close,far,crown]
+  root.userData.forest=[...(root.userData.forest||[]),close,far,crown]
   let last
   return cam=>{
     if(!cam)return
     const fp=cam.isPerspectiveCamera
-    const x=cam.position.x,z=cam.position.z-(fp?0:cam.position.y*cam.matrixWorld.elements[10]/Math.max(.01,cam.matrixWorld.elements[9]))
+    const axis=cam.matrixWorld.elements
+    const t=fp?0:cam.position.y/Math.max(.01,axis[9])
+    const x=cam.position.x-(fir?0:t*axis[8]),z=cam.position.z-t*axis[10]
     const farView=fp?cam.position.y>600:cam.right-cam.left>1900
     const cell=[Math.floor(x/58),Math.floor(z/58),fp,farView,cam.position.y<0].join(',')
     if(cell===last)return
@@ -371,7 +448,7 @@ function tuft(){
 // An anchored, deterministic patch follows the first-person camera. Rendering
 // all individual grass blades across the entire map would waste mobile memory.
 export function meadow(root,map,clock,pathAt){
-  const dry=map.id===2
+  const dry=map.id===2||!!map.geo?.desert
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   mat.onBeforeCompile=shader=>{
     shader.uniforms.tick=clock
@@ -395,10 +472,10 @@ export function meadow(root,map,clock,pathAt){
   const obj=new T.Object3D(),tint=new T.Color()
   let lastCell=null
   return cam=>{
-    grass.visible=!!cam?.isPerspectiveCamera&&cam.position.y>-.15&&cam.position.y<32
+    grass.visible=!!cam?.isPerspectiveCamera&&cam.position.y>-.15&&cam.position.y<32+groundHeight(map,cam.position.x,cam.position.z)
     if(!grass.visible)return
-    const shore=coastZ(map,cam.position.x)
-    if(cam.position.z>shore+24&&cam.position.z>74){grass.visible=false;return}
+    const {x,z}=cam.position
+    if(map.geo?coastDistance(map,x,z)>24:z>coastZ(map,x)+24&&z>74){grass.visible=false;return}
     const cx=Math.floor(cam.position.x/6),cz=Math.floor(cam.position.z/6)
     const key=cx*10000+cz
     if(key===lastCell)return
@@ -410,13 +487,13 @@ export function meadow(root,map,clock,pathAt){
         const x=(i+rand())*6,z=(j+rand())*6
         const seed=rand(),noise=rand(),rot=rand()
         const dist2=(x-(cx+.5)*6)**2+(z-(cz+.5)*6)**2
-        if(dist2>441||z>coastZ(map,x)-(map.id===4?10:map.id===6?4.9:2.9))continue
+        if(dist2>441||(map.geo?coastDistance(map,x,z)>-16:z>coastZ(map,x)-(map.id===4?10:map.id===6?4.9:2.9)))continue
         const path=pathAt(x,z)
         if(path>.38||count>=4500)continue
         const wave=.5+.16*(Math.cos(x*1.2)+Math.sin(z*1.36+x*.6)+Math.sin(z*.59))
         if(wave+noise*.6<.53+path*.5)continue
         const h=(.064+.254*seed)*(.56+.74*wave)*(1.-path)
-        obj.position.set(x,.003,z)
+        obj.position.set(x,groundHeight(map,x,z)+.003,z)
         obj.scale.set(h,h,h)
         obj.rotation.y=tau*rot
         obj.updateMatrix()

@@ -1,6 +1,10 @@
 // Map data is deterministic and contains no renderer state. Used by both peers and the host.
 // Atlas coordinates keep the authored routes and coastlines compact. Convert
 // locations once at generation. All public coordinates use world units.
+import {layoutCity} from './city.js'
+import {islandMap,coastDistance,groundHeight} from './islands.js'
+export {coastDistance,groundHeight}
+export const MAX_MAP=20
 const HALF_W=216, HALF_H=162, BASE_X=95, BASE_Z=28
 export const WORLD_SCALE=40
 const width=HALF_W*WORLD_SCALE,depth=HALF_H*WORLD_SCALE
@@ -44,10 +48,11 @@ function atlasCoast(map, x) {
 }
 
 export function coastZ(map,x) {
+  if(map.geo)return map.scenario.docks[x<0?0:1].z-10
   return atlasCoast(map,x/WORLD_SCALE)*WORLD_SCALE
 }
 export function isWater(map, x, z) {
-  return z > coastZ(map, x)
+  return map.geo?coastDistance(map,x,z)>0:z > coastZ(map, x)
 }
 
 function outsideBases(x,z,r) {
@@ -91,9 +96,14 @@ function editMap(map,edits) {
 }
 
 export function createMap(id, seed = 1, edits = []) {
-  id = Math.max(0, Math.min(8, Number(id) | 0))
+  id = Math.max(0, Math.min(MAX_MAP, Number(id) | 0))
   seed = Number(seed) | 0
   const map = { id, seed, obstacles: [], trees: [], roads: [] }
+  if([9,18,19].includes(id)){
+    map.scenario={type:'city',bases:[{x:-900,z:0},{x:900,z:0}],focus:{x:0,z:0},docks:[],beaches:[],approach:[]}
+    return layoutCity(map)
+  }
+  if(id>9)return islandMap(map,mapRandom(id*3863+36))
   const rand = mapRandom(id * 29573 + (id === 5 ? seed : 5671))
   const between = (a, b) => a + rand() * (b - a)
   const { obstacles, trees, roads } = map

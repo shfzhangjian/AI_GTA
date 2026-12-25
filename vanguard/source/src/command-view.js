@@ -47,6 +47,19 @@ export function openingView(w,net){
   const hq=state.entities.find(e=>e.team===team&&e.kind==='hq')
   if(!hq)return
   const carrier=state.entities.find(e=>e.team===team&&e.kind==='carrier')
+  if(!defense&&map.scenario){
+    const {type,focus:f,bases,approach}=map.scenario
+    const k=w.classic?1:.73
+    if(type==='city')return fit(w,f.x,f.z+7,352*k,302*k)
+    if(type==='air'){
+      const dx=bases[0].x-f.x,dz=bases[0].z-f.z,r=490/Math.hypot(dx,dz)
+      return fit(w,f.x+r*dx,f.z+r*dz-128,1430*k,1740*k)
+    }
+    if(type==='islands')return fit(w,f.x,f.z,940*k,1130*k)
+    const ship=approach[type==='defend'?0:1]
+    const x=f.x+(f.x-ship.x)*.88,z=f.z+(f.z-ship.z)*.88
+    return fit(w,x,z,451*k,518*k)
+  }
   if(!w.classic){
     if(defense)return setFrame(w,hq.x,hq.z,.131)
     if(carrier)return setFrame(w,carrier.x,carrier.z,.106)

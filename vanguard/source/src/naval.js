@@ -2,8 +2,9 @@ import {DECK_LANE} from './scale.js'
 // Naval combat is simulated by the same 20 Hz authority as land and air.
 // Deck coordinates are relative to the moving hull, including its heading.
 import {METRES} from './scale.js'
-import {coastZ, HALF_W, HALF_H} from './maps.js'
+import {coastDistance,coastZ, HALF_W, HALF_H} from './maps.js'
 import {nearestPoint} from './navigation.js'
+import {shorePoint} from './islands.js'
 
 const clamp=(x,l,h)=>Math.min(h,Math.max(l,x))
 const angle=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -16,6 +17,14 @@ const forward=(ship,z,x=DECK_LANE)=>({
 const atSea=e=>e&&e.hp>0&&e.naval
 const freeDeck=(g,ship)=>!g.entities.some(u=>u.deck&&u.carrier===ship.id&&u.hp>0)
 const smooth=t=>t*t*(3-2*t)
+
+// Local +Z is the slipway. Sample across a pier-width to avoid jitter
+// from small shoreline features while placing a new dry dock.
+export function dockYaw(map,x,z){
+  if(!map.geo)return 0
+  const d=coastDistance
+  return Math.atan2(d(map,x+28,z)-d(map,x-28,z),d(map,x,z+28)-d(map,x,z-28))
+}
 
 export function initShip(e){
   Object.assign(e,{naval:true,vx:0,vz:0,speed:0,launchCooldown:0,torpedoCooldown:0,
@@ -163,6 +172,30 @@ export function serviceDeck(g,e,dt,api){
   Object.assign(e,{...point,y,pitch,roll,yaw,aim:yaw})
 }
 
+// Both the command and the model's availability check must agree on the
+// entire squad. A partial or blocked landing never spends the ship's cargo.
+export function landingPlan(g,e,defs){
+  const reach=78,geo=g.map.geo
+  if(geo&&coastDistance(g.map,e.x,e.z)>reach)return {error:'请驶至距海滩 '+reach*METRES+' 米内'}
+  const marker=geo?g.map.scenario.approach.findIndex(p=>distance(e,p)<8):-1
+  const aim=marker>=0?g.map.scenario.beaches[marker]:geo?shorePoint(g.map,e,-1.5):e
+  const beach=nearestPoint(g.nav,aim.x,aim.z,.6,false)
+  if(!beach||distance(e,beach)>reach)return {error:'请驶至距海滩 '+reach*METRES+' 米内'}
+  const yaw=geo?bearing(e,beach):Math.PI
+  const dx=geo?Math.sin(yaw):0,dz=geo?Math.cos(yaw):-1
+  const landing=[]
+  for(const kind of ['infantry','infantry','infantry','engineer','medic']){
+    const r=defs[kind].r,i=landing.length
+    const lane=(i-2)*2.1,run=1.7+Math.abs(i-2)*.55
+    const pos=nearestPoint(g.nav,beach.x+dx*run-dz*lane,beach.z+dz*run+dx*lane,r,false,(x,z)=>
+      g.entities.some(u=>!u.air&&Math.hypot(u.x-x,u.z-z)<u.r+r+.58)||
+      landing.some(v=>Math.hypot(v.x-x,v.z-z)<1.7))
+    if(!pos||distance(pos,beach)>11)return {error:'滩头拥挤，请换一处沙滩'}
+    landing.push({...pos,kind})
+  }
+  return {landing,beach,yaw,dx,dz}
+}
+
 export function navalSpecial(g,e,api){
   if(e.specialCooldown>1e-6)return '特殊能力冷却中'
   if(e.kind==='submarine'){
@@ -173,23 +206,19 @@ export function navalSpecial(g,e,api){
   }
   if(e.kind!=='landing')return '请选择登陆舰或潜艇'
   if(!e.cargo)return '已完成登陆'
-  const beach=nearestPoint(g.nav,e.x,e.z,.6,false),reach=78
-  if(!beach||distance(e,beach)>reach)return '请驶至距海滩 '+reach*METRES+' 米内'
-  const landing=[]
-  for(const kind of ['infantry','infantry','infantry','engineer','medic']){
-    const r=api.DEFS[kind].r,i=landing.length
-    const pos=nearestPoint(g.nav,beach.x+(i-2)*2.1,beach.z-1.7-Math.abs(i-2)*.55,r,false,(x,z)=>
-      g.entities.some(u=>!u.air&&Math.hypot(u.x-x,u.z-z)<u.r+r+.58)||
-      landing.some(v=>Math.hypot(v.x-x,v.z-z)<1.7))
-    if(!pos||distance(pos,beach)>11)return '滩头拥挤，请换一处沙滩'
-    landing.push({...pos,kind})
+  const {error,landing,beach,yaw,dx,dz}=landingPlan(g,e,api.DEFS)
+  if(error)return error
+  if(g.map.geo){
+    if(!e.control)api.idle(e)
+    e.yaw=yaw;e.thrust=e.rudder=0
   }
-  const troops=landing.map(u=>api.spawn(g,e.team,u.kind,u.x,u.z,Math.PI))
+  const troops=landing.map(u=>api.spawn(g,e.team,u.kind,u.x,u.z,yaw))
   // Keep the beachhead broad. A compact squad formation would force
   // the two outside riflemen to cut across their own medics.
   for(const [i,u] of troops.entries()){
     u.disembarkUntil=g.time+4.8
-    const p=nearestPoint(g.nav,u.x+(i-2)*1.67,u.z-28-(i===2?1.5:0),u.r,false)
+    const lane=(i-2)*1.67,run=28+(i===2?1.5:0)
+    const p=nearestPoint(g.nav,u.x+dx*run-dz*lane,u.z+dz*run+dx*lane,u.r,false)
     if(p)api.assign(u,'attackMove',p.x,p.z)
   }
   e.cargo=0;api.recalc(g)
@@ -267,7 +296,15 @@ export function navalAI(g,army,enemy,issue){
   for(const e of army){
     if(e.deck==='parked'&&g.time>1.4)issue({type:'deck',id:e.id})
     if(e.kind==='submarine'&&!e.submerged&&g.time>4.2)issue({type:'special',id:e.id})
-    if(e.kind==='landing'&&e.cargo&&g.time>5){
+    if(e.kind==='landing'&&e.cargo&&g.map.geo){
+      const {approach,beaches}=g.map.scenario
+      const point=approach[enemy.team],first=g.sequence
+      if(distance(e,beaches[enemy.team])<88&&issue({type:'special',id:e.id})){
+        // Retain the landing animation but replace the short beach order.
+        const ids=Array.from({length:g.sequence-first},(_,i)=>first+i)
+        issue({type:'attackMove',ids,x:enemy.x,z:enemy.z})
+      }else if(e.order==='idle')issue({type:'move',ids:[e.id],x:point.x,z:point.z})
+    }else if(e.kind==='landing'&&e.cargo&&g.time>5){
       if(e.z-coastZ(g.map,e.x)<74)issue({type:'special',id:e.id})
       else if(e.order==='idle')issue({type:'move',ids:[e.id],x:enemy.x,z:coastZ(g.map,enemy.x)+61})
     }

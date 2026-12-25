@@ -1,6 +1,6 @@
 // One authoritative match, independent of its transport. Only private seat
 // messages carry a resume credential. Public rosters never include peer IDs.
-import {HALF_W,HALF_H} from './maps.js'
+import {HALF_W,HALF_H,MAX_MAP} from './maps.js'
 import {createGame,command,releasePilot,step,snapshot} from './sim.js'
 
 const number=(v,max,def=0)=>Number.isInteger(v)&&v>=0&&v<=max?v:def
@@ -8,7 +8,7 @@ const connected=p=>p.peer!=null
 const record=o=>o!=null&&typeof o==='object'&&!Array.isArray(o)
 const grace=45000
 function settings(msg){
-  const config={mapId:number(msg.mapId,8),seed:number(msg.seed,999999,1),edits:[]}
+  const config={mapId:number(msg.mapId,MAX_MAP),seed:number(msg.seed,999999,1),edits:[]}
   if(msg.mode==='coop'||msg.mode==null&&msg.defense===true){
     config.defense=true
     config.difficulty=number(msg.difficulty,2,1)

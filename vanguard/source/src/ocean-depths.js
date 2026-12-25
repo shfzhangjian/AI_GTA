@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {coastZ,mapRandom,HALF_H,HALF_W} from './maps.js'
+import {coastDistance,coastZ,mapRandom,HALF_H,HALF_W} from './maps.js'
 
 const v=new T.Vector3(),s=new T.Object3D(),tint=new T.Color()
 const ceiling=2*Math.PI
@@ -98,7 +98,7 @@ export class Depths{
   }
   reset(map){
     this.root.visible=false
-    if(!Number.isFinite(coastZ(map,0)))return
+    if(!map.geo&&!Number.isFinite(coastZ(map,0)))return
     this.map=map
     this.cell=null
   }
@@ -114,7 +114,7 @@ export class Depths{
     for(let i=cx-6;i<=cx+6;i++)for(let j=cz-6;j<=cz+6;j++){
       const seed=i*73856093+j*19349663
       const x=(i+.4*Math.sin(seed))*14,z=(j+.43*Math.cos(seed))*14
-      if(z<coastZ(this.map,x)+54)continue
+      if(this.map.geo?coastDistance(this.map,x,z)<54:z<coastZ(this.map,x)+54)continue
       const rng=mapRandom(seed)
       for(let k=0;k<8;k++){
         const px=x+(rng()-.5)*6,pz=z+(rng()-.5)*6

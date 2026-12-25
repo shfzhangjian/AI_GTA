@@ -1,7 +1,7 @@
 // Optional asymmetric survival rules. The defending HQ and all reinforcements
 // are ordinary simulated units. In LAN the second player controls a separate
 // attacking army while the timed columns stay under server control.
-import {nearestPoint} from './navigation.js'
+import {canStand,nearestPoint} from './navigation.js'
 
 const waves=[
   {dx:1,dz:0,reward:260,units:{scout:4,infantry:8}},
@@ -20,6 +20,13 @@ function prepare(g){
   d.boss=null
   d.x=Math.round(d.hq.x+w.dx*450)
   d.z=Math.round(d.hq.z+w.dz*450)
+  if(g.map.geo){
+    // Wave markers, vehicles and infantry all land on the defending island.
+    const {beaches:[p],approach:[sea]}=g.map.scenario
+    const yaw=Math.atan2(sea.x-p.x,sea.z-p.z)
+    d.x=Math.round(p.x-Math.sin(yaw)*54)
+    d.z=Math.round(p.z-Math.cos(yaw)*54)
+  }
 }
 export function initDefense(g,level){
   const hq=g.structures.find(u=>!u.team&&u.kind==='hq')
@@ -30,6 +37,28 @@ export function defenseSnapshot(g){
   const {hq,level,...d}=g.defense
   return {...d,countdown:format(d.countdown)}
 }
+// Use an ordinary transport and the same five disembarkation slots as the
+// player. A blockaded beach still receives the normal land wave.
+function landingWave(g,d,api){
+  const {approach:[p],beaches:[beach]}=g.map.scenario
+  const def=api.DEFS.landing
+  if(!canStand(g.nav,p.x,p.z,def.r,true)||g.entities.some(u=>u.naval&&
+      Math.hypot(u.x-p.x,u.z-p.z)<u.r+def.r+5))return 0
+  const ship=api.spawn(g,1,'landing',p.x,p.z,Math.atan2(beach.x-p.x,beach.z-p.z))
+  ship.wave=d.wave
+  ship.assaultRange=def.range
+  api.assign(ship,'attack',d.hq.x,d.hq.z,d.hq.id)
+  const first=g.sequence
+  if(api.navalSpecial(g,ship,api))return 0
+  for(let id=first;id<g.sequence;id++){
+    const u=g.byId.get(id)
+    u.wave=d.wave;u.assaultRange=120
+    api.assign(u,'attack',d.hq.x,d.hq.z,d.hq.id)
+  }
+  api.assign(ship,'attack',d.hq.x,d.hq.z,d.hq.id)
+  api.recalc(g)
+  return g.sequence-first
+}
 export function launchWave(g,team,api){
   if(!g.defense)return '当前不是守塔模式'
   if(team!==0)return '仅守方可以提前开始下一波'
@@ -37,15 +66,18 @@ export function launchWave(g,team,api){
   if(d.phase!=='prepare')return '请先击退当前攻势'
   const w=waves[d.wave++],side=d.wave%2?1:-1
   const roster=[]
+  const marines=g.map.geo?landingWave(g,d,api):0
   for(const [kind,count] of Object.entries(w.units)){
-    for(let i=0;i<count;i++)roster.push({kind})
+    for(let i=kind==='infantry'?marines:0;i<count;i++)roster.push({kind})
   }
   if(w.boss)roster.push({kind:w.boss,boss:true})
+  const angle=Math.atan2(d.x-d.hq.x,d.z-d.hq.z)
+  const dx=g.map.geo?Math.sin(angle):w.dx,dz=g.map.geo?Math.cos(angle):w.dz
   for(const [i,{kind,boss}] of roster.entries()){
     const def=api.DEFS[kind]
     const yard=(i%7-3)*17,rank=18*Math.floor(i/7)
-    const x=d.x+w.dx*rank+w.dz*yard*side
-    const z=d.z+w.dz*rank-w.dx*yard*side
+    const x=d.x+dx*rank+dz*yard*side
+    const z=d.z+dz*rank-dx*yard*side
     const pos=def.air?{x,z}:nearestPoint(g.nav,x,z,def.r,false,(a,b)=>g.entities.some(u=>
       !u.air&&Math.hypot(u.x-a,u.z-b)<def.r+u.r+2))
     if(!pos)continue

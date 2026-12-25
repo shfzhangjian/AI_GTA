@@ -5,7 +5,9 @@ import {Replay} from './replay.js'
 import {Audience} from './audience.js'
 import {supply,captureRegion} from './campaign.js'
 import {createGame,snapshot,command,step,DEFS,TECH,buildError} from './sim.js'
-import {createMap,coastZ} from './maps.js'
+import {firstUnit} from './scenarios.js'
+import {shorePoint} from './islands.js'
+import {createMap,coastZ,MAX_MAP} from './maps.js'
 import {openingView,homeView,toggleView,frameGroup,battleView} from './command-view.js'
 import {World} from './world.js'
 import {Hud,$} from './hud.js'
@@ -27,7 +29,8 @@ class Game{
     bind(this)
     bindVoice(this)
     const startMap=new URLSearchParams(location.search).get('map')
-    if(/^[0-8]$/.test(startMap))this.dialog.config.mapId=Number(startMap)
+    if(/^\d{1,2}$/.test(startMap)&&+startMap<=MAX_MAP)this.dialog.config.mapId=Number(startMap)
+    if(new URLSearchParams(location.search).get('side')==='red')this.dialog.config.playerTeam=1
     const mode=new URLSearchParams(location.search).get('mode')
     if(mode==='defense')this.dialog.config.defense=true
     this.solo(this.dialog.config,mode==='defense')
@@ -77,11 +80,13 @@ class Game{
   solo(config,live=true){
     this.disconnect()
     this.current={...config,edits:config.edits.slice()}
-    this.local=createGame({...config,ai:true,races:[config.race,config.computer]})
+    const playerTeam=config.mapId>=9&&!config.defense&&!config.campaign&&config.playerTeam===1?1:0
+    const races=[config.race,config.computer]
+    this.local=createGame({...config,ai:true,playerTeam,races:playerTeam?races.reverse():races})
     if(config.campaign)this.local.players[0].credits+=supply(config.mapId)
     this.territory=null
     this.live=live
-    this.begin(this.local.map,0,snapshot(this.local))
+    this.begin(this.local.map,playerTeam,snapshot(this.local))
   }
   begin(map,team,state){
     this.director?.stop()
@@ -96,7 +101,10 @@ class Game{
     this.world.reset(map,team,state)
     this.bridge.reset()
     this.ids=this.base?[this.base.id]:[]
-    if(!state.defense&&map.id>=7){
+    if(!state.defense&&map.scenario){
+      const first=firstUnit(map.scenario,this.own,team)
+      if(first)this.ids=[first.id]
+    }else if(!state.defense&&map.id>=7){
       const ship=this.own.find(u=>u.kind==='carrier')
       if(ship)this.ids=[ship.id]
     }
@@ -179,6 +187,10 @@ class Game{
       this.hud.flash(occupied?'队友已接管此单位':injured?'受伤或参与救援，已交还控制权':'所控单位已阵亡，已返回指挥视角')
     }
     if(!this.observing)for(const e of s.events){
+      if(e.type==='reinforce'&&e.team===this.team){
+        this.hud.flash('第 '+e.wave+' 批增援已到达 · '+e.count+' 个单位',3200)
+        this.bridge.call('Ready',2)
+      }
       if(e.type==='wave')this.hud.flash('第 '+e.wave+' 波来袭'+(e.boss?' · 重装首领出现':''),1700)
       if(e.type==='waveClear')this.hud.flash('第 '+e.wave+' 波已清除 · 守军获得 '+e.reward+' 晶矿')
       if(e.team===this.team){
@@ -209,12 +221,18 @@ class Game{
     return u?.team===this.team&&!u.wave&&!u.down&&!u.evac&&(!this.network||u.pilot==null||u.pilot===this.net.id)
   }
   pilot(kind){
-    const w=this.world
+    const w=this.world,wasPiloting=w.view.fps
     if(DEFS[kind].naval&&!oceanMap(w.map.id))return this.hud.flash('请切换到深蓝海峡或海岸战场')
     const list=this.own.filter(u=>u.kind===kind&&this.available(u.id))
     if(!list.length&&this.own.some(u=>u.kind===kind&&u.pilot!=null))return this.hud.flash('队友正在驾驶'+DEFS[kind].name)
     if(!list.length){this.hud.tab(DEFS[kind].naval?'fleet':'air');return this.hud.flash('请先生产'+DEFS[kind].name)}
     if(w.view.fps)this.action('fps')
+    if(kind==='landing'&&list.length>1){
+      const index=list.findIndex(e=>e.id===wasPiloting)
+      const next=list[(index+1)%list.length]
+      this.select([next.id]);this.action('fps')
+      return
+    }
     const u=list.find(e=>e.deck==='parked')||list.sort((a,b)=>Math.hypot(a.x-w.view.x,a.z-w.view.z)-Math.hypot(b.x-w.view.x,b.z-w.view.z))[0]
     this.select([u.id]);this.action('fps')
   }
@@ -258,6 +276,7 @@ class Game{
   }
   coast(p){
     if(this.build==='dock'){
+      if(this.world.map.geo)return shorePoint(this.world.map,p)
       const z=coastZ(this.world.map,p.x)
       if(Number.isFinite(z))p.z=z+10
     }
@@ -316,6 +335,7 @@ class Game{
         break
       }
       case 'flare':if(w.units.get(w.view.fps)?.e.air)this.issue({type:'flare',id:w.view.fps});break
+      case 'theater':if(w.map.scenario&&!w.view.fps)this.dialog.theater();break
       case 'setup':case 'lan':this.dialog.setup(id==='lan');break
       case 'pause':if(!this.network)this.dialog.settings(true);break
       case 'settings':this.dialog.settings();break
@@ -435,8 +455,10 @@ class Game{
         if(!oceanMap(map.id)){this.cancel();this.hud.flash('当前地图没有海岸线');return}
         const anchor=this.own.find(u=>u.kind==='dock')||base
         let site
-        for(let offset=0;offset<1740&&!site;offset+=20)for(const side of [1,-1]){
-          const p=this.coast({x:anchor.x+offset*side,z:anchor.z})
+        const count=map.geo?16:2
+        for(let offset=0;offset<1740&&!site;offset+=20)for(let ray=0;ray<count;ray++){
+          const t=Math.PI*2*ray/count
+          const p=this.coast({x:anchor.x+offset*Math.cos(t),z:anchor.z+(map.geo?offset*Math.sin(t):0)})
           if(!buildError(this.state,map,this.team,key,p.x,p.z)){site=p;break}
         }
         if(!site){this.cancel();this.hud.flash('暂无可用岸线或已达建筑上限');return}

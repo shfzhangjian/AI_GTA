@@ -1,3 +1,5 @@
+import {chapters,scenes,sides} from './scenarios.js'
+import {openChart} from './theater.js'
 import {globeMenu} from './campaign.js'
 import QRCode from 'qrcode'
 import {icon} from './icons.js'
@@ -45,8 +47,19 @@ export class Dialog{
       const d=b.dataset
       if(d.team!==undefined)this.a.net?.action({type:'switch',team:+d.team})
       if(d.swap!==undefined)this.a.net?.action({type:'swap',id:+d.swap})
+      if(d.chapter!==undefined){
+        this.config.mapId=chapters[+d.chapter][1][0]
+        this.setup(this.lan)
+      }
       if(d.map!==undefined){
         this.config.mapId=+d.map;this.setup(this.lan)
+      }
+      if(d.force!==undefined){
+        this.config.playerTeam=+d.force
+        for(const el of $('sheet').querySelectorAll('[data-force]')){
+          el.classList.toggle('active',el===b)
+          el.setAttribute('aria-pressed',el===b)
+        }
       }
       if(d.race!==undefined){
         this.config.race=+d.race
@@ -65,7 +78,9 @@ export class Dialog{
     globeMenu(this,initial)
     $('sheet').querySelector('header .close').insertAdjacentHTML('beforebegin',btn('ai','AI 指挥','Cpu','atlas-ai')+btn('lan','多人联机','Users','atlas-link'))
   }
+  theater(){openChart(this)}
   disposeGlobe(){
+    clearInterval(this.chartTimer)
     this.globe?.dispose()
     this.globe=null
   }
@@ -100,22 +115,31 @@ export class Dialog{
     if(a.network)return this.session()
     this.lan=lan
     const cfg=this.config
-    const grid=[0,7,8,1,2,3,4,6,5].map(i=>'<button data-map="'+i+'" class="'+active(i===cfg.mapId)+'">'+(covers[i]?'<img alt="" src="'+covers[i]+'">':'<canvas width="288" height="216"></canvas>')+'<span>'+names[i]+'</span>'+(i===cfg.mapId?'<i>'+icon('Check',14)+'</i>':'')+'</button>').join('')
+    const group=chapters.findIndex(([,ids])=>ids.includes(cfg.mapId))
+    const category='<div class="chapters" aria-label="战场分类">'+chapters.map(([name,ids],i)=>
+      '<button class="'+active(group===i)+'" data-chapter="'+i+'" aria-pressed="'+(group===i)+'">'+name+'<small>'+ids.length+'</small></button>').join('')+'</div>'
+    const scene=scenes[cfg.mapId]
+    const grid=chapters[group][1].map(i=>'<button data-map="'+i+'" class="'+active(i===cfg.mapId)+'">'+(covers[i]?'<img alt="" src="'+covers[i]+'">':'<canvas width="288" height="216"></canvas>')+(scenes[i]?'<em>'+scenes[i][1]+'</em>':'')+'<span>'+names[i]+'</span>'+(i===cfg.mapId?'<i>'+icon('Check',14)+'</i>':'')+'</button>').join('')
+    const force=scene&&!cfg.defense?'<div class="force-list" aria-label="选择阵营">'+sides(cfg.mapId).map((label,i)=>{
+      const selected=i===(cfg.playerTeam||0)
+      return '<button data-force="'+i+'" aria-pressed="'+selected+'" class="'+active(selected)+'">'+
+        '<i></i>'+label+'</button>'
+    }).join('')+'</div>':''
     const stats=lan?['收入 +15%','耐久 +25%<br>速度 −10%','速度 +25%<br>耐久 −10%']:['收入 +15%','耐久 +25%　速度 −10%','速度 +25%　耐久 −10%']
     const cards=races.map((name,i)=>'<button data-race="'+i+'" class="'+active(i===cfg.race)+'"><img src="'+a.world.portrait('tank',0,i)+'" alt=""><span>'+name+'<small>'+stats[i]+'</small></span></button>').join('')
     const raceList='<h4>我的种族</h4><div class="row race-list">'+cards+'</div>'
-    if(lan)this.rooms(code,grid,raceList)
+    if(lan)this.rooms(code,grid,raceList,category,scene)
     else{
       const opt=(options,current)=>options.map((name,i)=>'<option value="'+i+'" '+(i===current?'selected':'')+'>'+name+'</option>').join('')
       this.open('setup','新建对战','Swords',
         '<div class="row mode-row">'+btn('solo','遭遇战','Cpu',active(!cfg.defense))+btn('earth','地球战役','Globe')+btn('defense','守塔模式','Shield',active(!!cfg.defense))+btn('lan','多人联机','Users')+'</div>'+
         (cfg.defense?'<p class="form-note">守住指挥中心，击退六波攻势。第 3、6 波有重装首领。准备时可建炮塔、升级科技或提前迎战。</p>':'')+
-        '<h4>选择战场</h4><div class="map-list">'+grid+'</div>'+
-        '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</div>'+
-        raceList+'<h4>电脑对手</h4><div class="row"><select id="enemy" aria-label="电脑种族">'+opt(races,cfg.computer)+'</select><select id="difficulty" aria-label="电脑难度">'+opt(['简单','标准','困难'],cfg.difficulty)+'</select></div>'+
+        category+'<div class="map-list">'+grid+'</div>'+
+        '<div class="row" style="margin-top:8px"><span class="form-note">'+(cfg.defense?'守卫目标 · '+names[cfg.mapId]+'指挥中心，首波准备 40 秒。':scene?scene[2]+'  兵力与基地均为虚构设定。':info[cfg.mapId])+'</span>'+(cfg.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</div>'+
+        force+raceList+'<h4>电脑对手</h4><div class="row"><select id="enemy" aria-label="电脑种族">'+opt(races,cfg.computer)+'</select><select id="difficulty" aria-label="电脑难度">'+opt(['简单','标准','困难'],cfg.difficulty)+'</select></div>'+
         '<div id="status"></div><div class="actions">'+btn('ai','AI 指挥','Cpu','setup-ai')+btn('close','返回')+btn('start','开始对战','Play','primary')+'</div>',true)
     }
-    for(const c of $('sheet').querySelectorAll('canvas')){
+    for(const c of $('sheet').querySelectorAll('.map-list canvas')){
       const id=+c.parentElement.dataset.map
       paintMap(c,createMap(id,cfg.seed,cfg.edits))
     }
@@ -135,7 +159,7 @@ export class Dialog{
       input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();this.action('join')}}
     }
   }
-  rooms(code,grid,raceList){
+  rooms(code,grid,raceList,category,scene){
     if(!hosted&&!pages){
       this.open('setup','多人联机','Users','<p>用电脑运行游戏目录中的「启动联机.command」或「启动联机.bat」，在自动打开的网页创建房间。朋友连接同一 Wi-Fi 后即可扫码加入。</p><div class="actions">'+btn('close','返回')+'</div>')
       return
@@ -152,7 +176,7 @@ export class Dialog{
       const modes=(pages?['versus','coop']:['duel','defense','versus','coop']).map(mode=>
         btn(mode,'<span>'+roomTitles[mode]+'<small>'+(groupMode(mode)?'2–4 人':'2 人')+'</small></span>',({duel:'Crosshair',defense:'Shield',versus:'Swords',coop:'ShieldCheck'})[mode],active(this.roomMode===mode))).join('')
       const join='<div class="room-join">'+input+btn('join','加入房间','ArrowRight')+(pages?btn('scan','扫码加入','ScanLine'):'')+'</div>'
-      const battlefield='<div class="room-maps"><h4>选择战场'+(this.config.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</h4><div class="map-list">'+grid+'</div></div>'
+      const battlefield='<div class="room-maps"><h4>选择战场'+(this.config.mapId===5?btn('editor','地图编辑器','Hammer'):'')+'</h4>'+category+'<div class="map-list">'+grid+'</div>'+(scene?'<small class="room-scene">'+scene[2]+' 虚构对局。</small>':'')+'</div>'
       const rules='<div class="room-rules"><h4>创建新房间</h4><div class="room-modes">'+modes+'</div><p id="room-rule"></p>'+raceList+'</div>'
       this.open('setup','多人联机','Users',join+
         '<div class="room-config">'+rules+battlefield+'</div>'+

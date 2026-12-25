@@ -1,6 +1,6 @@
 // Aircraft have independent flight and weapon systems. Ground pathfinding does
 // not apply to them. All trajectories run here on the authority at 20 Hz.
-import {HALF_W,HALF_H} from './maps.js'
+import {HALF_W,HALF_H,groundHeight} from './maps.js'
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -65,12 +65,19 @@ function raiseFloor(g,e,defs){
   // Stay centered above narrow gaps where the wing tips could clip a cliff.
   const look=1.9
   const tx=e.vx*look,tz=e.vz*look,len=tx*tx+tz*tz
+  if(g.map.geo){
+    const clearance=min
+    for(let i=0;i<=10;i++){
+      const k=i/10
+      min=Math.max(min,groundHeight(g.map,e.x+tx*k,e.z+tz*k)+clearance-k*4)
+    }
+  }
   for(const list of [g.map.obstacles,g.structures])for(const o of list){
     const dx=o.x-e.x,dz=o.z-e.z,r=o.r+e.r
     if(Math.abs(dx)>Math.abs(tx)+r || Math.abs(dz)>Math.abs(tz)+r)continue
     const f=clamp((dx*tx+dz*tz)/Math.max(.0001,len),0,1)
     if((dx-tx*f)**2+(dz-tz*f)**2>=r*r)continue
-    const h=o.kind?defs[o.kind].height:(o.soft?6:o.h||4)
+    const h=o.kind?defs[o.kind].height+o.y:(o.soft?6:o.h||4)
     min=Math.max(min,h+6-f*10)
   }
   return min

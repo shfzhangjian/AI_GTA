@@ -6,12 +6,12 @@ for(const key of readdirSync("public/audio").filter(n=>n.endsWith('.mp3')).map(n
  if(existsSync(path))sounds[key]='data:audio/mpeg;base64,'+read(path).toString('base64')
 }
 const covers=[]
-for(let i=0;i<9;i++){
- const file='public/map'+i+'.webp'
- if(existsSync(file))covers[i]='data:image/webp;base64,'+read(file).toString('base64')
+for(const file of readdirSync('public')){
+ const match=/^map(\d+)\.webp$/.exec(file)
+ if(match)covers[+match[1]]='data:image/webp;base64,'+read('public/'+file).toString('base64')
 }
 const app=await build({entryPoints:['src/main.js'],bundle:true,write:false,format:'iife',minify:true,define:{MAP_COVERS:JSON.stringify(covers),AUDIO_FILES:JSON.stringify(sounds)},target:['safari16','chrome105']})
-const html=read('src/index.html','utf8').replace('/* style */',()=>['style','ai','audience'].map(name=>read('src/'+name+'.css','utf8')).join('\n')).replace('/* script */',()=>app.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
+const html=read('src/index.html','utf8').replace('/* style */',()=>['style','ai','audience','chapters'].map(name=>read('src/'+name+'.css','utf8')).join('\n')).replace('/* script */',()=>app.outputFiles[0].text.replace(/<\/script/gi,'<\\/script'))
 mkdirSync('dist',{recursive:true})
 write('dist/index.html',html)
 await build({entryPoints:['server.mjs'],platform:'node',target:'node18',bundle:true,minify:true,format:'cjs',outfile:'dist/server.cjs',external:['bufferutil','utf-8-validate']})

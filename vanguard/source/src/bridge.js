@@ -51,7 +51,7 @@ export function bridge(a){
    if(!a.live||a.dialog.page||a.lost)return
    if(a.state.winner===a.team&&!won){calls.clear();call('Win',8);won=true;busy=0}
    else if(a.state.winner!=null&&!calls.size){if(performance.now()>wall)document.getElementById('comms').hidden=true;return}
-   if(port&&now>.08){port=false;if(!fp&&calls.size===0)call(a.world.map.id>=7?'Port':'Ready',1)}
+   if(port&&now>.08){port=false;if(!fp&&calls.size===0)call(a.chosen.some(u=>u.naval)?'Port':'Ready',1)}
    if(u?.submerged&&now>=nextSonar){
      nextSonar=now+5.4
      sound('sonar',.68,0,false,1)

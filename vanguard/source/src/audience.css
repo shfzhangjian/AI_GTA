@@ -78,3 +78,4 @@ body.observing #hud #sound{display:flex}
  #watch-bar #watch-director{flex:1 1 90px}
  #watch-bar #watch-director b{max-width:96px;font-size:9px}
 }
+body.observing #theater{display:none}

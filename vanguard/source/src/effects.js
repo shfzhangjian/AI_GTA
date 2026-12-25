@@ -86,7 +86,7 @@ function batch(parent,tex,additive,ground=false){
     n=0
   }}
 }
-export function createEffects(scene){
+export function createEffects(scene,floor=()=>0){
   const impact=makeImpact(scene),ordnance=makeOrdnance(scene)
   const tex=texture(),cloudTex=texture(true)
   const embers=batch(scene,cloudTex,true),cloud=batch(scene,cloudTex,false),lights=batch(scene,tex,true),decal=batch(scene,tex,false,true),groundLight=batch(scene,tex,true,true)
@@ -201,7 +201,7 @@ export function createEffects(scene){
       const mz=mount?z+scale*(Math.cos(yaw)*mount[2]-Math.sin(yaw)*mount[0]):z
       const a=Math.atan2(tx-mx,tz-mz),d=Math.min(Math.hypot(tx-mx,tz-mz)*.75,(mount?.[3]||barrels[k]||1)*scale)
       const sx=mx+Math.sin(a)*d,sz=mz+Math.cos(a)*d
-      const y=mount?mount[1]*scale+(unit?.root.position.y||0):DEFS[k].air?(unit?.root.position.y??0)+(levels[k]||1.02)*scale:local?e.y:(levels[k]||e.y||1.2)*scale,ty=e.ty??.6
+      const y=mount?mount[1]*scale+(unit?.root.position.y||0):DEFS[k].air?(unit?.root.position.y??0)+(levels[k]||1.02)*scale:local?e.y:(unit?.root.position.y||0)+(levels[k]||DEFS[k].eye)*scale,ty=e.ty??.6
       const len=Math.hypot(tx-sx,tz-sz)
       const naval=DEFS[k].naval
       const life=beam?.27:Math.max(.055,Number.isFinite(e.flight)?e.flight:len/750)
@@ -227,7 +227,7 @@ export function createEffects(scene){
       const wreck=makeWreck(k,race,e.team)
       wreck.position.set(x,e.y,z);wreck.rotation.y=e.yaw??rand()*6.28
       scene.add(wreck)
-      stains.push({x,z,r,fall:e.y||0,t:0,life:k==='boat'?4:r>.58?26:10,wreck,k})
+      stains.push({x,z,r,fall:DEFS[k].air?e.y:0,t:0,life:k==='boat'?4:r>.58?26:10,wreck,k})
       if(r>.58)sound('blast',volume*(r>3?.87:.5),pan,r>3&&dist<70)
       if(r>7)sound('breach',volume*.65,pan,local)
     }
@@ -245,7 +245,7 @@ export function createEffects(scene){
       const e=obj.e, k=e.kind, r=DEFS[k].r,{x,z}=obj.root.position
       sphere.center.set(x,1+obj.root.position.y,z);sphere.radius=r+3
       if(!fr.intersectsSphere(sphere))continue
-      if(!e.naval&&k!=='boat'&&!e.air)decal.draw(x,.035,z,r*(DEFS[k].building?3.55:3.2),0x1a150f,.76,r*2.85)
+      if(!e.naval&&k!=='boat'&&!e.air)decal.draw(x,e.y+.035,z,r*(DEFS[k].building?3.55:3.2),0x1a150f,.76,r*2.85)
       if(e.id===controlled)continue
       if(e.air){
         if(e.deck==='parked'||k==='drone')continue
@@ -274,11 +274,11 @@ export function createEffects(scene){
         continue
       }
       if(e.progress<1){
-        groundLight.draw(x,.05,z,r*3,0x38cfff,.35+.1*Math.sin(time*5))
-        if(rand()<dt*14)puff(x+(rand()-.5)*r*1.3,height(k)*e.progress,z+(rand()-.5)*r*1.3,.04,0x94edff,1,.54,4,rand()*2-1,rand()*2-1,2)
+        groundLight.draw(x,e.y+.05,z,r*3,0x38cfff,.35+.1*Math.sin(time*5))
+        if(rand()<dt*14)puff(x+(rand()-.5)*r*1.3,e.y+height(k)*e.progress,z+(rand()-.5)*r*1.3,.04,0x94edff,1,.54,4,rand()*2-1,rand()*2-1,2)
       }else if(k==='reactor'&&obj.root.userData.race!==2&&rand()<dt*11){
         const sn=Math.sin(e.yaw),cs=Math.cos(e.yaw)
-        puff(x+4.53*cs-3.25*sn,12.8,z-3.25*cs-4.53*sn,3.51,0xedffff,.34,2.96,2.95+rand()*.53,1.36+rand()*.91,-.3)
+        puff(x+4.53*cs-3.25*sn,e.y+12.8,z-3.25*cs-4.53*sn,3.51,0xedffff,.34,2.96,2.95+rand()*.53,1.36+rand()*.91,-.3)
       }
       if(!e.naval&&e.moving&&rand()<dt*14){
         const boat=k==='boat',a=e.yaw
@@ -288,20 +288,20 @@ export function createEffects(scene){
             const bx=x-Math.sin(a)*r+Math.cos(a)*offset,bz=z-Math.cos(a)*r-Math.sin(a)*offset
             if(boat)puff(bx,-.026,bz,.69,0xd0efff,.61,1.24,0,Math.cos(a)*side*.84,-Math.sin(a)*side*.84,4)
             else if(obj.root.userData.race!==2&&dots.length<760){
-              puff(bx,.027,bz,.6,0x4a3625,.3,3.6,0,0,0,6)
+              puff(bx,floor(bx,bz)+.027,bz,.6,0x4a3625,.3,3.6,0,0,0,6)
               dots[dots.length-1].ang=a
             }
           }
         }
-        puff(x-Math.sin(a)*r,boat?-.02:.12,z-Math.cos(a)*r,boat?1.2:r,boat?0xb4edff:0xb7a479,boat?.55:.43,boat?1.5:.87,boat?0:.45,rand()*.34,-rand()*.22,boat?4:0)
+        puff(x-Math.sin(a)*r,boat?-.02:e.y+.12,z-Math.cos(a)*r,boat?1.2:r,boat?0xb4edff:0xb7a479,boat?.55:.43,boat?1.5:.87,boat?0:.45,rand()*.34,-rand()*.22,boat?4:0)
       }
       if(e.repairing){
         const b=time*4+e.id
-        lights.draw(x+r*Math.sin(b),.85,z+r*Math.cos(b),1.22,0x4dffbf,.8)
-        if(rand()<dt*10)puff(x+r*Math.sin(b),.85,z+r*Math.cos(b),.029,0x62ffdf,1,.6,4,rand()-.5,rand()-.5,2)
+        lights.draw(x+r*Math.sin(b),e.y+.85,z+r*Math.cos(b),1.22,0x4dffbf,.8)
+        if(rand()<dt*10)puff(x+r*Math.sin(b),e.y+.85,z+r*Math.cos(b),.029,0x62ffdf,1,.6,4,rand()-.5,rand()-.5,2)
       }else if(e.progress===1&&!e.submerged&&e.hp/e.maxHp<.42&&r>.55){
         const strength=1+.22*Math.sin(13*time+e.id)+.12*Math.cos(23*time)
-        const flameX=x+(e.naval?.065:.37)*r,flameY=height(k)*(e.naval?.34:.65)
+        const flameX=x+(e.naval?.065:.37)*r,flameY=e.y+height(k)*(e.naval?.34:.65)
         const size=Math.min(r,29)
         lightAt(flameX,flameY+.8,z+.14*r,0xff8423,14*size*strength,4+size)
         lights.draw(flameX,flameY,z,size*2,0xff6c20,.44*strength)
@@ -315,7 +315,7 @@ export function createEffects(scene){
         lightAt(x,y+.8,z,0xff9336,34*r*r*f*f,5+r*4.15)
         lights.draw(x,y,z,r*(1.42+p*2.65),0xff6415,f*f*1.3)
         lights.draw(x,y,z,r*(1.1+p),0xffe278,f*f*1.86)
-        if(y<r*2)groundLight.draw(x,.07,z,r*5.5,0xff931a,f*f*1.25)
+        if(y-floor(x,z)<r*2)groundLight.draw(x,floor(x,z)+.07,z,r*5.5,0xff931a,f*f*1.25)
       }else{
         const pulse=Math.max(0,1-s.t/(light?.063:.118))
         const flash=light?.82:s.naval?7:3.72
@@ -325,7 +325,7 @@ export function createEffects(scene){
           lights.draw(x,y,z,glow*(1+pulse),beam?0x38dbff:0xff9a1f,pulse*1.8)
           lights.draw(x,y,z,glow*.54,0xfffee2,pulse*2)
         }
-        if(y<flash*2)groundLight.draw(x,.07,z,flash*3,beam?0x19aaff:0xff9f32,pulse*.7)
+        if(y-floor(x,z)<flash*2)groundLight.draw(x,floor(x,z)+.07,z,flash*3,beam?0x19aaff:0xff9f32,pulse*.7)
         if(beam){
           const g=Math.min(20,Math.max(1,pixel(tx,ty,tz)*3.05))
           for(const [w,c,pwr] of [[.086,0xddffff,2],[.17,0x39cfff,.72],[.32,0x12caff,.18],[.58,0x10cfff,.08]])trail(x,y,z,tx,ty,tz,w*g,c,pwr*f)
@@ -359,25 +359,26 @@ export function createEffects(scene){
     }
     for(let i=stains.length-1;i>=0;i--){
       const s=stains[i]
+      const earth=floor(s.x,s.z)
       if(s.fall>0){
         const body=s.wreck
-        body.position.y=Math.max(.04,s.fall-3.924*s.t*s.t)
+        body.position.y=Math.max(earth+.04,s.fall-3.924*s.t*s.t)
         body.rotateX(-dt*1.95);body.rotateZ(dt*2.7)
         s.x+=dt*4*Math.sin(body.rotation.y);s.z+=dt*4*Math.cos(body.rotation.y)
         body.position.x=s.x;body.position.z=s.z
         fire(s.x,body.position.y,s.z,s.r)
-        if(body.position.y<.05){
-          explosion(s.x,.52,s.z,s.r*1.58,true);s.fall=0
+        if(body.position.y<earth+.05){
+          explosion(s.x,earth+.52,s.z,s.r*1.58,true);s.fall=0
           body.rotation.z=.28;body.rotation.x=-.14
           sound('blast',.66/(1+body.position.distanceTo(camera.position)/750))
         }
         s.t+=dt;continue
       }
-      decal.draw(s.x,.041,s.z,s.r*4.7,0x160e08,Math.min(1,(s.life-s.t)*.26))
-      s.wreck.position.y=-Math.max(0,s.t-s.life+3)*height(s.k)*.38
+      decal.draw(s.x,earth+.041,s.z,s.r*4.7,0x160e08,Math.min(1,(s.life-s.t)*.26))
+      s.wreck.position.y=earth-Math.max(0,s.t-s.life+3)*height(s.k)*.38
       if(s.r>.58&&s.t<Math.min(6,s.life-1)){
-        lightAt(s.x,.8,s.z,0xff751a,3.8*s.r*(1+.27*Math.cos(time*12+s.x)),3+s.r)
-        if(rand()<dt*20)fire(s.x,.5,s.z,s.r*.54+.35)
+        lightAt(s.x,earth+.8,s.z,0xff751a,3.8*s.r*(1+.27*Math.cos(time*12+s.x)),3+s.r)
+        if(rand()<dt*20)fire(s.x,earth+.5,s.z,s.r*.54+.35)
       }
       if((s.t+=dt)>=s.life){scene.remove(s.wreck);stains.splice(i,1)}
     }
@@ -387,7 +388,7 @@ export function createEffects(scene){
       if(style===1)lights.draw(x,y,z,r*(1.3-f),c,a*(1-f))
       if(style===5)embers.draw(x,y,z,r*(1.1-f),c,a*(1-f*f),r*(1.55-f),.22*Math.sin(f*6+ang)-.1)
       if(style===4)decal.draw(x,-.033,z,r*(1+f),c,a*(1-f),.85,ang)
-      if(style===6)decal.draw(x,.028,z,r,c,a*(1-f),.86,ang)
+      if(style===6)decal.draw(x,y,z,r,c,a*(1-f),.86,ang)
       if(style===7){
         trail(x,y,z,x-p.vx*.092,y-p.vy*.092,z-p.vz*.092,.077,0xffdb8d,3)
         lights.draw(x,y,z,1.26,0xffb345,2.3*(1-f))
@@ -405,8 +406,9 @@ export function createEffects(scene){
       p.x+=dt*p.vx;p.z+=dt*p.vz;p.y+=dt*p.vy
       if(style===2||style===3){
         p.vy-=dt*7.848
-        if(p.y<0&&!p.bounced&&p.vy<0){
-          p.y=.012;p.vy=-p.vy*.36;p.vx*=.62;p.vz*=.62;p.bounced=true
+        const earth=floor(p.x,p.z)
+        if(p.y<earth&&!p.bounced&&p.vy<0){
+          p.y=earth+.012;p.vy=-p.vy*.36;p.vx*=.62;p.vz*=.62;p.bounced=true
         }
       }
       if((p.t+=dt)>p.life||p.y<-.18)dots.splice(i,1)

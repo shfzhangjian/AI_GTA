@@ -17,8 +17,12 @@ export const swellGLSL=`
 `
 export const waterShader=`
   vec2 p=mapPos.xy;
-  float shoreZ=p.y-coastHeight(p.x);
-  if(shoreZ<-.49)discard;
+  float shoreZ=shoreAt(p);
+  #ifdef ISLAND_TERRAIN
+    if(shoreZ<0.)discard;
+  #else
+    if(shoreZ<-.49)discard;
+  #endif
   vec4 n=texture2D(grain,p*vec2(.017,.048)+time*vec2(-.006,.009));
   vec4 k=texture2D(grain,p*vec2(.036,.113)+time*vec2(.008,-.011)+n.gb*.016);
   vec4 s=texture2D(grain,p*vec2(.011,.025)-time*vec2(.001,.002));
@@ -57,6 +61,16 @@ export const waterShader=`
   ocean*=.78+.31*tideBand.b+.18*tideBand.g;
   ocean=mix(ocean,vec3(.008,.238,.236),.26*reef+.13*tideBand.a);
   ocean*=1.-.18*smoothstep(80.,750.,shoreZ);
+  #ifdef ISLAND_TERRAIN
+    // Sandbanks and broken reef shelves follow the actual contours, so bays
+    // and outer shores receive different colour transitions.
+    vec4 bank=texture2D(grain,p*.00079+n.rg*.0014);
+    float lagoon=1.-smoothstep(26.,265.,shoreZ+(bank.b-.5)*53.);
+    float outcrop=smoothstep(.41,.71,bank.g*.36+bank.b*.54+n.b*.10);
+    ocean+=vec3(.019,.177,.086)*lagoon*(1.-.71*outcrop);
+    ocean*=1.-.29*outcrop*lagoon;
+    ocean=mix(ocean,vec3(.26,.55,.427),.57*(1.-smoothstep(.5,14.,shoreZ)));
+  #endif
   ocean=mix(ocean,sky,.076+fresnel*.81);
   // Sun path, broken up by short waves. The wider lobe is reflected skylight.
   vec3 solar=normalize(vec3(-33.,35.,33.));
@@ -76,6 +90,14 @@ export const waterShader=`
   float wave=1.-smoothstep(.015,.11,abs(fract(shore*.178+n.g*.36+time*.218)-.29));
   float line=clamp(foam*.93+eddy*.53+.36*wave*pow(n.g,2.)*(1.-smoothstep(0.,13.7,shore)),0.,1.);
   line=max(line,(1.-smoothstep(.015,.098,abs(reef-.65+n.r*.14)))*.65);
+  #ifdef ISLAND_TERRAIN
+    float footprint=clamp(fwidth(shoreZ),.1,36.);
+    float spray=1.-smoothstep(0.,max(1.7,footprint*1.3),abs(shore));
+    float fronts=abs(fract(shore*.079+s.b*.42+time*.13)-.5);
+    float surf=(1.-smoothstep(.02,.148,fronts))*smoothstep(.34,.72,.56*n.g+.44*k.b);
+    line=max(line,spray*.73);
+    line=max(line,surf*.74*(1.-smoothstep(4.,38.,shoreZ)));
+  #endif
   line=max(line,crest*.63);
   diffuseColor.rgb=mix(ocean,vec3(.86,.97,1.),line);
   diffuseColor.a=mix(.92+.08*max(line,fresnel),1.,smoothstep(2.,19.,shoreZ));

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {swellGLSL,waterShader,bottomPattern} from './ocean-waves.js'
-import {coastZ, mapRandom, BASE_X, BASE_Z, HALF_W, HALF_H} from './maps.js'
+import {coastZ, coastDistance, mapRandom, BASE_X, BASE_Z, HALF_W, HALF_H} from './maps.js'
 import {images} from './terrain-textures.js'
+import {addRelief,coastlineTexture,islandShore} from './island-surface.js'
 
 // Include the grass patch at the playable boundary. Keep the mask below
 // 2048 texels per axis even on the larger map. Close-up soil, gravel, sand
@@ -93,11 +94,12 @@ function masks(map,contacts,local=false) {
       }
     }
     for(const s of [-1,1]){
-      stamp(-BASE_X*s,BASE_Z*s,160,138,0,125)
-      stamp(-BASE_X*s,BASE_Z*s,99,78,0,226)
+      const base=map.scenario?.bases[s===1?0:1]||{x:-BASE_X*s,z:BASE_Z*s}
+      stamp(base.x,base.z,160,138,0,125)
+      stamp(base.x,base.z,99,78,0,226)
       for(const [x,z,w] of [[-48,18,5.5],[-50,7,5.2],[-43,2,4.4],[-34,2,4.8],
         [-30,6,4.8],[-24,9,5.9],[-25,18,3.2],[-46,25,3.5],[-56,3,3.7],[-22,1,3.6]])
-        stamp(((x+39)*5.25-BASE_X)*s,((z-12)*5.25+BASE_Z)*s,5.1*w,4.7*w,0,215)
+        stamp(base.x+(x+39)*5.25*s,base.z+(z-12)*5.25*s,5.1*w,4.7*w,0,215)
     }
     if(!local)for(const [x,z,r,strength] of contacts) {
       stamp(x,z,r,r,1,255*strength)
@@ -137,6 +139,12 @@ function grainTexture() {
 
 const baseShader = /* glsl */ `
   vec2 p = mapPos.xy;
+  #ifdef ISLAND_TERRAIN
+    float coast=shoreAt(p);
+    if(coast>.085)discard;
+  #else
+    float coast=mapPos.z;
+  #endif
   vec4 g = texture2D(grain, p*.0157);
   vec4 f = texture2D(grain, (p+g.gb*.07)*.099);
   vec4 micro = texture2D(grain, p*.42);
@@ -156,9 +164,37 @@ const baseShader = /* glsl */ `
   vec3 turf = mix(lowTint,highTint,moss);
   vec3 path = mix(pathA,pathB, g.b*.48+f.a*.31+g.g*.21);
   vec3 base = mix(turf,path,min(.97,road*.91+dirt*.64));
-  float beach = smoothstep(-4.8*beachWidth,-1.6*beachWidth,mapPos.z + (g.b-.5)*2.2 + (f.g-.5)*.5);
+  #ifdef ISLAND_TERRAIN
+    // The relief is in metres of game terrain, independent of camera zoom.
+    float altitude=mapPos.z;
+    float slope=1.-abs(dot(normalize(vNormal),viewMatrix[1].xyz));
+    vec4 reliefNoise=texture2D(grain,p*.00065);
+    base*=.90+.25*reliefNoise.b;
+    vec3 shadedForest=base*mix(vec3(.56,.82,.74),vec3(.91,.82,.70),arid);
+    float canopy=smoothstep(4.,52.,altitude+district.b*14.)*(1.-road);
+    base=mix(base,shadedForest,canopy);
+    vec3 stone=texture2D(strata,p*.052+altitude*vec2(.019,.027)).rgb;
+    float steep=smoothstep(.012,.107,slope+.042*(g.a-.48));
+    vec3 rock=mix(vec3(.124,.109,.078),vec3(.236,.123,.056),arid);
+    base=mix(base,rock+stone*vec3(.54,.71,.85),steep);
+    vec3 axis=normalize(vNormal)*mat3(viewMatrix);
+    base*=1.+dot(axis.xz,vec2(-.64,.58))*.65;
+    float wind=dot(p,vec2(.19,.072))+reliefNoise.g*6.+g.g*.6;
+    float rippled=sin(wind+sin(wind*.64+reliefNoise.a*2.));
+    base*=1.+arid*(1.-road)*rippled*.079;
+  #endif
+  float beach = smoothstep(-4.8*beachWidth,-1.6*beachWidth,coast + (g.b-.5)*2.2 + (f.g-.5)*.5);
   base = mix(base,mix(shaleA,shaleB,f.a),beach);
-  base *= 1. - smoothstep(-.94,.2, mapPos.z + f.g*.28)*.21;
+  #ifdef ISLAND_TERRAIN
+    // The damp band retreats a little behind the broken surf.
+    float swash=coast+g.b*1.36+f.g*.46+.38*sin(time*.73+g.a*5.3);
+    float wet=smoothstep(-3.75,.43,swash);
+    base*=mix(vec3(1.),vec3(.57,.62,.77),wet);
+    vec3 groundDetail=texture2D(sandy,p*.019+(g.gb-.5)*.046).rgb;
+    base*=clamp(.80+.52*groundDetail,.77,1.25);
+  #else
+    base *= 1. - smoothstep(-.94,.2, coast + f.g*.28)*.21;
+  #endif
   float pebbles = smoothstep(.45,.73,detail.b+(f.r-.5)*.44+(f.g-.5)*.34);
   base = mix(base, mix(pathB,shaleA,.3), pebbles*.33);
   float flecks = smoothstep(.74,.88, f.r*.35 + f.g*.36 + g.r*.29);
@@ -186,7 +222,7 @@ const baseShader = /* glsl */ `
   base *= 1.-rut*(.23+.13*nearDetail);
   base *= mix(vec3(1.),clamp(surface,vec3(.11),vec3(2.76)),.18+.63*nearDetail);
   vec3 reliefNormal = vec3(bump.x,0.,-bump.y)*(.46+.73*nearDetail);
-  diffuseColor.rgb = mix(base,vec3(.02,.108,.106),smoothstep(.15,3.7,mapPos.z));
+  diffuseColor.rgb = mix(base,vec3(.02,.108,.106),smoothstep(.15,3.7,coast));
 `
 // Ocean samples on a view-relative grid. The center resolves individual
 // waves, the outer rings keep a continuous surface all the way to the horizon.
@@ -215,13 +251,14 @@ function shoreline(map){
 }
 const shoreFn=`
   uniform sampler2D coastProfile;
-  float coastHeight(float x){
-    vec2 pair=texture2D(coastProfile,vec2(x/${(2*(HALF_W+512)).toFixed(1)}+.5,.5)).rg;
-    return dot(pair,vec2(4080.,15.9375))-1536.;
+  float shoreAt(vec2 p){
+    vec2 pair=texture2D(coastProfile,vec2(p.x/${(2*(HALF_W+512)).toFixed(1)}+.5,.5)).rg;
+    return p.y-(dot(pair,vec2(4080.,15.9375))-1536.);
   }
 `
 function coastGeometry(map,sea,bottom){
   if(sea)return oceanGrid()
+  if(map.geo&&bottom)return new T.PlaneGeometry(1536,1536,256,256).rotateX(-Math.PI/2)
   const wet=Number.isFinite(coastZ(map,0))
   const xMax=HALF_W+512,steps=wet?4096:2
   const levels=bottom?[[4,-40],[horizon,-40]]:
@@ -254,9 +291,11 @@ export function addSurface(root,map,contacts,clock) {
   for(const name of [...scans,'cliff','cliffN'])scan(name)
   const grain=grainTexture(),pattern=masks(map,contacts).tex
   const local=masks(map,null,true),center=new T.Vector2(1e5,1e5)
-  const profile=Number.isFinite(coastZ(map,0))?shoreline(map):null,patchOn={value:0}
+  const islands=!!map.geo
+  const profile=islands?coastlineTexture(map.geo):Number.isFinite(coastZ(map,0))?shoreline(map):null
+  const patchOn={value:0}
   let water,bed
-  const desert=map.id===2, dusk=map.id===3, strait=map.id===4||map.id===7, convoy=map.id===6
+  const desert=map.id===2||!!map.geo?.desert, dusk=map.id===3, strait=map.id===4||map.id===7, convoy=map.id===6
   const colors={
     lowTint:desert?0xc58b4b:dusk?0x536744:0x4d733c,
     highTint:desert?0xedc372:dusk?0x86914f:0x8d974b,
@@ -265,16 +304,26 @@ export function addSurface(root,map,contacts,clock) {
     shaleA:0xc59d63,shaleB:0xf0ce8d,
     seaA:strait?0x3d7976:convoy?0x557b84:0x549c9b,seaB:strait?0x244a59:convoy?0x345469:0x295267
   }
+  if(islands)Object.assign(colors,desert?{
+    lowTint:0xb98555,highTint:0xeac48a,pathA:0x976744,pathB:0xb49365,
+    shaleA:0xd6b480,shaleB:0xffe9ba,
+    seaA:0x53baa8,seaB:0x1e5362
+  }:{
+    lowTint:0x426e39,highTint:0x8da552,shaleA:0xc7a874,shaleB:0xffe8b5,
+    seaA:0x53d4bb,seaB:0x194762
+  })
   for(const layer of ['land','sea','bottom']){
     const sea=layer==='sea',bottom=layer==='bottom'
-    if(sea && !Number.isFinite(coastZ(map,0))) break
+    if(sea&&!profile)break
     const mat = new T.MeshLambertMaterial()
     if(sea){
       mat.side=T.DoubleSide
       mat.transparent=true
       mat.forceSinglePass=true
     }
-    mat.customProgramCacheKey=()=>layer+'V4'
+    mat.customProgramCacheKey=()=>layer+(islands?'Survey':'V4')
+    if(islands)mat.defines={ISLAND_TERRAIN:1}
+    if(islands&&bottom)mat.side=T.DoubleSide
     mat.onBeforeCompile = shader=>{
       const uniforms=shader.uniforms
       uniforms.time=clock
@@ -283,29 +332,45 @@ export function addSurface(root,map,contacts,clock) {
       uniforms.patchCenter={value:center}
       uniforms.patchOn=patchOn
       uniforms.coastProfile={value:profile}
-      uniforms.beachWidth={value:strait?5.6:convoy?4.2:3.7}
+      uniforms.beachWidth={value:islands?6.5:strait?5.6:convoy?4.2:3.7}
       uniforms.grain={value:grain}
       uniforms.pattern={value:pattern}
       uniforms.arid={value:desert?1:0}
+      if(islands&&!sea&&!bottom)uniforms.strata=scan('cliff')
       if(!sea)for(const key of scans)uniforms[key]=scan(key)
       for(const [name,v] of Object.entries(colors)) uniforms[name]={value:new T.Color(v)}
-      shader.vertexShader='uniform float time; varying vec3 mapPos;\n'+(sea?swellGLSL+shoreFn:'')+shader.vertexShader.replace(
+      shader.vertexShader='uniform float time; varying vec3 mapPos;\n'+(sea?swellGLSL+(islands?islandShore:shoreFn):islands&&bottom?islandShore:'')+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\n'+(sea?`
            vec2 xz=(modelMatrix*vec4(position,1.)).xz;
-           mapPos=vec3(xz,xz.y-coastHeight(xz.x));
-           transformed.y+=swell(xz,time).x*smoothstep(0.,14.,mapPos.z)*(1.-smoothstep(160.,400.,length(position.xz)));
-        `:'mapPos=vec3(position.xz,uv.y);'))
+           mapPos=vec3(xz,shoreAt(xz));
+           #ifdef ISLAND_TERRAIN
+             transformed.y+=.150*(1.-smoothstep(3.,8.,mapPos.z));
+             float amplitude=smoothstep(4.,17.,mapPos.z);
+           #else
+             float amplitude=smoothstep(0.,14.,mapPos.z);
+           #endif
+           transformed.y+=swell(xz,time).x*amplitude*(1.-smoothstep(160.,400.,length(position.xz)));
+        `:islands&&bottom?`
+           vec2 xz=(modelMatrix*vec4(position,1.)).xz;
+           transformed.y=-.055-39.945*smoothstep(1.,49.,shoreAt(xz));
+           mapPos=vec3(xz,transformed.y);
+        `:islands?'mapPos=vec3(position.xz,position.y);':'mapPos=vec3(position.xz,uv.y);'))
       shader.fragmentShader = [
         'uniform float time,beachWidth,arid;uniform vec2 maskUV,patchCenter;uniform float patchOn;uniform sampler2D trails;',
         'uniform sampler2D grain,pattern,flax,flaxN,grit,gritN,sandy,sandyN;',
         'uniform vec3 '+Object.keys(colors).join(',')+';',
-        'varying vec3 mapPos;',sea?swellGLSL+shoreFn:'',
+        'varying vec3 mapPos;',sea?swellGLSL+(islands?islandShore:shoreFn):
+          islands&&!bottom?'uniform sampler2D strata;'+islandShore:'',
         shader.fragmentShader.replace('#include <map_fragment>',sea?waterShader:bottom?bottomPattern:baseShader)
           .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>'+(sea?'\n totalEmissiveRadiance+=glare;':''))
           .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+mat3(viewMatrix)*reliefNormal);')
       ].join('\n')
     }
     if(!sea&&!bottom)mat.addEventListener('dispose',()=>{grain.dispose();pattern.dispose();local.tex.dispose();profile?.dispose()})
+    if(islands&&!sea&&!bottom){
+      addRelief(root,map.geo,mat)
+      continue
+    }
     const mesh=new T.Mesh(coastGeometry(map,sea,bottom),mat)
     mesh.receiveShadow=!bottom
     if(sea){
@@ -323,15 +388,22 @@ export function addSurface(root,map,contacts,clock) {
   }
   pathAt.update=cam=>{
     if(!cam)return
-    const fp=cam.isPerspectiveCamera
-    const x=cam.position.x,z=cam.position.z-(fp?0:cam.position.y*cam.matrixWorld.elements[10]/Math.max(.001,cam.matrixWorld.elements[9]))
+    const fp=!!cam.isPerspectiveCamera
+    const axis=cam.matrixWorld.elements
+    const t=fp?0:cam.position.y/Math.max(.001,axis[9])
+    const x=cam.position.x-(islands?t*axis[8]:0),z=cam.position.z-t*axis[10]
+    const beach=islands?coastDistance(map,x,z):z-coastZ(map,x)
     if(water){
       const view=fp?0:Math.abs(cam.right-cam.left)
       water.position.set(Math.round(x/2)*2,0,Math.round(z/2)*2)
-      water.visible=fp||z+view>coastZ(map,x)-view*3
+      if(islands){
+        const radius=fp?0:.5*Math.hypot(view,(cam.top-cam.bottom)/axis[9])
+        water.visible=fp||beach>-radius*1.3-32
+        bed.position.set(Math.round(x/6)*6,0,Math.round(z/6)*6)
+      }else water.visible=fp||beach>-view*4
       bed.visible=fp&&cam.position.y<0
     }
-    patchOn.value=(fp?cam.position.y<150:cam.right-cam.left<430)&&z<coastZ(map,x)+230?1:0
+    patchOn.value=(fp?cam.position.y<150:cam.right-cam.left<430)&&beach<230?1:0
     if(!patchOn.value)return
     const cx=Math.round(x/96)*96,cz=Math.round(z/96)*96
     if(cx!==center.x||cz!==center.y){

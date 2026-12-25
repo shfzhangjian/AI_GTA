@@ -1,3 +1,4 @@
+import {scenes} from './scenarios.js'
 import {quickShips,major,oceanMap,deckText,shipPower,measure,METRES} from './scale.js'
 import {icon,emblem,crystal} from './icons.js'
 import {drawSight} from './sight.js'
@@ -7,7 +8,7 @@ import {audible} from './audio.js'
 import {updateMini} from './minimap.js'
 import {clamp} from './world.js'
 export const $=id=>document.getElementById(id)
-export const names=['苍松谷地','潮汐海岸','赤砂峡谷','暮色山口','断崖海峡','自定义战场','海岸行军','深蓝海峡','远洋前哨']
+export const names=['苍松谷地','潮汐海岸','赤砂峡谷','暮色山口','断崖海峡','自定义战场','海岸行军','深蓝海峡','远洋前哨',...Object.values(scenes).map(s=>s[0])]
 export const races=['星盾联邦','熔铁机族','灵能星裔']
 export const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(i=>String(i).padStart(2,'0')).join(':')
 export const researchIcons={weapons:'Crosshair',armor:'ShieldCheck',drive:'ChevronsUp',economy:'Bolt'}
@@ -91,8 +92,8 @@ export class Hud{
     const {world,team,network}=this.a
     $('mapname').textContent=names[world.map.id]
     const mode=network&&this.a.net.mode
-    $('side').hidden=!network
-    $('side').textContent=network?(team?'红方':'蓝方'):''
+    $('side').hidden=!network&&(!world.map.scenario||this.a.current?.campaign||!!this.a.state.defense)
+    $('side').textContent=team?'红方':'蓝方'
     $('lan').querySelector('span').textContent=network?'房间':'联机'
     $('lan').setAttribute('aria-label',network?'当前联机房间':'多人联机')
     $('mode').textContent=mode==='versus'?'组队对抗':mode==='coop'?'合作守塔':this.a.state.defense?(team?'进攻方':'守塔模式'):network?'局域网对战':this.a.current?.campaign?'地球战役':'人机遭遇战'
@@ -102,7 +103,9 @@ export class Hud{
     $('notice').hidden=true
     $('tooltip').hidden=true
     $('fleet').hidden=$('tabs').querySelector('[data-tab=fleet]').hidden=!oceanMap(world.map.id)
-    this.tab(world.map.id>=7?'fleet':'train')
+    $('theater').hidden=!world.map.scenario
+    if(world.map.scenario&&!network&&!this.a.state.defense&&!this.a.current?.campaign)$('mode').textContent=scenes[world.map.id][1]
+    this.tab(world.map.id===20?'air':world.map.id>=7&&oceanMap(world.map.id)?'fleet':'train')
     this.sync()
     this.draw()
   }
@@ -244,6 +247,9 @@ export class Hud{
       this.lastQ=hash
     }
     q.forEach((item,i)=>$('queue').children[i].lastChild.style.width=item.progress*100+'%')
+    const reserves=a.state.reserves
+    $('reserves').hidden=!reserves||reserves.wave>4
+    if(!$('reserves').hidden)$('reserves').textContent='增援 '+reserves.wave+'/4 · '+fmt(Math.max(0,Math.ceil(reserves.at-a.state.time)))
     updateMini($('minimap'),w,a.ids)
   }
   draw(){
@@ -313,7 +319,7 @@ export class Hud{
         const target=w.units.get(e.target)?.e
         const dest=target||e.rally||(e.tx!=null?{x:e.tx,z:e.tz}:null)
         if(dest&&selected&&a.ids.length<=8){
-          const b=w.screen(dest.x,dest.z,dest.y||0)
+          const b=w.screen(dest.x,dest.z,dest.y)
           g.beginPath();g.moveTo(s.x,s.y);g.lineTo(b.x,b.y)
           g.setLineDash([5,6]);g.lineWidth=1.25;g.strokeStyle=target?'#ff755dca':'#a5ffffa6';g.stroke();g.setLineDash([])
           ring(b.x,b.y,6,g.strokeStyle)
