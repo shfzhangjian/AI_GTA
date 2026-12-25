@@ -131,22 +131,22 @@ for(const race of [0,1,2]){
 }
 
 {
-  const g=game(),drone=unit(g,'drone'),scout=unit(g,'scout',1),inf=unit(g,'infantry')
+  const g=game(),drone=unit(g,'drone'),spotted=unit(g,'infantry',1),inf=unit(g,'infantry')
   Object.assign(drone,{x:0,z:0})
-  Object.assign(scout,{x:100,z:0,cooldown:20})
+  Object.assign(spotted,{x:100,z:0,cooldown:20})
   Object.assign(inf,{x:45,z:0,cooldown:2})
   step(g,.1)
   const observed=snapshot(g)
-  assert.ok(read(observed,scout).spot>g.time)
-  assert.equal(read(observed,drone).mark,scout.id)
-  const hp=scout.hp
+  assert.ok(read(observed,spotted).spot>g.time)
+  assert.equal(read(observed,drone).mark,spotted.id)
+  const hp=spotted.hp
   inf.cooldown=0
-  ok(g,{type:'attack',ids:[inf.id],target:scout.id})
+  ok(g,{type:'attack',ids:[inf.id],target:spotted.id})
   step(g,.05)
-  near(hp-scout.hp,DEFS.infantry.damage*1.15)
+  near(hp-spotted.hp,DEFS.infantry.damage*1.15)
   drone.x=-2100
   step(g,5.1)
-  assert.ok((read(snapshot(g),scout).spot||0)<=g.time)
+  assert.ok((read(snapshot(g),spotted).spot||0)<=g.time)
   const jammer=unit(g,'jammer'),intruder=unit(g,'drone',1)
   Object.assign(intruder,{x:jammer.x+105,z:jammer.z})
   step(g,.05)

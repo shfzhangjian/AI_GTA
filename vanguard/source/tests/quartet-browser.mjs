@@ -17,7 +17,7 @@ async function play(width,height,red=false){
   const shot=label=>p.screenshot({path:output+'/'+label+width+'.jpg',quality:94})
   const follow=p.locator('#q-follow')
   try{
-    await p.goto(base+'?map=21&v=70'+(red?'&side=red':''),{waitUntil:'domcontentloaded',timeout:99000})
+    await p.goto(base+'?map=21&v=71'+(red?'&side=red':''),{waitUntil:'domcontentloaded',timeout:99000})
     await p.waitForSelector('#q-event.start')
     assert.equal(await p.textContent('#mapname'),'断潮群岛')
     assert.equal(await p.locator('[data-q-front]').count(),4)

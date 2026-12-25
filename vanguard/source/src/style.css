@@ -788,10 +788,11 @@ body.riding #ads{right:var(--edge);bottom:90px}
 }
 #ship-orders #field-button{min-height:40px;color:#a6e6ff;border:1px solid #71c9ef72;background:#23496499;border-radius:4px}
 #ship-orders #field-button.unsafe{color:#ffcc7c;border-color:#e5924d}
-#field-panel{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(352px,95vw);padding:9px 13px 14px;z-index:9}
+#field-panel{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:min(405px,96vw);padding:9px 10px 14px;z-index:9}
 #field-panel header{position:static;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;color:#d7f0fc}
 #field-panel header button{width:36px;height:32px;font-size:20px}
 #field-panel div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:6px}
+#field-panel div:first-of-type{grid-template-columns:repeat(5,minmax(0,1fr))}
 #field-panel div button{padding:8px 0;display:flex;flex-direction:column;font-size:13px;min-height:40px;gap:3px;background:#78bbdc12;border:1px solid var(--line);border-radius:3px}
 #field-panel div button.equipped,#field-panel div button:hover{background:#239ac33b;border-color:#79dcff;color:#cbf8ff}
 #field-panel small{font-size:11px;color:#9ed5f2}

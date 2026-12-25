@@ -1,4 +1,5 @@
-import {addAirport,airportPaved} from './airbridge-render.js'
+import {addAirport} from './airbridge-render.js'
+import {airportPaved} from './airport-paint.js'
 import * as T from 'three'
 import {coastDistance, groundHeight, coastZ, mapRandom, HALF_W, HALF_H, BASE_X, BASE_Z} from './maps.js'
 import {cliffMaterial,forest,mountains,meadow} from './terrain-natural.js'

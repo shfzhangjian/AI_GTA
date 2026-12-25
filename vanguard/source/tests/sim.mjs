@@ -270,6 +270,7 @@ const view=(u,options={})=>({type:'control',id:u.id,dx:0,dz:0,yaw:Math.PI/2,pitc
   const fired=snapshot(g),rocket=fired.missiles[0]
   assert.equal(rocket.target,target.id)
   assert.ok(fired.events.some(e=>e.type==='missileLaunch'&&e.missile===rocket.id))
+  target.yaw=0 // Start aligned with the intended crossing.
   ok(g,{type:'move',ids:[target.id],x:330,z:99},1)
   tick(g,20)
   const arc=snapshot(g).missiles[0]

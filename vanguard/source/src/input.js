@@ -290,7 +290,7 @@ export function bind(a){
     if(k==='Escape'&&!$('voice-menu').hidden){a.closeVoice();return}
     if(k==='Escape'&&!$('field-panel').hidden){a.action('field');return}
     if(v.fps&&w.units.get(v.fps)?.e.kind==='infantry'){
-      const mapped={KeyZ:'pose-crouch',KeyX:'pose-prone',KeyC:'pose-stand',Digit1:'kit-uav',Digit2:'kit-aa',Digit3:'kit-jam',Digit4:'kit-rifle'}
+      const mapped={KeyZ:'pose-crouch',KeyX:'pose-prone',KeyC:'pose-stand',Digit1:'kit-uav',Digit2:'kit-aa',Digit3:'kit-jam',Digit4:'kit-rifle',Digit5:'kit-at'}
       if(mapped[k]){e.preventDefault();a.action(mapped[k]);return}
     }
     if(k==='KeyL'){a.action('deck');return}

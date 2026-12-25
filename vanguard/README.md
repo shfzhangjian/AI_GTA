@@ -1,16 +1,24 @@
-# 钢铁前线 · 地球战役 VANGUARD 7.0
+# 钢铁前线 · 地球战役 VANGUARD 7.1
 
 [网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
 
+## 7.1 · 机场与地面部队
+
+[进入北风机场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71)　跑道、滑行道和标线与地面一起绘制，修复远景平移时整片铺装闪回草地的问题。简单难度下，第 2、4、6 波各有 6 辆友军坦克增援。
+
+**驾驶与射击**　选中坦克按 **F**。移动时车体逐渐转向和加减速，履带差速转动，轮式车辆以前轮转向。转动视角时炮塔单独跟进，准星下方显示剩余转角。等提示消失再开火，或按住开火等炮塔对正。指挥视角下的单位放大倍率会随邻近车距收紧。
+
+**反装甲手**　选中步兵，在「步兵班」点「反装甲手」，或在步兵第一视角按 **5**。右键瞄准装甲目标，左键发射，装填需要 7.5 秒。触屏使用瞄准和开火按钮。按 **4** 换回步枪。普通步枪无法攻击坦克，混编小队中由反装甲手和无人机组接战。射线或爆点附近有友军时会暂停发射。
+
 ## 室内遭遇战与机场守塔
 
-[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=70) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=70) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#airport)
+[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=71) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#airport)
 
 点击「棱港 · 楼内遭遇战」开始。你将接管一名突击队员，跟随四名队友进入走廊，沿楼梯前往二楼。此入口使用棱港新城的单机对局和预设开局，战斗仍由游戏实时计算。
 
-[![机场伞降与机降](./media/airport.jpg)](./guide.html?v=70#airport)
+[![机场伞降与机降](./media/airport.jpg)](./guide.html?v=71#airport)
 
 打开「城市与机场」中的「北风机场」。保住货运枢纽的指挥中心，挡住六波进攻。运输机投下伞兵，直升机在机坪悬停并放下绳索。双方都有增援。运输机在完成投送前被击落，尚未离舱的兵员将无法到场。投送的飞机由系统驾驶，落地后的友军步兵可接管。
 
@@ -18,9 +26,9 @@
 
 ## 断潮群岛 · 四岛战役
 
-[长浦街景](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&mode=city&v=70) · [蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=70) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=70) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#quartet) · [下载 3 分钟视频](./media/quartet.mp4)
+[长浦街景](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&mode=city&v=71) · [蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=71) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=71) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet) · [下载 3 分钟视频](./media/quartet.mp4)
 
-[![长浦城市攻坚实机画面](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#quartet)
+[![长浦城市攻坚实机画面](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet)
 
 **长浦街景** 可直接浏览双塔、高架电车、日文招牌、斜向人行横道和指挥中心。长浦是虚构的海岛城市。点击「下一景」切换机位，点击「返回指挥」开始部署。战局中可从战区图再次打开街景。
 
@@ -36,8 +44,9 @@
 | 2 | 单兵防空 | 100 | 对空中飞机发射制导弹 |
 | 3 | 电子干扰 | 95 | 压制附近的敌方无人机 |
 | 4 | 步枪手 | 0 | 全部换回步枪 |
+| 5 | 反装甲手 | 85 | 用反装甲筒攻击坦克、侦察车或导弹车 |
 
-**协同作战**　附近步兵和装甲车分别组队，共享仍然有效的目标。步兵会就近寻找路障或残骸掩护，装甲编队扩大间距。步枪和坦克直射前检查友军的位置与高度，遮挡时暂缓开火，自动作战单位可侧移让出射线。玩家仍可手动对空地射击。
+**协同作战**　附近步兵和装甲车分别组队，共享仍然有效的目标。步兵会就近寻找路障或残骸掩护，装甲编队扩大间距。步枪和坦克直射前检查友军的位置与高度，遮挡时暂缓开火，步兵可侧移让出射线，车辆则转向让行。玩家仍可手动对空地射击。
 
 主片由完整四岛战役和从战役存档分支实录的室内交锋剪辑而成。两集使用游戏渲染画面，包含多视角回看、变速、普通话男声口令、战场音效与配乐。
 

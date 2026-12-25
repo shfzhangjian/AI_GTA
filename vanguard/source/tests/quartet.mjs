@@ -74,7 +74,7 @@ for(let i=1;i<=initial.quartet.deadline*20+1&&g.winner===null;i++){
     }
   }
   for(const e of g.events){
-    if(e.type==='shot'&&g.byId.get(e.id)?.garrison)windowFire[e.team]++
+    if((e.type==='shot'||e.type==='missileLaunch')&&g.byId.get(e.id)?.garrison)windowFire[e.team]++
     if(e.type==='collapse')fallen.add(e.bid)
     if(q.inland&&(e.type==='missileLaunch'||e.type==='shot')){
       const u=g.byId.get(e.id)
@@ -186,7 +186,7 @@ assert.deepEqual(streetOrders,new Set([0,1]))
 assert.equal(initial.quartet.inland,null)
 assert.ok(transition.quartet.inland.objectives.every(p=>!p.secured&&p.hold===0))
 const result=snapshot(g)
-assert.ok(windowFire.every(n=>n>0)&&fallen.size>0)
+assert.ok(windowFire.every(n=>n>0)&&fallen.size>0,'garrison fire '+windowFire+' and falls '+fallen.size)
 assert.equal(result.urban.rubble.length,fallen.size)
 assert.deepEqual(initial.urban.rubble,[])
 assert.ok(result.urban.wrecks.length>0)

@@ -10,7 +10,7 @@ assert.equal(g.map.scenario.type,'airport')
 assert.equal(start.defense.phase,'prepare')
 assert.equal(start.defense.total,6)
 assert.equal(start.defense.countdown,10)
-assert.deepEqual(new Set(start.entities.filter(u=>u.kit&&u.team===0).map(u=>u.kit)),new Set(['aa','jam','uav']))
+assert.deepEqual(new Set(start.entities.filter(u=>u.kit&&u.team===0).map(u=>u.kit)),new Set(['aa','jam','uav','at']))
 
 for(const u of g.entities.filter(u=>u.kind==='infantry')){
   assert.ok(!g.structures.some(b=>Math.hypot(b.x-u.x,b.z-u.z)<b.r+u.r))

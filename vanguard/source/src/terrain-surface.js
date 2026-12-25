@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {airportPaint} from './airport-paint.js'
 import {swellGLSL,waterShader,bottomPattern} from './ocean-waves.js'
 import {coastZ, coastDistance, mapRandom, BASE_X, BASE_Z, HALF_W, HALF_H} from './maps.js'
 import {images} from './terrain-textures.js'
@@ -227,6 +228,11 @@ const baseShader = /* glsl */ `
   base *= 1.-rut*(.23+.13*nearDetail);
   base *= mix(vec3(1.),clamp(surface,vec3(.11),vec3(2.76)),.18+.63*nearDetail);
   vec3 reliefNormal = vec3(bump.x,0.,-bump.y)*(.46+.73*nearDetail);
+  #ifdef AIRFIELD
+    vec4 paint=airportPaint(p);
+    base=mix(base,paint.rgb*(.95+.21*texel+.045*g.b),paint.a);
+    reliefNormal*=1.-.94*paint.a;
+  #endif
   diffuseColor.rgb = mix(base,vec3(.02,.108,.106),smoothstep(.15,3.7,coast));
 `
 // Ocean samples on a view-relative grid. The center resolves individual
@@ -261,6 +267,21 @@ const shoreFn=`
     return p.y-(dot(pair,vec2(4080.,15.9375))-1536.);
   }
 `
+// Very long triangles at grazing angles also destabilize the depth of
+// parked aircraft and hangar foundations. Keep the local spans short, then
+// extend the same continuous grid out to the horizon.
+function airportGround(){
+  const edge=[2048,4096,8192,horizon]
+  const axis=n=>[...edge.map(d=>-d).reverse(),...Array.from({length:n*2+1},(_,i)=>(i-n)*64),...edge]
+  const x=axis(24),z=axis(16)
+  const grid=new T.PlaneGeometry(2,2,x.length-1,z.length-1).rotateX(-Math.PI/2)
+  const {position,uv}=grid.attributes
+  for(let i=0;i<position.count;i++){
+    position.setXYZ(i,x[i%x.length],0,z[Math.floor(i/x.length)])
+    uv.setY(i,-horizon)
+  }
+  return grid
+}
 function coastGeometry(map,sea,bottom){
   if(sea)return oceanGrid()
   if(map.geo&&bottom)return new T.PlaneGeometry(1536,1536,256,256).rotateX(-Math.PI/2)
@@ -326,7 +347,9 @@ export function addSurface(root,map,contacts,clock) {
       mat.transparent=true
       mat.forceSinglePass=true
     }
-    mat.customProgramCacheKey=()=>layer+(islands?'Survey-earthworks':'V4')
+    const airfield=map.id===22&&!sea&&!bottom
+    mat.customProgramCacheKey=()=>layer+(islands?'Survey-earthworks':airfield?'Airfield':'V4')
+    if(airfield)mat.defines={AIRFIELD:1}
     if(islands)mat.defines={ISLAND_TERRAIN:1}
     if(islands&&bottom)mat.side=T.DoubleSide
     mat.onBeforeCompile = shader=>{
@@ -362,7 +385,7 @@ export function addSurface(root,map,contacts,clock) {
            mapPos=vec3(xz,transformed.y);
         `:islands?'dirtBank=earth; mapPos=vec3(position.xz,position.y);':'mapPos=vec3(position.xz,uv.y);'))
       shader.fragmentShader = [
-        excavation?'varying float dirtBank;':'',
+        excavation?'varying float dirtBank;':'',airfield?airportPaint:'',
         'uniform float time,beachWidth,arid;uniform vec2 maskUV,patchCenter;uniform float patchOn;uniform sampler2D trails;',
         'uniform sampler2D grain,pattern,flax,flaxN,grit,gritN,sandy,sandyN;',
         'uniform vec3 '+Object.keys(colors).join(',')+';',
@@ -378,7 +401,7 @@ export function addSurface(root,map,contacts,clock) {
       addRelief(root,map.geo,mat)
       continue
     }
-    const mesh=new T.Mesh(coastGeometry(map,sea,bottom),mat)
+    const mesh=new T.Mesh(airfield?airportGround():coastGeometry(map,sea,bottom),mat)
     mesh.receiveShadow=!bottom
     if(sea){
       water=mesh

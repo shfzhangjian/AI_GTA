@@ -421,17 +421,42 @@ function mounted(root,p,kind) {
   return tubes.map(l=>[l*x,y,-1.983])
 }
 
+// Shoulder-fired tube, heat shields, clamps and folding reflex sight.
+function launcher(root,p){
+  const m=part(root,'receiver'),tube=part(root,'slide')
+  const olive=0x5a6745
+  collar(tube,olive,.036,.016,-.49,.119,1.36,.006)
+  for(const z of [.09,-.14,-.24,-.69,-.9,-1.15]){
+    collar(tube,black,.036,.016,z,.129,.049)
+    collar(tube,steel,.036,.016,z,.131,.015)
+    for(const s of sides)socket(tube,.036+s*.121,.025,z,.014,0,s*half)
+  }
+  for(let i=0;i<16;i++)collar(tube,rubber,.036,.016,-.312-i*.021,.124,.013)
+  for(const z of [-.78,-.825,-1.05])collar(tube,signal,.036,.016,z,.121,.029)
+  collar(tube,iron,.036,.016,-1.169,.148,.127,.01)
+  hollow(tube,black,.036,.016,-1.23,.104,.155,.069)
+  m.box(iron,-.064,.106,-.31,.12,.074,.34,.009,.008)
+  m.box(black,-.124,.11,-.293,.015,.052,.245,.006)
+  m.box(green,-.133,.12,-.222,.005,.009,.044)
+  m.box(iron,0,.142,-.271,.071,.051,.157,.004)
+  m.box(rubber,-.04,-.121,-.576,.096,.177,.123,.02)
+  optic(m,p)
+  gauntlet(m,p)
+  return [[.036,.016,-1.277]]
+}
+
 export function createWeapon(kind,p) {
   if(navalKinds.includes(kind))return createBridge(kind,p)
   if(kind==='heli'||kind==='fighter'||kind==='bomber')return createCockpit(kind,p)
-  const root=assembly(),medic=kind==='medic',foot=kind==='infantry'||kind==='engineer'||medic
-  const muzzles=foot?carbine(root,p,kind==='engineer'||medic,medic):mounted(root,p,kind)
+  const root=assembly(),medic=kind==='medic',foot=kind==='at'||kind==='infantry'||kind==='engineer'||medic
+  const muzzles=kind==='at'?launcher(root,p):foot?carbine(root,p,kind==='engineer'||medic,medic):mounted(root,p,kind)
   finish(root,true)
   hardSurface(root)
   if(foot) {
     reflexGlass(root,.218,-.272,.084,.0682)
-    stencil(root,medic?'XR–9  /  MED':kind==='engineer'?'E–09  /  ARC':'VX–41  /  MOD. II',-.112,-.008,-.049,.131,.033,0,-half)
-    stencil(root.getObjectByName('bolt'),'R–07',0,.104,-.0986,.035,.014)
+    if(kind==='at')stencil(root,'AT–6    /    HEAT',-.134,.104,-.351,.115,.024,0,-half)
+    else stencil(root,medic?'XR–9  /  MED':kind==='engineer'?'E–09  /  ARC':'VX–41  /  MOD. II',-.112,-.008,-.049,.131,.033,0,-half)
+    if(kind!=='at')stencil(root.getObjectByName('bolt'),'R–07',0,.104,-.0986,.035,.014)
   } else if(kind==='missile') {
     stencil(root,'M–27   /   MLRS',0,-.367,-.578,.166,.035)
   } else {

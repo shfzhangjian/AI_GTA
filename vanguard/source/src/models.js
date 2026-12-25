@@ -1,3 +1,5 @@
+import {runningGear} from './vehicle-gear.js'
+import {driveVehicle,installGear} from './vehicle-motion.js'
 import {industrial,animateIndustry} from './industrial.js'
 import {hardSurface} from './gun-finish.js'
 import {buildAirUnit} from './airframes.js'
@@ -308,6 +310,7 @@ function soldier(root,p,engineer) {
     leg.box(rubber,l*.05,-.535,.013,.171,.131,.253,.046)
     if (mech) leg.box(trim,l*.092,-.262,.026,.107,.132,.224)
   }
+  if(p.tube)return
   if(p.medic)return injector(m,p)
   m.box(iron,.138,.398,.253,.125,.129,.46,.023)
   if (engineer) {
@@ -421,7 +424,6 @@ function turret(root,p) {
 function tracks(m,p,x,len,w,h) {
   const dims=p.chassis
   for(const l of sides) {
-    m.at(x*l,0,0,0,0,half,()=>m.box(rubber,h/2,0,0,h,w,len,h*.41))
     m.shell(p.w,x*l,0,[[h*.844,w*1.1,len*.921,.088],[h*1.122,w*1.04,len*.779,.074]])
     m.box(p.a,x*l,h,-len*.133,w*1.123,h*.271,len*.207,.041)
     m.box(yellow,x*l,h*.937,len*.438,.171,.054,.064)
@@ -432,58 +434,8 @@ function tracks(m,p,x,len,w,h) {
   dims.span=len*dims.d
   dims.h=h*dims.y
 }
-function roadGear(root,p) {
-  const m=part(root,'runningGear'), {axle,span,track,h}=p.chassis
-  const pitch=span/(p.carrier?10:8)
-  for(const l of sides){
-    const x=l*axle
-    const n=p.carrier?10:8
-    const wheel=h*.38
-    for(let j=0;j<n;j++) {
-      const end=j===0||j===n-1,z=(j-(n-1)*.5)*pitch,y=end?h*.55:h*.467
-      const r=end?wheel*.86:wheel
-      const spoke=(color,a,b,radius)=>m.rod(color,[x+l*track*a,y,z],[x+l*track*b,y,z],radius,p.detail?14:9)
-      spoke(iron,.453,.541,r)
-      spoke(steel,.533,.581,r*.717)
-      spoke(dark,.574,.619,r*.418)
-      spoke(j%2?trim:p.a,.61,.658,r*.224)
-      if(p.detail)for(let k=0;k<7;k++){
-        const a=k*TAU/7,yy=y+.526*r*Math.sin(a),zz=z+.526*r*Math.cos(a)
-        m.rod(trim,[x+l*track*.577,yy,zz],[x+l*track*.615,yy,zz],.017,5)
-      }
-    }
-    for(let j=0;j<7;j++){
-      const z=(j-3)*span*.117
-      m.box(j===1?p.a:p.w,x+l*track*.51,h*.878,z,track*.201,h*.391,span*.11,.026,.012)
-      if(p.detail)for(const k of sides)rimBolt(m,x+l*track*.629,h*.916,z+k*span*.031,.037,0,l*half)
-    }
-    if(!p.detail)continue
-    const links=Math.ceil((span-.61)/.148)
-    for(let j=0;j<links;j++){
-      const z=(j+.5-links/2)*(span-.61)/links
-      m.box(iron,x,.052,z,track*1.068,.087,.105,.014)
-      m.box(black,x,.032,z,track*1.085,.057,.066)
-    }
-    for(const k of sides)for(let i=-2;i<=2;i++) {
-      m.at(x,h*(.5+.18*i),k*(span/2-.063*Math.abs(i)),k*i*-.437,0,0,()=>{
-        m.box(black,0,0,0,track*1.072,h*.163,.077,.024)
-        m.box(iron,0,0,.041*k,track*.83,.041,.042)
-      })
-    }
-  }
-}
 function scoutBody(m,p) {
   m.box(dark,0,.476,0,1.09,.521,2.18,.251,.062)
-  for (const l of sides) for (const z of [-.866,-.291,.291,.866]) {
-    m.at(.627*l,.346,z,0,0,0,()=>{
-      m.m.scale({x:1,y:1,z:.553})
-      const hub=(c,a,b,r)=>m.rod(c,[a*l,0,0],[b*l,0,0],r,p.detail?16:10)
-      hub(rubber,-.241,.203,.339)
-      hub(iron,.191,.221,.251)
-      hub(p.w,.203,.248,.192)
-      hub(steel,.234,.264,.084)
-    })
-  }
   m.shell(p.w,0,0,[[.62,1.598,2.5,.228],[.866,1.566,2.423,.182],[1.051,1.268,1.764,.166,0,-.056]])
   m.shell(p.a,0,0,[[.735,1.624,2.52,.232],[.869,1.572,2.434,.19]])
   m.at(0,.982,1.002,-1.077,0,0,()=>m.box(glass,0,0,0,1.05,.379,.042,.021))
@@ -549,7 +501,7 @@ function missileCarrier(root,p) {
 function vehicle(root,p,kind) {
   const m=part(root), top=part(root,'aim')
   const scout=kind==='scout', beam=kind==='beam'
-  if (scout&&p.race===1) walker(root,p)
+  if (scout&&p.race===1) foundryScout(root,p)
   else if (scout) scoutBody(m,p)
   else tankBody(m,p,beam)
   const y=scout?1.44:beam?1.55:1.35
@@ -580,11 +532,12 @@ function vehicle(root,p,kind) {
 
 const industryKinds=['dock','mine','hauler','jammer','drone','usv']
 const cache=new Map()
-function template(kind,team,race,detail) {
-  const key=kind+'-'+team+'-'+race+'-'+detail
+function template(kind,team,race,detail,tube=false) {
+  const key=kind+'-'+team+'-'+race+'-'+detail+(tube?'-at':'')
   if(!cache.has(key)) {
     const root=assembly(), p=paint(team,race)
     p.detail=detail
+    p.tube=tube
     p.chassis=kind==='missile'?{w:.945,y:1.398,d:2.511}:kind==='beam'?{w:1.147,y:1.083,d:1.637}:{w:1.239,y:1.129,d:1.798}
     const base=['hq','lab','factory','reactor'].includes(kind)
     if(industryKinds.includes(kind)) industrial(root,kind,p)
@@ -601,12 +554,15 @@ function template(kind,team,race,detail) {
     else if(['heli','fighter','bomber','sam','airfield'].includes(kind)) buildAirUnit(root,p,kind)
     else if(race===2) psiVehicle(root,p,kind)
     else vehicle(root,p,kind)
-    if (['scout','tank','beam','missile'].includes(kind))fitArmor(root,p,kind)
+    const armor=['scout','tank','beam','missile'].includes(kind)
+    if(armor)fitArmor(root,p,kind)
+    const gear=(armor||kind==='hauler')&&runningGear(root,p,kind)
     if (base||kind==='turret')fitFacility(root,p,kind)
     root.name=kind
     root.userData={race,team,detail}
     finish(root)
     if (detail)hardSurface(root,true)
+    if(gear)installGear(root,gear)
     if(kind==='fighter')root.userData.beaconY=root.getObjectByName('beacon').position.y
     if(kind==='fighter')for(const n of root.children)if(n.name==='gear'||n.name==='tailhook')n.visible=false
     cache.set(key,root)
@@ -630,15 +586,18 @@ export function makeRescueTorso(kind,team=0,race=0,detail=true) {
   return cache.get(key).clone()
 }
 
-export function animateModel(root,t,moving=false,aim=0,recoil=0,detail=false,e,state,bridgeView=false) {
-  if (root.userData.detail!==detail) {
-    const source=template(root.name,root.userData.team,root.userData.race,detail)
+export function animateModel(root,t,moving=false,aim=0,recoil=0,detail=false,e,state,bridgeView=false,surface) {
+  const tube=root.name==='infantry'&&e?.kit==='at'&&!e.smallArm
+  if (root.userData.detail!==detail||!!root.userData.tube!==tube) {
+    const source=template(root.name,root.userData.team,root.userData.race,detail,tube)
+    root.userData.tube=tube
     for (const dst of root.children) {
       const src=source.children.find(c=>c.name===dst.name)
       if(src){dst.geometry=src.geometry;dst.material=src.material}
     }
     root.userData.detail=detail
   }
+  if(root.userData.gear)driveVehicle(root,t,e,recoil,surface)
   if(industryKinds.includes(root.name))return animateIndustry(root,t,e,state)
   if(navalKinds.includes(root.name))return animateFleet(root,t,moving,aim,recoil,e,state,bridgeView)
   const soldier=root.name==='infantry'||root.name==='engineer'||root.name==='medic'
@@ -684,10 +643,6 @@ export function animateModel(root,t,moving=false,aim=0,recoil=0,detail=false,e,s
       case 'core':
         node.rotation.y=t*1.37
         node.rotation.z=Math.sin(t*1.511)*.091
-        break
-      case 'stepA': case 'stepB':
-        node.position.z=moving?(node.name==='stepA'?1:-1)*.233*Math.cos(phase):0
-        node.position.y=.862+(moving?.136*Math.max(0,(node.name==='stepA'?1:-1)*Math.sin(phase)):0)
         break
       case 'dish': node.rotation.y=t*(root.name==='lab'?.67:2.5); break
       case 'rotor': node.rotation.y=t*16.1; break
@@ -804,22 +759,19 @@ function ironBase(root,p,kind) {
   }
 }
 
-function walker(root,p) {
+function foundryScout(root,p) {
   const m=part(root)
   m.box(dark,0,.744,0,1.242,.503,1.944,.284,.068)
   m.box(p.a,0,.916,0,1.304,.34,1.937,.214,.087)
   m.box(iron,0,.889,.907,.927,.296,.233,.039)
   m.box(p.lamp,0,.899,1.035,.598,.079,.024)
-  for(const l of sides) {
-    const pair=part(root,l<0?'stepA':'stepB',0,.709,0)
-    for(const s of sides) {
-      const x=l*s
-      pair.rod(steel,[x*.442,0,s*.41],[x*.842,.089,s*.758],.164,7)
-      pair.rod(iron,[x*.842,.052,s*.758],[x*.761,-.568,s*1.012],.146,6)
-      pair.box(p.w,x*.787,-.199,s*.908,.349,.543,.424,.077,.065)
-      pair.box(p.a,x*.821,.071,s*.778,.368,.24,.38,.069)
-      pair.box(black,x*.759,-.591,s*1.062,.434,.223,.474,.091)
-    }
+  // The foundry's articulated side armor straddles the same four axles.
+  m.box(iron,0,.711,-1.092,1.237,.363,.381,.063)
+  for(const l of sides)for(const s of sides) {
+    m.rod(steel,[l*.442,.709,s*.41],[l*.758,.798,s*.758],.137,7)
+    m.rod(iron,[l*.758,.768,s*.758],[l*.745,.35,s*.927],.119,6)
+    m.box(p.w,l*.758,.759,s*.896,.349,.221,.581,.057,.046)
+    m.box(p.a,l*.802,.875,s*.778,.352,.163,.38,.069)
   }
 }
 
@@ -1128,6 +1080,7 @@ function infantryDetail(root,p,engineer) {
     leg.box(black,l*.046,-.591,.012,.168,.034,.253,.031,.006)
   }
   // Service rifle and sight on the shoulder axis.
+  if(p.tube)return
   if(p.medic)return injector(m,p)
   m.box(iron,.139,.391,.226,.115,.123,.441,.021,.011)
   m.box(dark,.139,.397,.057,.123,.127,.21,.016,.012)
@@ -1188,7 +1141,6 @@ function fitArmor(root,p,kind) {
     })
   } else if(kind==='missile'){
     componentFrame(root,name=>name==='aim'?[1.128,psi?1.35:1.41,2.171]:[w,y,d])
-    roadGear(root,p)
   } else {
     const beam=kind==='beam'
     const vehicleLength=psi?2.906:beam?2.897:2.891
@@ -1203,7 +1155,6 @@ function fitArmor(root,p,kind) {
     for(let i=2;i<top.p.length;i+=3) {
       if(top.p[i]>gunStart)top.p[i]=gunStart+(top.p[i]/sx-pivot)*travel
     }
-    if(!psi)roadGear(root,p)
   }
 }
 
@@ -1313,6 +1264,8 @@ function fieldParts(team,race,pose,kit){
       limb.rod(fabric,knee,ankle,.078,7,.068)
       limb.box(black,ankle[0],ankle[1],ankle[2]+.011,.139,.146,.202,.033,.021)
     }
+  }
+  if((flat||low)&&kit!=='at'){
     const gun=part(root,'rifle',.121,y-.067,z)
     gun.box(dark,0,0,.306,.104,.104,.468,.013)
     gun.box(iron,0,.013,.423,.093,.086,.284,.015)
@@ -1322,7 +1275,15 @@ function fieldParts(team,race,pose,kit){
     gun.rod(iron,[0,.02,.672],[0,.02,.761],.038,8)
     for(let k=0;k<5;k++)gun.box(black,0,.03,.366+k*.031,.096,.043,.016)
   }
-  if(kit!=='rifle')m.at(0,flat?.355:y-.367,flat?.041:z-.325,flat?1.42:.05,0,0,()=>{
+  if(kit==='at'){
+    const tube=part(root,'launcher',flat||low?.165:.212,y-.101,z)
+    tube.rod(0x57613f,[0,0,-.411],[0,0,.58],.104,16)
+    for(const end of [-.424,.523])tube.rod(black,[0,0,end],[0,0,end+.1],.127,16)
+    for(const band of [.34,.41])tube.rod(yellow,[0,0,band],[0,0,band+.032],.11,16)
+    tube.box(dark,-.041,.112,.194,.092,.077,.141,.012)
+    tube.box(black,-.051,-.132,.207,.086,.158,.101,.012)
+    tube.rod(black,[0,0,.623],[0,0,.637],.094,16)
+  }else if(kit!=='rifle')m.at(0,flat?.355:y-.367,flat?.041:z-.325,flat?1.42:.05,0,0,()=>{
     if(kit==='aa'){
       m.rod(0x515c47,[-.24,-.36,0],[.236,.43,0],.091,10)
       m.rod(black,[.2,.366,0],[.264,.471,0],.112,12)
@@ -1345,7 +1306,7 @@ function fieldParts(team,race,pose,kit){
   return root
 }
 function fieldPose(root,e,bob,phase,aim,recoil,moving){
-  const {team,race}=root.userData,pose=e.stance||'stand',kit=e.kit||'rifle'
+  const {team,race}=root.userData,pose=e.stance||'stand',kit=e.smallArm?'rifle':e.kit||'rifle'
   const low=pose==='crouch'||pose==='prone',key=pose+'/'+kit
   if(root.userData.rig!==key){
     if(root.gear){root.remove(root.gear);root.gear=null}
@@ -1360,7 +1321,7 @@ function fieldPose(root,e,bob,phase,aim,recoil,moving){
   root.gear.rotation.y=aim
   root.gear.position.y=low?-bob*.24:-bob
   for(const n of root.gear.children){
-    if(n.name==='rifle')n.rotation.x=-recoil*.064
+    if(n.name==='rifle'||n.name==='launcher')n.rotation.x=-recoil*.064
     if(n.name==='lead'||n.name==='trail'){
       const shift=moving?(n.name==='lead'?1:-1)*Math.sin(phase*.72):0
       n.rotation.x=shift*(pose==='prone'?.071:.192)

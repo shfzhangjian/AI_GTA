@@ -1,3 +1,4 @@
+import {groundSize} from './ground-contact.js'
 import {DEFS} from './sim.js'
 import {major} from './scale.js'
 
@@ -10,7 +11,7 @@ const groundZ=e=>e.z-(e.y||0)*altitude
 
 // Enlarge small silhouettes only at command distances. A cap per class
 // prevents a distant soldier from growing into the next formation slot.
-export function modelScale(w,e){
+function nominal(w,e){
   if(w.closeup?.city||e.bunker||!w.classic||w.view.fps||e.deck||e.kind==='carrier'||e.kind==='landing')return 1
   const d=DEFS[e.kind]
   if(d.building&&e.kind!=='turret')return 1
@@ -21,6 +22,57 @@ export function modelScale(w,e){
   if(e.naval)return clamp(46*size/d.length,1,3.8)
   if(e.air)return clamp(68*size/d.length,1,1.8)
   return clamp((d.r>4?56:48)*size/d.length,1,2.75)
+}
+
+// Classic view boosts silhouettes for legibility. Share the available gap
+// between both neighbours, keeping hulls, barrels and nearby troops distinct.
+// Recompute once per snapshot/zoom, in a sweep along X rather than all pairs.
+const clearance=new WeakMap()
+function reach(a,x,z){
+  if(a.building)return a.r
+  const fx=Math.sin(a.e.yaw),fz=Math.cos(a.e.yaw)
+  const r=.5*(Math.abs(x*fx+z*fz)*a.length+Math.abs(x*fz-z*fx)*a.width)
+  if(a.longGun)return Math.max(r,4.97*(x*Math.sin(a.e.aim)+z*Math.cos(a.e.aim))+.13)
+  return r
+}
+function scales(w){
+  let s=clearance.get(w)
+  const list=w.state.entities
+  if(s&&s.list===list&&s.ppm===w.ppm&&s.h===w.h&&s.time===w.state.time)return s.sizes
+  const rows=[],sizes=new Map()
+  for(const e of list){
+    if(e.garrison||e.naval||e.air||e.unloading||e.kind==='dock')continue
+    const d=DEFS[e.kind],size=nominal(w,e)
+    const a={e,size,building:d.building,r:d.r,longGun:e.kind==='tank'||e.kind==='beam'}
+    if(!d.building)groundSize(e,d,a)
+    rows.push(a)
+    sizes.set(e.id,size)
+  }
+  rows.sort((a,b)=>a.e.x-b.e.x)
+  for(let i=0;i<rows.length;i++){
+    const a=rows[i]
+    for(let j=i+1;j<rows.length;j++){
+      const b=rows[j],dx=b.e.x-a.e.x
+      if(dx>50)break
+      if(a.size<=1&&b.size<=1)continue
+      const dz=b.e.z-a.e.z
+      if(Math.abs(dz)>50)continue
+      const d=Math.hypot(dx,dz)||.0001
+      const ra=reach(a,dx/d,dz/d),rb=reach(b,-dx/d,-dz/d)
+      const gap=d-ra-rb-.1,extra=(a.size-1)*ra+(b.size-1)*rb
+      if(gap>=extra)continue
+      const k=Math.max(0,gap)/Math.max(.0001,extra)
+      for(const row of [a,b])sizes.set(row.e.id,Math.min(sizes.get(row.e.id),1+k*(row.size-1)))
+    }
+  }
+  clearance.set(w,{list,ppm:w.ppm,h:w.h,time:w.state.time,sizes})
+  return sizes
+}
+export function modelScale(w,e){
+  const base=nominal(w,e)
+  if(base<=1||e.air||e.naval||!w.state)return base
+  if(e.garrison||e.unloading)return 1
+  return scales(w).get(e.id)??base
 }
 
 function setFrame(w,x,z,zoom){

@@ -33,7 +33,7 @@ assert.equal(command(g,0,{type:'move',ids:[foot[1].id],x:b.x-40,z:b.z}),'')
 assert.ok(!foot[1].garrison)
 assert.equal(post(foot[3]),'')
 assert.equal(canStand(g.nav,b.x,b.z,.4),false)
-Object.assign(tank,{x:b.x-b.r-19,z:b.z,y:0})
+Object.assign(tank,{aim:Math.PI/2,x:b.x-b.r-19,z:b.z,y:0})
 for(let i=0;i<12&&!g.nav.fallen.has(bid);i++){
   tank.cooldown=0
   assert.equal(control(tank,{fire:true}),'')

@@ -58,7 +58,7 @@ function landingReserve(g,api,c,deploy,initial){
       // Assault detachments carry extra protection for the street fighting.
       reinforceHull(u,1.8)
       u.column={flank,slot:i+c.reinforcements*9}
-      if(i===6||i===7||i===8)u.kit=['uav','aa','jam'][i-6]
+      if(i>=6&&i<=9)u.kit=['uav','aa','jam','at'][i-6]
       march(g,api,u,c)
     }
   }
@@ -77,14 +77,14 @@ function counter(g,api,c,deploy,report){
       const x=from.x+12*(i%4),z=p.z+sign*(88+9*Math.floor(i/4))
       const u=deploy(g,api,1,kind,{x,z},1,'守备装甲预备队')
       if(!u)continue
-      if(i>=5&&i<=7)u.kit=['uav','jam','aa'][i-5]
+      if(i>=5&&i<=8)u.kit=['uav','jam','aa','at'][i-5]
       api.assign(u,'move',p.x-15+(i%5)*9,p.z+sign*(8+7*Math.floor(i/4)))
       size++
     }
   }
   // The existing garrison also has to travel from the command compound.
   const reserve=g.entities.filter(u=>u.team&&foot(u)&&active(u)&&!u.directed&&
-    !u.control&&!u.sortied&&u.order==='idle'&&dist(hq,u)<150)
+    !u.control&&!u.sortied&&!u.garrison&&!u.entering&&u.order==='idle'&&dist(hq,u)<150)
   for(const [i,u] of reserve.slice(0,14).entries()){
     u.sortied=true
     api.assign(u,'move',p.x+40+i%4*8,p.z+(i%2?1:-1)*(30+i*3))
@@ -157,11 +157,14 @@ export function beginInland(g,api,deploy,report){
     }
   }
   // Garrison squads walk in through the street-facing side of the block.
-  for(const x of [1912,2072,2264,2392,2488])for(const side of [-1,1]){
+  // Take the first facade on each block. A western window on the second
+  // building faces a solid wall and cannot cover the cross street.
+  for(const x of [1880,1976,2072,2168,2264,2360,2456])for(const side of [-1,1]){
     const b=g.urban.lots.find(b=>b.x===x&&b.z===cityTarget.z+32*side)
     if(!b||g.nav.fallen.has(b.bid))continue
     for(let i=0;i<3;i++){
       const u=deploy(g,api,1,'infantry',{x:x+17+i*3,z:b.z-side*13},1,'楼内守备班')
+      if(u&&i===0)u.kit='at'
       if(u)station(g,u,b.bid,api,i===0?2:side===1?3:1)
     }
   }

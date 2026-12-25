@@ -82,6 +82,17 @@ export function drawSight(g,w){
  const k=Math.max(.74,Math.min(w.h/810,w.w/880,1.65))
  g.scale(k,k);g.shadowColor='#001018';g.shadowBlur=3;g.lineWidth=1.5
  g.textAlign='center';g.font='bold 11px ui-monospace,monospace'
+ if(e.slewing||e.needsAT||e.blocked||e.kit==='at'){
+   g.save()
+   g.fillStyle=e.blocked||e.needsAT||e.slewing?'#ffca7a':'#c1fce9'
+   g.font='bold 13px system-ui'
+   const gap=Math.atan2(Math.sin(v.yaw-e.aim),Math.cos(v.yaw-e.aim))
+   const tip=e.slewing?'炮塔转向  '+(gap<0?'◀ ':'▶ ')+Math.ceil(Math.abs(gap)*180/Math.PI)+'°':
+    e.blocked?'友军遮挡 · 停火':e.needsAT?(e.kit==='at'?'请瞄准装甲目标':'装甲目标 · 需反装甲筒'):
+    '反装甲筒  /  '+(e.kitWait?'装填 '+e.kitWait+' s':'就绪')
+   g.fillText(tip,0,Math.min(97,cy/k*.48))
+   g.restore()
+ }
  const r=8+u.recoil*16+(e.moving?3:0)
  if(major(e)){
    const lime='#aeffe4',gold='#ffd584',row=Math.min(132,cy/k*.44)

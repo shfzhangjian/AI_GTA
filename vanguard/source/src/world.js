@@ -1,3 +1,4 @@
+import {disposeGear} from './vehicle-motion.js'
 import {sightHeight} from './squad.js'
 import {addBunker} from './coast-render.js'
 import {unloading,landUnit,loadDeck,onDeck,seat} from './boarding.js'
@@ -225,13 +226,14 @@ export class World {
     this.flightTime=null;this.rounds=new Map();this.renderState=null
     this.closeup=null
     this.ocean.reset(map);this.service.reset();this.fx.clear();this.front=null;this.shake=this.blastHeat=0
-    for(const item of this.units.values())this.scene.remove(item.root)
+    for(const item of this.units.values()){disposeGear(item.root);this.scene.remove(item.root)}
     this.units.clear()
     this.ghost()
     this.leave()
     if(this.terrain){this.scene.remove(this.terrain.root);this.terrain.dispose()}
     this.terrain=makeTerrain(map)
     this.map=map
+    this.roadHeight=(x,z)=>groundHeight(map,x,z)
     this.team=team
     this.scene.add(this.terrain.root)
     const dusk=map.id===3,desert=map.id===2||!!map.geo?.desert
@@ -263,7 +265,7 @@ export class World {
       let item=this.units.get(e.id)
       // A captured command center keeps its ID but changes livery and race.
       if(!item||item.root.userData.team!==e.team){
-        if(item)this.scene.remove(item.root)
+        if(item){disposeGear(item.root);this.scene.remove(item.root)}
         const root=makeModel(e.kind,e.team,state.players[e.team].race)
         if(e.bunker)addBunker(root)
         root.rotation.order="YXZ";root.position.set(e.x,(e.y||0),e.z);root.rotation.y=e.yaw
@@ -323,7 +325,7 @@ export class World {
         if(d<22&&DEFS[e.kind].r>.7)this.shake=Math.min(.09,this.shake+.063*(1-d/22))
       }
     }
-    for(const [id,u] of this.units)if(!ids.has(id)){this.scene.remove(u.root);this.units.delete(id)}
+    for(const [id,u] of this.units)if(!ids.has(id)){disposeGear(u.root);this.scene.remove(u.root);this.units.delete(id)}
   }
   sampleFlights(dt,remainder,interval){
     const time=this.state.time
@@ -429,7 +431,7 @@ export class World {
       const running=unloading(e,this.state.time)&&this.state.time-e.landedAt>2.4
       view.x=root.position.x;view.z=root.position.z
       const foot=['infantry','engineer','medic'].includes(e.kind),ads=view.ads
-      const bob=(running||e.moving)&&!e.air&&!e.naval?Math.sin(this.clock*(e.sprinting?17:11))*(e.sprinting?.055:.022)*(1-.8*ads):0
+      const bob=foot&&(running||e.moving)?Math.sin(this.clock*(e.sprinting?17:11))*(e.sprinting?.055:.022)*(1-.8*ads):0
       const kick=this.kick*(1-ads*.45)
       const shakeAngle=shake*.12
       cam.fov=70-ads*(foot?35:e.air?49:e.naval?60:56)+(e.sprinting?4:0)
@@ -461,9 +463,18 @@ export class World {
         cam.position.lerp(v,.96)
       }
       const heave=e.naval?-.63*root.rotation.x*Math.cos(view.yaw-e.yaw):0
-      const roll=this.passenger?root.rotation.z*.6:e.naval?root.rotation.z*Math.cos(view.yaw-e.yaw)*.72:0
+      const roll=this.passenger?root.rotation.z*.6:e.naval?root.rotation.z*Math.cos(view.yaw-e.yaw)*.72:
+        root.userData.gear?(root.rotation.z*Math.cos(view.yaw-e.yaw)-root.rotation.x*Math.sin(view.yaw-e.yaw))*.33:0
       cam.rotation.set(view.up+heave+kick*.47+shakeAngle*Math.sin(this.clock*83),view.yaw+Math.PI+shakeAngle*Math.cos(this.clock*91),roll+hit*.016+shakeAngle*.6+(e.air?root.rotation.z*.55:0),'YXZ')
       this.gunCam.fov=70-14*ads;this.gunCam.updateProjectionMatrix()
+      if(e.kind==='infantry'&&!this.passenger){
+        const weapon=e.kit==='at'?'at':'infantry'
+        if(this.gun.name!==weapon){
+          this.gunCam.remove(this.gun)
+          this.gun=makeGun(weapon,e.team,this.state.players[e.team].race)
+          this.gunCam.add(this.gun)
+        }
+      }
       animateGun(this.gun,this.clock,running||e.moving,recoil,ads,this.gunCam.aspect,e,this.state)
       const throwing=Math.sin(Math.PI*this.throwAnim)
       if(this.passenger||running){
@@ -571,11 +582,11 @@ export class World {
       }else{
         root.position.lerp(v.set(e.x,(e.y||0),e.z),!visible||this.instant?1:smooth)
         if(e.naval)root.position.y=e.y||0
-        root.rotation.y=approach(root.rotation.y,e.yaw,this.instant?1:smooth*.8)
+        root.rotation.y=approach(root.rotation.y,e.yaw,this.instant?1:root.userData.gear?smooth:smooth*.8)
       }
       const posed=u.pose||e
       if(e.naval||posed.deck)this.ocean.pose(root,posed,t,dt)
-      else if(this.map.geo&&!e.air&&DEFS[e.kind].r>1&&!DEFS[e.kind].building){
+      else if(this.map.geo&&!e.air&&!root.userData.gear&&DEFS[e.kind].r>1&&!DEFS[e.kind].building){
         const {x,z}=root.position,a=root.rotation.y
         const rise=t=>groundHeight(this.map,x+Math.sin(t)*2,z+Math.cos(t)*2)
         const slope=t=>Math.atan((rise(t)-rise(t+Math.PI))*.25)
@@ -583,12 +594,15 @@ export class World {
       }
       const scale=e.garrison?1:modelScale(this,e)
       root.scale.set(scale,scale*(e.progress<1?.08+e.progress*.92:1),scale)
-      u.aim=approach(u.aim,e.aim,smooth)
-      if(root.visible){
+      u.aim=this.instant&&root.userData.gear?e.aim:approach(u.aim,e.aim,smooth)
+      // Ramp animation supplies a different position later in the frame.
+      // Its wheels must read that transform once, never the onshore destination.
+      if(root.userData.gear&&unloading(e,this.state.time)&&(u.ramp||this.units.has(e.landingFrom)))continue
+      if(root.visible||root.userData.gear&&e.id===this.view.fps){
         const detail=this.passenger?.id===e.id||this.closeup?.id===e.id||this.high&&(
           this.view.fps?(e.x-this.view.x)**2+(e.z-this.view.z)**2<529:
           e.naval&&DEFS[e.kind].length*this.ppm>165)
-        animateModel(root,t+e.id*.31,e.moving,u.aim-root.rotation.y,u.recoil,detail,e,this.state,e.id===this.view.fps&&!this.passenger)
+        animateModel(root,t+e.id*.31,e.moving,u.aim-root.rotation.y,u.recoil,detail,e,this.state,e.id===this.view.fps&&!this.passenger,this.roadHeight)
       }
     }
     // Interpolate the actual landing party before the eye camera is sampled.
@@ -659,6 +673,7 @@ export class World {
     const stride=232*4
     for(let i=0;i<160;i++)pixels.data.set(rgba.subarray(i*stride,(i+1)*stride),(159-i)*stride)
     ctx.putImageData(pixels,0,0)
+    disposeGear(obj)
     const url=image.toDataURL()
     this.portraits.set(key,url)
     return url

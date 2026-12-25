@@ -187,7 +187,9 @@ for(const team of [0,1]){
   send(g,team,{type:'special',id:front.id})
   assert.ok(front.autoLand)
   assert.ok(rear.autoLand&&rear.order==='idle')
-  step(g,28)
+  // Inspect the first disembarkation. Later the entire fire team can
+  // be occupied carrying a casualty, and must be left out of the attack.
+  for(let i=0;i<600&&!g.entities.some(u=>u.landingFrom===front.id&&u.kind==='infantry'&&!u.unloading);i++)step(g)
   const own=get(g,team,'hq'),enemy=get(g,1-team,'hq')
   const advance=plan(snapshot(g),team,'advance',g.map).cmd
   assert.ok(advance.ids.some(id=>g.byId.get(id).kind==='infantry'))
@@ -195,6 +197,9 @@ for(const team of [0,1]){
   assert.ok(homeTanks.length>0&&homeTanks.every(u=>!advance.ids.includes(u.id)))
   assert.equal(decide(),null)
   assert.ok(rear.autoLand&&rear.order==='move')
+  step(g,1)
+  const next=plan(snapshot(g),team,'advance',g.map).cmd
+  assert.ok(next.ids.every(id=>!g.byId.get(id).evac&&!g.byId.get(id).down))
 }
 assert.throws(()=>parseOrder('{"action":"land"}',brief(snapshot(createGame({mapId:9})),0).actions))
 

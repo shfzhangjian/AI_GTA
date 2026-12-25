@@ -37,7 +37,7 @@ export function prepareAirport(d){
   ;[d.x,d.z]=lanes[d.wave]
 }
 function kit(u,index){
-  const type=['uav',null,'aa',null,null,'jam',null,null,null,null][index%10]
+  const type=['uav',null,'aa',null,'at','jam',null,null,'at',null][index%10]
   if(type)u.kit=type
 }
 export function initAirport(g,api){
@@ -119,7 +119,7 @@ export function launchAirport(g,api){
     }
   }
   if(i===2||i===4||i===6){
-    const support=d.level===0?4:d.level===1?2:1
+    const support=d.level===0?6:d.level===1?2:1
     for(let j=0;j<support;j++){
       const u=api.spawn(g,0,'tank',-260,-38+j*15,Math.PI/2)
       api.assign(u,'move',-75+j*46,94)

@@ -1,8 +1,9 @@
+import {drive} from './ground-drive.js'
 // Field units are controlled by the authoritative simulation. No renderer
 // coordinates, wall-clock timers or local random numbers influence a shot.
 import {canStand} from './navigation.js'
 
-export const kits={uav:'无人机组',aa:'单兵防空',jam:'电子干扰',rifle:'步枪手'}
+export const kits={uav:'无人机组',aa:'单兵防空',jam:'电子干扰',at:'反装甲手',rifle:'步枪手'}
 export const poses={auto:'自动姿态',stand:'站立',crouch:'蹲伏',prone:'卧倒'}
 export const armored=u=>u.kind==='tank'||u.kind==='scout'||u.kind==='beam'
 export const infantry=u=>u.kind==='infantry'||u.kind==='medic'||u.kind==='engineer'
@@ -11,7 +12,7 @@ const ground=u=>ready(u)&&!u.air&&!u.naval&&!u.garrison&&!u.entering&&!u.control
 const range2=(u,v)=>(u.x-v.x)**2+(u.z-v.z)**2
 export const sightHeight=(u,d)=>u.stance==='prone'?.37:u.stance==='crouch'?.9:d.eye
 export const height=(u,d)=>u.stance==='prone'?.52:u.stance==='crouch'?1.02:d.height
-const kitCost={aa:100,uav:135,jam:95,rifle:0}
+const kitCost={at:85,aa:100,uav:135,jam:95,rifle:0}
 export function squadOrder(g,team,units,cmd){
   const group=units.filter(u=>u.kind==='infantry'&&!(u.disembarkUntil>g.time))
   if(!group.length)return '请先选中步兵'
@@ -31,6 +32,7 @@ export function squadOrder(g,team,units,cmd){
   g.players[team].credits-=cost
   for(const u of equip){
     u.kit=cmd.kit
+    u.needATUntil=0;u.scan=0
     u.kitAt=Math.max(u.kitAt||0,g.time+1.2)
   }
   return ''
@@ -79,6 +81,10 @@ export function adjust(g,u,dt,api){
   if(!ground(u)||u.repairing||u.wave&&u.order==='idle')return
   const sh=u.shunt
   if(sh&&g.time<sh.until){
+    if(armored(u)){
+      if(u.droveAt!==g.tick)drive(g,u,sh.x,sh.z,api.speed(g,u)*.55,dt)
+      return
+    }
     const d=api.speed(g,u)*dt*.8
     if(api.slide(g,u,sh.x*d,sh.z*d))u.moving=true
   }else if(u.shelter&&u.shelter.until>g.time&&u.order!=='move'){
@@ -143,7 +149,7 @@ const seek=(g,u,filter,limit)=>{
   return best
 }
 export function kitStep(g,u,api){
-  if(!u.kit||u.kit==='rifle'||u.kitAt>g.time||u.garrison&&!u.roof||u.disembarkUntil>g.time)return
+  if(!u.kit||u.kit==='rifle'||u.kit==='at'||u.kitAt>g.time||u.garrison&&!u.roof||u.disembarkUntil>g.time)return
   u.kitAt=g.time+.37
   if(u.kit==='jam'){
     const v=seek(g,u,v=>v.kind==='drone',137)

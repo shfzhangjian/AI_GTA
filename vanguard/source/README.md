@@ -1,10 +1,18 @@
-# 钢铁前线 7.0 · 中文玩家手册
+# 钢铁前线 7.1 · 中文玩家手册
 
 在一张 21.6 × 16.2 公里的战场上，你可以俯视全局、调动海陆空部队，也可以接管一名士兵、一架飞机或一艘军舰。切入第一视角后，其他部队会继续执行命令。
 
+## 7.1 · 机场与地面部队
+
+[进入北风机场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71)　跑道、滑行道和标线与地面一起绘制，修复远景平移时整片铺装闪回草地的问题。简单难度下，第 2、4、6 波各有 6 辆友军坦克增援。
+
+**驾驶与射击**　选中坦克按 **F**。移动时车体逐渐转向和加减速，履带差速转动，轮式车辆以前轮转向。转动视角时炮塔单独跟进，准星下方显示剩余转角。等提示消失再开火，或按住开火等炮塔对正。指挥视角下的单位放大倍率会随邻近车距收紧。
+
+**反装甲手**　选中步兵，在「步兵班」点「反装甲手」，或在步兵第一视角按 **5**。右键瞄准装甲目标，左键发射，装填需要 7.5 秒。触屏使用瞄准和开火按钮。按 **4** 换回步枪。普通步枪无法攻击坦克，混编小队中由反装甲手和无人机组接战。射线或爆点附近有友军时会暂停发射。
+
 ## 室内遭遇战与机场守塔
 
-[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=70) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=70) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#airport)
+[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=71) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#airport)
 
 点击「棱港 · 楼内遭遇战」开始。你将接管一名突击队员，跟随四名队友进入走廊，沿楼梯前往二楼。此入口使用棱港新城的单机对局和预设开局，战斗仍由游戏实时计算。
 
@@ -20,8 +28,9 @@
 | 2 | 单兵防空 | 100 | 对空中飞机发射制导弹 |
 | 3 | 电子干扰 | 95 | 压制附近的敌方无人机 |
 | 4 | 步枪手 | 0 | 全部换回步枪 |
+| 5 | 反装甲手 | 85 | 用反装甲筒攻击坦克、侦察车或导弹车 |
 
-**协同作战**　附近步兵和装甲车分别组队，共享仍然有效的目标。步兵会就近寻找路障或残骸掩护，装甲编队扩大间距。步枪和坦克直射前检查友军的位置与高度，遮挡时暂缓开火，自动作战单位可侧移让出射线。玩家仍可手动对空地射击。
+**协同作战**　附近步兵和装甲车分别组队，共享仍然有效的目标。步兵会就近寻找路障或残骸掩护，装甲编队扩大间距。步枪和坦克直射前检查友军的位置与高度，遮挡时暂缓开火，步兵可侧移让出射线，车辆则转向让行。玩家仍可手动对空地射击。
 
 ### 北风机场
 
@@ -31,7 +40,7 @@
 
 ## 断潮群岛 · 四岛战役
 
-[指挥联合舰队](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=70) · [指挥列岛守备军](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=70) · [3 分钟实机剪辑](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=70#quartet)
+[指挥联合舰队](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=71) · [指挥列岛守备军](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=71) · [3 分钟实机剪辑](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet)
 
 打开「岛屿与海岸」里的「断潮群岛」，选择普通对战，点击右上角「开始战役」。这是一张虚构海图，采用原有的舰艇、飞行、弹道、医疗、维修与生产系统。选守塔模式会使用同一地形上的六波守塔规则。
 
@@ -51,7 +60,7 @@
 
 ### 长浦街景和驻楼
 
-[浏览长浦](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&mode=city&v=70) 或从「战区图」进入「长浦街景」。可切换双塔天际线、电车高架、中央商店街、十字路口和指挥中心五处实机视角。开局前浏览不会启动战斗，战役开始后浏览时战斗仍会继续。点击画面或按 Esc 返回指挥。
+[浏览长浦](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&mode=city&v=71) 或从「战区图」进入「长浦街景」。可切换双塔天际线、电车高架、中央商店街、十字路口和指挥中心五处实机视角。开局前浏览不会启动战斗，战役开始后浏览时战斗仍会继续。点击画面或按 Esc 返回指挥。
 
 - 坦克炮、舰炮和爆炸会破坏普通楼房。楼体会开裂、坍塌并留下废墟，守兵被迫撤出，寻路与射线遮挡同步更新。街道路障、车辆残骸和瓦砾能掩护士兵。指挥中心仍按占领规则结算，地标和高架线不能摧毁。
 - 林荫大道、旧城广场和棱港新城的普通楼房也可驻守和破坏。四岛战役的街头路障和双塔位于长浦主城。

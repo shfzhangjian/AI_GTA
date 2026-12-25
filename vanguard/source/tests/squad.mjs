@@ -16,6 +16,7 @@ for(const kind of ['infantry','tank']){
   const {g,place,tick}=fixture()
   const u=place(0,kind,0,0),buddy=place(0,kind,0,10),red=place(1,kind,0,27)
   const fire=()=>command(g,0,{type:'control',id:u.id,yaw:0,pitch:0,dx:0,dz:0,fire:true})
+  u.aim=0 // Start trained on the friendly obstruction.
   u.cooldown=0
   assert.equal(fire(),'')
   tick(2)

@@ -3,7 +3,7 @@ import {assembly,part,finish,lit,TAU,sides} from './model-forge.js'
 import {makeRescueTorso} from './models.js'
 import {dropPose,RUNWAYS,HANGARS,BARRIERS,PARKED,TOWER} from './airbridge.js'
 
-const pi=Math.PI,white=0xece7d9,glass=0x1d4053,dark=0x303a3d,yellow=0xe9aa32
+const pi=Math.PI,white=0xece7d9,glass=0x1d4053,dark=0x303a3d
 const paint=[0x3278b9,0xba3e30]
 function batch(fn){
   const root=assembly(),b=part(root)
@@ -96,59 +96,9 @@ function canopy(b,team){
     b.rod(dark,point(a,0,4.36),point(end,0,4.36),.024,4)
   }
 }
-const taxi=[-1190,-537,0,537,1190]
-export function airportPaved(x,z){
-  return Math.abs(x)<560&&Math.abs(z)<199||Math.abs(x)<1361&&Math.abs(Math.abs(z)-350)<25||
-    Math.abs(x)<1201&&Math.abs(Math.abs(z)-249)<12||taxi.some(i=>Math.abs(x-i)<11)&&Math.abs(z)<350
-}
-function paving(b){
-  const mark=(x,z,w,d,c=white,h=.057)=>b.face(c,[[x-w/2,h,z-d/2],[x-w/2,h,z+d/2],[x+w/2,h,z+d/2],[x+w/2,h,z-d/2]])
-  for(const x of taxi){
-    mark(x,0,21,700,0x676969,.016)
-    mark(x,0,.33,675,yellow,.041)
-  }
-  for(const z of RUNWAYS){
-    const s=Math.sign(z)
-    mark(0,249*s,2401,23,0x686969,.019)
-    mark(0,249*s,2380,.35,yellow,.043)
-    mark(0,z,2720,48,0x434748,.033)
-    for(let x=-1110;x<=1110;x+=42)mark(x,z,23,.95)
-    for(const side of sides){
-      mark(0,z+22*side,2720,.65)
-      for(let x=-1340;x<1350;x+=24)b.box(lit(0xffeabc),x,.24,z+24*side,.39,.46,.39)
-      for(let j=1;j<=8;j++)mark(side*1305,z+(j-4.5)*5.15,39,2.8)
-      for(const t of sides){
-        mark(side*1070,z+t*12,52,5.6)
-        for(let j=0;j<5;j++)mark(side*(970-92*j),z+t*10,23,2.18)
-      }
-      for(let j=0;j<35;j++)mark(side*(1040+j*3),z+Math.sin(j*43)*8,110+57*Math.cos(j*21),.38,0x343839,.048)
-    }
-  }
-  for(let i=-20;i<20;i++)for(let j=-7;j<7;j++){
-    const x=i*28+14,z=j*28+14
-    const c=[0x828481,0x878783,0x8c8b85,0x898986,0x8a8b85][Math.abs((i*173+j*37+i*j*5)%5)]
-    mark(x,z,28,28,c,.031)
-    mark(x-14,z,.092,28,0x565b59,.046)
-    mark(x,z-14,28,.092,0x565b59,.046)
-  }
-  for(const s of sides){
-    mark(0,s*193,1120,.68,yellow)
-    mark(0,s*188,1120,.39,white)
-    mark(0,s*11,1120,.38,yellow)
-    for(let x=-550;x<558;x+=14)mark(x,s*8,7,.23)
-    for(let x=-504;x<=512;x+=84){
-      mark(x,s*101,.31,178,yellow)
-      mark(x+19,s*55,38,.31,yellow)
-    }
-  }
-  for(const [x,z] of [[-97,95],[309,87],[263,116],[203,132],[-200,-88]]){
-    mark(x,z,24,24,0x596161,.079)
-    for(const side of sides)mark(x+side*3,z,1.49,10,white,.105)
-    mark(x,z,6,1.33,white,.105)
-    for(let j=0;j<32;j++){
-      const a=j*TAU/32
-      b.at(x,.13,z,0,a,0,()=>b.box(yellow,0,0,10.4,2.15,.017,.57))
-    }
+function runwayLights(b){
+  for(const z of RUNWAYS)for(const side of sides){
+    for(let x=-1340;x<1350;x+=24)b.box(lit(0xffeabc),x,.24,z+24*side,.39,.46,.39)
   }
 }
 function terminal(b){
@@ -206,10 +156,9 @@ export function addAirport(parent){
     obj.traverse(c=>{if(c.geometry)geoms.add(c.geometry)})
     return obj
   }
-  const surface=own(batch(paving)),site=own(batch(terminal))
-  surface.children[0].castShadow=false
-  surface.position.y=.024
-  root.add(surface,site)
+  const lights=own(batch(runwayLights)),site=own(batch(terminal))
+  lights.children[0].castShadow=false
+  root.add(lights,site)
   const planes=paint.map((_,team)=>own(batch(b=>freighter(b,team,false))))
   const chutes=paint.map((_,team)=>own(batch(b=>canopy(b,team))))
   const packs=paint.map((_,team)=>[false,true].map(lift=>own(batch(b=>harness(b,lift,team)))))
@@ -239,9 +188,10 @@ export function addAirport(parent){
         if(f.mode==='cargo'){
           u.root.visible=false
           const m=show('p'+f.id,()=>planes[f.team].clone())
+          m.visible=world.view.fps!==f.id
           m.position.copy(u.root.position);m.quaternion.copy(u.root.quaternion)
         }else{
-          u.root.visible=true
+          u.root.visible=world.view.fps!==f.id
           u.root.scale.setScalar(1)
           const h=Math.min(1,(time-f.approach+1.32)/1.32,(f.exit-time)/1.16)
           if(h>0){

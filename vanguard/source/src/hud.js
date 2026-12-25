@@ -141,7 +141,7 @@ export class Hud{
     $('shoot').firstElementChild.innerHTML=icon(u?.kind==='bomber'?'Bomb':'Crosshair')
     $('chase').hidden=!(major(u)&&DEFS[u.kind].launchRange)&&!u?.air&&u?.kind!=='missile'
     $('mousehint').textContent=riding?'移动视角观察战场　上岸后可自由行动　F 返回指挥':major(u)?'W/S 进退　A/D 转向　右键测距　左键开火'+(DEFS[u.kind].launchRange?'　E 反舰导弹':'')+(DEFS[u.kind].torpedoRange?'　G 鱼雷':''):u?.air?'W/S 油门　A/D 转向　Shift/Q 升降　右键瞄准　左键'+(u.kind==='bomber'?'投弹':'机炮')+'　E 飞弹　G 干扰弹':'右键瞄准　左键开火　按住 G 预览投掷　Shift 冲刺'
-    if(!riding&&u?.kind==='infantry')$('mousehint').textContent='右键瞄准　左键开火　G 手雷　Z 蹲伏　X 卧倒　C 站起　1–4 换装'
+    if(!riding&&u?.kind==='infantry')$('mousehint').textContent='右键瞄准　左键开火　G 手雷　Z 蹲伏　X 卧倒　C 站起　1–5 换装'
     $('chase').classList.toggle('active',!!a.world.track)
     $('tooltip').hidden=true
     const m=$('target-action')

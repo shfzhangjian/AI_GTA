@@ -1,3 +1,5 @@
+import {drive,traverse,groundVehicle} from './ground-drive.js'
+import {rememberGround,separateGround} from './ground-contact.js'
 import {squadOrder,squadSnapshot,infantry,armored,obstructed,cease,sightHeight,height,adjust,kitStep,droneStep,groupStep} from './squad.js'
 import {respondInCity,roomMove,roomCast,breachEntry,urbanStart,urbanSnapshot,urbanCover,windowArc,leaveBuilding,buildingStep,postOrder,structureHit,recordWreck} from './urban.js'
 // Shared simulation for local play and the authoritative LAN host.
@@ -89,6 +91,12 @@ const active=e=>ready(e)&&!e.down&&!e.evac
 const hostile=(a,b)=>b && b.team!==a.team && b.hp>0 && !b.down && !b.unloading
 const canTarget=(e,u)=>u.submerged||u.deck==='parked'||e.submerged ? false : e.kind==='sam' ? u.air&&!u.ecm :
   !u.air || e.air || (e.naval&&e.kind!=='submarine') || e.kind==='beam' || e.kind==='scout' || e.kind==='turret'
+const armoredTarget=(u)=>armored(u)||u.kind==='missile'
+const needsLauncher=(g,e,u)=>!g.legacyDuel&&infantry(e)&&armoredTarget(u)
+const equipped=(g,e,u)=>!needsLauncher(g,e,u)||e.kind==='infantry'&&e.kit==='at'
+// The tube's optic extends its range against vehicles only. Incoming
+// defense waves still obey the shorter engagement radius of their mission.
+const attackRange=(e,u,def)=>!e.wave&&e.kit==='at'&&armoredTarget(u)?260:def.range
 const torpedoOnly=(e,u)=>u?.naval&&DEFS[e.kind].torpedoRange&&(e.submerged||u.submerged)
 const eye=e=>e.y+sightHeight(e,DEFS[e.kind])
 const bounded=(x,z)=>Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<=HALF_W&&Math.abs(z)<=HALF_H
@@ -513,7 +521,7 @@ export function command(g,team,cmd,pilot=team) {
     e.control={pilot,dx:dx/len,dz:dz/len,yaw:angle(yaw),pitch:clamp(pitch||0,-1.49,1.49),
       fire:fire===true,aim:cmd.aim===true,climb:clamp(cmd.climb||0,-1,1),
       sprint:cmd.sprint===true && cmd.aim!==true && fire!==true && onFoot(e) && len>0,until:g.time+.45}
-    e.aim=e.control.yaw
+    if(g.legacyDuel||!armored(e))e.aim=e.control.yaw
     return ''
   }
   if(type==='train' || type==='research' || type==='cancel' || type==='rally') {
@@ -599,7 +607,9 @@ export function command(g,team,cmd,pilot=team) {
       formation(g,force,'move',target.x-target.r-17,target.z)
       return ''
     }
-    const canAttack=group.filter(b=>b.kind==='jammer'?target.kind==='drone':b.kind==='drone'?!target.submerged:b.kind==='usv'?!target.air&&!target.submerged&&target.kind!=='submarine':DEFS[b.kind].damage>0&&(canTarget(b,target)||torpedoOnly(b,target)))
+    const equippedGroup=group.filter(b=>equipped(g,b,target)||b.kit==='uav')
+    if(!equippedGroup.length&&group.some(infantry))return '装甲目标 · 请给步兵配备反装甲筒或无人机'
+    const canAttack=equippedGroup.filter(b=>b.kind==='jammer'?target.kind==='drone':b.kind==='drone'?!target.submerged:b.kind==='usv'?!target.air&&!target.submerged&&target.kind!=='submarine':DEFS[b.kind].damage>0&&(canTarget(b,target)||torpedoOnly(b,target)))
     if(!canAttack.length)return '请选择作战单位'
     for(const b of canAttack){
       if(b.garrison||b.entering)leaveBuilding(g,b)
@@ -641,6 +651,10 @@ export function snapshot(g) {
     players:g.players.map(p=>({...p,tech:{...p.tech},credits:Math.floor(p.credits)})),
     entities:g.entities.map(e=>({
       ...squadSnapshot(g,e),
+      ...(e.steer&&{steer:round(e.steer)}),
+      ...(e.slewing&&{slewing:true}),
+      ...(e.needATUntil>g.time&&{needsAT:true}),
+      ...(e.kit==='at'&&!e.control&&e.focus&&g.byId.has(e.focus)&&!armoredTarget(g.byId.get(e.focus))&&{smallArm:true}),
       ...(e.airbridge&&{airbridge:e.airbridge}),
       ...(e.wave&&{wave:e.wave,boss:!!e.boss}),
       id:e.id,team:e.team,kind:e.kind,x:round(e.x),y:round(e.y),z:round(e.z),yaw:round(e.yaw),aim:round(e.aim),
@@ -691,6 +705,7 @@ export function step(g,dt=.05) {
   }
   g.time+=dt
   g.tick++
+  if(!g.legacyDuel)rememberGround(g)
   if(g.quartet)updateQuartet(g,dt,simAPI)
   if(g.reserves&&g.time+1e-7>=g.reserves.at){
     const {wave,at}=g.reserves
@@ -738,9 +753,13 @@ export function step(g,dt=.05) {
     else if(['drone','usv','jammer'].includes(e.kind))robotStep(g,e,dt,simAPI)
     else if(DEFS[e.kind].damage) act(g,e,dt)
     if(e.shunt||e.shelter)adjust(g,e,dt,simAPI)
+    // Service stops, cancelled orders, and lost inputs all brake to rest.
+    if(!g.legacyDuel&&e.droveAt!==g.tick&&groundVehicle(e)&&(e.driveSpeed||e.steer))
+      drive(g,e,0,0,0,dt)
     if(e.naval&&e.kind!=='boat'&&e.kind!=='usv'&&!e.sailed)e.moving=sail(g,e,0,0,0,dt,simAPI)
   }
   separate(g)
+  if(!g.legacyDuel)separateGround(g,DEFS)
   for(const e of g.entities){
     if(e.naval&&e.lastX!=null){
       e.vx=(e.x-e.lastX)/dt;e.vz=(e.z-e.lastZ)/dt
@@ -856,7 +875,7 @@ function slide(g,e,dx,dz){
 function separate(g) {
   // Soft separation keeps opposing squads from stacking while allowing
   // traffic through narrow gaps. Parked units yield to moving units.
-  const units=g.entities.filter(u=>!u.air&&!u.garrison&&!u.down&&!u.evac&&!DEFS[u.kind].building && alive(u))
+  const units=g.entities.filter(u=>(g.legacyDuel||u.naval)&&!u.air&&!u.garrison&&!u.down&&!u.evac&&!DEFS[u.kind].building && alive(u))
   for(let i=0;i<units.length;i++){
     const a=units[i]
     for(let j=i+1;j<units.length;j++) {
@@ -864,8 +883,6 @@ function separate(g) {
       if(!!a.naval!==!!b.naval)continue
       const ships=a.naval&&(a.kind!=='boat'||b.kind!=='boat')
       let sep=ships?(DEFS[a.kind].length+DEFS[b.kind].length)*.51:(a.r+b.r)*.94
-      if(!g.legacyDuel&&a.team===b.team&&armored(a)&&armored(b)&&!a.control&&!b.control&&
-        (a.moving||b.moving||a.focus||b.focus))sep+=2.6
       let dx=b.x-a.x,dz=b.z-a.z
       if(Math.abs(dx)>=sep || Math.abs(dz)>=sep) continue
       let d=dx*dx+dz*dz
@@ -904,7 +921,8 @@ function advance(g,e,dt) {
     e.stuck=0
   }
   const nodes=e.route
-  while(nodes.length && d2(e,nodes[0])<.04)nodes.shift()
+  const vehicle=!g.legacyDuel&&groundVehicle(e)
+  while(nodes.length && d2(e,nodes[0])<(vehicle?(nodes.length>1?2.56:.0324):.04))nodes.shift()
   if(!nodes.length){
     if(e.order!=='attack')idle(e)
     else e.retry=g.time+1
@@ -918,6 +936,9 @@ function advance(g,e,dt) {
   const dx=(waypoint.x-e.x)*step, dz=(waypoint.z-e.z)*step
   if(e.naval&&e.kind!=='boat'&&e.kind!=='usv'){
     e.moving=sail(g,e,dx,dz,speed(g,e)*cruise,dt,simAPI,distance)
+  }else if(vehicle){
+    drive(g,e,dx,dz,speed(g,e)*cruise,dt,distance)
+    if(e.moving&&Math.abs(e.driveSpeed)<.15){e.stuck=0;return}
   }else if(slide(g,e,dx,dz)){
     e.moving=true
     const yaw=Math.atan2(dx,dz)
@@ -962,12 +983,13 @@ function inSight(g,a,b,d) {
 function acquire(g,e,def) {
   let target=null,best=Infinity
   for(const u of g.entities) {
-    if(!hostile(e,u) || !canTarget(e,u)) continue
+    if(!hostile(e,u) || !canTarget(e,u)||!equipped(g,e,u)) continue
     if(g.quartet?.inland&&u.team&&u.kind==='hq')continue
     const dist2=d2(e,u)+(e.garrison?(u.y-e.y)**2:u.y*u.y)
-    if(dist2>(def.range+u.r)**2)continue
+    if(dist2>(attackRange(e,u,def)+u.r)**2)continue
+    if(e.kit==='at'&&e.kitAt>g.time&&armoredTarget(u))continue
     const d=Math.sqrt(dist2),score=d-u.r+(DEFS[u.kind].damage?0:12)+(u.kind==='hq'?-3:0)
-      - (e.focus===u.id?2:0) + u.hp/u.maxHp - (e.contact===u.id?5:0)
+      - (e.kit==='at'&&armoredTarget(u)?90:0) - (e.focus===u.id?2:0) + u.hp/u.maxHp - (e.contact===u.id?5:0)
       + (e.obstructed===u.id&&e.blockedUntil>g.time?500:0)
     if(score<best && inSight(g,e,u,d)){
       best=score
@@ -1007,6 +1029,27 @@ function damage(g,source,victim,n) {
 function shoot(g,e,target,tx,tz,ty,building=0) {
   const def=DEFS[e.kind]
   if(e.kind==='missile'||e.kind==='sam')return launchMissile(g,e,target,tx,tz)
+  if(!g.legacyDuel&&infantry(e)){
+    if(target&&armoredTarget(target)){
+      if(e.kit!=='at'||e.kind!=='infantry'){
+        e.needATUntil=g.time+1.25
+        e.scan=0
+        return
+      }
+      if(e.kitAt>g.time)return
+      const y=target.y+DEFS[target.kind].height*.55
+      if(obstructed(g,e,target.x,y,target.z,DEFS,4.5))return cease(g,e,target)
+      e.kitAt=g.time+7.5
+      e.blockedUntil=0
+      return launchMissile(g,e,target,null,null,{radius:4.5,warhead:156})
+    }
+    // The player carries the tube until switching kit. An automatic team
+    // can put it away and use its small arm on a soft target.
+    if(e.control&&e.kit==='at'){
+      e.needATUntil=g.time+.65
+      return
+    }
+  }
   e.cooldown=def.reload
   if(target){
     tx=target.x
@@ -1123,7 +1166,7 @@ function act(g,e,dt) {
   e.moving=!!(e.garrison&&e.walkRoom)
   if(e.control) {
     const c=e.control
-    e.aim=c.yaw
+    const aligned=traverse(g,e,c.yaw,dt)
     if(g.time>c.until){
       // An interrupted connection stops motion immediately on timeout,
       // then restores autonomous defense if the control session has gone.
@@ -1132,6 +1175,8 @@ function act(g,e,dt) {
     }
     if(e.naval&&e.kind!=='boat'&&e.kind!=='usv'){
       e.moving=sail(g,e,c.dx,c.dz,speed(g,e)*Math.hypot(c.dx,c.dz),dt,simAPI)
+    }else if(!g.legacyDuel&&groundVehicle(e)){
+      drive(g,e,c.dx,c.dz,speed(g,e)*Math.hypot(c.dx,c.dz)*(c.aim?.55:1),dt)
     }else{
       if(sq(c.dx,c.dz)>.0001){
         const step=speed(g,e)*dt*(c.aim?.55:c.sprint?1.65:1)
@@ -1143,7 +1188,7 @@ function act(g,e,dt) {
     }
     if(c.fire&&e.submerged){
       if(e.torpedoCooldown<1e-6)fireTorpedo(g,e,navalLock(g,e,c.yaw,c.pitch,true,DEFS),c.yaw,simAPI)
-    }else if(c.fire && e.cooldown<1e-6)manualFire(g,e,def)
+    }else if(c.fire && aligned && e.cooldown<1e-6)manualFire(g,e,def)
     return
   }
   let forced=g.byId.get(e.target)
@@ -1157,18 +1202,18 @@ function act(g,e,dt) {
     }
     return
   }
-  if(e.order==='attack' && (!hostile(e,forced)||!canTarget(e,forced))) {
+  if(e.order==='attack' && (!hostile(e,forced)||!canTarget(e,forced)||!equipped(g,e,forced)&&e.kit!=='uav')) {
     idle(e)
     forced=null
   }
   e.scan-=dt
   let target=g.byId.get(e.focus)
-  if(e.scan<=0 || (target && (!hostile(e,target)||!canTarget(e,target)))){
+  if(e.scan<=0 || (target && (!hostile(e,target)||!canTarget(e,target)||!equipped(g,e,target)))){
     e.scan=.2
     target=null
     if(forced) {
       const d=Math.sqrt(d2(e,forced))
-      if(d<=def.range+forced.r && inSight(g,e,forced,d))target=forced
+      if(d<=attackRange(e,forced,def)+forced.r && inSight(g,e,forced,d)&&equipped(g,e,forced))target=forced
       else if(sq(e.tx-forced.x,e.tz-forced.z)>2.25 || (e.retry && g.time>e.retry)){
         e.tx=forced.x
         e.tz=forced.z
@@ -1180,16 +1225,16 @@ function act(g,e,dt) {
     e.focus=target?.id??null
   }
   if(!e.garrison&&!def.building && (e.order==='move' || (e.order==='attackMove'&&!target)
-      || (forced&&forced!==target && !e.retry)))advance(g,e,dt)
+      || (forced&&forced!==target && !e.retry&&!(e.kit==='uav'&&armoredTarget(forced)&&d2(e,forced)<450**2))))advance(g,e,dt)
   if(hostile(e,target)){
-    e.aim=direction(e,target)
+    const aligned=traverse(g,e,direction(e,target),dt)
     if(e.kind==='infantry'||e.kind==='engineer') e.yaw=e.aim
-    if(e.cooldown<1e-6){
+    if(aligned&&e.cooldown<1e-6){
       const d=Math.sqrt(d2(e,target))
-      if(d<=def.range+target.r && inSight(g,e,target,d))shoot(g,e,target)
+      if(d<=attackRange(e,target,def)+target.r && inSight(g,e,target,d))shoot(g,e,target)
       else e.scan=0
     }
-  }else e.aim=e.yaw
+  }else traverse(g,e,e.yaw,dt)
 }
 
 // The opponent issues regular player commands and pays for every unit,
@@ -1206,6 +1251,14 @@ function botTurn(g) {
   const issue=cmd=>!command(g,team,cmd)
   const factory=buildings.find(e=>e.kind==='factory'&&!e.queue.length)
   const lab=buildings.find(e=>e.kind==='lab'&&!e.queue.length)
+  if(!g.legacyDuel&&!g.quartet&&p.credits>=425&&t>=(bot.equipAt||0)){
+    const squad=army.filter(e=>e.kind==='infantry'&&!e.control&&!e.evac)
+    if(squad.filter(u=>u.kit==='at').length<Math.floor(squad.length/4)){
+      const soldier=squad.find(e=>!e.kit&&!e.unloading)
+      if(soldier)issue({type:'kit',kit:'at',ids:[soldier.id]})
+    }
+    bot.equipAt=t+15
+  }
   if(g.urban&&!g.quartet)respondInCity(g,army,simAPI)
   if(g.nav.sea)navalAI(g,army,enemy,issue)
   if(bot.tech<=t && lab) {
@@ -1269,7 +1322,7 @@ function botTurn(g) {
 
 const onFoot=e=>e.kind==='infantry'||e.kind==='engineer'||e.kind==='medic'
 const covered=(g,e)=>onFoot(e)&&(urbanCover(g,e)||hasCover(g.nav,e.x,e.z,e.r)||trenchCover(g.map,e.x,e.z))
-const controlledRange=e=>e.battery?batteryRange:DEFS[e.kind].range*1.15*(e.control?.aim?1.32:1)
+const controlledRange=e=>e.battery?batteryRange:e.kit==='at'?260*(e.control?.aim?1.32:1):DEFS[e.kind].range*1.15*(e.control?.aim?1.32:1)
 
 // These helpers also drive the reticle in the browser. The host computes all
 // trajectories and checks the actual lock against its own state when firing.
@@ -1342,7 +1395,8 @@ function launchMissile(g,e,target,x,z,kit){
   // The long crossing on Long Cape puts the launch depot directly behind
   // its shipyard. Use a higher arc for that mission's mainland battery.
   const ceiling=e.battery&&g.quartet?710:e.battery&&g.map.id===11?480:236
-  const peak=cruise?clamp(distance*.18,15,ceiling):clamp(distance*.052,5,80)
+  const direct=kit&&e.kit==='at'
+  const peak=direct?Math.min(distance*.005,.85):cruise?clamp(distance*.18,15,ceiling):clamp(distance*.052,5,80)
   const p={id:g.projectileId++,source:e.id,team:e.team,kind:e.kind,missile:true,
     x:e.x,y:sy,z:e.z,sy,tx:x,ty,tz:z,target:target?.id??null,
     vx:(x-e.x)/flight,vy:(ty-sy+4*peak)/flight,vz:(z-e.z)/flight,

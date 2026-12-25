@@ -16,13 +16,6 @@ function cargo(m,x,y,z,s,detail) {
     ore(m,x+Math.cos(a)*r*s,y,z+Math.sin(a)*r*s*1.914,(.583+.174*Math.sin(7*j))*s,j)
   }
 }
-function tire(m,l,x,y,z,r) {
-  const band=(c,d,w,h)=>m.rod(c,[l*(x+d),y,z],[l*(x+d+w),y,z],h,14)
-  band(black,-.387,.499,r)
-  band(slate,.084,.064,r*.712)
-  band(steel,.119,.077,r*.472)
-  band(night,.164,.065,r*.228)
-}
 function hauler(root,p) {
   const m=part(root),bed=part(root,'tipper',0,1.163,-3.497)
   const load=part(root,'load',0,1.163,-3.497)
@@ -38,7 +31,6 @@ function hauler(root,p) {
     m.box(amber,l*.778,3.096,2.831,.267,.207,.186,.082)
     m.box(blue,l*1.081,1.377,3.503,.37,.194,.092)
     m.box(red,l*.91,.912,-3.589,.238,.152,.022)
-    for(const z of [-2.797,-1.264,.267,2.513])tire(m,l,1.283,.668,z,.659)
     m.box(steel,l*1.229,1.169,.957,.431,.097,.887)
     m.box(slate,l*1.333,2.385,2.401,.21,.287,.896,.043)
     m.rod(steel,[l*.794,1.057,-.471],[l*.794,1.943,.861],.108,8)
