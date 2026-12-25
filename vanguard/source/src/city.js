@@ -5,7 +5,7 @@ const abs=Math.abs
 const protectedArea=(x,z,r)=>Math.hypot(abs(x)-900,z)<230+r||Math.hypot(abs(x)-105,z)<55+r
 
 function district(map,x,z,nx,nz,port,capital=false){
-  const city=map.city??={districts:[],buildings:[],cover:[]}
+  const city=map.city??={districts:[],buildings:[],cover:[],barricades:[],wrecks:[]}
   const boulevard=map.id===18,oldTown=map.id===19
   const d={x,z,nx,nz,port,lots:[]}
   city.districts.push(d)
@@ -111,7 +111,7 @@ export function addBeachDistrict(map,beach,approach,team){
   const pads=[]
   const length=Math.hypot(approach.x-beach.x,approach.z-beach.z)
   if(!map.geo||length<1)return pads
-  const city=map.city??={districts:[],buildings:[],cover:[]}
+  const city=map.city??={districts:[],buildings:[],cover:[],barricades:[],wrecks:[]}
   city.harbors??=[]
   const c=(beach.z-approach.z)/length,s=(beach.x-approach.x)/length
   const point=(u,v)=>[beach.x+c*u+s*v,beach.z-s*u+c*v]
@@ -255,4 +255,79 @@ export function coastalWorks(map){
       }
     }
   }
+}
+
+// Extend the capital's grid all the way from the wharf to the command plaza.
+// The original headquarters and working yards retain their simulation IDs.
+export function capitalDistrict(map){
+  const {city,scenario}=map,{cityTarget,bases}=scenario
+  const z=cityTarget.z
+  const towers=city.landmarks=[
+    {x:1992,z:z-144,r:25,h:238,kind:'radio'},
+    {x:2664,z:z-144,r:23,h:446,kind:'spire'}
+  ]
+  district(map,2520,z,3,2,true,true)
+  const reserved=(x,v,r)=>{
+    if(towers.some(t=>Math.hypot(x-t.x,v-t.z)<r+t.r))return true
+    if(Math.abs(x-bases[1].x)<96+r&&Math.abs(v-z)<73+r)return true
+    return Math.hypot(x-2744,v-z-32)<34+r||Math.hypot(x-2720,v-z+72)<11+r
+  }
+  const remove=new Set()
+  city.buildings=city.buildings.filter(b=>{
+    if(!b.coastal&&reserved(b.x,b.z,Math.max(b.w,b.d)*.61)){
+      remove.add(b.x+','+b.z)
+      return false
+    }
+    return true
+  })
+  map.obstacles=map.obstacles.filter(o=>!o.urban||!remove.has(o.x+','+o.z))
+  // Mid-rise offices around the headquarters square. Leave the factory
+  // gates, vehicle hardstands and the main approach open to both sides.
+  for(const [i,[x,v]] of [[2595,-36],[2598,41],[2656,64],[2656,-86],
+    [2500,-70],[2714,-23],[2627,-91],[2559,87],[2591,85]].entries()){
+    if(map.obstacles.some(o=>Math.hypot(o.x-x,o.z-v-z)<o.r+11))continue
+    const h=18+(i*13%17),r=10.4
+    city.buildings.push({x,z:z+v,w:16,d:16,h,type:i%3?'office':'flats',seed:801+i,concrete:true})
+    map.obstacles.push({x,z:z+v,r,h,urban:true})
+  }
+  for(const t of towers)map.obstacles.push({x:t.x,z:t.z,r:t.r,h:t.h,urban:true,landmark:true})
+  for(let i=-5;i<=5;i++){
+    for(const side of [-1,1]){
+      const x=2040+i*12,z0=z+side*10
+      if(i===0||Math.abs(i)===1)continue
+      if(i%2===0)city.barricades.push({x,z:z0,yaw:0})
+    }
+  }
+  // Keep a clear passage for both armor and infantry down each avenue.
+  for(let i=0;i<7;i++){
+    const x=1848+i*96,sign=i%2?1:-1
+    for(const side of [-1,1]){
+      city.barricades.push({x:x+side*18,z:z+side*7.4,yaw:Math.PI*.46*sign})
+      city.barricades.push({x:x+side*7,z:z+side*61,yaw:Math.PI*.5})
+    }
+    city.wrecks.push({x:x+sign*34,z:z-sign*8,yaw:Math.PI*.5+sign*.34,kind:'car',at:0})
+    city.wrecks.push({x:x-sign*7,z:z+sign*39,yaw:sign*.38,kind:'car',at:0})
+  }
+  for(const p of [...city.barricades,...city.wrecks]){
+    const r=p.kind?2.3:1.05
+    for(const d of p.kind?[0]:[-2,0,2])map.obstacles.push({
+      x:p.x+d*Math.cos(p.yaw),z:p.z-d*Math.sin(p.yaw),r,h:1.25,soft:true,urban:true,roadblock:true
+    })
+  }
+}
+
+// IDs depend only on the board, never on the order in which peers join.
+export function urbanLots(map){
+  const {city}=map
+  if(!city||![9,18,19,21].includes(map.id))return map
+  const obstacles=new Map(map.obstacles.filter(o=>o.urban).map(o=>[o.x+','+o.z,o]))
+  for(const [i,b] of city.buildings.entries()){
+    if(b.coastal||b.type==='fountain'||b.type==='clock'||map.id===21&&(b.x<1800||Math.abs(b.z+1300)>210))continue
+    const o=obstacles.get(b.x+','+b.z)
+    if(!o)continue
+    b.bid=o.bid=i+1
+    b.r=o.r
+    b.integrity=Math.round((118+Math.min(37,b.h)*3.3)*(b.concrete?3.4:1))
+  }
+  return map
 }

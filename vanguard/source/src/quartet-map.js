@@ -1,6 +1,6 @@
 // A self-contained fictional atlas. The level, shipping lanes, minimap and
 // collision tests all read the same signed shoreline and elevation samples.
-import {addBeachDistrict,addPortDistrict} from './city.js'
+import {addBeachDistrict,addPortDistrict,capitalDistrict} from './city.js'
 
 const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const point=(x,z)=>({x,z})
@@ -153,5 +153,6 @@ export function quartetDistricts(map){
       road(p.x-330,p.x-330,p.z,p.z-93)
     }else road(b.x+450,b.x+450,b.z,b.z+(i===2?85:-85))
   }
+  capitalDistrict(map)
   return pads
 }

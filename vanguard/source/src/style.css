@@ -778,3 +778,11 @@ body.riding #ads{right:var(--edge);bottom:90px}
 /* Keep the barrage order and camera control accessible with one launcher selected. */
 #hud:has(#barrage:not([hidden])) #ship-orders{transform:translateX(6px)}
 #hud:has(#ship-orders:not([hidden])) #barrage{transform:translateX(calc(-100% - 6px))}
+#ship-orders [data-action=garrison]{color:#a7f9ed;border:1px solid #6ccebc88;background:#13463dbf;min-height:40px}
+@media (orientation:portrait){
+ body.fp #hud #ship-orders{bottom:auto}
+ body:not(.fp) #hud:has(#ship-orders:not([hidden])) #notice{bottom:300px}
+}
+@media (orientation:landscape) and (max-height:375px){
+ body.fp #hud #ship-orders:has([data-action=garrison]:not([hidden])){left:var(--edge);right:auto;top:64px}
+}

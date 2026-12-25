@@ -1,3 +1,4 @@
+import {urbanStart,urbanSnapshot,urbanCover,windowArc,leaveBuilding,buildingStep,postOrder,structureHit,recordWreck} from './urban.js'
 // Shared simulation for local play and the authoritative LAN host.
 // Distances are in world units, all timers are seconds, +Z is yaw 0.
 import {initDefense,advanceDefense,launchWave,defenseSnapshot} from './defense.js'
@@ -105,6 +106,7 @@ export function createGame({mapId=0,seed=1,races=[0,1],edits=[],ai=true,defense=
   const g={map,nav:makeNav(map),players,time:0,winner:null,entities:[],byId:new Map(),events:[],
     sequence:1,projectileId:1000000,grenades:[],missiles:[],structures:[],opaque:map.obstacles.filter(o=>!o.soft),tick:0,
     bot:ai&&!defense ? {team:botTeam,level,think:1,train:6,tech:16,build:42,attack:[110,75,48][level],n:0,wave:0} : null}
+  urbanStart(g)
   for(let team=0;team<2;team++) base(g,team)
   if(defense)initDefense(g,level)
   if(map.scenario){
@@ -212,7 +214,7 @@ function maxHealth(g,team,kind) {
 function settle(g,e){
   if(e.naval||e.deck||e.kind==='dock')return
   const floor=groundHeight(g.map,e.x,e.z)
-  e.y=e.air?Math.max(e.y,floor+5):floor
+  e.y=e.air?Math.max(e.y,floor+5):e.garrison?(g.map.city.buildings[e.garrison-1].y||0)+4.2:floor
 }
 function spawn(g,team,kind,x,z,yaw,progress=1) {
   const def=DEFS[kind], maxHp=maxHealth(g,team,kind), id=g.sequence++
@@ -502,7 +504,8 @@ export function command(g,team,cmd,pilot=team) {
       // relinquishes the previous one even if a release message was lost.
       releasePilot(g,pilot)
       if(e.assault)e.autoLand=false
-      if(g.quartet)e.directed=true
+      if(e.entering)leaveBuilding(g,e)
+      if(g.urban)e.directed=true
       assign(e,'control')
     }
     e.control={pilot,dx:dx/len,dz:dz/len,yaw:angle(yaw),pitch:clamp(pitch||0,-1.49,1.49),
@@ -555,6 +558,7 @@ export function command(g,team,cmd,pilot=team) {
     if(flyingOrder&&selected.some(grounded))return deckClosed
     return '队友正在驾驶所选单位'
   }
+  if(type==='garrison'||type==='exit')return postOrder(g,group,cmd,simAPI)
   if(type==='bombard'){
     if(!bounded(x,z))return '目标超出战场'
     const trucks=group.filter(u=>u.kind==='missile')
@@ -587,7 +591,7 @@ export function command(g,team,cmd,pilot=team) {
       if(!c||c.index!==3)return '先占领滩头和三处街区，再派步兵占领指挥中心'
       const force=units.filter(u=>!u.naval&&!u.air&&DEFS[u.kind].damage)
       if(!force.length)return '请派地面部队进入占领圈'
-      for(const u of force)u.directed=true
+      for(const u of force){if(u.garrison||u.entering)leaveBuilding(g,u);u.directed=true}
       // The command post blocks movement. Aim for its accessible forecourt.
       formation(g,force,'move',target.x-target.r-17,target.z)
       return ''
@@ -595,6 +599,7 @@ export function command(g,team,cmd,pilot=team) {
     const canAttack=group.filter(b=>b.kind==='jammer'?target.kind==='drone':b.kind==='drone'?!target.submerged:b.kind==='usv'?!target.air&&!target.submerged&&target.kind!=='submarine':DEFS[b.kind].damage>0&&(canTarget(b,target)||torpedoOnly(b,target)))
     if(!canAttack.length)return '请选择作战单位'
     for(const b of canAttack){
+      if(b.garrison||b.entering)leaveBuilding(g,b)
       if(g.quartet)b.directed=true
       if(b.assault)b.autoLand=false
       assign(b,'attack',target.x,target.z,target.id)
@@ -603,13 +608,13 @@ export function command(g,team,cmd,pilot=team) {
   }
   if(type==='stop') {
     if(!group.length)return '请选择单位'
-    for(const b of group){if(g.quartet)b.directed=true;if(b.assault)b.autoLand=false;idle(b)}
+    for(const b of group){if(b.entering)leaveBuilding(g,b);if(g.quartet)b.directed=true;if(b.assault)b.autoLand=false;idle(b)}
     return ''
   }
   if(type==='move' || type==='attackMove'){
     if(!units.length) return '请选择可移动单位'
     if(!bounded(x,z)) return '目标超出战场'
-    for(const u of units){if(g.quartet)u.directed=true;if(u.assault)u.autoLand=false}
+    for(const u of units){if(u.garrison||u.entering)leaveBuilding(g,u);if(g.quartet)u.directed=true;if(u.assault)u.autoLand=false}
     formation(g,units.filter(u=>!u.air&&!u.naval),type,x,z)
     formation(g,units.filter(u=>u.air),type,x,z)
     formation(g,units.filter(u=>u.naval),type,x,z)
@@ -626,6 +631,7 @@ export function snapshot(g) {
     ...(g.defense&&{defense:defenseSnapshot(g)}),
     ...(g.map.geo&&{islands:true,supplyLimit:supplyLimit(g)}),
     ...(g.beachheads&&{beachheads:g.beachheads.map(b=>({...b,progress:round(b.progress)}))}),
+    ...(g.urban&&{urban:urbanSnapshot(g)}),
     ...(g.quartet&&{quartet:quartetSnapshot(g.quartet)}),
     ...(g.reserves&&{reserves:{...g.reserves}}),
     grenades:g.grenades.map(publicOrdnance),missiles:g.missiles.map(publicOrdnance),
@@ -642,6 +648,8 @@ export function snapshot(g) {
       ...(e.rally && {rally:{...e.rally}}),...medicalSnapshot(g,e),...freightSnapshot(e),...robotSnapshot(e),
       ...(e.repairTarget&&g.time<e.repairUntil?{repairTarget:e.repairTarget}:{}),
       ...convoySnapshot(e),
+      ...(e.garrison&&{garrison:e.garrison,wall:e.wall,seat:e.seat}),
+      ...(e.entering&&{entering:e.entering}),
       ...(e.wing&&{wing:e.wing,lane:e.lane,loadingUntil:e.loadingUntil??0}),
       ...(e.kind==='carrier'&&{deckDisabled:!!e.deckDisabled,deckHitX:e.deckHitX||0,deckHitZ:e.deckHitZ||0}),
       ...(e.cargo&&!e.wave&&!e.control&&!landingPlan(g,e,DEFS).error&&{canLand:true}),
@@ -712,6 +720,7 @@ export function step(g,dt=.05) {
     if(e.queue.length && produce(g,e,dt)) changed=true
     if(e.disembarkUntil>g.time)continue
     if(e.unloading)e.unloading=false
+    if(e.entering||e.garrison)buildingStep(g,e,simAPI)
     if(e.repairing || e.kind==='engineer') service(g,e,dt)
     if(e.naval){e.lastX=e.x;e.lastZ=e.z;e.sailed=false}
     if(e.assault)moveConvoy(g,e,simAPI)
@@ -837,7 +846,7 @@ function slide(g,e,dx,dz){
 function separate(g) {
   // Soft separation keeps opposing squads from stacking while allowing
   // traffic through narrow gaps. Parked units yield to moving units.
-  const units=g.entities.filter(u=>!u.air&&!u.down&&!u.evac&&!DEFS[u.kind].building && alive(u))
+  const units=g.entities.filter(u=>!u.air&&!u.garrison&&!u.down&&!u.evac&&!DEFS[u.kind].building && alive(u))
   for(let i=0;i<units.length;i++){
     const a=units[i]
     for(let j=i+1;j<units.length;j++) {
@@ -917,6 +926,7 @@ function intersects(origin,ux,uz,max,o,r) {
   return t-Math.sqrt(r*r-perp*perp)<max
 }
 function inSight(g,a,b,d) {
+  if((a.garrison&&!windowArc(a,b))||(b.garrison&&!windowArc(b,a)))return false
   if(a.kind==='missile'||a.air||b.air||a.kind==='sam')return true
   const dx=(b.x-a.x)/d,dz=(b.z-a.z)/d, max=Math.max(.1,d-b.r*.7)
   if(g.map.geo&&d>10){
@@ -928,7 +938,7 @@ function inSight(g,a,b,d) {
       if(groundHeight(g.map,a.x+dx*d*t,a.z+dz*d*t)>low+(high-low)*t+.06)return false
     }
   }
-  for(const o of g.opaque) if(intersects(a,dx,dz,max,o,o.r*.9)) return false
+  for(const o of g.opaque) if(!(o.bid&&(o.bid===a.garrison||o.bid===b.garrison))&&intersects(a,dx,dz,max,o,o.r*.9)) return false
   for(const o of g.structures) {
     if(o!==a && o!==b && alive(o) && intersects(a,dx,dz,max,o,o.r*.89)) return false
   }
@@ -959,8 +969,11 @@ function damage(g,source,victim,n) {
   if(victim.spottedUntil>g.time)n*=1.15
   // The island command post changes hands by occupation, never by shelling.
   if(g.quartet&&victim.team===1&&victim.kind==='hq')return
+  if(victim.garrison)n*=.45
   victim.hp-=n
   if(alive(victim))return
+  if(victim.garrison||victim.entering)leaveBuilding(g,victim)
+  recordWreck(g,victim)
   if(tryDown(g,victim)){victim.killer=source.id;victim.killerTeam=source.team;return}
   victim.hp=0
   g.players[source.team].kills++
@@ -973,7 +986,7 @@ function damage(g,source,victim,n) {
   }
 }
 
-function shoot(g,e,target,tx,tz,ty) {
+function shoot(g,e,target,tx,tz,ty,building=0) {
   const def=DEFS[e.kind]
   if(e.kind==='missile'||e.kind==='sam')return launchMissile(g,e,target,tx,tz)
   e.cooldown=def.reload
@@ -993,6 +1006,10 @@ function shoot(g,e,target,tx,tz,ty) {
   const flight=e.kind==='beam'?0:Math.hypot(tx-e.x,tz-e.z,ty-eye(e))/velocity
   const actual=target?Math.min(target.hp,amount*(target.spottedUntil>g.time?1.15:1)):0
   emit(g,e,'shot',{y:eye(e),target:target?.id??null,tx,tz,ty,flight,damage:round(actual)})
+  if(g.urban&&['tank','destroyer','turret','beam','boat'].includes(e.kind)){
+    const hit=target?.garrison||building
+    structureHit(g,simAPI,e,{x:tx,y:ty,z:tz},def.damage*(hit?1.25:.61),e.naval?20:12,hit)
+  }
   if(!target)return
   damage(g,e,target,amount)
   if(e.kind==='tank' || e.kind==='boat'){
@@ -1029,7 +1046,7 @@ function manualFire(g,e,def) {
       max=hi;break
     }
   }
-  let target=null
+  let target=null,building=0
   function trace(obj,r,height,hittable,base=0){
     const dx=obj.x-e.x,dz=obj.z-e.z,t=dx*ux+dz*uz
     if(t<=0 || t-r>max)return
@@ -1048,15 +1065,27 @@ function manualFire(g,e,def) {
     if(near>max || near>t+span)return
     max=near
     target=hittable?obj:null
+    building=obj.bid||0
   }
-  for(const o of g.opaque) trace(o,o.r*.9,o.h||4,false)
+  for(const o of g.opaque)if(!o.bid||o.bid!==e.garrison)trace(o,o.r*.9,o.h||4,false)
   for(const u of g.entities) {
     if(u===e || !alive(u) || u.down || !canTarget(e,u))continue
     const d=DEFS[u.kind]
     if(u.team===e.team && !d.building)continue
+    if(u.garrison){
+      if(!windowArc(u,e))continue
+      // A window lies slightly inside its building's collision disk.
+      if(building===u.garrison){
+        const before=max
+        max=Math.min(controlledRange(e),max+5)
+        trace(u,u.r,d.height,true,u.y)
+        if(target!==u)max=before
+        continue
+      }
+    }
     trace(u,u.r,d.height,u.team!==e.team,u.y)
   }
-  shoot(g,e,target,e.x+max*ux,e.z+max*uz,Math.max(.04,sy+max*slope))
+  shoot(g,e,target,e.x+max*ux,e.z+max*uz,Math.max(.04,sy+max*slope),building)
 }
 
 function act(g,e,dt) {
@@ -1069,6 +1098,11 @@ function act(g,e,dt) {
   e.moving=false
   if(e.control) {
     const c=e.control
+    if(e.garrison){
+      const center=(1-e.wall)*Math.PI/2
+      c.yaw=center+clamp(angle(c.yaw-center),-1.22,1.22)
+      c.dx=c.dz=0
+    }
     e.aim=c.yaw
     if(g.time>c.until){
       // An interrupted connection stops motion immediately on timeout,
@@ -1124,7 +1158,7 @@ function act(g,e,dt) {
     if(!target)target=acquire(g,e,def)
     e.focus=target?.id??null
   }
-  if(!def.building && (e.order==='move' || (e.order==='attackMove'&&!target)
+  if(!e.garrison&&!def.building && (e.order==='move' || (e.order==='attackMove'&&!target)
       || (forced&&forced!==target && !e.retry)))advance(g,e,dt)
   if(hostile(e,target)){
     e.aim=direction(e,target)
@@ -1212,7 +1246,7 @@ function botTurn(g) {
 }
 
 const onFoot=e=>e.kind==='infantry'||e.kind==='engineer'||e.kind==='medic'
-const covered=(g,e)=>onFoot(e)&&(hasCover(g.nav,e.x,e.z,e.r)||trenchCover(g.map,e.x,e.z))
+const covered=(g,e)=>onFoot(e)&&(urbanCover(g,e)||hasCover(g.nav,e.x,e.z,e.r)||trenchCover(g.map,e.x,e.z))
 const controlledRange=e=>e.battery?batteryRange:DEFS[e.kind].range*1.15*(e.control?.aim?1.32:1)
 
 // These helpers also drive the reticle in the browser. The host computes all
@@ -1329,6 +1363,7 @@ function travel(g,p,x,y,z) {
   if(g.map.geo&&p.torpedo&&floor>0)hit=1
   if(!bounded(x,z)) hit=Math.min(hit,1)
   for(const o of g.opaque) {
+    if(o.bid&&o.bid===g.byId.get(p.source)?.garrison)continue
     if(Math.abs(o.x-x)>o.r+Math.abs(dx)+.2||Math.abs(o.z-z)>o.r+Math.abs(dz)+.2) continue
     hit=Math.min(hit,cylinderTime(p,dx,dy,dz,o,o.r+.09,(o.h||4)+.09,p.torpedo?-10:-.25))
   }
@@ -1385,6 +1420,7 @@ function detonate(g,p) {
       strikeDisabledCarrier(g,u,simAPI)
     }
   }
+  if(g.urban&&!p.torpedo)structureHit(g,simAPI,source,p,p.strength*.94,p.radius)
   const target=hits.find(h=>h.target===p.target)?.target??hits[0]?.target??null
   const extra=p.missile?{missile:p.id,...(p.torpedo&&{torpedo:true}),tx:p.tx,ty:p.ty,tz:p.tz}:{grenade:p.id,bomb:!!p.bomb}
   emit(g,source,p.missile?'missileBlast':'grenadeBlast',

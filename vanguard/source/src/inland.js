@@ -1,6 +1,7 @@
 // The ports are now supply heads. Reinforcements enter at the waterfront
 // and the eastern garrison, then use the regular pathfinder and weapon AI.
 import {reinforceHull} from './convoy.js'
+import {station} from './urban.js'
 import {nearestPoint} from './navigation.js'
 
 const active=u=>u.hp>0&&!u.down&&!u.evac&&!u.unloading&&u.progress>=1
@@ -21,7 +22,7 @@ export function inlandSnapshot(c){
 
 function march(g,api,u,c){
   // A player taking over a squad, even to stop it, cancels future dispatches.
-  if(!u.column||u.directed||u.control||!active(u))return
+  if(u.garrison||u.entering||!u.column||u.directed||u.control||!active(u))return
   const {flank,slot}=u.column,p=c.objectives[c.index]
   const outer=flank&&c.index===1&&u.x<p.x-48
   const side=flank*(outer?96:c.index===3?41:26)
@@ -36,7 +37,7 @@ function march(g,api,u,c){
 
 function advance(g,api,c){
   for(const u of g.entities){
-    if(!u.column||u.directed||u.control||!active(u))continue
+    if(u.garrison||u.entering||!u.column||u.directed||u.control||!active(u))continue
     const p=c.objectives[c.index]
     if(u.column.dest!==c.index||u.column.outer&&u.x>=p.x-48||
        u.order==='idle'&&dist(u,p)>p.r-5)march(g,api,u,c)
@@ -134,7 +135,7 @@ function support(g,api,c,deploy,report){
 export function beginInland(g,api,deploy,report){
   const q=g.quartet,{cityTarget,bases}=g.map.scenario
   const c=q.inland={start:round(g.time),index:0,armor:0,support:0,reinforcements:0,
-    attack:g.time+12,cover:g.time+23,check:g.time+2,
+    attack:g.time+12,cover:g.time+23,check:g.time+2,sortie:0,
     objectives:[cityTarget.x-260,cityTarget.x,cityTarget.x+250,bases[1].x].map((x,i)=>({
       x,z:bases[1].z,r:[62,69,68,83][i],name:towns[i],hold:0,need:holdTime[i],
       count:0,infantry:0,defenders:0,secured:false
@@ -153,6 +154,15 @@ export function beginInland(g,api,deploy,report){
       if(u)api.assign(u,'attackMove',p.x-28,p.z+side*(8+i*4))
     }
   }
+  // Garrison squads walk in through the street-facing side of the block.
+  for(const x of [1912,2072,2264,2392,2488])for(const side of [-1,1]){
+    const b=g.urban.lots.find(b=>b.x===x&&b.z===cityTarget.z+32*side)
+    if(!b||g.nav.fallen.has(b.bid))continue
+    for(let i=0;i<3;i++){
+      const u=deploy(g,api,1,'infantry',{x:x+17+i*3,z:b.z-side*13},1,'楼内守备班')
+      if(u)station(g,u,b.bid,api,i===0?2:side===1?3:1)
+    }
+  }
   landingReserve(g,api,c,deploy,true)
   q.next=c.attack
   report(g,api,c.objectives[0],'向岛内推进','四处滩头已稳固。装甲纵队掩护步兵，向港区路口前进。','Push','Hold')
@@ -160,6 +170,18 @@ export function beginInland(g,api,deploy,report){
 
 export function updateInland(g,dt,api,deploy,report,deadline){
   const q=g.quartet,c=q.inland,p=c.objectives[c.index]
+  // Reserve rifle squads moving in from the side streets contest the routes
+  // left behind the lead armor. They use the same door and line-of-sight rules.
+  const flank=[ [84,1848],[119,1944],[152,2040],[190,2136],[230,2328],[279,2424] ][c.sortie]
+  if(flank&&g.time-c.start>=flank[0]){
+    c.sortie++
+    for(const side of [-1,1])for(let i=0;i<8;i++){
+      const x=flank[1],z=p.z+side*(67+i*3)
+      const u=deploy(g,api,1,i===0?'scout':'infantry',{x:x+(i%3-1)*3,z},1,'侧街增援队')
+      if(u)api.assign(u,'move',x-45+i*3,p.z+side*(i%3-1)*5)
+    }
+    api.recalc(g)
+  }
   if(g.time>=c.attack){
     counter(g,api,c,deploy,report)
     c.attack=g.time+(c.index===3?65:118)
@@ -175,7 +197,19 @@ export function updateInland(g,dt,api,deploy,report,deadline){
       report(g,api,p,'后续部队上岸','增援纵队已从长浦滩头出发，向'+p.name+'推进。','Ready','Hold')
     }else c.relief=g.time+24
   }
-  if(g.time>=c.check){advance(g,api,c);c.check=g.time+3}
+  if(g.time>=c.check){
+    advance(g,api,c)
+    for(const u of g.entities){
+      if(!u.column||u.directed||u.control||u.posted||!foot(u)||!active(u)||
+         u.id%3!==0||u.x<1830||u.x>2480)continue
+      const b=g.urban.lots.find(b=>b.x>u.x-4&&b.x<u.x+29&&Math.abs(b.z-p.z)===32&&dist(u,b)<44&&!g.nav.fallen.has(b.bid))
+      if(b&&station(g,u,b.bid,api,b.z>p.z?3:1,true)){
+        u.posted=true
+        u.holdUntil=g.time+48
+      }
+    }
+    c.check=g.time+3
+  }
   q.next=Math.min(deadline,c.attack,c.relief,c.cover)
   p.count=p.infantry=p.defenders=0
   for(const u of g.entities){

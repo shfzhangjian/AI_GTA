@@ -247,3 +247,24 @@ body:has(#quartet:not([hidden])) #ai-console{--ai-top:calc(var(--edge) + 191px)}
 @media(max-height:360px){
  #q-blocks span{display:none}
 }
+.q-sight{display:flex;gap:5px}
+.q-sight #q-now{flex:1}
+.q-sight #q-tour{color:#a9efff}
+#city-tour{display:none}
+body.city-tour #city-tour{
+  display:flex;visibility:visible;position:absolute;
+  bottom:calc(19px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  align-items:center;gap:12px;padding:6px 8px 6px 18px;white-space:nowrap;
+  background:linear-gradient(102deg,#081a2be8,#0d2539d9);
+  border:1px solid #bce9ff55;border-radius:7px;font-size:14px
+}
+#city-tour strong{color:#89ebff;letter-spacing:.12em}
+#city-tour span{padding-right:10px;border-right:1px solid #8196ab88}
+#city-tour button{padding:0 10px;min-height:39px;background:#28506a80;border-radius:4px}
+#city-tour button:last-child{background:#086c9b}
+#city-tour button:hover{background:#137daa}
+#city-tour svg{width:15px}
+@media(max-width:450px){
+ body.city-tour #city-tour{gap:6px;padding:4px 5px 4px 10px;font-size:12px}
+ #city-tour button{padding:0 7px}
+}

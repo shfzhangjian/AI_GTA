@@ -29,7 +29,7 @@ export function updateNav(nav,buildings){
     index(nav.cells,buildings.at(-1))
   }else{
     nav.cells.clear()
-    for(const e of nav.map.obstacles)index(nav.cells,e)
+    for(const e of nav.map.obstacles)if(!e.bid||!nav.fallen?.has(e.bid))index(nav.cells,e)
     for(const e of buildings)index(nav.cells,e)
   }
   nav.buildings=buildings.slice()

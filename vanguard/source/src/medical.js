@@ -6,7 +6,7 @@ const FOOT=new Set(['infantry','medic','engineer'])
 const d2=(a,b)=>(a.x-b.x)**2+(a.z-b.z)**2
 const pct=n=>Math.round(1000*n)/1000
 const alive=e=>e&&e.hp>0&&!e.down
-const worker=(p,u)=>p!==u&&p.team===u.team&&FOOT.has(u.kind)&&alive(u)&&!u.control&&!u.evac
+const worker=(p,u)=>p!==u&&p.team===u.team&&FOOT.has(u.kind)&&alive(u)&&!u.garrison&&!u.entering&&!u.control&&!u.evac
 
 // A soldier can be saved from one lethal hit. There must be someone in the
 // area capable of rendering aid, even if they are already handling a casualty.

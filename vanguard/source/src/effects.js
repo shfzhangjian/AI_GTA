@@ -148,7 +148,7 @@ export function createEffects(scene,floor=()=>0){
       if(i<11)puff(x,y,z,r*.91,0x3f3832,.65,1.46+rand()*1.51*mass,(1.2+rand()*2)*mass,dx*.24+1.36,dz*.23)
     }
   }
-  function event(e,view,race,unit){
+  function event(e,view,race,unit,persistent=false){
     const {kind:k,x,z,tx,tz}=e
     const dx=x-view.x,dz=z-view.z,dist=Math.hypot(dx,dz)
     const distance=meters(Math.hypot(dist,view.fps?(e.y||0)-(observer?.position.y||0):0))
@@ -262,10 +262,14 @@ export function createEffects(scene,floor=()=>0){
     }else if(e.type==='death'){
       const r=Math.min(23,DEFS[k].r)
       explosion(x,e.y+height(k)*.38,z,r+.58,r>.58)
-      const wreck=makeWreck(k,race,e.team)
-      wreck.position.set(x,e.y,z);wreck.rotation.y=e.yaw??rand()*6.28
-      scene.add(wreck)
-      stains.push({x,z,r,fall:DEFS[k].air?e.y:0,t:0,life:k==='boat'?4:r>.58?26:10,wreck,k})
+      // Urban cover persists in the replicated map state, including for
+      // late joiners. Never draw a second, short-lived hull at that site.
+      if(!persistent){
+        const wreck=makeWreck(k,race,e.team)
+        wreck.position.set(x,e.y,z);wreck.rotation.y=e.yaw??rand()*6.28
+        scene.add(wreck)
+        stains.push({x,z,r,fall:DEFS[k].air?e.y:0,t:0,life:k==='boat'?4:r>.58?26:10,wreck,k})
+      }
       if(r>.58)sound('blast',volume*(r>3?.87:.5),pan,r>3&&dist<70)
       if(r>7)sound('breach',volume*.65,pan,local)
     }

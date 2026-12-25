@@ -1,3 +1,4 @@
+import {useShelter} from './urban-ui.js'
 import {trackQuartet} from './quartet-ui.js'
 import {takeSeat,rideUpdate,landingTeam} from './boarding.js'
 import {AiUI} from './ai-ui.js'
@@ -47,6 +48,7 @@ class Game{
       this.aiUI.settings()
     }
     if(mode==='earth')this.dialog.earth(startMap==null?7:Number(startMap))
+    if(mode==='city'&&this.state.quartet&&!location.hash)this.action('tour')
     this.lastTime=performance.now()
     $('loading').hidden=true;$('hud').hidden=false
     const invite=()=>{
@@ -95,7 +97,7 @@ class Game{
     this.closeVoice()
     this.dialog.close()
     this.stopInput()
-    this.cinema=false;document.body.classList.remove('cinema')
+    this.cinema=false;document.body.classList.remove('cinema','city-tour')
     this.endAt=0;this.groups={};this.state=state;this.team=team
     this.attack=false;this.bombard=false;this.build=null;this.place=null;this.lost=false
     this.hover=null;this.alertAt=-20;this.medAt=-18
@@ -214,7 +216,7 @@ class Game{
       }
     }
     if(w.closeup){
-      if(w.units.has(w.closeup.id))w.closeup.lostAt=null
+      if(w.closeup.city||w.units.has(w.closeup.id))w.closeup.lostAt=null
       else if(DEFS[w.closeup.kind].air)this.action('cinema')
       else w.closeup.lostAt??=s.time
       if(w.closeup&&(s.winner!=null||w.closeup.lostAt!=null&&s.time-w.closeup.lostAt>14.5))this.action('cinema')
@@ -298,6 +300,7 @@ class Game{
     const w=this.world,c=this.chosen
     if((w.passenger||w.onRamp)&&['special','launch','torpedo','chase','deck'].includes(id))return
     switch(id){
+      case 'garrison':useShelter(this);break
       case 'view':
         if(!w.view.fps){toggleView(w,this.network);this.viewTools()}
         break
@@ -372,6 +375,20 @@ class Game{
       case 'setup':case 'lan':this.dialog.setup(id==='lan');break
       case 'pause':if(!this.network)this.dialog.settings(true);break
       case 'settings':this.dialog.settings();break
+      case 'tour':
+        if(!this.cinema&&this.state.quartet&&!w.view.fps){
+          this.stopInput();this.cancel()
+          w.tour()
+          document.body.classList.add('city-tour')
+          this.action('cinema')
+        }
+        break
+      case 'next-place':
+        if(w.closeup?.city){
+          w.closeup.index+=1+Math.floor((w.clock-w.closeup.time)/8)
+          w.closeup.time=w.clock
+        }
+        break
       case 'closeup':
         if(!w.view.fps&&!this.cinema&&c.length===1&&(c[0].naval||c[0].air||c[0].kind==='missile')){
           this.stopInput();this.cancel();this.live=true
@@ -381,7 +398,10 @@ class Game{
         break
       case 'cinema':
         this.cinema=!this.cinema
-        if(!this.cinema)w.endCloseup()
+        if(!this.cinema){
+          document.body.classList.remove('city-tour')
+          w.endCloseup()
+        }
         document.body.classList.toggle('cinema',this.cinema)
         break
       case 'sound':setSound(!audible());this.hud.sound();break
@@ -533,7 +553,7 @@ class Game{
     }
   }
   frame(t){
-    const dt=this.lastTime?Math.min(.18,(t-this.lastTime)/1000):.016
+    const dt=this.lastTime?Math.max(0,Math.min(.18,(t-this.lastTime)/1000)):.016
     this.lastTime=t
     if(this.endAt&&t>this.endAt){this.endAt=0;this.dialog.result()}
     this.ai.tick()

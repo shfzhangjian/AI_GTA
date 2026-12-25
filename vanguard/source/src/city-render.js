@@ -1,15 +1,24 @@
 import * as T from 'three'
 import {BLOCK} from './city.js'
 import {groundHeight,coastDistance} from './islands.js'
+import {shopAtlas,storefront,openFloor,utilities} from './city-frontage.js'
+import {streetBattle,addObstacles} from './city-damage.js'
 
 // Detailed fenestration, pavement and asphalt are evaluated on the face,
 // so the number of windows does not change mesh or draw-call counts.
 const surfaceGLSL=/* glsl */`
 varying vec4 citySurface;
+varying vec4 burn;
 float tileNoise(vec2 q){
   vec3 p=fract(vec3(q.xyx)*vec3(.1031,.103,.0973));
   p+=dot(p,p.yzx+33.33);
   return fract((p.x+p.y)*p.z);
+}
+float charNoise(vec2 q){
+  vec2 i=floor(q),t=fract(q);
+  t=t*t*(3.-2.*t);
+  return mix(mix(tileNoise(i),tileNoise(i+vec2(1.,0.)),t.x),
+             mix(tileNoise(i+vec2(0.,1.)),tileNoise(i+vec2(1.)),t.x),t.y);
 }
 float ink(float distanceToEdge,float pixel){
   return 1.-smoothstep(-pixel,pixel,distanceToEdge);
@@ -94,6 +103,10 @@ vec3 cityPaint(vec4 data,vec3 tint){
   vec2 dp=fwidth(p);
   float style=data.z;
   if(style<.5)return tint;
+  if(style>11.5){
+    float chips=tileNoise(floor(p*185.));
+    return tint*(.71+.22*chips+.17*charNoise(p*76.)+.16*charNoise(p*6.));
+  }
   if(style<3.5)return wall(p,style,data.w,tint,dp);
   if(style>5.5&&style<6.5)return street(p,tint,dp);
   vec2 cell=style<4.5?vec2(2.5):style<5.5?vec2(1.8):style>7.5?vec2(.82,1.38):vec2(4.5);
@@ -132,14 +145,29 @@ vec3 cityPaint(vec4 data,vec3 tint){
 }
 `
 
-function material(){
+function material(atlas){
   const m=new T.MeshLambertMaterial({vertexColors:true})
-  m.customProgramCacheKey=()=> 'vanguard-city-coast'
+  m.customProgramCacheKey=()=> 'vanguard-city-damage'+!!atlas
   m.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec4 surface; varying vec4 citySurface;\n'+s.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n citySurface=surface;')
-    s.fragmentShader=surfaceGLSL+s.fragmentShader
-      .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=cityPaint(citySurface,diffuseColor.rgb);')
+    if(atlas)s.uniforms.signs={value:atlas}
+    s.vertexShader='attribute vec4 surface; attribute float damage; varying vec4 citySurface; varying vec4 burn;\n'+s.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n citySurface=surface; burn=vec4(position,damage);')
+    s.fragmentShader=surfaceGLSL+(atlas?'uniform sampler2D signs;\n':'')+s.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+       diffuseColor.rgb=cityPaint(citySurface,diffuseColor.rgb);
+       ${atlas?'if(citySurface.z>14.){diffuseColor.rgb=texture2D(signs,citySurface.xy).rgb;totalEmissiveRadiance+=diffuseColor.rgb*.48;}':''}
+       if(burn.w>.001){
+         vec2 b=vec2(burn.x+.74*burn.z,.93*burn.y+.74*burn.z-.26*burn.x);
+         float coarse=charNoise(b*.29),grain=charNoise(b*4.16);
+         float chipped=charNoise(b*.91+vec2(grain,.25*coarse));
+         float scar=.53*coarse+.29*chipped+.18*grain+burn.w*.79;
+         float soot=smoothstep(.52,.94,scar);
+         float spall=smoothstep(.95,1.29,scar);
+         float fissure=1.-smoothstep(.004,.03,abs(chipped-.39));
+         vec3 ash=vec3(.038,.032,.031)*(.6+.83*grain);
+         diffuseColor.rgb=mix(diffuseColor.rgb,ash,.94*soot)*(1.-.87*fissure*soot);
+         totalEmissiveRadiance=totalEmissiveRadiance*(1.-soot)+vec3(1.,.12,.017)*fissure*spall*.79;
+       }`)
   }
   return m
 }
@@ -163,7 +191,8 @@ class Batch {
       const [x,y,z]=points[i]
       this.pos.push(x,y,z)
       this.tint.push(r,g,b)
-      if(style>3)this.surface.push(x-w,z-h,style,seed)
+      if(style===12)this.surface.push(x+.67*z,y+.45*z,style,seed)
+      else if(style>3)this.surface.push(x-w,z-h,style,seed)
       else this.surface.push(i<2?0:w,i===1||i===2?h:0,style,seed)
       if(i>=2)this.index.push(base,base+i-1,base+i)
     }
@@ -201,6 +230,7 @@ class Batch {
     geo.setAttribute('position',new T.Float32BufferAttribute(this.pos,3))
     geo.setAttribute('color',new T.Uint8BufferAttribute(this.tint,3,true))
     geo.setAttribute('surface',new T.Float32BufferAttribute(this.surface,4))
+    geo.setAttribute('damage',new T.BufferAttribute(new Float32Array(this.pos.length/3),1))
     geo.setIndex(this.index)
     geo.computeVertexNormals()
     geo.computeBoundingSphere()
@@ -210,6 +240,7 @@ class Batch {
     m.name=shadow?'City blocks':'Streets and pavements'
     group.add(m)
     this.pos=this.tint=this.surface=this.index=null
+    return m
   }
 }
 
@@ -228,11 +259,14 @@ function building(m,b){
   m.box(x,0,z,w+.6,.52,d+.6,0x7d817c,clip)
   m.box(x,.52,z,w,2.4,d,0x587481,clip,1,0,seed)
   m.box(x,2.92,z,w+.54,.36,d+.54,office?white:band,clip)
-  m.box(x,3.28,z,w,h-3.28,d,trim,clip,office?1:depot?3:brick?1.75:2,0,seed)
+  const style=office?1:depot?3:brick?1.75:2
+  if(b.bid)openFloor(m,b,clip,trim,style)
+  else m.box(x,3.28,z,w,h-3.28,d,trim,clip,style,0,seed)
   // Stair cores and projecting service bays give each frontage a deep reveal.
   const side=seed%2?-1:1
-  m.box(x+side*(w*.5-.61),.44,z,2.52,h-.08,4.7,office?stone:0xa2a59d,.2)
-  m.box(x+side*(w*.5+.71),2.55,z,.18,h-3.29,1.15,band)
+  const base=b.bid?6.65:.44
+  m.box(x+side*(w*.5-.61),base,z,2.52,h+.36-base,4.7,office?stone:0xa2a59d,.2)
+  m.box(x+side*(w*.5+.71),b.bid?base:2.55,z,.18,h-.74-(b.bid?base:2.55),1.15,band)
   m.box(x,h,z,w+.34,.54,d+.34,office?white:0xb1ada2,clip)
   m.box(x,h+.54,z,w-.6,.08,d-.6,depot?0x839aa3:0x939698,clip-.3,0,4)
   m.box(x,h+.61,z,5.2,1.86,3.65,trim,.22)
@@ -320,13 +354,15 @@ function tower(m,{x,z,w,d,h,seed}){
 
 const plaster=[0xd6b875,0xc58464,0x99b9a5,0xe2ca9f,0x91abba,0xc48883,0xebcf86]
 const clay=[0xb76042,0x985442,0x59717c,0xc5633b,0x836655]
-function heritage(m,{x,z,w,d,h,seed}){
+function heritage(m,b){
+  const {x,z,w,d,h,seed}=b
   const trim=0xffeed1,roof=clay[seed%clay.length]
   const facade=plaster[seed%plaster.length]
   m.box(x,0,z,w+.4,.56,d+.4,0x968a7b,.33)
   m.box(x,.56,z,w,2.45,d,0xa59c8b,.29,1,0,seed)
   m.box(x,3.01,z,w+.81,.27,d+.81,trim,.3)
-  m.box(x,3.28,z,w,h-3.28,d,facade,.32,2.25,0,seed)
+  if(b.bid)openFloor(m,b,.32,facade,2.25)
+  else m.box(x,3.28,z,w,h-3.28,d,facade,.32,2.25,0,seed)
   m.box(x,h,z,w+.93,.56,d+.93,trim,.35)
   for(const i of sides){
     for(const j of sides)m.box(x+i*(w*.5-.52),.56,z+j*(d*.5-.52),1.37,h-.56,1.37,trim,.16)
@@ -704,17 +740,19 @@ function shoreRoads(group,map,mat){
 // recreated from the same map data as the authoritative navigation mesh.
 export function addCity(root,map){
   if(!map.city)return
-  const group=new T.Group(),mat=material(),streetMat=material()
+  const atlas=map.id===21&&typeof document!=='undefined'?shopAtlas():null
+  const group=new T.Group(),mat=material(atlas),streetMat=material()
   group.name='Urban districts'
   streetMat.polygonOffset=true
   streetMat.polygonOffsetFactor=0
   streetMat.polygonOffsetUnits=-1
   root.add(group)
-  const sectors=new Map()
+  const sectors=new Map(),blocks=new Map()
   if(map.city.harbors)shoreRoads(group,map,streetMat)
   for(const district of map.city.districts){
     const pavingMesh=new Batch(),furniture=new Batch()
     paving(pavingMesh,furniture,district,map.id)
+    if(atlas&&district.x>0&&district.nx>1)utilities(furniture,district)
     if(district.port){
       const y=groundHeight(map,district.x,district.z)
       for(const m of [pavingMesh,furniture])if(y)m.place(0,0,y,0,0)
@@ -725,7 +763,7 @@ export function addCity(root,map){
   for(const b of map.city.buildings){
     const key=Math.floor(b.x/192)*256+Math.floor(b.z/192)
     if(!sectors.has(key))sectors.set(key,new Batch())
-    const mesh=sectors.get(key),start=mesh.pos.length
+    const mesh=sectors.get(key),start=mesh.pos.length,first=mesh.index.length
     if(b.coastal){
       shoreBuilding(mesh,b)
       mesh.place(start,b.x,b.y??groundHeight(map,b.x,b.z),b.z,b.yaw)
@@ -740,14 +778,20 @@ export function addCity(root,map){
       }
     }
     building(mesh,b)
+    if(atlas&&b.bid)storefront(mesh,b)
     if(b.y)mesh.place(start,0,b.y,0,0)
+    if(b.bid)blocks.set(b.bid,{b,key,first,last:mesh.index.length,start:start/3,end:mesh.pos.length/3})
   }
-  for(const m of sectors.values())m.flush(group,mat,true)
+  for(const [key,m] of sectors)sectors.set(key,m.flush(group,mat,true))
+  for(const block of blocks.values())block.mesh=sectors.get(block.key)
   const cover=new Batch()
   for(const {x,z} of map.city.cover){
     cover.box(x,0,z,5.02,.38,1.89,0x858886,.23)
     cover.box(x,.38,z,4.68,1.07,1.1,0xb5afa1,.14)
     for(const s of sides)cover.box(x+s*1.33,.5,z,.79,.96,1.15,0xe79a32)
   }
+  addObstacles(map,cover)
   cover.flush(group,mat,true)
+  if(blocks.size)return streetBattle(group,map,blocks,Batch,mat,atlas)
+  atlas?.dispose()
 }

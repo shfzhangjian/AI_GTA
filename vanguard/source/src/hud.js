@@ -1,3 +1,4 @@
+import {shelterAction,shelterLabel,markShelter} from './urban-ui.js'
 import {updateQuartet} from './quartet-ui.js'
 import {batteryRange} from './convoy.js'
 import {findMarine,updateWaves,beachReport} from './boarding.js'
@@ -186,7 +187,7 @@ export class Hud{
     $('barrage').hidden=!!w.view.fps||a.bombard||!!a.build||a.attack||!units.some(u=>u.kind==='missile')
     const e=units[0]||own.find(e=>e.kind==='hq')
     const single=units.length===1&&!a.bombard&&!a.attack&&!a.build
-    const [embark,deck,special,marine,closeup]=$('ship-orders').children
+    const [embark,deck,special,marine,shelter,closeup]=$('ship-orders').children
     const assigned=own.find(u=>u.kind==='carrier'&&u.id===e?.carrier)
     const host=e?.kind==='carrier'?e:e?.deck?assigned:
       own.find(u=>u.kind==='carrier'&&!u.deckDisabled)||assigned||own.find(u=>u.kind==='carrier')
@@ -198,7 +199,10 @@ export class Hud{
     special.hidden=!!w.passenger||!single||!['landing','submarine'].includes(e?.kind)
     closeup.hidden=!single||!(e?.naval||e?.air||e?.kind==='missile')||!!w.view.fps
     if(!closeup.hidden)closeup.firstChild.textContent=e.air?'飞机跟拍 ':e.kind==='missile'?'远火跟拍 ':'舰艇近景 '
-    $('ship-orders').hidden=embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden&&marine.hidden
+    const post=this.post=shelterAction(a)
+    shelter.hidden=!post
+    if(post)shelter.firstChild.textContent=post.type==='exit'?(units.some(u=>u.garrison)?'撤出楼房':'取消进驻'):'进驻楼房'
+    $('ship-orders').hidden=shelter.hidden&&embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden&&marine.hidden
     if(!embark.hidden)embark.querySelector('span').textContent=parked?'驾驶舰载机':'生产舰载机'
     if(!deck.hidden){
       deck.disabled=!!host.deckDisabled
@@ -231,7 +235,7 @@ export class Hud{
       }
       $('orders').children[3].classList.toggle('active',units.some(u=>u.repairing))
       if(w.view.fps){
-        $('fp-status').querySelector('b').textContent=label+(e.cover?' · 掩护':'')
+        $('fp-status').querySelector('b').textContent=shelterLabel(a,e)||label+(e.cover?' · 掩护':'')
         $('launch').hidden=!!major(e)&&(!DEFS[e.kind].launchRange||e.submerged)
         if(major(e)){
           const fish=e.torpedoCooldown>0?e.torpedoCooldown.toFixed(1)+'s':'就绪'
@@ -288,6 +292,7 @@ export class Hud{
     const clock=performance.now()
     if(!fp){
       overlay(a,g)
+      markShelter(a,g,this.post)
       if(w.w>720&&w.h>440){
         const scale=[5000,2000,1000,500,200,100,50,20,10,5,2,1].find(l=>l*w.ppm/METRES<=112)||1
         const length=scale*w.ppm/METRES

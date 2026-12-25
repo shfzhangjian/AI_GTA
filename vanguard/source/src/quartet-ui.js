@@ -131,7 +131,7 @@ function frontRow(i){
 }
 
 export function quartetChart(){
-  return '<button id="q-now">'+icon('LocateFixed',17)+'<strong></strong><span></span></button>'+
+  return '<div class="q-sight"><button id="q-now">'+icon('LocateFixed',17)+'<strong></strong><span></span></button><button id="q-tour">长浦街景</button></div>'+
     '<div class="q-tabs"><button id="q-lines">四线战况</button><button id="q-city" hidden>街区</button><button id="q-units">部队定位</button>'+
     '<button id="q-reports">近期战报</button></div>'+
     '<div id="q-sectors">'+[...letters].map((_,i)=>frontRow(i)).join('')+'</div>'+
@@ -159,6 +159,7 @@ export function bindQuartetChart(dialog,repaint){
     repaint()
   })
   const focus=p=>{dialog.close();dispatch(a,p)}
+  $('q-tour').onclick=()=>{dialog.close();a.action('tour')}
   $('q-now').onclick=()=>{
     const q=a.state.quartet
     if(q.inland){dialog.close();district(a,q.inland.index)}

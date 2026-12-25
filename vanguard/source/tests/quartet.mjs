@@ -42,6 +42,7 @@ for(const [i,f] of q.fronts.entries()){
 
 const capital=g.structures.find(e=>e.team===1&&e.kind==='hq')
 const engagements=new Set(),streetOrders=new Set(),controlled=new Set()
+const windowFire=[0,0],fallen=new Set()
 let transition,peak=0
 const launches=new Map(),screens=new Map(),stopped=new Set(),detonated=new Set()
 const interceptions=[0,0],salvo=new Set(),sources=new Set(),crossed=new Set()
@@ -73,6 +74,8 @@ for(let i=1;i<=initial.quartet.deadline*20+1&&g.winner===null;i++){
     }
   }
   for(const e of g.events){
+    if(e.type==='shot'&&g.byId.get(e.id)?.garrison)windowFire[e.team]++
+    if(e.type==='collapse')fallen.add(e.bid)
     if(q.inland&&(e.type==='missileLaunch'||e.type==='shot')){
       const u=g.byId.get(e.id)
       if(e.kind==='tank'&&u?.wing==='守备装甲预备队')engagements.add('counter')
@@ -183,6 +186,11 @@ assert.deepEqual(streetOrders,new Set([0,1]))
 assert.equal(initial.quartet.inland,null)
 assert.ok(transition.quartet.inland.objectives.every(p=>!p.secured&&p.hold===0))
 const result=snapshot(g)
+assert.ok(windowFire.every(n=>n>0)&&fallen.size>0)
+assert.equal(result.urban.rubble.length,fallen.size)
+assert.deepEqual(initial.urban.rubble,[])
+assert.ok(result.urban.wrecks.length>0)
+console.log('Collapsed',fallen.size,'window shots',windowFire,'wrecks',result.urban.wrecks.length)
 assert.ok(result.quartet.inland.objectives.every(p=>p.secured))
 console.log('Peak',peak,'entities, counterattacks',q.inland.armor,'support',q.inland.support,'supply waves',q.inland.reinforcements,
   'HQ occupation',result.quartet.inland.objectives.at(-1))

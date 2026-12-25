@@ -4,6 +4,7 @@ import {cliffMaterial,forest,mountains,meadow} from './terrain-natural.js'
 import {addSurface} from './terrain-surface.js'
 import {addEarthworks} from './coast-render.js'
 import {addCity} from './city-render.js'
+import {addMetropolis} from './metropolis.js'
 import {cityGround,trenchDistance} from './city.js'
 
 const tau = 2*Math.PI
@@ -291,7 +292,8 @@ export function makeTerrain(map) {
   }
   const updateWorks=map.geo&&addEarthworks(root,map,contacts)
   const pathAt=addSurface(root,map,contacts,clock)
-  if(map.city)addCity(root,map)
+  const updateCity=map.city&&addCity(root,map)
+  const metropolis=map.id===21&&map.city&&addMetropolis(root,map)
   const skyline=map.geo?null:mountains(root,map)
   const updateTrees=forest(root,trees,clock,map.geo?'broadleaf':'pine')
   const updatePalms=forest(root,palms,clock,'palm')
@@ -308,8 +310,10 @@ export function makeTerrain(map) {
   contacts.length=0
   return {
     root,
-    update(t,cam){
+    update(t,cam,world){
       clock.value=t
+      if(updateCity&&world)updateCity(world)
+      if(metropolis)metropolis(t,cam,world?.closeup?.rail!=null&&!world.state.time?{time:world.closeup.rail}:world?.state)
       const fp=!!cam?.isPerspectiveCamera
       if(skyline)skyline.visible=!fp||cam.position.y>-.15
       pathAt.update(cam)
@@ -324,6 +328,7 @@ export function makeTerrain(map) {
       updateGrass(cam)
     },
     dispose(){
+      updateCity?.dispose?.()
       const mats=new Set(root.userData.treeMaterials),geoms=new Set(root.userData.forest)
       root.traverse(n=>{if(n.isMesh){geoms.add(n.geometry);mats.add(n.material);if(n.isInstancedMesh)n.dispose()}})
       for(const g of geoms)g.dispose()

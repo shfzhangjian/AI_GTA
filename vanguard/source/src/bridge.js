@@ -52,6 +52,13 @@ export function bridge(a){
      const own=e.team===a.team,local=v.fps===e.id
      const range=Math.hypot(e.x-v.x,e.z-v.z)
      const pan=v.fps?0:(e.x-v.x)/236
+     if(e.type==='collapse'&&range<980){
+       sound('blast',1.32/(1+range/175),pan,false,.68)
+       sound('tipper',1.2/(1+range/88),pan,false,.74)
+       if(range<68)a.world.shake=Math.max(a.world.shake||0,.23*(1-range/70))
+     }
+     if(e.type==='masonry'&&range<130)sound('frag',.39/(1+range/44),pan,false,.8)
+     if(e.type==='breach'&&local)sound('foot',1,0,true,.9)
      if(e.type==='dispatch'&&e.call)call(own?e.call:e.answer,6)
      if(e.type==='death'&&['carrier','destroyer','submarine','landing'].includes(e.kind)){
        sound('sinking',2.1/(1+range/460),pan)

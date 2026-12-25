@@ -11,7 +11,7 @@ const groundZ=e=>e.z-(e.y||0)*altitude
 // Enlarge small silhouettes only at command distances. A cap per class
 // prevents a distant soldier from growing into the next formation slot.
 export function modelScale(w,e){
-  if(e.bunker||!w.classic||w.view.fps||e.deck||e.kind==='carrier'||e.kind==='landing')return 1
+  if(w.closeup?.city||e.bunker||!w.classic||w.view.fps||e.deck||e.kind==='carrier'||e.kind==='landing')return 1
   const d=DEFS[e.kind]
   if(d.building&&e.kind!=='turret')return 1
   const size=clamp(w.h/900,.72,1.45)/w.ppm

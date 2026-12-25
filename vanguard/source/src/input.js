@@ -1,3 +1,4 @@
+import {useShelter} from './urban-ui.js'
 import {openingView,atOpening} from './command-view.js'
 import {major} from './scale.js'
 import {chartPoint} from './minimap.js'
@@ -85,7 +86,7 @@ export function bind(a){
   window.addEventListener('blur',a.stopInput)
   document.addEventListener('visibilitychange',()=>{a.stopInput();a.lastTime=0})
   window.addEventListener('pointerdown',e=>{
-    if(a.followFront&&!e.target.closest('#q-event,#q-follow,[data-action="rate"],[data-action="sound"],[data-action="pause"]'))a.followFront=false
+    if(a.followFront&&!e.target.closest('#q-event,#q-follow,#city-tour,[data-action="rate"],[data-action="sound"],[data-action="pause"]'))a.followFront=false
     unlock()
     if(e.target.closest('button'))sound('click',.48)
   },true)
@@ -212,6 +213,7 @@ export function bind(a){
     const ground=w.ground(x,y)
     if(a.bombard){a.order(ground,null);return}
     if(a.build){a.placeAt(ground);return}
+    if(!target&&useShelter(a,{x,y}))return
     const own=target?.team===a.team
     if(!right&&own&&!a.attack){
       if(same&&!DEFS[target.kind].building){
@@ -277,6 +279,9 @@ export function bind(a){
     if(k==='Escape'&&!$('voice-menu').hidden){a.closeVoice();return}
     if(k==='KeyL'){a.action('deck');return}
     if(k==='KeyR'&&v.fps){a.action('special');return}
+    if(k==='KeyE'&&(v.fps?w.units.get(v.fps)?.e.kind==='infantry':a.chosen.some(u=>u.kind==='infantry'))){
+      a.action('garrison');return
+    }
     if(k==='KeyE'&&v.fps){a.action('launch');return}
     if(k==='KeyV'||k==='Escape'&&a.cinema){a.action('cinema');return}
     if(k==='Escape'){

@@ -1,7 +1,7 @@
 // Map data is deterministic and contains no renderer state. Used by both peers and the host.
 // Atlas coordinates keep the authored routes and coastlines compact. Convert
 // locations once at generation. All public coordinates use world units.
-import {layoutCity} from './city.js'
+import {layoutCity,urbanLots} from './city.js'
 import {islandMap,coastDistance,groundHeight} from './islands.js'
 export {coastDistance,groundHeight}
 export const MAX_MAP=21
@@ -101,9 +101,9 @@ export function createMap(id, seed = 1, edits = []) {
   const map = { id, seed, obstacles: [], trees: [], roads: [] }
   if([9,18,19].includes(id)){
     map.scenario={type:'city',bases:[{x:-900,z:0},{x:900,z:0}],focus:{x:0,z:0},docks:[],beaches:[],approach:[]}
-    return layoutCity(map)
+    return urbanLots(layoutCity(map))
   }
-  if(id>9)return islandMap(map,mapRandom(id*3863+36))
+  if(id>9)return urbanLots(islandMap(map,mapRandom(id*3863+36)))
   const rand = mapRandom(id * 29573 + (id === 5 ? seed : 5671))
   const between = (a, b) => a + rand() * (b - a)
   const { obstacles, trees, roads } = map

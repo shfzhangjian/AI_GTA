@@ -1,12 +1,12 @@
 {
   "name": "vanguard",
-  "version": "6.8.0",
+  "version": "6.9.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
-    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs && node tests/rooms.mjs && node tests/ai-tactics.mjs && node tests/ai-model.mjs && node tests/director.mjs && node tests/tracking.mjs && node tests/replay.mjs && node tests/missions.mjs && node tests/earthworks.mjs",
+    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs && node tests/rooms.mjs && node tests/ai-tactics.mjs && node tests/ai-model.mjs && node tests/director.mjs && node tests/tracking.mjs && node tests/replay.mjs && node tests/missions.mjs && node tests/earthworks.mjs && node tests/urban.mjs",
     "test:browser": "node tests/browser.mjs && node tests/modes.mjs",
     "test:lan-browser": "node tests/lan-browser.mjs",
     "verify": "npm run build && npm test && npm run test:command && npm run test:browser && npm run test:theaters && npm run test:lan-browser",
@@ -18,7 +18,7 @@
     "test:replay": "node tests/replay-browser.mjs",
     "test:command": "node tests/command-view.mjs",
     "test:theaters": "node tests/theaters.mjs",
-    "test:quartet": "node tests/quartet.mjs && node tests/quartet-browser.mjs"
+    "test:quartet": "node tests/quartet.mjs && node tests/quartet-browser.mjs && node tests/skyline.mjs"
   },
   "dependencies": {
     "fflate": "0.8.2",

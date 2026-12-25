@@ -3,6 +3,7 @@ import {unloading,landUnit,loadDeck,onDeck,seat} from './boarding.js'
 import {recordRounds,roundAt,followRound} from './chase.js'
 import {recordFlight,sampleFlight,remoteTime} from './flight-track.js'
 import {modelScale,pitch} from './command-view.js'
+import {cityCamera} from './metropolis.js'
 import * as T from 'three'
 import {makeTerrain} from './terrain.js'
 import {makeOptics} from './optic-render.js'
@@ -17,6 +18,7 @@ import {createEffects} from './effects.js'
 
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const approach=(value,target,speed)=>value+Math.atan2(Math.sin(target-value),Math.cos(target-value))*speed
+const windowYaw=e=>(1-e.wall)*Math.PI/2
 const v=new T.Vector3(),diff=new T.Vector3()
 // Each capture zone is on the same level terrace as the city roads. Keep
 // the ring in world space so tanks, buildings and infantry occlude it.
@@ -270,6 +272,13 @@ export class World {
         this.scene.add(root)
       }
       if(e.hp<item.e.hp)item.hit=1
+      if(e.garrison!==item.e.garrison){
+        item.root.position.set(e.x,e.y,e.z)
+        if(e.garrison&&this.view.fps===e.id){
+          this.view.yaw=windowYaw(e)
+          this.view.up=-.105
+        }
+      }
       if(e.air)recordFlight(item,e,state.time)
       item.e=e
     }
@@ -279,8 +288,11 @@ export class World {
         if(e.type==='intercept')round.end={x:e.tx,y:e.ty,z:e.tz,intercepted:true}
         if(e.type==='missileBlast')round.end={x:e.x,y:e.y,z:e.z}
       }
-      if(!this.ocean.event(e,this.view,state.players[e.team]?.race,this.units))
-        this.fx.event(e,this.view,state.players[e.team]?.race,this.units.get(e.id))
+      if(!this.ocean.event(e,this.view,state.players[e.team]?.race,this.units)){
+        const persistent=e.type==='death'&&state.urban?.wrecks.some(p=>p.kind===e.kind&&
+          Math.hypot(p.x-e.x,p.z-e.z)<.16)
+        this.fx.event(e,this.view,state.players[e.team]?.race,this.units.get(e.id),persistent)
+      }
       if(e.type==='deck'&&this.view.fps===e.id)this.shake=e.phase==='parked'?.14:.062
       const item=this.units.get(e.id)
       if(e.type==='grenadeThrow'&&!e.bomb&&e.id===this.view.fps)this.throwAnim=1
@@ -345,7 +357,17 @@ export class World {
     this.sizeCloseup()
     this.focus(e.x,e.z)
   }
+  tour(){
+    this.closeup={city:true,old:{...this.view},time:this.clock,index:0}
+    this.cam=this.fpCam
+    this.sizeCloseup()
+  }
   sizeCloseup(){
+    if(this.closeup.city){
+      this.view.zoom=this.height*this.view.zoom/780
+      this.lens()
+      return
+    }
     const length=DEFS[this.closeup.kind].length
     const height=this.closeup.kind==='missile'?65:DEFS[this.closeup.kind].air?
       Math.max(44,length*3.6,Math.max(60,length*6)*this.h/this.w):
@@ -355,6 +377,7 @@ export class World {
   }
   endCloseup(){
     if(!this.closeup)return
+    if(this.closeup.city)this.cam=this.ortho
     const {old}=this.closeup
     this.closeup=null
     this.view.zoom=old.zoom
@@ -369,6 +392,7 @@ export class World {
     this.track=false;this.chase=null;this.hitAt=-40;this.kick=this.throwAnim=0
     this.lock=null;this.view.fps=e.id;this.view.yaw=e.air||e.naval?e.yaw:e.aim;this.view.up=e.deck?-.025:e.naval?(e.kind==='carrier'?-.18:-.09):e.air?(e.kind==='bomber'?-.56:-.19):-.035
     this.cam=this.fpCam
+    if(e.garrison){this.view.yaw=windowYaw(e);this.view.up=-.105}
     if(passenger||this.onRamp){
       this.view.up=passenger?-.072:-.092
       this.view.yaw=e.yaw+(passenger?-.21:0)
@@ -411,7 +435,13 @@ export class World {
       cam.fov=70-ads*(foot?35:e.air?49:e.naval?60:56)+(e.sprinting?4:0)
       cam.updateProjectionMatrix()
       cam.position.set(view.x+shake*(Math.random()-.5),root.position.y+DEFS[e.kind].eye+bob+shake*(Math.random()-.5),view.z)
-      if(this.passenger){
+      if(e.garrison){
+        const angle=windowYaw(e),turn=view.yaw-angle
+        view.yaw=angle+clamp(Math.atan2(Math.sin(turn),Math.cos(turn)),-1.22,1.22)
+        view.up=clamp(view.up,-.61,.55)
+        cam.position.x-=.44*Math.sin(angle)
+        cam.position.z-=.44*Math.cos(angle)
+      }else if(this.passenger){
         onDeck(root,seat,v)
         cam.position.copy(v)
         cam.position.y+=DEFS.infantry.eye
@@ -455,6 +485,8 @@ export class World {
         view.x=cam.position.x;view.z=cam.position.z
       }
       this.sky.position.copy(cam.position)
+    }else if(this.closeup?.city){
+      cityCamera(this,this.closeup)
     }else if(this.closeup){
       const {id,angle,time,kind}=this.closeup
       const {round}=this.closeup
@@ -477,7 +509,8 @@ export class World {
     }
     this.scene.fog.density=controlled?.e.air?(this.map.id===3?.00026:.00013):controlled?(this.map.id===3?.0006:controlled.e.naval?.00019:.00036):0
     const submerged=!!controlled&&this.ocean.underwater(cam)
-    this.sky.visible=!!controlled&&!submerged
+    if(this.closeup?.city)this.scene.fog.density=.00031
+    this.sky.visible=(!!controlled||!!this.closeup?.city)&&!submerged
     if(this.dayColor){
       if(submerged){this.scene.fog.color.set(0x126078);this.scene.fog.density=.008}
       else this.scene.fog.color.copy(this.dayColor)
@@ -532,7 +565,7 @@ export class World {
         const slope=t=>Math.atan((rise(t)-rise(t+Math.PI))*.25)
         root.rotation.x=-slope(a);root.rotation.z=slope(a+Math.PI/2)
       }
-      const scale=modelScale(this,e)
+      const scale=e.garrison?1:modelScale(this,e)
       root.scale.set(scale,scale*(e.progress<1?.08+e.progress*.92:1),scale)
       u.aim=approach(u.aim,e.aim,smooth)
       if(root.visible){
@@ -569,7 +602,7 @@ export class World {
       }
     }
     this.instant=false;this.camera()
-    this.terrain.update(t,this.cam)
+    this.terrain.update(t,this.cam,this)
     this.service.update(dt,t,this.units,this.cam,this.state,this.view.fps)
     this.ocean.update(dt,t,this.units,this.cam,frame,this.view.fps,this)
     this.fx.update(dt,t,this.units,this.cam,this.view.fps,frame)
