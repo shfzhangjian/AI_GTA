@@ -1,0 +1,328 @@
+{
+  "game": "钢铁前线 7.1",
+  "episode": 3,
+  "title": "十二战区 · 抢滩行动",
+  "duration": 120,
+  "fps": 30,
+  "summary": "先在地球仪上穿越十二个战区，再进入弦月滩。跟着第一梯队冲下跳板，转回海面，看多枚远火突破拦截，战机与潜艇合击增援航母。",
+  "notes": "多战区交剪。选中登陆舰按回车跟随步兵，按 F 回到指挥视角。单选飞机或火箭车按 C 跟拍。",
+  "timeline": "frame 从 0 开始，frames 表示成片帧数，gameTime 表示对局秒数，rate 是回放速率",
+  "cameras": {
+    "orbit": "环绕与升降",
+    "fly": "载具跟拍",
+    "earth": "全球战区",
+    "rail": "弹道跟拍",
+    "helm": "第一视角",
+    "marine": "登陆兵第一视角",
+    "rts": "指挥视角",
+    "airborne": "空降跟随"
+  },
+  "shots": [
+    {
+      "frame": 0,
+      "title": "地球战役 · 城市与海湾",
+      "cam": "earth",
+      "scene": "地球战役界面",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 90,
+      "title": "霁光湾 · 城市攻坚",
+      "cam": "orbit",
+      "scene": "地图 9",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 180,
+      "title": "雪杉城 · 装甲纵队",
+      "cam": "orbit",
+      "scene": "地图 18",
+      "gameTime": 4.85,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 270,
+      "title": "蔷薇城 · 坦克第一视角",
+      "cam": "helm",
+      "scene": "地图 19",
+      "gameTime": 4.35,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 390,
+      "title": "暮火海盆 · 舰队交锋",
+      "cam": "orbit",
+      "scene": "地图 17",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 510,
+      "title": "暮火空域 · 对地轰炸",
+      "cam": "orbit",
+      "scene": "地图 20",
+      "gameTime": 5.8,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 630,
+      "title": "镜潮洋 · 远火齐射",
+      "cam": "orbit",
+      "scene": "地图 11",
+      "gameTime": 1.7,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 720,
+      "title": "碎虹礁 · 岛礁争夺",
+      "cam": "orbit",
+      "scene": "地图 12",
+      "gameTime": 3.9,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 810,
+      "title": "惊涛群岛 · 海空交战",
+      "cam": "orbit",
+      "scene": "地图 13",
+      "gameTime": 6.9,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 900,
+      "title": "琥珀环岛 · 装甲登岸",
+      "cam": "orbit",
+      "scene": "地图 14",
+      "gameTime": 27.25,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 990,
+      "title": "落霞岬 · 战壕阻击",
+      "cam": "orbit",
+      "scene": "地图 15",
+      "gameTime": 8.9,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 1110,
+      "title": "星门海域 · 海上火力",
+      "cam": "orbit",
+      "scene": "地图 16",
+      "gameTime": 12.25,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 1200,
+      "title": "地球战役 · 选择弦月滩",
+      "cam": "earth",
+      "scene": "地球战役界面",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 150
+    },
+    {
+      "frame": 1350,
+      "title": "海上集结",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 75
+    },
+    {
+      "frame": 1425,
+      "title": "舰炮掩护",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 3.52,
+      "rate": 1.0,
+      "frames": 66
+    },
+    {
+      "frame": 1491,
+      "title": "轰炸机压制",
+      "cam": "fly",
+      "scene": "地图 10",
+      "gameTime": 6.7,
+      "rate": 0.76,
+      "frames": 78
+    },
+    {
+      "frame": 1569,
+      "title": "打击海防工事",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 15.22,
+      "rate": 1.0,
+      "frames": 72
+    },
+    {
+      "frame": 1641,
+      "title": "第一梯队靠岸",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 23.42,
+      "rate": 1.0,
+      "frames": 69
+    },
+    {
+      "frame": 1710,
+      "title": "跳板展开 · 坦克冲滩",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 25.72,
+      "rate": 1.0,
+      "frames": 114
+    },
+    {
+      "frame": 1824,
+      "title": "登陆兵第一视角",
+      "cam": "marine",
+      "scene": "地图 10",
+      "gameTime": 28.93,
+      "rate": 1.0,
+      "frames": 246
+    },
+    {
+      "frame": 2070,
+      "title": "守军增援",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 34.75,
+      "rate": 1.0,
+      "frames": 60
+    },
+    {
+      "frame": 2130,
+      "title": "增援航母放飞战机",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 36.92,
+      "rate": 1.04,
+      "frames": 99
+    },
+    {
+      "frame": 2229,
+      "title": "大陆远程齐射",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 35.78,
+      "rate": 1.23,
+      "frames": 102
+    },
+    {
+      "frame": 2331,
+      "title": "弹群跨海追踪",
+      "cam": "rail",
+      "scene": "地图 10",
+      "gameTime": 38.04,
+      "rate": 0.954,
+      "frames": 252
+    },
+    {
+      "frame": 2583,
+      "title": "近防拦截",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 46.05,
+      "rate": 0.64,
+      "frames": 117
+    },
+    {
+      "frame": 2700,
+      "title": "甲板受损",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 48.57,
+      "rate": 1.0,
+      "frames": 99
+    },
+    {
+      "frame": 2799,
+      "title": "后续梯队登岸",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 57.08,
+      "rate": 1.0,
+      "frames": 108
+    },
+    {
+      "frame": 2907,
+      "title": "战机突防",
+      "cam": "fly",
+      "scene": "地图 10",
+      "gameTime": 58.78,
+      "rate": 1.0,
+      "frames": 102
+    },
+    {
+      "frame": 3009,
+      "title": "反舰导弹命中",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 63.1,
+      "rate": 1.0,
+      "frames": 75
+    },
+    {
+      "frame": 3084,
+      "title": "战机第一视角",
+      "cam": "helm",
+      "scene": "地图 10",
+      "gameTime": 65.1,
+      "rate": 1.0,
+      "frames": 78
+    },
+    {
+      "frame": 3162,
+      "title": "水下鱼雷",
+      "cam": "rail",
+      "scene": "地图 10",
+      "gameTime": 72.64,
+      "rate": 1.024,
+      "frames": 108
+    },
+    {
+      "frame": 3270,
+      "title": "舰体破裂",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 76.23,
+      "rate": 1.0,
+      "frames": 69
+    },
+    {
+      "frame": 3339,
+      "title": "航母沉没",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 84.5,
+      "rate": 2.83,
+      "frames": 105
+    },
+    {
+      "frame": 3444,
+      "title": "占领滩头",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 77.14,
+      "rate": 0.769,
+      "frames": 156
+    }
+  ]
+}

@@ -2,21 +2,24 @@
 // sides go through the same command validator and 20 Hz clock as a live duel.
 import {createGame,command,step} from './sim.js'
 import {orders} from './ai-tactics.js'
-import record from './match.json'
+import classic from './match.json'
+import cinema from './match-cinema.json'
 
 export class Replay {
-  constructor(){
+  #record
+  constructor(match){
+    this.match=match==='cinema'?'cinema':'classic'
+    const record=this.#record=this.match==='cinema'?cinema:classic
     this.game=createGame(record.cfg)
-    // This bundled command recording predates squad spacing and suppression.
-    // Preserve its original rule set so old tick checks stay reproducible.
-    this.game.legacyDuel=true
+    // Only the original duel predates squad spacing and suppression.
+    if(record===classic)this.game.legacyDuel=true
     this.game.modelOpponent=true
     this.index=0
     this.paused=false
     this.latest={}
   }
   step(){
-    const g=this.game,turn=record.turns[this.index]
+    const g=this.game,record=this.#record,turn=record.turns[this.index]
     if(turn&&turn.tick===g.tick){
       for(const [team,order] of turn.orders.entries()){
         const err=order.cmd&&command(g,team,order.cmd)

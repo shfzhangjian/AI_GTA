@@ -1,0 +1,211 @@
+{
+  "game": "钢铁前线 7.1",
+  "episode": 2,
+  "title": "北风机场 · 六波守塔",
+  "duration": 90,
+  "fps": 30,
+  "summary": "运输机掠过两条跑道，伞兵和机降分队进入机场。守军从机坪退到机库，装甲增援抵达，单兵防空班迎击直升机。",
+  "notes": "简单难度实录。开伞与索降时镜头随士兵下降，落地后可接管友军。第 2、4、6 波都有装甲增援。",
+  "timeline": "frame 从 0 开始，frames 表示成片帧数，gameTime 表示对局秒数，rate 是回放速率",
+  "cameras": {
+    "orbit": "环绕与升降",
+    "fly": "载具跟拍",
+    "earth": "全球战区",
+    "rail": "弹道跟拍",
+    "helm": "第一视角",
+    "marine": "登陆兵第一视角",
+    "rts": "指挥视角",
+    "airborne": "空降跟随"
+  },
+  "shots": [
+    {
+      "frame": 0,
+      "title": "双跑道与塔台",
+      "cam": "orbit",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 0.4,
+      "rate": 1.0,
+      "frames": 165
+    },
+    {
+      "frame": 165,
+      "title": "运输机低空突入",
+      "cam": "fly",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 13.6,
+      "rate": 1.0,
+      "frames": 165
+    },
+    {
+      "frame": 330,
+      "title": "离机开伞",
+      "cam": "orbit",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 19.66,
+      "rate": 0.74,
+      "frames": 135
+    },
+    {
+      "frame": 465,
+      "title": "空降编队",
+      "cam": "orbit",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 22.95,
+      "rate": 1.0,
+      "frames": 135
+    },
+    {
+      "frame": 600,
+      "title": "伞兵视角",
+      "cam": "airborne",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 27.4,
+      "rate": 1.0,
+      "frames": 150
+    },
+    {
+      "frame": 750,
+      "title": "双机低飞",
+      "cam": "fly",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 15.75,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 870,
+      "title": "索降突击",
+      "cam": "orbit",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 20.12,
+      "rate": 0.607,
+      "frames": 120
+    },
+    {
+      "frame": 990,
+      "title": "索降视角",
+      "cam": "airborne",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 22.2,
+      "rate": 0.515,
+      "frames": 135
+    },
+    {
+      "frame": 1125,
+      "title": "反装甲火箭筒",
+      "cam": "helm",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 18.95,
+      "rate": 0.674,
+      "frames": 105
+    },
+    {
+      "frame": 1230,
+      "title": "跑道接敌",
+      "cam": "orbit",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 35.67,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1335,
+      "title": "步兵还击",
+      "cam": "helm",
+      "scene": "北风机场 · 第1波",
+      "gameTime": 36.95,
+      "rate": 0.9,
+      "frames": 135
+    },
+    {
+      "frame": 1470,
+      "title": "装甲增援",
+      "cam": "orbit",
+      "scene": "北风机场 · 第2波",
+      "gameTime": 58.45,
+      "rate": 1.0,
+      "frames": 150
+    },
+    {
+      "frame": 1620,
+      "title": "驾驶坦克",
+      "cam": "helm",
+      "scene": "北风机场 · 第2波",
+      "gameTime": 63.5,
+      "rate": 1.0,
+      "frames": 135
+    },
+    {
+      "frame": 1755,
+      "title": "无人机升空",
+      "cam": "fly",
+      "scene": "北风机场 · 第3波",
+      "gameTime": 93.81,
+      "rate": 1.0,
+      "frames": 135
+    },
+    {
+      "frame": 1890,
+      "title": "塔台拦截",
+      "cam": "fly",
+      "scene": "北风机场 · 第4波",
+      "gameTime": 116.9,
+      "rate": 1.05,
+      "frames": 105
+    },
+    {
+      "frame": 1995,
+      "title": "机库装甲交锋",
+      "cam": "orbit",
+      "scene": "北风机场 · 第5波",
+      "gameTime": 149.52,
+      "rate": 1.28,
+      "frames": 135
+    },
+    {
+      "frame": 2130,
+      "title": "主炮射击",
+      "cam": "helm",
+      "scene": "北风机场 · 第5波",
+      "gameTime": 151.55,
+      "rate": 1.0,
+      "frames": 135
+    },
+    {
+      "frame": 2265,
+      "title": "单兵防空",
+      "cam": "helm",
+      "scene": "北风机场 · 第6波",
+      "gameTime": 199.42,
+      "rate": 0.53,
+      "frames": 135
+    },
+    {
+      "frame": 2400,
+      "title": "击落直升机",
+      "cam": "orbit",
+      "scene": "北风机场 · 第6波",
+      "gameTime": 201.86,
+      "rate": 0.62,
+      "frames": 90
+    },
+    {
+      "frame": 2490,
+      "title": "守军齐射",
+      "cam": "orbit",
+      "scene": "北风机场 · 第6波",
+      "gameTime": 213.75,
+      "rate": 1.1,
+      "frames": 90
+    },
+    {
+      "frame": 2580,
+      "title": "六波守卫成功",
+      "cam": "rts",
+      "scene": "北风机场 · 第6波",
+      "gameTime": 217.13,
+      "rate": 1.0,
+      "frames": 120
+    }
+  ]
+}

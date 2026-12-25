@@ -1,0 +1,184 @@
+{
+  "game": "钢铁前线 7.1",
+  "episode": 8,
+  "title": "山谷基地 · 六波守塔",
+  "duration": 60,
+  "fps": 30,
+  "summary": "从第一座防御设施到第六波反击。近看炮塔跟踪来敌，跟随远火跨越战线，从武装直升机座舱俯瞰地面交火。",
+  "notes": "主线取自同一局山谷守塔。波次之间可以修理建筑、生产单位或补建防御设施。",
+  "timeline": "frame 从 0 开始，frames 表示成片帧数，gameTime 表示对局秒数，rate 是回放速率",
+  "cameras": {
+    "orbit": "环绕与升降",
+    "fly": "载具跟拍",
+    "earth": "全球战区",
+    "rail": "弹道跟拍",
+    "helm": "第一视角",
+    "marine": "登陆兵第一视角",
+    "rts": "指挥视角",
+    "airborne": "空降跟随"
+  },
+  "shots": [
+    {
+      "frame": 0,
+      "title": "基地布防",
+      "cam": "rts",
+      "scene": "地图 0",
+      "gameTime": 3.86,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 105,
+      "title": "哨塔警戒",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 6.83,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 210,
+      "title": "炮塔转向",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 38.06,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 300,
+      "title": "首波来袭",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 39.94,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 405,
+      "title": "装甲瞄准",
+      "cam": "helm",
+      "scene": "地图 0",
+      "gameTime": 62.92,
+      "rate": 1.0,
+      "frames": 111
+    },
+    {
+      "frame": 516,
+      "title": "侧翼交火",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 66.0,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 606,
+      "title": "导弹车发射",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 87.6,
+      "rate": 1.0,
+      "frames": 75
+    },
+    {
+      "frame": 681,
+      "title": "跟弹跨越战线",
+      "cam": "rail",
+      "scene": "地图 0",
+      "gameTime": 89.34,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 771,
+      "title": "先头坦克中弹",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 105.76,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 861,
+      "title": "装甲集结",
+      "cam": "rts",
+      "scene": "地图 0",
+      "gameTime": 128.43,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 966,
+      "title": "光束交火",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 131.78,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 1056,
+      "title": "直升机编队",
+      "cam": "fly",
+      "scene": "地图 0",
+      "gameTime": 155.05,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1161,
+      "title": "空地交锋",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 159.09,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 1251,
+      "title": "武直座舱",
+      "cam": "helm",
+      "scene": "地图 0",
+      "gameTime": 160.5,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 1341,
+      "title": "第六波",
+      "cam": "rts",
+      "scene": "地图 0",
+      "gameTime": 183.58,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1446,
+      "title": "炮位还击",
+      "cam": "helm",
+      "scene": "地图 0",
+      "gameTime": 186.8,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1551,
+      "title": "装甲突击",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 193.22,
+      "rate": 1.0,
+      "frames": 114
+    },
+    {
+      "frame": 1665,
+      "title": "守住基地",
+      "cam": "orbit",
+      "scene": "地图 0",
+      "gameTime": 193.42,
+      "rate": 1.0,
+      "frames": 135
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "game": "钢铁前线 7.1",
+  "episode": 4,
+  "title": "海岛攻防与城市战",
+  "duration": 60,
+  "fps": 30,
+  "summary": "舰队靠岸，坦克与步兵陆续登岸。镜头从登陆兵转到坦克炮位，再潜到海面下跟随鱼雷，最后由轰炸机穿越海岸。",
+  "notes": "剪辑自多个战区，涵盖登陆场、城市、外海与海湾。切换机位时保留发射与命中的游戏音效。",
+  "timeline": "frame 从 0 开始，frames 表示成片帧数，gameTime 表示对局秒数，rate 是回放速率",
+  "cameras": {
+    "orbit": "环绕与升降",
+    "fly": "载具跟拍",
+    "earth": "全球战区",
+    "rail": "弹道跟拍",
+    "helm": "第一视角",
+    "marine": "登陆兵第一视角",
+    "rts": "指挥视角",
+    "airborne": "空降跟随"
+  },
+  "shots": [
+    {
+      "frame": 0,
+      "title": "舰队驶抵海岸",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 18.1,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 90,
+      "title": "跳板展开",
+      "cam": "orbit",
+      "scene": "地图 10",
+      "gameTime": 25.25,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 210,
+      "title": "登陆兵第一视角",
+      "cam": "marine",
+      "scene": "地图 10",
+      "gameTime": 30.83,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 330,
+      "title": "远程火力齐射",
+      "cam": "orbit",
+      "scene": "地图 11",
+      "gameTime": 1.18,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 450,
+      "title": "直升机护航",
+      "cam": "orbit",
+      "scene": "地图 11",
+      "gameTime": 6.55,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 570,
+      "title": "装甲部队冲滩",
+      "cam": "orbit",
+      "scene": "地图 14",
+      "gameTime": 28.77,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 690,
+      "title": "后方增援",
+      "cam": "orbit",
+      "scene": "地图 15",
+      "gameTime": 34.46,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 810,
+      "title": "岸防阻击",
+      "cam": "orbit",
+      "scene": "地图 15",
+      "gameTime": 7.03,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 930,
+      "title": "装甲突击",
+      "cam": "orbit",
+      "scene": "地图 18",
+      "gameTime": 0.15,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 1050,
+      "title": "广场交火",
+      "cam": "orbit",
+      "scene": "地图 19",
+      "gameTime": 2.86,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 1170,
+      "title": "坦克第一视角",
+      "cam": "helm",
+      "scene": "地图 19",
+      "gameTime": 1.1,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 1290,
+      "title": "驱逐舰炮战",
+      "cam": "orbit",
+      "scene": "地图 17",
+      "gameTime": 0.1,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 1410,
+      "title": "水下鱼雷追击",
+      "cam": "rail",
+      "scene": "地图 17",
+      "gameTime": 37.53,
+      "rate": 1.0,
+      "frames": 60
+    },
+    {
+      "frame": 1470,
+      "title": "潜艇中弹",
+      "cam": "orbit",
+      "scene": "地图 17",
+      "gameTime": 39.77,
+      "rate": 1.28,
+      "frames": 60
+    },
+    {
+      "frame": 1530,
+      "title": "轰炸机突防",
+      "cam": "fly",
+      "scene": "地图 20",
+      "gameTime": 2.16,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 1650,
+      "title": "轰炸基地",
+      "cam": "orbit",
+      "scene": "地图 20",
+      "gameTime": 5.98,
+      "rate": 1.0,
+      "frames": 150
+    }
+  ]
+}

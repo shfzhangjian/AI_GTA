@@ -200,6 +200,7 @@ export class Audience{
         this.a.replay=null
         const url=new URL(location.href)
         url.searchParams.delete('mode')
+        url.searchParams.delete('match')
         history.replaceState(null,'',url)
       }
       this.a.spectator=false;this.a.solo(this.a.dialog.config,false)

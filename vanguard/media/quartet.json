@@ -1,0 +1,382 @@
+{
+  "game": "钢铁前线 7.1",
+  "episode": 1,
+  "title": "断潮群岛 · 长浦攻坚",
+  "duration": 180,
+  "fps": 30,
+  "summary": "四路舰队遭遇空袭。远火越海，登陆部队冲上滩头，穿过高架线下的街区。跟随步兵逐层搜索，直到指挥中心易主。",
+  "notes": "主线取自一局 16 分 57.9 秒的完整战役。01:22–01:55 为步兵第一视角。01:32.5–01:43.5 交剪室内训练地图的攻守镜头，其余室内段落从长浦战役存档另行下令录制。",
+  "timeline": "frame 从 0 开始，frames 表示成片帧数，gameTime 表示对局秒数，rate 是回放速率",
+  "cameras": {
+    "orbit": "环绕与升降",
+    "fly": "载具跟拍",
+    "earth": "全球战区",
+    "rail": "弹道跟拍",
+    "helm": "第一视角",
+    "marine": "登陆兵第一视角",
+    "rts": "指挥视角",
+    "airborne": "空降跟随"
+  },
+  "shots": [
+    {
+      "frame": 0,
+      "title": "全球战区",
+      "cam": "earth",
+      "scene": "全球战区界面",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 105,
+      "title": "列岛机群 · 低空突袭",
+      "cam": "fly",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 1.4,
+      "rate": 1.0,
+      "frames": 75
+    },
+    {
+      "frame": 180,
+      "title": "巡逻舰中弹",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 4.05,
+      "rate": 1.0,
+      "frames": 84
+    },
+    {
+      "frame": 264,
+      "title": "岚湾联队 · 远火齐射",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 107.18,
+      "rate": 0.91,
+      "frames": 96
+    },
+    {
+      "frame": 360,
+      "title": "跨海弹群 · 末端拦截",
+      "cam": "rail",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 110.13,
+      "rate": 2.6,
+      "frames": 195
+    },
+    {
+      "frame": 555,
+      "title": "长浦市区 · 港区指挥站中弹",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 126.65,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 660,
+      "title": "南线海战 · 护航舰队交锋",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 399.4,
+      "rate": 1.85,
+      "frames": 102
+    },
+    {
+      "frame": 762,
+      "title": "南屿 · 突击队上岸",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 534.3,
+      "rate": 1.6,
+      "frames": 90
+    },
+    {
+      "frame": 852,
+      "title": "登陆兵第一视角",
+      "cam": "marine",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 673.95,
+      "rate": 1.0,
+      "frames": 183
+    },
+    {
+      "frame": 1035,
+      "title": "四处滩头稳固 · 向岛内推进",
+      "cam": "rts",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 705.02,
+      "rate": 1.7,
+      "frames": 90
+    },
+    {
+      "frame": 1125,
+      "title": "港区 · 装甲纵队推进",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 704.7,
+      "rate": 1.24,
+      "frames": 120
+    },
+    {
+      "frame": 1245,
+      "title": "街口 · 守军装甲反击",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 718.7,
+      "rate": 1.26,
+      "frames": 105
+    },
+    {
+      "frame": 1350,
+      "title": "坦克第一视角",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 727.4,
+      "rate": 1.0,
+      "frames": 180
+    },
+    {
+      "frame": 1530,
+      "title": "港区 · 前沿据点坍塌",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 726.45,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1635,
+      "title": "长浦 · 塔下街区",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 742.1,
+      "rate": 1.0,
+      "frames": 135
+    },
+    {
+      "frame": 1770,
+      "title": "守军窗口 · 观察街口",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 745.3,
+      "rate": 0.96,
+      "frames": 174
+    },
+    {
+      "frame": 1944,
+      "title": "沿街大楼坍塌",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 750.13,
+      "rate": 1.0,
+      "frames": 96
+    },
+    {
+      "frame": 2040,
+      "title": "塔区上空 · 无人机突袭",
+      "cam": "fly",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 757.8,
+      "rate": 0.91,
+      "frames": 120
+    },
+    {
+      "frame": 2160,
+      "title": "临街 · 路障争夺",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 777.5,
+      "rate": 1.32,
+      "frames": 120
+    },
+    {
+      "frame": 2280,
+      "title": "沿街推进 · 步兵第一视角",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 810.1,
+      "rate": 1.0,
+      "frames": 180
+    },
+    {
+      "frame": 2460,
+      "title": "先遣队 · 入楼",
+      "cam": "helm",
+      "scene": "长浦战役分支 · 驻楼与突击命令",
+      "gameTime": 795.84,
+      "rate": 0.95,
+      "frames": 150
+    },
+    {
+      "frame": 2610,
+      "title": "楼梯间 · 逐层推进",
+      "cam": "helm",
+      "scene": "长浦战役分支 · 驻楼与突击命令",
+      "gameTime": 800.45,
+      "rate": 0.71,
+      "frames": 165
+    },
+    {
+      "frame": 2775,
+      "title": "楼梯口 · 守军视角",
+      "cam": "helm",
+      "scene": "室内突击训练 · 双方实机交剪",
+      "gameTime": 7.4,
+      "rate": 0.69,
+      "frames": 150
+    },
+    {
+      "frame": 2925,
+      "title": "二层突入 · 火力压制",
+      "cam": "helm",
+      "scene": "室内突击训练 · 双方实机交剪",
+      "gameTime": 9.1,
+      "rate": 0.71,
+      "frames": 180
+    },
+    {
+      "frame": 3105,
+      "title": "楼梯平台 · 向上突破",
+      "cam": "helm",
+      "scene": "长浦战役分支 · 驻楼与突击命令",
+      "gameTime": 836.4,
+      "rate": 0.78,
+      "frames": 180
+    },
+    {
+      "frame": 3285,
+      "title": "制高点 · 天台激战",
+      "cam": "helm",
+      "scene": "长浦战役分支 · 驻楼与突击命令",
+      "gameTime": 842.2,
+      "rate": 0.88,
+      "frames": 165
+    },
+    {
+      "frame": 3450,
+      "title": "长浦 · 高架线",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 856.0,
+      "rate": 1.14,
+      "frames": 90
+    },
+    {
+      "frame": 3540,
+      "title": "中央十字 · 装甲突击",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 830.25,
+      "rate": 1.33,
+      "frames": 120
+    },
+    {
+      "frame": 3660,
+      "title": "东部干道 · 破障坦克",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 843.09,
+      "rate": 1.0,
+      "frames": 165
+    },
+    {
+      "frame": 3825,
+      "title": "街角阵地 · 步兵交锋",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 844.2,
+      "rate": 1.0,
+      "frames": 150
+    },
+    {
+      "frame": 3975,
+      "title": "舰射导弹 · 海上支援",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 839.58,
+      "rate": 0.78,
+      "frames": 120
+    },
+    {
+      "frame": 4095,
+      "title": "武装直升机 · 近距支援",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 922.58,
+      "rate": 1.0,
+      "frames": 180
+    },
+    {
+      "frame": 4275,
+      "title": "东部街区 · 大楼坍塌",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 937.35,
+      "rate": 1.0,
+      "frames": 120
+    },
+    {
+      "frame": 4395,
+      "title": "废墟穿行 · 装甲车组",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 929.14,
+      "rate": 1.0,
+      "frames": 150
+    },
+    {
+      "frame": 4545,
+      "title": "指挥中心 · 守军集结",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 940.2,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 4650,
+      "title": "街区突击 · 步兵第一视角",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 969.8,
+      "rate": 1.0,
+      "frames": 150
+    },
+    {
+      "frame": 4800,
+      "title": "指挥中心 · 装甲对决",
+      "cam": "orbit",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 994.25,
+      "rate": 1.3,
+      "frames": 120
+    },
+    {
+      "frame": 4920,
+      "title": "指挥中心 · 最终突击",
+      "cam": "helm",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 994.0,
+      "rate": 1.0,
+      "frames": 210
+    },
+    {
+      "frame": 5130,
+      "title": "夺取指挥中心",
+      "cam": "rts",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 1009.25,
+      "rate": 1.65,
+      "frames": 150
+    },
+    {
+      "frame": 5280,
+      "title": "指挥中心易主 · 战役胜利",
+      "cam": "rts",
+      "scene": "长浦战役 · 主线",
+      "gameTime": 1017.6,
+      "rate": 1.0,
+      "frames": 120
+    }
+  ]
+}

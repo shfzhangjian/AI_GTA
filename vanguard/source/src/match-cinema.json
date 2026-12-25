@@ -1,0 +1,1546 @@
+{
+  "cfg": {
+    "mapId": 7,
+    "seed": 42,
+    "races": [
+      0,
+      1
+    ],
+    "edits": [],
+    "ai": true,
+    "defense": false,
+    "difficulty": 1
+  },
+  "interval": 20,
+  "turns": [
+    {
+      "tick": 0,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94,
+              95,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              89,
+              90,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              94,
+              95,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              89,
+              90,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 1200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              90,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94,
+              96
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 1600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              88,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 2000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84,
+              94
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 2400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 2800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 3200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 3600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              12,
+              14,
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 4000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              53,
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 4400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              16,
+              17,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 4800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              16,
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              57,
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 5200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              18,
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              58,
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 5600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83,
+              123
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              59,
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 6000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              19,
+              83
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60,
+              84
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 6400,
+      "orders": [
+        {
+          "action": "defend",
+          "cmd": {
+            "type": "move",
+            "ids": [
+              37,
+              36,
+              25,
+              38,
+              29,
+              30,
+              22,
+              23,
+              28,
+              35,
+              26,
+              27
+            ],
+            "x": -3725.0913166069217,
+            "z": 1081.9909332880222
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 6800,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 7200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 7600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 8000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 8400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 8800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 9200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 9600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              124
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 10000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 10400,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 10800,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 11200,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 11600,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 12000,
+      "orders": [
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              22,
+              24,
+              28,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 12400,
+      "orders": [
+        {
+          "action": "defend",
+          "cmd": {
+            "type": "move",
+            "ids": [
+              29,
+              27,
+              26,
+              33,
+              32,
+              31,
+              24,
+              37,
+              38,
+              35,
+              36,
+              34
+            ],
+            "x": -3731.222045949379,
+            "z": 1071.7755970839382
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 12800,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              60
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 13200,
+      "orders": [
+        {
+          "action": "bomber",
+          "cmd": {
+            "type": "train",
+            "kind": "bomber",
+            "id": 85
+          }
+        },
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 43
+          }
+        }
+      ]
+    },
+    {
+      "tick": 13600,
+      "orders": [
+        {
+          "action": "fortify",
+          "cmd": {
+            "type": "build",
+            "kind": "turret",
+            "x": -3689,
+            "z": 1049
+          }
+        },
+        {
+          "action": "upgrade",
+          "cmd": {
+            "type": "research",
+            "id": 45,
+            "key": "weapons"
+          }
+        }
+      ]
+    },
+    {
+      "tick": 14000,
+      "orders": [
+        {
+          "action": "engineer",
+          "cmd": {
+            "type": "move",
+            "ids": [
+              21
+            ],
+            "x": -3793.646262220566,
+            "z": 1141.0625263496615
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              126
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 14400,
+      "orders": [
+        {
+          "action": "upgrade",
+          "cmd": {
+            "type": "research",
+            "id": 4,
+            "key": "weapons"
+          }
+        },
+        {
+          "action": "bomber",
+          "cmd": {
+            "type": "train",
+            "kind": "bomber",
+            "id": 91
+          }
+        }
+      ]
+    },
+    {
+      "tick": 14800,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              129
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 15200,
+      "orders": [
+        {
+          "action": "bomber",
+          "cmd": {
+            "type": "train",
+            "kind": "bomber",
+            "id": 85
+          }
+        },
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 43
+          }
+        }
+      ]
+    },
+    {
+      "tick": 15600,
+      "orders": [
+        {
+          "action": "fortify",
+          "cmd": {
+            "type": "build",
+            "kind": "turret",
+            "x": -3676,
+            "z": 1075
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              126,
+              129,
+              131
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 16000,
+      "orders": [
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              127,
+              132
+            ],
+            "target": 129
+          }
+        },
+        {
+          "action": "fortify",
+          "cmd": {
+            "type": "build",
+            "kind": "turret",
+            "x": 3672,
+            "z": -1086
+          }
+        }
+      ]
+    },
+    {
+      "tick": 16400,
+      "orders": [
+        {
+          "action": "missile",
+          "cmd": {
+            "type": "train",
+            "kind": "missile",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              126,
+              131
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 16800,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              126,
+              131
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 17200,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 43
+          }
+        }
+      ]
+    },
+    {
+      "tick": 17600,
+      "orders": [
+        {
+          "action": "bomber",
+          "cmd": {
+            "type": "train",
+            "kind": "bomber",
+            "id": 85
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              126,
+              131,
+              137
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 18000,
+      "orders": [
+        {
+          "action": "fortify",
+          "cmd": {
+            "type": "build",
+            "kind": "turret",
+            "x": -3668,
+            "z": 1122
+          }
+        },
+        {
+          "action": "bomber",
+          "cmd": {
+            "type": "train",
+            "kind": "bomber",
+            "id": 91
+          }
+        }
+      ]
+    },
+    {
+      "tick": 18400,
+      "orders": [
+        {
+          "action": "engineer",
+          "cmd": {
+            "type": "move",
+            "ids": [
+              20
+            ],
+            "x": -3819.083563561377,
+            "z": 1130.9461226833466
+          }
+        },
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              141
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 18800,
+      "orders": [
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              127,
+              132,
+              139
+            ],
+            "target": 42
+          }
+        },
+        {
+          "action": "fortify",
+          "cmd": {
+            "type": "build",
+            "kind": "turret",
+            "x": 3677,
+            "z": -1072
+          }
+        }
+      ]
+    },
+    {
+      "tick": 19200,
+      "orders": [
+        {
+          "action": "tank",
+          "cmd": {
+            "type": "train",
+            "kind": "tank",
+            "id": 2
+          }
+        },
+        {
+          "action": "air",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              141
+            ],
+            "target": 1
+          }
+        }
+      ]
+    },
+    {
+      "tick": 19600,
+      "orders": [
+        {
+          "action": "missile",
+          "cmd": {
+            "type": "train",
+            "kind": "missile",
+            "id": 2
+          }
+        },
+        {
+          "action": "advance",
+          "cmd": {
+            "type": "attack",
+            "ids": [
+              126,
+              131,
+              137,
+              141
+            ],
+            "target": 1
+          }
+        }
+      ]
+    }
+  ],
+  "result": {
+    "tick": 19665,
+    "time": 983.25,
+    "winner": 1,
+    "kills": [
+      20,
+      50
+    ]
+  }
+}

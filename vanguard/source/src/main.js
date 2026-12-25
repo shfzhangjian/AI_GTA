@@ -45,7 +45,7 @@ class Game{
     this.audience=new Audience(this)
     this.ai=new Commander(this)
     this.aiUI=new AiUI(this,this.ai)
-    if(mode==='replay'&&!location.hash)this.startReplay()
+    if(mode==='replay'&&!location.hash)this.startReplay(new URLSearchParams(location.search).get('match'))
     if(mode==='ai'||mode==='duel'){
       if(mode==='duel')this.ai.settings.side='duel'
       this.dialog.setup(false)
@@ -68,11 +68,11 @@ class Game{
     window.addEventListener('hashchange',invite)
     requestAnimationFrame(t=>this.frame(t))
   }
-  startReplay(){
+  startReplay(match=this.replay?.match){
     this.ai.disconnect()
     this.disconnect()
     this.spectator=true
-    this.replay=new Replay()
+    this.replay=new Replay(match)
     this.local=this.replay.game
     this.live=true
     this.begin(this.local.map,0,snapshot(this.local))

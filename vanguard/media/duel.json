@@ -1,0 +1,184 @@
+{
+  "game": "钢铁前线 7.1",
+  "episode": 6,
+  "title": "双 AI 对决 · 深蓝海峡",
+  "duration": 60,
+  "fps": 30,
+  "summary": "两路本地 Qwen4 各决策 50 次。两军在海峡交锋，导弹车隔岸交火，蓝方失去航母后稳住基地，红方轰炸机发起最后一轮进攻。",
+  "notes": "全局 16 分 23.25 秒，红方获胜。第 34 轮起，双方收到相同的僵局提示，自行选择后续指令。完整回放使用本局 100 条指令，无需连接模型。",
+  "timeline": "frame 从 0 开始，frames 表示成片帧数，gameTime 表示对局秒数，rate 是回放速率",
+  "cameras": {
+    "orbit": "环绕与升降",
+    "fly": "载具跟拍",
+    "earth": "全球战区",
+    "rail": "弹道跟拍",
+    "helm": "第一视角",
+    "marine": "登陆兵第一视角",
+    "rts": "指挥视角",
+    "airborne": "空降跟随"
+  },
+  "shots": [
+    {
+      "frame": 0,
+      "title": "双方下令",
+      "cam": "rts",
+      "scene": "地图 7",
+      "gameTime": 0.0,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 90,
+      "title": "红方战机",
+      "cam": "fly",
+      "scene": "地图 7",
+      "gameTime": 0.6,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 195,
+      "title": "蓝方舰桥",
+      "cam": "helm",
+      "scene": "地图 7",
+      "gameTime": 3.7,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 300,
+      "title": "驱逐舰中弹",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 15.48,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 390,
+      "title": "战机突袭",
+      "cam": "fly",
+      "scene": "地图 7",
+      "gameTime": 26.54,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 480,
+      "title": "轰炸机座舱",
+      "cam": "helm",
+      "scene": "地图 7",
+      "gameTime": 45.32,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 585,
+      "title": "基地遇袭",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 51.16,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 675,
+      "title": "导弹车发射",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 214.46,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 765,
+      "title": "远火跨海",
+      "cam": "rail",
+      "scene": "地图 7",
+      "gameTime": 216.56,
+      "rate": 2.53,
+      "frames": 150
+    },
+    {
+      "frame": 915,
+      "title": "装甲中弹",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 228.6,
+      "rate": 0.8,
+      "frames": 90
+    },
+    {
+      "frame": 1005,
+      "title": "航母遭袭",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 298.77,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1110,
+      "title": "航母下沉",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 302.26,
+      "rate": 2.1,
+      "frames": 105
+    },
+    {
+      "frame": 1215,
+      "title": "光束战车",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 482.14,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1320,
+      "title": "坦克受创",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 487.26,
+      "rate": 1.0,
+      "frames": 105
+    },
+    {
+      "frame": 1425,
+      "title": "轰炸机突防",
+      "cam": "fly",
+      "scene": "地图 7",
+      "gameTime": 971.65,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 1515,
+      "title": "座舱瞄准",
+      "cam": "helm",
+      "scene": "地图 7",
+      "gameTime": 978.49,
+      "rate": 1.0,
+      "frames": 90
+    },
+    {
+      "frame": 1605,
+      "title": "末端跟弹",
+      "cam": "rail",
+      "scene": "地图 7",
+      "gameTime": 981.46,
+      "rate": 0.596,
+      "frames": 90
+    },
+    {
+      "frame": 1695,
+      "title": "指挥中心失守",
+      "cam": "orbit",
+      "scene": "地图 7",
+      "gameTime": 982.17,
+      "rate": 0.49,
+      "frames": 105
+    }
+  ]
+}

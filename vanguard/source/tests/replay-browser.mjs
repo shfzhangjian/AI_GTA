@@ -1,4 +1,4 @@
-// Run after building, optionally with --pages to exercise the published HTML.
+// Run after building, with --cinema for the 7.1 duel or --pages for the published HTML.
 // --full follows the desktop replay to its recorded finish at the fastest
 // visible speed. No injected clock, game instance or simulation overrides.
 import assert from 'node:assert/strict'
@@ -6,11 +6,14 @@ import {readFileSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {PNG} from 'pngjs'
 import {command,createGame,step,snapshot} from '../src/sim.js'
+import {orders} from '../src/ai-tactics.js'
 
 const live=process.argv.includes('--pages'),full=process.argv.includes('--full')
-const record=JSON.parse(readFileSync(new URL('../src/match.json',import.meta.url),'utf8'))
+const cinema=process.argv.includes('--cinema')
+const record=JSON.parse(readFileSync(new URL(cinema?'../src/match-cinema.json':'../src/match.json',import.meta.url),'utf8'))
 const url=new URL(live?'https://shfzhangjian.github.io/AI_GTA/vanguard/':'../dist/index.html',import.meta.url)
 url.searchParams.set('mode','replay')
+if(cinema)url.searchParams.set('match','cinema')
 if(live)url.searchParams.set('v',String(Date.now()))
 const browser=await chromium.launch({channel:'chrome',headless:true,args:[
   '--enable-unsafe-swiftshader','--disable-background-timer-throttling',
@@ -22,6 +25,7 @@ const time=t=>t.split(':').reduce((a,b)=>60*a+Number(b),0)
 // playback of the same orders. The UI clock is rounded down to whole seconds.
 function verifyReference(seconds,teams){
   const g=createGame(record.cfg)
+  if(!cinema)g.legacyDuel=true
   g.modelOpponent=true
   let n=0
   for(let i=0;i<(seconds+1)*20;i++){
@@ -56,6 +60,20 @@ async function play(mobile){
   const text=s=>el(s).textContent()
   const press=s=>mobile?el(s).tap():el(s).click()
   const seconds=async()=>time(await text('#watch-time'))
+  // Both openings are identical. Compare the second decision, which differs
+  // between the two recordings, after the HUD has published it.
+  const checkMatch=async()=>{
+    await page.waitForFunction(()=>document.querySelector('#watch-time').textContent
+      .split(':').reduce((t,n)=>60*t+Number(n),0)>=21)
+    const current=await page.evaluate(()=>({
+      clock:document.querySelector('#watch-time').textContent,
+      teams:[...document.querySelectorAll('[data-watch-team]')].map(b=>b.title)
+    }))
+    const at=time(current.clock)
+    assert.ok(at<40,'missed second decision at '+at)
+    for(const [team,{action}] of record.turns[1].orders.entries())
+      assert.ok(current.teams[team].endsWith(' · '+orders[action]),current.teams[team])
+  }
   const active=async value=>assert.equal(await el('#watch-director').getAttribute('aria-pressed'),String(value))
   const label=()=>text('#watch-director b')
   const settle=()=>page.evaluate(()=>new Promise(done=>{
@@ -174,6 +192,7 @@ async function play(mobile){
     await press('#replay-toggle')
     assert.equal(await text('#replay-toggle'),'暂停')
     await page.waitForFunction(t=>document.querySelector('#watch-time').textContent.split(':').reduce((a,b)=>a*60+Number(b),0)>t+3,paused)
+    await checkMatch()
     assert.equal(await text('#watch-count'),'实战回放')
     console.log(device,'pause, manual control, locked orders, HUD reference and 4× passed')
     if(full&&!mobile){
@@ -192,11 +211,13 @@ async function play(mobile){
       await page.waitForFunction(()=>document.querySelector('#watch-count').textContent==='实战回放')
       assert.ok(await seconds()<5)
       await active(true)
+      await checkMatch()
       console.log('Replay confirmed winner',result.winner,'after',result.tick,'ticks and restarted')
     }
     await press('#watch-exit')
     await el('#watch-bar').waitFor({state:'hidden'})
     assert.equal(new URL(page.url()).searchParams.get('mode'),null)
+    assert.equal(new URL(page.url()).searchParams.get('match'),null)
     assert.equal(await text('#mode'),'人机遭遇战')
     assert.equal(await el('body.observing').count(),0)
     await el('#production').waitFor()

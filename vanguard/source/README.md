@@ -12,7 +12,7 @@
 
 ## 室内遭遇战与机场守塔
 
-[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=71) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#airport)
+[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=71) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#airport)
 
 点击「棱港 · 楼内遭遇战」开始。你将接管一名突击队员，跟随四名队友进入走廊，沿楼梯前往二楼。此入口使用棱港新城的单机对局和预设开局，战斗仍由游戏实时计算。
 
@@ -40,7 +40,7 @@
 
 ## 断潮群岛 · 四岛战役
 
-[指挥联合舰队](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=71) · [指挥列岛守备军](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=71) · [3 分钟实机剪辑](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=71#quartet)
+[指挥联合舰队](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=71) · [指挥列岛守备军](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=71) · [3 分钟实机剪辑](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet)
 
 打开「岛屿与海岸」里的「断潮群岛」，选择普通对战，点击右上角「开始战役」。这是一张虚构海图，采用原有的舰艇、飞行、弹道、医疗、维修与生产系统。选守塔模式会使用同一地形上的六波守塔规则。
 
@@ -176,7 +176,7 @@
 
 远处的步兵、装甲和小艇会适度放大。拉近镜头时逐渐回到原比例。按 F 进入第一视角，所有单位都以真实比例显示。返回时恢复之前的指挥视野，若所控单位已离开画面，镜头会重新对准它。切换比例只影响本机显示，地图距离、射程、碰撞、伤害和联机同步均保持不变。
 
-[观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#rts)，从框选集结到舰载机与水面舰队协同作战。
+[观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#rts)，从框选集结到舰载机与水面舰队协同作战。
 
 | 操作 | 键鼠 |
 | --- | --- |
@@ -317,10 +317,10 @@ U、J、O、K、Y、I、N 是从指挥视角直接接管相应单位的快捷键
 双 AI 对战的房主、扫码观众和回放观众默认开启自动导播。镜头会根据交火密度、来袭飞弹、损伤和关键单位被击毁等情况选取战区，在指挥全景与第一视角之间切换。镜头仅用于观看，不会接管单位。底部显示双方指令、指挥中心耐久和对局时间。
 
 - 点「自动导播」或按 **V** 切换导播。按 **Esc**、拖动画面、滚轮缩放、双指缩放、使用方向键或点小地图可切回自由镜头。点蓝方或红方定位基地。
-- [深蓝海峡整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay)也能从「AI 指挥官」设置页打开，不需要模型或观战房间。点击暂停、继续，或切换 1×、2×、4×。结束后点「重播」从头观看。浏览器需要先点击页面才能播放声音。
-- [60 秒集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#duel)按时间顺序剪辑了本次实战的 20 个镜头，包含弹道跟拍、局部加速、中文指挥官口令和音乐。整局回放由导播实时取景，各设备的切镜可能不同。
+- [初版深蓝海峡整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay)也能从「AI 指挥官」设置页打开，不需要模型或观战房间。点击暂停、继续，或切换 1×、2×、4×。结束后点「重播」从头观看。浏览器需要先点击页面才能播放声音。
+- [60 秒集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#duel)按时间顺序剪辑了[本次整局对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72)的 18 个镜头，包含弹道跟拍、局部加速、中文指挥官口令和音乐。整局回放由导播实时取景，各设备的切镜可能不同。
 
-本次对局使用本机同一份 Qwen4 35B A3B 权重，两方有独立的决策历史。模型读取同一时刻的战局摘要，选择允许的行动，由游戏检查资源、目标和单位状态。每 20 个模拟秒暂停等候两方回复，游戏以每秒 20 步运行。保存的 [比赛记录](./src/match.json) 只有配置、行动与结果，不含模型服务地址、密钥或原始回复。回放在结算时核对模拟步数、击毁数和胜方。
+本次对局使用本机同一份 Qwen4 35B A3B 权重，两方有独立的决策历史。模型读取同一时刻的战局摘要，选择允许的行动，由游戏检查资源、目标和单位状态。每 20 个模拟秒暂停等候两方回复，游戏以每秒 20 步运行。第 34 轮起双方收到相同的僵局提示，此后仍各自选择指令。第 50 轮红方获胜，整局持续 983.25 个模拟秒。保存的 [本次比赛记录](./src/match-cinema.json) 只有配置、行动与结果，不含模型服务地址、密钥或原始回复。回放在结算时核对模拟步数、击毁数和胜方。
 
 开发者可在本机启动支持两个并发会话的 OpenAI 兼容模型服务，运行 `node tools/duel.mjs my-game.json` 录制一场新比赛。默认服务是 `http://127.0.0.1:8000/v1`，可用 `BLUE_URL`、`RED_URL` 和 `BLUE_MODEL`、`RED_MODEL` 分别指定本机服务与模型。工具等待真实胜负，不预设赛果。新的决策和战果可能不同，录制文件只保存在本机。
 
