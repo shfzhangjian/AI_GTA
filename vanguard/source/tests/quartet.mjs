@@ -15,7 +15,7 @@ const q=g.quartet,{lanes,ports,cityTarget}=g.map.scenario
 const patrol=g.byId.get(q.patrol),lab=g.byId.get(q.city)
 const initial=snapshot(g)
 assert.equal(g.bot.team,1)
-assert.equal(initial.quartet.deadline,840)
+assert.equal(initial.quartet.deadline,1440)
 assert.equal(q.fronts.length,4)
 assert.equal(patrol.kind,'destroyer')
 assert.equal(lab.kind,'lab')
@@ -40,6 +40,9 @@ for(const [i,f] of q.fronts.entries()){
   }
 }
 
+const capital=g.structures.find(e=>e.team===1&&e.kind==='hq')
+const engagements=new Set(),streetOrders=new Set(),controlled=new Set()
+let transition,peak=0
 const launches=new Map(),screens=new Map(),stopped=new Set(),detonated=new Set()
 const interceptions=[0,0],salvo=new Set(),sources=new Set(),crossed=new Set()
 const landed=new Set(),firstLanding=new Map(),secured=new Set(),mainForces=new Set()
@@ -47,7 +50,36 @@ let patrolLoss,patrolHit=false,portHit=false,airResponse=false,northCounter=fals
 let surfaceBattle=false,firstCapture,cityScreen=false
 for(let i=1;i<=initial.quartet.deadline*20+1&&g.winner===null;i++){
   step(g)
+  if(q.inland){
+    const c=q.inland
+    peak=Math.max(peak,g.entities.length)
+    assert.ok(q.fronts.every(p=>p.secured))
+    if(!transition){
+      transition=snapshot({...g,events:[]})
+      assert.equal(g.winner,null)
+      assert.equal(c.index,0)
+      assert.ok(g.entities.some(e=>e.column&&e.landingFrom&&e.order==='move'))
+    }
+    for(const [index,p] of c.objectives.entries()){
+      if(!p.secured){assert.ok(index>=c.index);continue}
+      assert.equal(p.hold,p.need)
+      assert.ok(p.count>=3&&p.infantry&&p.count>p.defenders)
+      assert.ok(p.securedAt>(c.objectives[index-1]?.securedAt??c.start))
+      controlled.add(p.name)
+    }
+    if(!c.objectives[3].secured){
+      assert.equal(g.winner,null)
+      assert.ok(g.byId.get(capital.id)===capital&&capital.hp>0&&capital.team===1)
+    }
+  }
   for(const e of g.events){
+    if(q.inland&&(e.type==='missileLaunch'||e.type==='shot')){
+      const u=g.byId.get(e.id)
+      if(e.kind==='tank'&&u?.wing==='守备装甲预备队')engagements.add('counter')
+      if(!e.team&&e.kind==='destroyer'&&e.tx>1600&&Math.abs(e.tz+1300)<250)engagements.add('navy')
+      if(!e.team&&u?.wing==='近距支援队')engagements.add('air')
+      if(e.kind==='infantry'&&Math.abs(e.z+1300)<210&&e.x>1830&&e.x<2250)streetOrders.add(e.team)
+    }
     if(e.type==='missileLaunch'){
       const source=g.byId.get(e.id)
       launches.set(e.missile,{...e,at:g.time,lane:source?.lane})
@@ -80,7 +112,7 @@ for(let i=1;i<=initial.quartet.deadline*20+1&&g.winner===null;i++){
       detonated.add(e.missile)
       const launch=launches.get(e.missile)
       if(e.target===patrol.id&&e.damage>0&&['fighter','bomber'].includes(launch?.kind))patrolHit=true
-      if(e.target===lab.id&&e.damage>0&&launch?.target===lab.id){
+      if(!q.inland&&e.target===lab.id&&e.damage>0&&launch?.target===lab.id){
         assert.equal(launch.lane,2)
         assert.ok(launch.at>=107&&g.time<145&&lab.hp<lab.maxHp)
         portHit=true
@@ -143,7 +175,17 @@ assert.equal(firstCapture,q.fronts[0])
 assert.equal(secured.size,4)
 assert.equal(g.winner,0)
 assert.ok(g.time>600&&g.time<initial.quartet.deadline)
+assert.equal(capital.team,0)
+assert.deepEqual([...controlled],['港区路口','中央街区','东部干道','指挥中心'])
+assert.ok(peak>=380&&q.inland.armor>=4&&q.inland.support>=5&&q.inland.reinforcements>=3)
+assert.deepEqual(engagements,new Set(['air','navy','counter']))
+assert.deepEqual(streetOrders,new Set([0,1]))
+assert.equal(initial.quartet.inland,null)
+assert.ok(transition.quartet.inland.objectives.every(p=>!p.secured&&p.hold===0))
 const result=snapshot(g)
+assert.ok(result.quartet.inland.objectives.every(p=>p.secured))
+console.log('Peak',peak,'entities, counterattacks',q.inland.armor,'support',q.inland.support,'supply waves',q.inland.reinforcements,
+  'HQ occupation',result.quartet.inland.objectives.at(-1))
 assert.ok(result.quartet.fronts.every(f=>f.secured&&f.securedAt<=result.time))
 assert.ok(initial.quartet.fronts.every(f=>!f.secured),'old network snapshots stay immutable')
 assert.deepEqual(initial.quartet.intercepts,[0,0])
@@ -188,3 +230,45 @@ console.log('Four-island campaign passed at',result.time,'s,',landed.size,'trans
   assert.equal(host.time,at)
 }
 console.log('Embarkation, missing airfield, multiplayer ownership and defender timeout passed')
+
+// A controlled fixture isolates the last block. Merely driving armor into
+// an empty objective must not win, nor may an empty street advance on time.
+{
+  const host=game({ai:false})
+  const q=host.quartet
+  for(const f of q.fronts)f.secured=true
+  step(host)
+  const c=q.inland,post=c.objectives[3]
+  assert.ok(c&&c.index===0&&!c.objectives[0].secured)
+  const tank=host.entities.find(u=>u.column&&u.kind==='tank')
+  const hq=host.structures.find(u=>u.kind==='hq'&&u.team)
+  assert.match(command(host,0,{type:'attack',ids:[tank.id],target:hq.id}),/占领/)
+  assert.equal(command(host,0,{type:'stop',ids:[tank.id]}),'')
+  c.index=3
+  for(const p of c.objectives.slice(0,3))p.secured=true
+  for(const u of host.entities)if(u.team&&u!==hq&&distance(u,post)<120)u.hp=0
+  const blue=host.entities.filter(u=>u.column&&u.kind==='tank').slice(1,4)
+  const soldier=host.entities.find(u=>u.column&&u.kind==='infantry')
+  for(const [i,u] of blue.entries())Object.assign(u,{x:hq.x-40,z:hq.z+8*i})
+  post.hold=17.99
+  c.check=host.time
+  step(host)
+  assert.equal(tank.order,'idle','manual stop survives automatic dispatch')
+  assert.equal(post.infantry,0)
+  assert.ok(post.count>=3&&post.hold<17.99&&!post.secured)
+  assert.equal(host.winner,null)
+  Object.assign(soldier,{x:hq.x-45,z:hq.z})
+  assert.equal(command(host,0,{type:'attack',ids:[soldier.id],target:hq.id}),'')
+  assert.equal(soldier.order,'move')
+  assert.ok(Math.hypot(soldier.tx-hq.x,soldier.tz-hq.z)<post.r)
+  const defense=host.entities.filter(u=>u.team&&u.kind==='infantry'&&u.hp>0).slice(0,4)
+  for(const [i,u] of defense.entries())Object.assign(u,{x:hq.x+40,z:hq.z+4*i})
+  const before=post.hold
+  step(host)
+  assert.ok(post.infantry&&post.defenders>=post.count&&post.hold<before)
+  host.time=snapshot(host).quartet.deadline-.04
+  step(host)
+  assert.equal(host.winner,1)
+  assert.equal(hq.team,1)
+}
+console.log('Armor-only entry, contested occupation, player stop and city timeout passed')

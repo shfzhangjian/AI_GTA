@@ -326,7 +326,7 @@ function reinforcements(g,team){
 function recalc(g) {
   for (let team=0;team<2;team++) {
     const p=g.players[team]
-    let cap=g.quartet?220:0,pop=0,income=0
+    let cap=g.quartet?.inland?480:g.quartet?220:0,pop=0,income=0
     for(const e of g.entities) {
       if(e.team!==team || !alive(e)||e.wave) continue
       const def=DEFS[e.kind]
@@ -502,6 +502,7 @@ export function command(g,team,cmd,pilot=team) {
       // relinquishes the previous one even if a release message was lost.
       releasePilot(g,pilot)
       if(e.assault)e.autoLand=false
+      if(g.quartet)e.directed=true
       assign(e,'control')
     }
     e.control={pilot,dx:dx/len,dz:dz/len,yaw:angle(yaw),pitch:clamp(pitch||0,-1.49,1.49),
@@ -544,7 +545,8 @@ export function command(g,team,cmd,pilot=team) {
     recalc(g)
     return ''
   }
-  if(!Array.isArray(cmd.ids)||!cmd.ids.length||cmd.ids.length>200||!cmd.ids.every(Number.isSafeInteger))return '请选择单位'
+  const orderLimit=g.quartet?supplyLimit(g):200
+  if(!Array.isArray(cmd.ids)||!cmd.ids.length||cmd.ids.length>orderLimit||!cmd.ids.every(Number.isSafeInteger))return '请选择单位'
   const selected=[...new Set(cmd.ids)].map(i=>g.byId.get(i)).filter(b=>b?.team===team&&!b.wave&&active(b))
   const flyingOrder=type==='move'||type==='attackMove'||type==='attack'
   const group=selected.filter(u=>!occupied(u)&&!(flyingOrder&&(grounded(u)||loading(u))))
@@ -580,9 +582,20 @@ export function command(g,team,cmd,pilot=team) {
   if(type==='attack') {
     const target=g.byId.get(cmd.target)
     if(!target || target.team===team || !alive(target)||target.down) return '请选择敌方目标'
+    if(g.quartet&&target.team&&target.kind==='hq'){
+      const c=g.quartet.inland
+      if(!c||c.index!==3)return '先占领滩头和三处街区，再派步兵占领指挥中心'
+      const force=units.filter(u=>!u.naval&&!u.air&&DEFS[u.kind].damage)
+      if(!force.length)return '请派地面部队进入占领圈'
+      for(const u of force)u.directed=true
+      // The command post blocks movement. Aim for its accessible forecourt.
+      formation(g,force,'move',target.x-target.r-17,target.z)
+      return ''
+    }
     const canAttack=group.filter(b=>b.kind==='jammer'?target.kind==='drone':b.kind==='drone'?!target.submerged:b.kind==='usv'?!target.air&&!target.submerged&&target.kind!=='submarine':DEFS[b.kind].damage>0&&(canTarget(b,target)||torpedoOnly(b,target)))
     if(!canAttack.length)return '请选择作战单位'
     for(const b of canAttack){
+      if(g.quartet)b.directed=true
       if(b.assault)b.autoLand=false
       assign(b,'attack',target.x,target.z,target.id)
     }
@@ -590,13 +603,13 @@ export function command(g,team,cmd,pilot=team) {
   }
   if(type==='stop') {
     if(!group.length)return '请选择单位'
-    for(const b of group){if(b.assault)b.autoLand=false;idle(b)}
+    for(const b of group){if(g.quartet)b.directed=true;if(b.assault)b.autoLand=false;idle(b)}
     return ''
   }
   if(type==='move' || type==='attackMove'){
     if(!units.length) return '请选择可移动单位'
     if(!bounded(x,z)) return '目标超出战场'
-    for(const u of units)if(u.assault)u.autoLand=false
+    for(const u of units){if(g.quartet)u.directed=true;if(u.assault)u.autoLand=false}
     formation(g,units.filter(u=>!u.air&&!u.naval),type,x,z)
     formation(g,units.filter(u=>u.air),type,x,z)
     formation(g,units.filter(u=>u.naval),type,x,z)
@@ -928,6 +941,7 @@ function acquire(g,e,def) {
   let target=null,best=Infinity
   for(const u of g.entities) {
     if(!hostile(e,u) || !canTarget(e,u)) continue
+    if(g.quartet?.inland&&u.team&&u.kind==='hq')continue
     const dist2=d2(e,u)+u.y*u.y
     if(dist2>(def.range+u.r)**2)continue
     const d=Math.sqrt(dist2),score=d-u.r+(DEFS[u.kind].damage?0:12)+(u.kind==='hq'?-3:0)
@@ -943,6 +957,8 @@ function acquire(g,e,def) {
 function damage(g,source,victim,n) {
   if(!alive(victim)||victim.down||victim.unloading)return
   if(victim.spottedUntil>g.time)n*=1.15
+  // The island command post changes hands by occupation, never by shelling.
+  if(g.quartet&&victim.team===1&&victim.kind==='hq')return
   victim.hp-=n
   if(alive(victim))return
   if(tryDown(g,victim)){victim.killer=source.id;victim.killerTeam=source.team;return}

@@ -18,6 +18,49 @@ import {createEffects} from './effects.js'
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const approach=(value,target,speed)=>value+Math.atan2(Math.sin(target-value),Math.cos(target-value))*speed
 const v=new T.Vector3(),diff=new T.Vector3()
+// Each capture zone is on the same level terrace as the city roads. Keep
+// the ring in world space so tanks, buildings and infantry occlude it.
+function captureRing(scene){
+  const uniforms={radius:{value:1},band:{value:1},held:{value:0}}
+  const mat=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,uniforms,
+    vertexShader:`uniform float radius, band;
+      varying vec2 axis;
+      varying float edge;
+      void main(){
+        axis=normalize(position.xy);
+        edge=2.*length(position.xy)-1.;
+        vec2 p=axis*(radius+(edge-.5)*band);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,0.,p.y,1.);
+      }`,
+    fragmentShader:`uniform float held;
+      varying vec2 axis;
+      varying float edge;
+      void main(){
+        float arc=fract(.5-atan(axis.x,axis.y)/6.2831853);
+        float captured=step(arc,held);
+        float dash=1.-smoothstep(.68,.79,fract(arc*64.));
+        float line=smoothstep(.03,.24,min(edge,1.-edge));
+        vec3 color=mix(vec3(1.,.8,.37),vec3(.30,1.,.85),captured);
+        gl_FragColor=vec4(mix(vec3(.06,.11,.15),color,line),(.48+.45*line)*max(dash,captured));
+      }`
+  })
+  mat.forceSinglePass=true
+  const ring=new T.Mesh(new T.RingGeometry(.5,1,192),mat)
+  ring.frustumCulled=false
+  ring.visible=false
+  scene.add(ring)
+  return (world,cinema)=>{
+    const c=world.state.quartet?.inland
+    ring.visible=!!c&&!cinema&&!world.view.fps&&!world.closeup
+    if(!ring.visible)return
+    const p=c.objectives[c.index]
+    ring.position.set(p.x,groundHeight(world.map,p.x,p.z)+.31,p.z)
+    uniforms.radius.value=p.r
+    uniforms.band.value=Math.min(5/world.ppm,p.r*.08)
+    uniforms.held.value=p.hold/p.need
+  }
+}
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(20800,48,28),new T.ShaderMaterial({
     depthWrite:false,side:T.BackSide,
@@ -71,7 +114,11 @@ export class World {
     this.ocean=new OceanFX(this.scene)
     this.service=new FieldService(this.scene)
     this.fx=createEffects(this.scene,(x,z)=>groundHeight(this.map,x,z))
-    this.rings=selectionRings(this.scene)
+    const selection=selectionRings(this.scene),capture=captureRing(this.scene)
+    this.rings=(world,ids,hover,live,cinema)=>{
+      selection(world,ids,hover,live,cinema)
+      capture(world,cinema)
+    }
     this.units=new Map();this.portraits=new Map()
     this.gunScene=new T.Scene()
     this.gunCam=new T.PerspectiveCamera(70,1,.01,6)
@@ -212,7 +259,9 @@ export class World {
     for(const e of state.entities){
       ids.add(e.id)
       let item=this.units.get(e.id)
-      if(!item){
+      // A captured command center keeps its ID but changes livery and race.
+      if(!item||item.root.userData.team!==e.team){
+        if(item)this.scene.remove(item.root)
         const root=makeModel(e.kind,e.team,state.players[e.team].race)
         if(e.bunker)addBunker(root)
         root.rotation.order="YXZ";root.position.set(e.x,(e.y||0),e.z);root.rotation.y=e.yaw

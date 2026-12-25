@@ -151,7 +151,7 @@ class Game{
           this.network=true;this.live=true
           const {mapId,seed,edits}=m.config
           this.begin(createMap(mapId,seed,edits),net.team,m.state)
-          this.hud.flash(m.state.quartet?(net.team?'列岛守备军 · 坚守 14 分钟或摧毁敌方指挥中心':'联合舰队 · 在四座岛建立滩头阵地'):net.mode==='coop'?'合作守塔 · 和队友守住六波攻势':(this.team?'红方':'蓝方')+'已就位，摧毁敌方指挥中心')
+          this.hud.flash(m.state.quartet?(net.team?'列岛守备军 · 坚守 24 分钟或摧毁敌方指挥中心':'联合舰队 · 夺取四处滩头，再派步兵攻占指挥中心'):net.mode==='coop'?'合作守塔 · 和队友守住六波攻势':(this.team?'红方':'蓝方')+'已就位，摧毁敌方指挥中心')
         }else{
           this.lost=false;this.closeVoice()
           this.dialog.close();this.update(m.state)

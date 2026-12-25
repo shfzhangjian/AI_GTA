@@ -47,8 +47,9 @@ export function openChart(dialog){
   dialog.open('theater',name+' · 战区图','Globe',html,true)
   byId('sheet').classList.add('chart-panel')
   const c=byId('chart')
-  const refresh=four?bindQuartetChart(dialog):null
-  const update=()=>{updateMini(c,w,a.ids);refresh?.()}
+  const repaint=()=>updateMini(c,w,a.ids,four&&!byId('q-blocks').hidden)
+  const refresh=four?bindQuartetChart(dialog,repaint):null
+  const update=()=>{refresh?.();repaint()}
   update()
   if(a.network)dialog.chartTimer=setInterval(update,170)
   for(const b of byId('sheet').querySelectorAll('[data-jump]'))b.onclick=()=>{
@@ -57,8 +58,11 @@ export function openChart(dialog){
   }
   c.onclick=event=>{
     const p=chartPoint(event,c,map)
-    const index=four?frontAt(p,a.state.quartet):-1
-    if(index>=0)return byId('q-sectors').children[index].firstElementChild.click()
+    const index=four?frontAt(p,a.state.quartet,c):-1
+    if(index>=0){
+      if(!byId('q-blocks').hidden)return byId('q-blocks').children[index].click()
+      return byId('q-sectors').children[index].firstElementChild.click()
+    }
     dialog.close()
     w.focus(p.x,p.z-groundHeight(map,p.x,p.z)/Math.tan(pitch))
   }

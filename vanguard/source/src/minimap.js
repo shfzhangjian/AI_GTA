@@ -29,11 +29,19 @@ function marker(c,x,z,team,size=1) {
 // Continuous bands and a sunward slope tint help small variations stay legible
 // when a 576 px map is downsampled to 160 px on a touch screen.
 export const chartScale=map=>map.scenario?.type==='city'?6:1
+// The city tab magnifies the street grid without changing the scale of the
+// match minimap. Both the paint pass and pointer hit testing use this frame.
+function cityFrame({objectives}){
+  const first=objectives[0],last=objectives.at(-1)
+  return {x:(first.x+last.x)/2,z:(first.z+last.z)/2,
+    zoom:WIDTH/Math.max(1350,(last.x-first.x)*1.55)}
+}
 export function chartPoint(event,canvas,map){
-  const r=canvas.getBoundingClientRect(),scale=chartScale(map)
+  const frame=cache.get(canvas)?.frame
+  const r=canvas.getBoundingClientRect(),scale=frame?.zoom||chartScale(map)
   const center=t=>Math.max(-1,Math.min(1,2*t-1))
-  return {x:center((event.clientX-r.left)/r.width)*HALF_W/scale,
-    z:center((event.clientY-r.top)/r.height)*HALF_H/scale}
+  return {x:(frame?.x||0)+center((event.clientX-r.left)/r.width)*HALF_W/scale,
+    z:(frame?.z||0)+center((event.clientY-r.top)/r.height)*HALF_H/scale}
 }
 
 function islandRelief(c,map,key){
@@ -184,11 +192,12 @@ function reserved(c) {
   c.restore()
 }
 
-export function paintMap(canvas,map,showBases=true) {
+export function paintMap(canvas,map,showBases=true,frame=null) {
   const c=canvas.getContext('2d')
   c.save()
-  const zoom=chartScale(map)
+  const zoom=frame?.zoom||chartScale(map)
   c.setTransform(canvas.width*zoom/WIDTH,0,0,canvas.height*zoom/HEIGHT,canvas.width/2,canvas.height/2)
+  if(frame)c.translate(-frame.x,-frame.z)
   relief(c,map)
   c.lineJoin=c.lineCap='round'
   for(const {w,path} of map.roads) {
@@ -206,8 +215,9 @@ export function paintMap(canvas,map,showBases=true) {
   edge.addColorStop(0,'#041e3112');edge.addColorStop(.5,'#061c3140');edge.addColorStop(1,'#051428b0')
   rect(c,-HALF_W,-HALF_H,WIDTH,HEIGHT,edge)
   c.beginPath()
-  for(let x=-HALF_W+36*S;x<HALF_W;x+=36*S){c.moveTo(x,-HALF_H);c.lineTo(x,HALF_H)}
-  for(let z=-HALF_H+36*S;z<HALF_H;z+=36*S){c.moveTo(-HALF_W,z);c.lineTo(HALF_W,z)}
+  const grid=frame?120:36*S
+  for(let x=-HALF_W+grid;x<HALF_W;x+=grid){c.moveTo(x,-HALF_H);c.lineTo(x,HALF_H)}
+  for(let z=-HALF_H+grid;z<HALF_H;z+=grid){c.moveTo(-HALF_W,z);c.lineTo(HALF_W,z)}
   c.lineWidth=.46*S/zoom;c.strokeStyle='#cdf6ff38';c.stroke()
   if(showBases){
     if(map.id===5 && canvas.width>=500)reserved(c)
@@ -233,9 +243,45 @@ function crossingLanes(c,map,S){
 // The right margin carries clickable labels. The minimap gets only small
 // objective rings and the amber pulse for the latest dispatch.
 const labelOffset=93,labelWidth=62,labelHeight=20
-export function frontAt(p,q){
+const blockLabel=i=>i%2?86:-86
+export function frontAt(p,q,canvas){
+  const frame=cache.get(canvas)?.frame
+  if(frame&&q.inland){
+    const scale=WIDTH/432/frame.zoom
+    return q.inland.objectives.findIndex((f,i)=>Math.hypot(p.x-f.x,p.z-f.z)<=f.r||
+      Math.abs((p.x-f.x)/scale)<=41&&Math.abs((p.z-f.z)/scale-blockLabel(i))<=13)
+  }
   const S=WIDTH/432
-  return q.fronts.findIndex(f=>Math.abs((p.x-f.x)/S-labelOffset)<=labelWidth/2&&Math.abs((p.z-f.z)/S)<=labelHeight/2)
+  return q.fronts.findIndex(f=>Math.hypot(p.x-f.x,p.z-f.z)<=11*S||
+    Math.abs((p.x-f.x)/S-labelOffset)<=labelWidth/2&&Math.abs((p.z-f.z)/S)<=labelHeight/2)
+}
+function cityLayer(c,state,S,range){
+  const {objectives,index}=state.quartet.inland
+  c.save()
+  c.setLineDash([4,4])
+  contour(c,objectives.map(p=>[p.x/S,p.z/S]))
+  c.strokeStyle='#dbeeffac';c.lineWidth=1.2;c.stroke()
+  c.setLineDash([])
+  objectives.forEach((p,i)=>{
+    const x=p.x/S,z=p.z/S,r=p.r/S,h=blockLabel(i)
+    const active=!p.secured&&index===i
+    const tint=p.secured?'#87ffcd':active?'#ffd46f':'#ffb3a5'
+    range(x,z,r,'#062237cf',3.8)
+    range(x,z,r,tint,1.4)
+    if(active){
+      range(x,z,r+4+Math.sin(state.time*3)*1.8,'#ffd46fba',1.1)
+      c.beginPath();c.arc(x,z,r,-Math.PI/2,twoPI*(p.hold/p.need-.25))
+      c.lineWidth=3;c.strokeStyle='#fff';c.stroke()
+    }
+    contour(c,[[x,z+Math.sign(h)*r],[x,z+h]])
+    c.strokeStyle=tint;c.lineWidth=1;c.stroke()
+    c.beginPath();c.roundRect(x-41,z+h-13,82,26,4)
+    c.fillStyle=active?'#553715f7':'#092134f3';c.fill();c.stroke()
+    c.font='bold 12px system-ui,sans-serif';c.textBaseline='middle'
+    c.fillStyle=tint;c.fillText(p.secured?'✓':i+1,x-33,z+h+.5)
+    c.fillStyle='white';c.fillText(p.name,x-18,z+h+.5,53)
+  })
+  c.restore()
 }
 function objectiveLayer(c,state,S,chart,range){
   const q=state.quartet
@@ -261,20 +307,22 @@ function objectiveLayer(c,state,S,chart,range){
     c.fillStyle=tint;c.fillText('›',dx+52,z)
   })
   const pulse=15+Math.sin(state.time*3)*2
-  range(q.x/S,q.z/S,pulse,'#442203bf',4)
-  range(q.x/S,q.z/S,pulse,'#ffd46f',2)
+  const p=q.inland?.objectives[q.inland.index]||q
+  range(p.x/S,p.z/S,pulse,'#442203bf',4)
+  range(p.x/S,p.z/S,pulse,'#ffd46f',2)
   c.restore()
 }
 
-export function updateMini(canvas,world,selectedIds=[]) {
+export function updateMini(canvas,world,selectedIds=[],city=false) {
   const {map,state,view}=world
   if(!map||!state)return
   let buf=cache.get(canvas)
-  if(!buf || buf.map!==map || buf.c.width!==canvas.width || buf.c.height!==canvas.height){
+  if(!buf || buf.map!==map || !!buf.frame!==city || buf.c.width!==canvas.width || buf.c.height!==canvas.height){
     const c=document.createElement('canvas')
+    const frame=city?cityFrame(state.quartet.inland):null
     c.width=canvas.width;c.height=canvas.height
-    paintMap(c,map,false)
-    cache.set(canvas,buf={map,c})
+    paintMap(c,map,false,frame)
+    cache.set(canvas,buf={map,c,frame})
   }
   const c=canvas.getContext('2d')
   c.save()
@@ -282,8 +330,9 @@ export function updateMini(canvas,world,selectedIds=[]) {
   c.drawImage(buf.c,0,0)
   // Draw symbols in fixed cartographic units, so a scout remains a pixel
   // or two even though the actual vehicle is under ten metres long.
-  const zoom=chartScale(map),S=WIDTH/432/zoom
+  const zoom=buf.frame?.zoom||chartScale(map),S=WIDTH/432/zoom
   c.setTransform(canvas.width/432,0,0,canvas.height/324,canvas.width/2,canvas.height/2)
+  if(buf.frame)c.translate(-buf.frame.x/S,-buf.frame.z/S)
   c.lineJoin='round'
   const focused=new Set(selectedIds),overlay=[],bases=[]
   const range=(x,z,r,color,width=1.4)=>{
@@ -345,7 +394,7 @@ export function updateMini(canvas,world,selectedIds=[]) {
       disk(c,x,z,r,tint)
     }
   }
-  if(state.quartet)crossingLanes(c,map,S)
+  if(state.quartet&&!city)crossingLanes(c,map,S)
   for(const e of state.entities){
     if(e.hp<=0)continue
     if(e.kind==='hq')bases.push(e)
@@ -372,7 +421,8 @@ export function updateMini(canvas,world,selectedIds=[]) {
     unit(e,true)
   }
   c.beginPath()
-  if(state.quartet){objectiveLayer(c,state,S,canvas.id==='chart',range);c.beginPath()}
+  if(city){cityLayer(c,state,S,range);c.beginPath()}
+  else if(state.quartet){objectiveLayer(c,state,S,canvas.id==='chart',range);c.beginPath()}
   const x=view.x/S,z=view.z/S
   if(view.fps){
     const yaw=Math.PI*.5-view.yaw

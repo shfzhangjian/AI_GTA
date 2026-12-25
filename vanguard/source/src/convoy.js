@@ -10,7 +10,7 @@ const offset=(p,yaw,z,x=0)=>({
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const bearing=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
 export const batteryRange=17500
-export const supplyLimit=g=>g.quartet||g.mapId===21?420:g.fronts?.length?180:130
+export const supplyLimit=g=>g.quartet?.inland?680:g.quartet||g.mapId===21?420:g.fronts?.length?180:130
 export function reinforceHull(u,scale){
   u.durability=scale
   u.hp=u.maxHp=Math.round(u.maxHp*scale)

@@ -337,19 +337,38 @@ export class Dialog{
     const def=this.a.state.defense
     const campaign=!this.a.network&&this.a.current.campaign
     const q=this.a.state.quartet
-    const summary=q?q.detail+'　·　已占领 '+q.fronts.filter(b=>b.secured).length+' / 4　·　我方拦截 '+q.intercepts[this.a.team]+' 枚':def?'守塔战 · 第 '+def.wave+' / '+def.total+' 波 · 守军累计奖励 '+def.bonus+' 晶矿':won?'敌方指挥中心已被摧毁。':'我方指挥中心已被摧毁。'
-    this.open('result',won?'战斗胜利':'战斗失利',won?'Flag':'Shield','<p>'+(this.a.territory||summary)+'</p><p>'+names[this.a.world.map.id]+'　·　用时 '+fmt(this.a.state.time)+'　·　击毁 '+this.a.player.kills+'</p><div class="actions">'+(campaign?btn('earth','地球战役','Globe'):btn('new','选择战场'))+(this.a.network?'':btn('restart','再战一局','RotateCcw','primary'))+'</div>',false,false)
+    const summary=def?'守塔战 · 第 '+def.wave+' / '+def.total+' 波 · 守军累计奖励 '+def.bonus+' 晶矿':won?'敌方指挥中心已被摧毁。':'我方指挥中心已被摧毁。'
+    const intro=q?'<p id="q-verdict"></p><section class="q-summary"></section>'+(this.a.territory?'<p>'+this.a.territory+'</p>':''):'<p>'+(this.a.territory||summary)+'</p>'
+    this.open('result',won?'战斗胜利':'战斗失利',won?'Flag':'Shield',intro+'<p>'+names[this.a.world.map.id]+'　·　用时 '+fmt(this.a.state.time)+'　·　击毁 '+this.a.player.kills+'</p><div class="actions">'+(campaign?btn('earth','地球战役','Globe'):btn('new','选择战场'))+(this.a.network?'':btn('restart','再战一局','RotateCcw','primary'))+'</div>',false,false)
+    if(q){
+      $('q-verdict').textContent=q.detail
+      const add=(label,value)=>{
+        const row=document.createElement('div'),b=document.createElement('b')
+        b.textContent=value
+        row.append(label,b)
+        $('sheet').querySelector('.q-summary').append(row)
+      }
+      const districts=q.inland?.objectives||[]
+      add('联合舰队占领','滩头 '+q.fronts.filter(b=>b.secured).length+'/4　街区 '+districts.filter(b=>b.secured).length+'/4')
+      add('长浦指挥中心',districts.at(-1)?.secured?'联合舰队已接管':'列岛守备军控制')
+      if(q.inland)add('城区交战','装甲反击 '+q.inland.armor+' 批　海空支援 '+q.inland.support+' 批')
+      add('我方战报','拦截 '+q.intercepts[this.a.team]+' 枚　损失 '+q.losses[this.a.team]+' 个单位')
+    }
   }
   settings(pause=false){
     const a=this.a
     const setting=(label,id,txt,ic)=>'<div class="option">'+label+btn(id,txt,ic)+'</div>'
+    const {quartet,defense}=a.state
+    const goal=quartet?(a.team?'守住长浦指挥中心，或摧毁蓝方总部':'夺取四处滩头，进城占领长浦指挥中心'):
+      defense?'守住指挥中心，击退全部攻势':'摧毁敌方指挥中心即可获胜'
     this.open(pause?'pause':'settings',pause?'战斗已暂停':'设置与指挥手册',pause?'Pause':'Settings',
       setting('AI 指挥官','ai',a.aiUI?.controller.connected?'管理模型':'接入模型','Cpu')+
       setting('战斗配乐','music',musicEnabled()?'开启':'关闭',musicEnabled()?'Volume2':'VolumeX')+
       setting('全部声音','sound',audible()?'开启':'关闭',audible()?'Volume2':'VolumeX')+
       setting('画面质量','quality',a.world.high?'精细':'流畅','Eye')+
       (document.fullscreenEnabled?setting('全屏显示','screen',document.fullscreenElement?'退出全屏':'进入全屏','Maximize'):'')+
-      '<h4>摧毁敌方指挥中心即可获胜</h4><div class="guide">'+
+      '<h4>'+goal+'</h4><div class="guide">'+
+      (quartet?'<b>四岛战役</b><span>蓝方须在 '+fmt(quartet.deadline)+' 前攻占长浦指挥中心。每处滩头至少 2 个作战单位，含登陆兵力，保持优势 12 秒。上岸后依次占领四个街区。圈内至少 3 个地面作战单位，含步兵，人数超过守军才会累计进度。点战区图的「街区」查看各点所需时间。</span>':'')+
       '<b>选择</b><span>单击或框选，双击选同类。Shift 增选，Q 全选。触屏长按后拖动框选。</span>'+
       '<b>移动与进攻</b><span>右键或点地面移动，点敌军集火。A 后点地面沿途攻击，X 驻守。选中总部或工厂后右键设置集结点。</span>'+
       '<b>镜头</b><span>WASD、中键拖动或单指滑动。滚轮或双指缩放，空格返回基地，Z 切换经典与原比例，G 查看编队和交火双方。点单位头像聚焦整支编队。单机点击 1× 轮换 3、10、30 倍速，接管恢复原速，V 隐藏或恢复界面。点小地图定位，右键下令。</span>'+

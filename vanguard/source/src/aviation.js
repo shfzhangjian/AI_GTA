@@ -49,6 +49,7 @@ function selectTarget(g,e,api){
   const radius=e.order==='idle'?d.launchRange*.69:d.launchRange
   for(const u of g.entities){
     if(u.team===e.team||!usable(u)||dist(from,u)>radius+u.r)continue
+    if(g.quartet?.inland&&u.team&&u.kind==='hq')continue
     const air=airborne(u),def=api.DEFS[u.kind]
     if(e.kind==='bomber'&&air)continue
     const s=dist(e,u)+(e.kind==='fighter'&&air?-1450:0)

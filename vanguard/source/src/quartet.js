@@ -1,5 +1,6 @@
 // The four fronts share the same clock and map. Timed events dispatch units
 // and issue initial orders. After that the normal simulation owns each unit.
+import {beginInland,updateInland,inlandSnapshot} from './inland.js'
 import {nearestPoint} from './navigation.js'
 import {reinforceHull} from './convoy.js'
 import {dockYaw} from './naval.js'
@@ -12,11 +13,11 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const offset=(a,x,z=0)=>({x:a.x+x,z:a.z+z})
 const aim=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z)
 const active=u=>u&&u.hp>0&&!u.down&&!u.evac
-const deadline=840
+const deadline=1440
 
 export function quartetSnapshot(q){
   const {phase,title,detail,x,z,next}=q
-  return {phase,title,detail,x,z,next,deadline,intercepts:[...q.intercepts],losses:[...q.losses],
+  return {phase,title,detail,x,z,next,deadline,inland:inlandSnapshot(q.inland),intercepts:[...q.intercepts],losses:[...q.losses],
     fronts:q.fronts.map(b=>({...b,hold:Math.round(b.hold*100)/100})),log:q.log.map(e=>({...e}))}
 }
 
@@ -63,7 +64,7 @@ function sortie(g,api,team,p,target,n,lane,wing,runway=false){
 export function deployQuartet(g,api){
   const map=g.map.scenario,{lanes,ports,docks,bases,focus,cityTarget}=map
   g.fronts=[1]
-  const q=g.quartet={phase:0,ship:0,log:[],losses:[0,0],intercepts:[0,0],next:10,
+  const q=g.quartet={phase:0,inland:null,ship:0,log:[],losses:[0,0],intercepts:[0,0],next:10,
     fronts:lanes.map((p,i)=>({...p,name:names[i],force:wings[i],hold:0,secured:false,count:0,defenders:0,landed:0})),
     volley:[]}
   for(const u of g.structures)if(u.kind==='hq')reinforceHull(u,4)
@@ -303,13 +304,13 @@ function stage(g,api,key){
 
 export function updateQuartet(g,dt,api){
   const q=g.quartet
-  while(q.phase<beats.length&&g.time+.00001>=beats[q.phase][0]){
+  while(!q.inland&&q.phase<beats.length&&g.time+.00001>=beats[q.phase][0]){
     const key=beats[q.phase++][1]
     stage(g,api,key)
     q.next=beats[q.phase]?.[0]??deadline
   }
   if(q.volley.length)launch(g,api,q)
-  for(const f of q.fronts){
+  if(!q.inland)for(const f of q.fronts){
     let lead=null,count=0,defenders=0,landed=0
     for(const u of g.entities){
       if(!active(u)||u.air||u.naval||u.unloading||u.disembarkUntil>g.time||distance(f,u)>176)continue
@@ -332,11 +333,11 @@ export function updateQuartet(g,dt,api){
     api.emit(g,lead,'beachhead',{x:f.x,z:f.z,bonus:300})
     report(g,api,f,f.name+'已占领',f.force+'建立滩头阵地，获得 300 晶矿。','Secure','Hold')
   }
-  if(q.fronts.every(f=>f.secured)){
-    g.winner=0
-    report(g,api,q.fronts[1],'四岛战役胜利','联合舰队占领全部四处滩头，列岛守备军战败。','Win')
-  }else if(g.time>=deadline-.00001){
+  if(q.inland)updateInland(g,dt,api,deploy,report,deadline)
+  else if(q.fronts.every(f=>f.secured))beginInland(g,api,deploy,report)
+  if(g.winner==null&&g.time>=deadline-.00001){
     g.winner=1
-    report(g,api,q.fronts.find(f=>!f.secured),'防线稳固','登陆期限已过，列岛守备军获胜。',null,'Win')
+    const c=q.inland
+    report(g,api,c?c.objectives[c.index]:q.fronts.find(f=>!f.secured),'防线稳固','战役时限已到，列岛守备军守住指挥中心。',null,'Win')
   }
 }

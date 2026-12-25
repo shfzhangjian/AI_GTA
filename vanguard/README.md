@@ -1,4 +1,4 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.7
+# 钢铁前线 · 地球战役 VANGUARD 6.8
 
 [网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
@@ -6,13 +6,17 @@
 
 ## 断潮群岛 · 四岛战役
 
-[蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=67) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=67) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=67#quartet) · [下载 80 秒视频](./media/quartet.mp4)
+[蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=68) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=68) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=68#quartet) · [下载 2 分钟视频](./media/quartet.mp4)
 
-[![断潮群岛增援舰队](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=67#quartet)
+[![长浦城市攻坚实机画面](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=68#quartet)
 
 暗礁海域的巡逻舰遭遇突袭。北辰舰队、东部编队、岚湾联队和南部编队从四港出发，穿过交火海域。外海机场会派出机群，港区防空阵地和舰艇可以拦截来弹。每艘船都能被接管，也会因战损退出战斗。
 
-点击「开始战役」，用「跟随」追踪战报，或在战区图点选港口和登陆舰。按 **Enter** 跟随步兵上岸，按 **F** 返回指挥。蓝方需要在 14 分钟内逐岛建立 12 秒人数优势，红方可以守住任意一岛或摧毁蓝方指挥中心。战役中的岛屿、城市、编队及冲突均为虚构。
+点击「开始战役」，用「跟随」追踪战报，或在战区图点选港口和登陆舰。按 **Enter** 跟随步兵上岸，按 **F** 返回指挥。每个滩头需要至少两个地面作战单位，含登陆部队，保持人数优势 12 秒。
+
+**四岛登陆后继续向长浦内陆推进。** 守军装甲预备队反击，舰队与机群持续支援。选中步兵或坦克按 **F** 进入第一视角。蓝方须依次控制港区路口、中央街区、东部干道和指挥中心，分别保持优势 10、12、12、18 秒。每个目标圈内至少要有 3 个地面作战单位、含 1 名突击步兵，且人数超过守军。炮击无法夺取指挥中心。
+
+红方守到开局后 24 分钟，或摧毁蓝方指挥中心即可获胜。战役中的岛屿、城市、编队及冲突均为虚构。
 
 ## 抢滩行动 · 从舰队集结到第一视角登陆
 
