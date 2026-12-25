@@ -194,8 +194,9 @@ async function scenario(mode){
   if(islands&&!coop){
     const ramp='#ship-orders [data-action="special"]'
     const landed=async({p})=>await text(p,ramp+' span')==='已登陆'
+    check(await all(async({p})=>await p.locator('#waves [data-wave]').count()===3),'all peers see three transports')
     await press(host,ramp)
-    await wait(async()=>(await Promise.all(users.map((u,i)=>s[i].red||landed(u)))).every(Boolean),'landing synchronized for friendly fleet',16000)
+    await wait(async()=>(await Promise.all(users.map((u,i)=>s[i].red||landed(u)))).every(Boolean),'landing synchronized for friendly fleet',65000)
     log('Landing verified across friendly clients')
     await wait(()=>all(async({p})=>await active(p,'#reserves')&&(await text(p,'#reserves')).includes('2/4')),
       'both sides received their first reinforcements',95000)

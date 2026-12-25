@@ -667,11 +667,16 @@ export function animateModel(root,t,moving=false,aim=0,recoil=0,detail=false,e,s
         node.position.y=.606-(moving?bob:0)
         break
       case 'aim': {
-        const kick=(soldier?.067:.128)*recoil
+        const kick=(soldier?.067:root.name==='missile'?.3:.128)*recoil
         node.rotation.y=aim
         node.position.x=-Math.sin(aim)*kick
         node.position.z=-Math.cos(aim)*kick
         node.position.y=soldier?.6-bob:0
+        if(root.name==='missile'){
+          node.rotation.order='YXZ'
+          node.rotation.x=-.043*recoil
+          node.position.y-=.07*recoil
+        }
         break
       }
       case 'scan': node.rotation.y=t*.89; break

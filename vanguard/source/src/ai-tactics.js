@@ -39,12 +39,12 @@ function context(state,team){
   const incoming=state.defense&&team===0?state.defense:null
   const towards=nearest(nearby,base)||incoming||threat||goal
   const facing=Math.atan2(towards.z-base.z,towards.x-base.x)
-  const units=own.filter(free)
+  const units=own.filter(u=>!u.unloading&&free(u))
   const damaged=units.filter(u=>u.hp<u.maxHp&&!['infantry','engineer','medic'].includes(u.kind))
     .sort((a,b)=>Number(b===base)-Number(a===base)||pct(a)-pct(b))
   const queues={}
   for(const u of own)for(const q of u.queue)queues[q.key]=(queues[q.key]||0)+1
-  return {own,units,base,goal,enemy,enemies,nearby,threat,queues,facing,damaged,p:state.players[team],islands:state.islands}
+  return {own,units,base,goal,enemy,enemies,nearby,threat,queues,facing,damaged,p:state.players[team],islands:state.islands,cap:state.supplyLimit||130}
 }
 
 function choices(c){
@@ -67,7 +67,7 @@ function choices(c){
   if(own.filter(structure).length<35){
     for(const [action,kind] of [['fortify','turret'],['antiair','sam'],['reactor','reactor']]){
       if(p.credits<DEFS[kind].cost||own.some(u=>u.kind===kind&&!ready(u)))continue
-      if(kind==='reactor'&&p.cap>=130)continue
+      if(kind==='reactor'&&p.cap>=c.cap)continue
       options[action]={build:kind,detail:'在基地旁建造'+DEFS[kind].name+'，消耗 '+DEFS[kind].cost+' 晶矿'}
     }
   }
@@ -88,12 +88,12 @@ function choices(c){
 
   // An explicit target keeps the offensive moving beyond incidental combat.
   // The normal attack order still uses each unit's own navigation and weapons.
-  const ground=units.filter(u=>land.has(u.kind))
+  const ground=units.filter(u=>land.has(u.kind)&&!u.battery)
   const wings=units.filter(u=>air.has(u.kind)).slice(0,6)
   const across=u=>distance(u,goal)<distance(u,base)
   // Keep island garrisons on their own landmass, and give the newly landed
   // squad a way to continue the assault once the bow ramp is empty.
-  const assault=units.filter(u=>wings.includes(u)||land.has(u.kind)&&
+  const assault=units.filter(u=>wings.includes(u)||ground.includes(u)&&
     (c.islands?across(u)||distance(u,goal)<=DEFS[u.kind].range:u.kind!=='infantry')).slice(0,30)
   const group=assault.length||c.islands?assault:ground.slice(0,12)
   if(group.length)options.advance={cmd:{type:'attack',ids:ids(group),target:goal.id},
@@ -112,8 +112,11 @@ function choices(c){
   const transports=units.filter(u=>u.kind==='landing'&&u.cargo)
   const readyShip=nearest(transports.filter(u=>u.canLand&&(!c.islands||across(u))),goal)
   if(readyShip)options.land={cmd:{type:'special',id:readyShip.id},detail:'放下登陆舰跳板，派出登陆队'}
-  else if(c.islands&&transports.length){
-    const ship=nearest(transports,goal)
+  else if(transports.some(u=>u.assault===1&&u.autoLand&&u.order==='idle')){
+    const ship=transports.find(u=>u.assault===1&&u.autoLand&&u.order==='idle')
+    options.land={cmd:{type:'special',id:ship.id},detail:'令首批登陆舰提前出发，后续编队保持原航线'}
+  }else if(c.islands&&transports.some(u=>!u.assault)){
+    const ship=nearest(transports.filter(u=>!u.assault),goal)
     options.land={transport:ship.id,detail:'调动登陆舰前往对岸滩头'}
   }
   const ships=units.filter(u=>fleet.has(u.kind))

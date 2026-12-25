@@ -108,6 +108,20 @@ vec3 cityPaint(vec4 data,vec3 tint){
     vec2 rib=abs(fract(p*vec2(3.,2.))-.5);
     return base*(1.-.2*smoothstep(.32,.48,max(rib.x,rib.y))*(1.-smoothstep(.08,.3,pixel)));
   }
+  if(style>10.5){
+    vec2 lane=abs(p);
+    float debris=tileNoise(floor(3.*p));
+    float tread=1.-smoothstep(.07,.23+min(pixel,.23),abs(abs(lane.x-1.75)-.76));
+    float fine=1.-smoothstep(.092,.49,pixel);
+    float weather=.92+.031*slab+(.55*grain+.115*debris)*fine-.17*tread;
+    vec3 road=tint*weather;
+    if(data.w>.5){
+      float dune=p.y+.48*sin(2.8*p.x)+.35*debris;
+      if(dune<.01)discard;
+      road=mix(vec3(.58,.41,.21)*(.85+.18*debris),road,smoothstep(.03,3.2,dune));
+    }
+    return road;
+  }
   if(style>9.5){
     float marking=ink(abs(fract(p.x/2.4)-.5)*2.4-.055,clamp(pixel*.55,.014,.2));
     return mix(tint,vec3(.81,.8,.71),marking*(1.-smoothstep(.24,.51,pixel)));
@@ -120,7 +134,7 @@ vec3 cityPaint(vec4 data,vec3 tint){
 
 function material(){
   const m=new T.MeshLambertMaterial({vertexColors:true})
-  m.customProgramCacheKey=()=> 'vanguard-city'
+  m.customProgramCacheKey=()=> 'vanguard-city-coast'
   m.onBeforeCompile=s=>{
     s.vertexShader='attribute vec4 surface; varying vec4 citySurface;\n'+s.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n citySurface=surface;')
@@ -657,6 +671,7 @@ function shoreRoads(group,map,mat){
     const [[x,z],[tx,tz]]=road.path
     const len=Math.hypot(tx-x,tz-z),dx=(tx-x)/len,dz=(tz-z)/len
     const n=Math.ceil(len/2),asphalt=map.geo.desert?0x877c6d:0x747a7c
+    const apron=map.scenario.beaches.some(b=>Math.hypot(x-b.x,z-b.z)<21)
     const point=(i,w)=>{
       const a=x+dx*len*i/n-dz*w,b=z+dz*len*i/n+dx*w
       return [a,groundHeight(map,a,b)+.11,b]
@@ -667,7 +682,17 @@ function shoreRoads(group,map,mat){
       const next=track.map(w=>point(i,w))
       for(let j=0;j<track.length-1;j++){
         const paint=j===1||j===7?0xd3d4c7:j===4&&i%4<2?0xd9b672:asphalt
-        m.face([last[j],last[j+1],next[j+1],next[j]],paint)
+        m.face([last[j],last[j+1],next[j+1],next[j]],paint,11,apron?1:0)
+        for(let k=0;k<4;k++){
+          const ix=m.surface.length-16+4*k
+          m.surface[ix]=track[j+(k===1||k===2?1:0)]
+          m.surface[ix+1]=len*(i-(k<2?1:0))/n
+        }
+      }
+      // Give the edge a real, dark lip when seen at road level.
+      for(const k of [0,track.length-1]){
+        const a=k?last[k]:next[k],b=k?next[k]:last[k]
+        m.face([a,b,[b[0],b[1]-.34,b[2]],[a[0],a[1]-.34,a[2]]],0x524e44)
       }
       last=next
     }

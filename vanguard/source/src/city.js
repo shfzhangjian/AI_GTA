@@ -187,3 +187,69 @@ export function cityGround(map,x,z){
     return dx<d.nx*BLOCK+7&&dz<d.nz*BLOCK+7||!d.port&&dz<13&&dx<840
   })
 }
+
+// A dugout follows the shore in its own local frame. A bounding rectangle
+// filters most queries (including every unit in a distant district).
+function distanceToLane(line,x,z,limit){
+  if(x<line.x0-limit||x>line.x1+limit||z<line.z0-limit||z>line.z1+limit)return limit
+  let nearest=limit*limit
+  for(const p of line.segments){
+    const u=x-p.x,v=z-p.z,t=Math.max(0,Math.min(1,(u*p.dx+v*p.dz)*p.inv))
+    nearest=Math.min(nearest,(u-p.dx*t)**2+(v-p.dz*t)**2)
+  }
+  return Math.sqrt(nearest)
+}
+
+export function trenchCover(map,x,z){
+  return !!map.geo?.lanes?.some(line=>distanceToLane(line,x,z,1.36)<1.36)
+}
+
+export function trenchDistance(geo,x,z,limit){
+  if(geo.lanes)for(const line of geo.lanes)limit=distanceToLane(line,x,z,limit)
+  return limit
+}
+
+// Earthworks are part of the height field. The gun emplacements are
+// destructible units, so only their adjoining earthworks belong to the map.
+export function coastalWorks(map){
+  const {bases,beaches,approach,type}=map.scenario
+  const teams=type==='landing'?[1]:type==='defend'?[0]:type==='islands'?[0,1]:[]
+  const lanes=map.geo.lanes=[],posts=map.geo.posts=[]
+  for(const team of teams){
+    const b=beaches[team],a=approach[team]
+    const l=Math.hypot(b.x-a.x,b.z-a.z),c=(b.z-a.z)/l,s=(b.x-a.x)/l
+    const world=(u,v)=>({x:b.x+c*u+s*v,z:b.z-s*u+c*v})
+    const okay=(p,r)=>checkShore(map.geo,p.x,p.z)<-r-4&&
+      !map.obstacles.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<o.r+r)&&
+      bases.every(base=>Math.hypot(base.x-p.x,base.z-p.z)>r+164)
+    for(const side of [-1,1]){
+      // The central road and the two vehicle lanes remain open.
+      function dig(path){
+        const points=[],segments=[]
+        for(const [u,v] of path){
+          const q=world(side*u,v)
+          if(!okay(q,8))break
+          const p=points.at(-1)
+          if(p){
+            const dx=q.x-p.x,dz=q.z-p.z
+            if(!okay({x:p.x+dx*.5,z:p.z+dz*.5},8))break
+            segments.push({...p,dx,dz,inv:1/(dx*dx+dz*dz)})
+          }
+          points.push(q)
+        }
+        if(!segments.length)return
+        const xs=points.map(p=>p.x),zs=points.map(p=>p.z)
+        lanes.push({team,side,points,segments,x0:Math.min(...xs),x1:Math.max(...xs),
+          z0:Math.min(...zs),z1:Math.max(...zs)})
+      }
+      dig([[13,146],[27,146],[33,151],[40,146],[54,146],[65,160],[74,163],[82,160],[99,163]])
+      dig([[17,146],[16,135],[22,128],[36,128]])
+      dig([[21,93],[29,93],[34,98],[38,98]])
+      dig([[22,61],[31,61],[37,56],[48,56]])
+      for(const [u,v] of [[33,39],[39,81],[29,112],[52,161]]){
+        const p=world(side*u,v)
+        if(okay(p,11))posts.push({...p,side,team,yaw:Math.atan2(s,c),v})
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {takeSeat,rideUpdate,landingTeam} from './boarding.js'
 import {AiUI} from './ai-ui.js'
 import {Commander} from './ai-control.js'
 import {Director} from './director.js'
@@ -179,8 +180,9 @@ class Game{
     w.accept(s);this.bridge.events(s)
     this.director?.observe(s)
     this.audience?.observe(s)
+    rideUpdate(this)
     this.ids=this.ids.filter(id=>this.available(id))
-    if(w.view.fps&&!this.director.active&&!this.available(w.view.fps)){
+    if(w.view.fps&&!this.director.active&&!this.available(w.view.fps)&&!(w.passenger&&w.units.has(w.view.fps))){
       const injured=w.units.has(w.view.fps),occupied=w.units.get(w.view.fps)?.e.pilot!=null
       this.stopInput();w.leave();this.hud.mode()
       if(document.pointerLockElement)document.exitPointerLock()
@@ -282,10 +284,11 @@ class Game{
     }
     return p
   }
-  action(id){
+  action(id,wave){
     if(this.observing&&!['in','out','base','sound','view','battle'].includes(id))return
     if(this.observing&&id!=='sound')this.audience.manual()
     const w=this.world,c=this.chosen
+    if((w.passenger||w.onRamp)&&['special','launch','torpedo','chase','deck'].includes(id))return
     switch(id){
       case 'view':
         if(!w.view.fps){toggleView(w,this.network);this.viewTools()}
@@ -322,6 +325,25 @@ class Game{
         if(u&&(u.air||major(u)))this.issue({type:id,id:u.id,yaw:w.view.yaw,pitch:w.view.up})
         break
       }
+      case 'beach':{
+        const beach=w.map.scenario?.beaches?.[1-landingTeam(this)]
+        if(this.live&&beach)this.locate(beach,.21)
+        this.live=true;this.hud.sync()
+        break
+      }
+      case 'flotilla':{
+        const ship=this.state.entities.find(e=>e.assault===wave&&e.team===landingTeam(this))
+        if(!ship)break
+        this.live=true
+        if(ship.team===this.team)this.select([ship.id])
+        frameGroup(w,[ship])
+        // Show the entire steel ramp and enough ground for the first troops.
+        w.focus(ship.x*.62+ship.shoreX*.38,ship.z*.62+ship.shoreZ*.38)
+        break
+      }
+      case 'marine':
+        if(!w.view.fps)takeSeat(this,c[0])
+        break
       case 'special':case 'deck':{
         const unit=w.units.get(w.view.fps)?.e||c[0]
         if(!unit)return
@@ -396,11 +418,11 @@ class Game{
       case 'fps':
         this.stopInput();this.cancel()
         if(w.view.fps){
-          const uid=w.view.fps,unit=w.units.get(uid)?.e
+          const uid=w.view.fps,unit=w.units.get(uid)?.e,passive=w.passenger||w.onRamp
           if(document.pointerLockElement)document.exitPointerLock()
           w.leave()
           if(unit&&!w.classic)this.locate(unit)
-          this.issue({type:'release',id:uid})
+          if(!passive)this.issue({type:'release',id:uid})
           this.select([uid])
         }else{
           const army=this.mobileArmy.length?this.mobileArmy:this.own.filter(e=>!DEFS[e.kind].building&&this.available(e.id))
@@ -410,7 +432,7 @@ class Game{
           const u=army.filter(u=>DEFS[u.kind].damage&&u.kind!=="usv").sort((a,b)=>score(a)-score(b))[0]
           if(!u){this.hud.flash('请先生产作战单位');return}
           this.select([u.id]);w.enter(u);this.lastControl=0;this.hud.sync()
-          if(this.network)this.issue({type:'control',id:u.id,dx:0,dz:0,yaw:w.view.yaw,pitch:w.view.up})
+          if(this.network&&!w.onRamp)this.issue({type:'control',id:u.id,dx:0,dz:0,yaw:w.view.yaw,pitch:w.view.up})
           if(matchMedia('(pointer:fine)').matches&&w.canvas.requestPointerLock){
             try{w.canvas.requestPointerLock()?.catch(()=>{})}catch{}
           }

@@ -190,6 +190,20 @@ export function createEffects(scene,floor=()=>0){
       explosion(tx,e.ty,tz,4.8,true);sound('frag',volume*.46,pan)
     }else if(e.type==='missileLaunch'){
       if(e.torpedo){sound('torpedo',volume,pan,local);return}
+      if(k==='missile'||k==='sam'){
+        const a=Math.atan2(tx-x,tz-z),scale=unit?.root.scale.x||1
+        const dx=Math.sin(a),dz=Math.cos(a),sy=(unit?.root.position.y||0)+2.65*scale
+        const muzzle=k==='sam'?1.62:2.38
+        const mx=x+dx*scale*muzzle,mz=z+dz*scale*muzzle
+        const size=k==='sam'?1:1.34
+        shots.push({ignition:true,x:mx,y:sy+.28*scale,z:mz,t:0,life:.52,dx,dz,r:size*scale})
+        for(let i=0;i<23;i++){
+          const a=rand()*6.28,s=.55+rand()*1.12,vv=2+rand()*7,tail=scale*(2.38+rand()*1.26)
+          const sx=x-dx*tail,sz=z-dz*tail
+          puff(sx,sy-1.16*scale,sz,s*1.76,0xb7b4ac,.69,1.35+rand()*.88,.8+rand(),Math.sin(a)*vv-dx*4,Math.cos(a)*vv-dz*4)
+          if(i<12)puff(sx,sy-scale,sz,.047,0xffb850,1.2,.12+rand()*.49,rand()*4,-dx*vv*2+Math.sin(a)*2,-dz*vv*2+Math.cos(a)*2,2)
+        }
+      }
       if(receiving)sound('warning',1.35,0,false,1)
       sound('launch',volume*.86,pan,local)
       sound('exhaust',volume*.71,pan,local)
@@ -208,6 +222,14 @@ export function createEffects(scene,floor=()=>0){
       const r=light?.34:naval?3.18:DEFS[k].air?1.7:2.09
       shots.push({x:sx,y,z:sz,tx,ty,tz,beam,light,t:0,life,self:local,hit:e.target,r,
         arc:beam?0:Math.min(.981*life*life,len*.023),naval,len})
+      if(naval&&!beam&&!light&&k!=='boat'){
+        for(let i=0;i<13;i++){
+          const side=i%2?1:-1,velocity=rand()*9+3
+          const vx=side*Math.cos(a)*velocity+Math.sin(a)*6,vz=-side*Math.sin(a)*velocity+Math.cos(a)*6
+          puff(sx,y,sz,1.74+rand()*1.63,0xbaafa3,.55,1.14+rand()*.69,rand()*1.8,vx,vz)
+          if(i<7)puff(sx,y,sz,1.96,0xff7c28,1.2,.12+rand()*.12,rand()*1.45,vx*.83,vz*.83,5)
+        }
+      }
       if(!local||!DEFS[k].air)puff(sx,y,sz,light?.64:1.2,0xbeb39e,.46,.55,.55,Math.sin(a),Math.cos(a))
       if(DEFS[k].naval&&k!=='boat')sound('navgun',volume*(local?.88:.6),pan,local,k==='carrier'?1.22:.94)
       else if(DEFS[k].air)sound('vulcan',volume*(local?.81:.45),pan)
@@ -311,7 +333,18 @@ export function createEffects(scene,floor=()=>0){
     for(let i=shots.length-1;i>=0;i--){
       const s=shots[i],{x,y,z,tx,ty,tz,beam,light,r}=s
       const p=s.t/s.life,f=1-p
-      if(s.blast){
+      if(s.ignition){
+        const extension=(2+Math.sin(3*p)*5)*r,dx=s.dx,dz=s.dz
+        const bx=x-dx*4*r,bz=z-dz*4*r
+        for(const [width,c,b] of [[.62,0xfb5722,1.36],[.27,0xffe48a,2.36]]){
+          trail(bx,y-1.4*r,bz,bx-dx*extension*.81,Math.max(y-2*r,floor(bx,bz)+.2),bz-dz*extension*.81,width*r*f,c,b*f)
+          trail(x,y,z,x+dx*extension,y+.24*extension,z+dz*extension,width*r*f*.54,c,b*f)
+        }
+        lights.draw(x,y,z,6.6*r,0xffae2c,f*2.1)
+        lights.draw(bx,y-r,bz,r*10,0xff6617,f*2.8)
+        lightAt(bx,y-r,bz,0xff9b32,320*r*r*f,16*r)
+        groundLight.draw(bx,floor(bx,bz)+.08,bz,r*16,0xff8a31,f*1.24)
+      }else if(s.blast){
         lightAt(x,y+.8,z,0xff9336,34*r*r*f*f,5+r*4.15)
         lights.draw(x,y,z,r*(1.42+p*2.65),0xff6415,f*f*1.3)
         lights.draw(x,y,z,r*(1.1+p),0xffe278,f*f*1.86)
@@ -352,7 +385,8 @@ export function createEffects(scene,floor=()=>0){
             u=Math.min(.45,edge/s.len)
           }
           const ex=tx+(x-tx)*u,ez=tz+(z-tz)*u,ey=Math.max(.04,ty+(y-ty)*u)
-          explosion(ex,ey,ez,r??.7,false)
+          explosion(ex,ey,ez,s.naval&&!light?r*1.55:r??.7,!!s.naval&&!light)
+          if(s.naval&&!light&&observer?.isPerspectiveCamera&&Math.hypot(ex-observer.position.x,ez-observer.position.z)<108)sound('breach',.43)
           if(s.self&&!light)sound('frag',.24)
         }
       }

@@ -1,3 +1,5 @@
+import {addBunker} from './coast-render.js'
+import {unloading,landUnit,loadDeck,onDeck,seat} from './boarding.js'
 import {modelScale,pitch} from './command-view.js'
 import * as T from 'three'
 import {makeTerrain} from './terrain.js'
@@ -207,6 +209,7 @@ export class World {
       let item=this.units.get(e.id)
       if(!item){
         const root=makeModel(e.kind,e.team,state.players[e.team].race)
+        if(e.bunker)addBunker(root)
         root.rotation.order="YXZ";root.position.set(e.x,(e.y||0),e.z);root.rotation.y=e.yaw
         item={root,e,aim:e.aim,recoil:0,hit:0}
         this.units.set(e.id,item)
@@ -221,14 +224,14 @@ export class World {
       if(e.type==='deck'&&this.view.fps===e.id)this.shake=e.phase==='parked'?.14:.062
       const item=this.units.get(e.id)
       if(e.type==='grenadeThrow'&&!e.bomb&&e.id===this.view.fps)this.throwAnim=1
-      if(this.view.fps===e.id&&e.damage>0){
+      if(!this.passenger&&this.view.fps===e.id&&e.damage>0){
         this.hitAt=this.clock;this.damage=e.damage
         this.confirmedKill=state.events.some(x=>x.type==='death'&&(x.id===e.target||e.hits?.some(a=>a.target===x.id)))
       }
       if(e.type==='grenadeBlast'||e.type==='missileBlast'||e.type==='death'){
         const d=Math.hypot(e.x-this.view.x,e.z-this.view.z)
         const weight=e.type==='death'?Math.min(1,DEFS[e.kind].r*.57):1.2
-        const close=weight*Math.max(0,1-d/31)
+        const close=weight*Math.max(0,1-d/(e.type==='missileBlast'||e.bomb?92:33))
         if(weight>.75&&(!this.front||weight>=this.front.weight||this.clock-this.front.start>.17)){
           this.front={x:e.x,y:e.y+.48,z:e.z,start:this.clock,weight:e.bomb?1.48:weight}
         }
@@ -237,8 +240,8 @@ export class World {
       }
       if((e.type==='shot'||e.type==='missileLaunch')&&item){
         item.recoil=1
-        if(this.view.fps===e.id){
-          this.shake=['infantry','engineer','scout'].includes(e.kind)?.042:.11
+        if(this.view.fps===e.id&&!this.passenger){
+          this.shake=['infantry','engineer','scout'].includes(e.kind)?.058:.125
           this.kick=this.shake
         }
       }
@@ -287,17 +290,25 @@ export class World {
     this.focus(old.x,old.z)
     this.lens()
   }
-  enter(e){
+  enter(e,passenger=false){
     if(!this.view.fps)this.overview={...this.view}
+    if(this.gun)this.gunCam.remove(this.gun)
+    this.passenger=passenger?{id:e.id,yaw:e.yaw}:null
+    this.onRamp=unloading(e,this.state.time)
     this.track=false;this.chase=null;this.hitAt=-40;this.kick=this.throwAnim=0
     this.lock=null;this.view.fps=e.id;this.view.yaw=e.air||e.naval?e.yaw:e.aim;this.view.up=e.deck?-.025:e.naval?(e.kind==='carrier'?-.18:-.09):e.air?(e.kind==='bomber'?-.56:-.19):-.035
     this.cam=this.fpCam
-    this.gun=makeGun(e.kind,e.team,this.state.players[e.team].race)
+    if(passenger||this.onRamp){
+      this.view.up=passenger?-.072:-.092
+      this.view.yaw=e.yaw+(passenger?-.21:0)
+    }
+    this.gun=makeGun(passenger?'infantry':e.kind,e.team,this.state.players[e.team].race)
     this.gunCam.add(this.gun)
     this.camera()
   }
   leave(){
     const old=this.overview,unit=this.units.get(this.view.fps)?.e
+    this.passenger=null;this.onRamp=false
     this.overview=null
     if(this.gun)this.gunCam.remove(this.gun)
     this.track=false;this.chase=null;this.gun=null;this.view.fps=0;this.view.ads=0;this.view.aim=false;this.cam=this.ortho
@@ -317,26 +328,38 @@ export class World {
     const controlled=this.units.get(view.fps)
     const shake=this.shake
     if(controlled){
-      const {root,e,recoil,hit}=controlled
+      const {root,hit}=controlled
+      const e=this.passenger?{...controlled.e,kind:'infantry',moving:false,naval:false}:controlled.e
+      const recoil=this.passenger?0:controlled.recoil
+      const running=unloading(e,this.state.time)&&this.state.time-e.landedAt>2.4
       view.x=root.position.x;view.z=root.position.z
       const foot=['infantry','engineer','medic'].includes(e.kind),ads=view.ads
-      const bob=e.moving&&!e.air&&!e.naval?Math.sin(this.clock*(e.sprinting?17:11))*(e.sprinting?.055:.022)*(1-.8*ads):0
+      const bob=(running||e.moving)&&!e.air&&!e.naval?Math.sin(this.clock*(e.sprinting?17:11))*(e.sprinting?.055:.022)*(1-.8*ads):0
       const kick=this.kick*(1-ads*.45)
       const shakeAngle=shake*.12
       cam.fov=70-ads*(foot?35:e.air?49:e.naval?60:56)+(e.sprinting?4:0)
       cam.updateProjectionMatrix()
       cam.position.set(view.x+shake*(Math.random()-.5),root.position.y+DEFS[e.kind].eye+bob+shake*(Math.random()-.5),view.z)
-      if(e.naval){
+      if(this.passenger){
+        onDeck(root,seat,v)
+        cam.position.copy(v)
+        cam.position.y+=DEFS.infantry.eye
+        view.x=v.x;view.z=v.z
+      }else if(e.naval){
         v.set(e.kind==='carrier'?17.6:0,DEFS[e.kind].eye,e.kind==='carrier'?-11.2:0)
         v.applyQuaternion(root.quaternion).add(root.position)
         cam.position.lerp(v,.96)
       }
       const heave=e.naval?-.63*root.rotation.x*Math.cos(view.yaw-e.yaw):0
-      const roll=e.naval?root.rotation.z*Math.cos(view.yaw-e.yaw)*.72:0
+      const roll=this.passenger?root.rotation.z*.6:e.naval?root.rotation.z*Math.cos(view.yaw-e.yaw)*.72:0
       cam.rotation.set(view.up+heave+kick*.47+shakeAngle*Math.sin(this.clock*83),view.yaw+Math.PI+shakeAngle*Math.cos(this.clock*91),roll+hit*.016+shakeAngle*.6+(e.air?root.rotation.z*.55:0),'YXZ')
       this.gunCam.fov=70-14*ads;this.gunCam.updateProjectionMatrix()
-      animateGun(this.gun,this.clock,e.moving,recoil,ads,this.gunCam.aspect,e,this.state)
+      animateGun(this.gun,this.clock,running||e.moving,recoil,ads,this.gunCam.aspect,e,this.state)
       const throwing=Math.sin(Math.PI*this.throwAnim)
+      if(this.passenger||running){
+        this.gun.position.y-=(running?.026:.045)*(1-ads)
+        this.gun.rotation.x-=(running?.11:.157)*(1-ads)
+      }
       this.gun.position.y-=throwing*(foot?.36:.12)+(e.sprinting?.08:0)
       this.gun.rotation.x-=throwing*.31
       this.gunCam.updateMatrixWorld(true)
@@ -383,7 +406,7 @@ export class World {
     }
     cam.updateMatrixWorld()
     const d=this.map?.id===3
-    const scope=controlled?(controlled.e.air?470:controlled.e.naval?260:74+view.ads*140):clamp(Math.max(this.width,this.depth)*.78,25,1400)
+    const scope=this.passenger?78:controlled?(controlled.e.air?470:controlled.e.naval?260:74+view.ads*140):clamp(Math.max(this.width,this.depth)*.78,25,1400)
     const s=this.sun.shadow.camera
     if(s.top!==scope){
       s.far=scope*5+780;s.left=s.bottom=-scope;s.right=s.top=scope;s.updateProjectionMatrix()
@@ -427,10 +450,23 @@ export class World {
       root.scale.set(scale,scale*(e.progress<1?.08+e.progress*.92:1),scale)
       u.aim=approach(u.aim,e.aim,smooth)
       if(root.visible){
-        const detail=this.closeup?.id===e.id||this.high&&(
+        const detail=this.passenger?.id===e.id||this.closeup?.id===e.id||this.high&&(
           this.view.fps?(e.x-this.view.x)**2+(e.z-this.view.z)**2<529:
           e.naval&&DEFS[e.kind].length*this.ppm>165)
-        animateModel(root,t+e.id*.31,e.moving,u.aim-root.rotation.y,u.recoil,detail,e,this.state,e.id===this.view.fps)
+        animateModel(root,t+e.id*.31,e.moving,u.aim-root.rotation.y,u.recoil,detail,e,this.state,e.id===this.view.fps&&!this.passenger)
+      }
+    }
+    // Interpolate the actual landing party before the eye camera is sampled.
+    // A late client can reconstruct the crossing without the original event.
+    for(const u of this.units.values()){
+      if(u.e.kind==='landing')loadDeck(u,this.state,t,this.passenger?.id,this.high)
+      if(unloading(u.e,this.state.time)){
+        const ship=this.units.get(u.e.landingFrom)
+        // Finish the crossing even if the transport has just been sunk.
+        if(ship)u.ramp=ship
+        if(u.ramp)landUnit(u,u.ramp,this)
+      }else if(u.ramp){
+        u.ramp=null
       }
     }
     // Only follow the local launch, then hold the detonation for a moment.

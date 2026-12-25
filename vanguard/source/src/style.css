@@ -728,3 +728,37 @@ body.fp :is(#ledger,#supply){display:none}
  #reserves{bottom:calc(100% + 45px);padding:3px 6px;font-size:10px}
  #sheet .force-list button[data-force]{font-size:12px}
 }
+
+#ship-orders [data-action=marine]{color:#9af2ff;background:#11689466;border:1px solid #388bb1;border-radius:4px;font-weight:700}
+#ship-orders [data-action=marine]:hover{background:#126e98}
+body.riding :is(#stick,#shoot,#launch,#frag,#chase){display:none}
+body.riding #ads{right:var(--edge);bottom:90px}
+#ship-orders [data-action=marine] svg{width:16px;height:16px}
+@media(max-width:550px),(max-height:480px){
+ #ship-orders{gap:2px}
+ #ship-orders [data-action=marine] svg{display:none}
+}
+
+#waves{position:absolute;right:var(--edge);top:calc(var(--edge) + 57px);display:flex;gap:3px;padding:4px;align-items:center}
+#waves button{white-space:nowrap;padding:9px 8px;font-weight:600;font-size:12px;position:relative;gap:5px;border-radius:4px}
+#waves button.start{background:#116797;color:#fff}
+#waves button:is(:hover,.selected){background:#20618e8c;color:#a4eaff}
+#waves b{font:700 13px var(--number);color:var(--cyan)}
+#waves .danger b{color:#ffb59d}
+#waves [data-wave]:after{position:absolute;content:'';width:var(--progress);background:#68def9;bottom:0;left:0;height:2px;border-radius:2px;transition:width .16s}
+#waves .danger:after{background:#ff805f}
+@media(max-width:1170px),(max-height:620px){
+ #waves{top:62px}
+ #waves button{font-size:11px;gap:3px;padding:6px 5px}
+}
+@media(max-width:945px) and (orientation:landscape){
+ #waves{top:101px}
+}
+@media(orientation:portrait){
+ #waves{top:199px;left:50%;right:auto;transform:translateX(-50%)}
+ #hud #ship-orders{bottom:248px}
+ #hud #comms{bottom:290px}
+}
+@media(orientation:portrait) and (max-height:738px){
+ #waves{top:190px}
+}

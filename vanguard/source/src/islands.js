@@ -1,6 +1,6 @@
 import {atlas} from "./island-data.js"
 import {unzlibSync} from 'fflate'
-import {addPortDistrict,addBeachDistrict} from './city.js'
+import {addPortDistrict,addBeachDistrict,coastalWorks,trenchDistance} from './city.js'
 
 const cols=768,rows=576,sx=17280/(cols-1),sz=12960/(rows-1)
 const clamp=(v,m)=>Math.max(0,Math.min(v,m))
@@ -10,7 +10,53 @@ function sample(grid,x,z){
   return (grid[k]*(1-a)+grid[k+1]*a)*(1-b)+(grid[k+cols]*(1-a)+grid[k+cols+1]*a)*b
 }
 export function coastDistance(map,x,z){return map.geo?sample(map.geo.field,x,z):-Infinity}
-export function groundHeight(map,x,z){return map.geo?sample(map.geo.relief,x,z):0}
+// Only the survey cells crossed by a trench receive extra samples. A foot,
+// shell ray and point on the rendered triangles all use the same height.
+export const earthGrid=32
+export function groundHeight(map,x,z){
+  const g=map.geo
+  if(!g)return 0
+  const base=sample(g.relief,x,z)
+  if(!g.banks?.size)return base
+  const u=(x+8640)/sx,v=(z+6480)/sz,i=Math.floor(u),j=Math.floor(v)
+  const bank=g.banks.get(i+j*cols)
+  if(!bank)return base
+  const a=(u-i)*earthGrid,b=(v-j)*earthGrid,k=(a|0)+(b|0)*(earthGrid+1)
+  const dx=a-(a|0),dz=b-(b|0),q=k+earthGrid+1
+  const h=bank.height
+  return dx+dz<1?h[k]*(1-dx-dz)+h[k+1]*dx+h[q]*dz:
+    h[q+1]*(dx+dz-1)+h[q]*(1-dx)+h[k+1]*(1-dz)
+}
+function excavate(map){
+  const g=map.geo,n=earthGrid
+  g.banks=new Map()
+  for(const lane of g.lanes){
+    const x0=Math.floor((lane.x0+8640-8)/sx),x1=Math.ceil((lane.x1+8640+8)/sx)
+    const z0=Math.floor((lane.z0+6480-8)/sz),z1=Math.ceil((lane.z1+6480+8)/sz)
+    for(let j=z0;j<z1;j++)for(let i=x0;i<x1;i++){
+      const key=i+j*cols
+      if(g.banks.has(key))continue
+      const x=(i+.5)*sx-8640,z=(j+.5)*sz-6480
+      if(trenchDistance(g,x,z,24)>=24)continue
+      const height=new Float32Array((n+1)**2),earth=new Uint8Array(height.length)
+      let affected=false
+      for(let row=0;row<=n;row++)for(let col=0;col<=n;col++){
+        const px=(i+col/n)*sx-8640,pz=(j+row/n)*sz-6480
+        const d=trenchDistance(g,px,pz,8),k=row*(n+1)+col
+        const y=sample(g.relief,px,pz)
+        if(d>=8){height[k]=y; continue}
+        affected=true
+        // Retain a dry floor on low-lying beaches. The rampart blends back
+        // to survey elevation outside the revetments.
+        const ridge=(.38+Math.max(0,.62-y))*(1-smooth((d-2.5)/5.5))
+        const cut=d<.75?-.68:d<1.53?-.68+(d-.75)*1.06:Math.max(0,.147*(2.9-d)/1.37)
+        height[k]=y+ridge+cut
+        earth[k]=Math.round(255*(1-smooth((d-1.7)/1.9)))
+      }
+      if(affected)g.banks.set(key,{height,earth})
+    }
+  }
+}
 const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t)
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const along=(p,dx,dz,d)=>({x:p.x+dx*d,z:p.z+dz*d})
@@ -176,7 +222,9 @@ export function islandMap(map,rand){
   map.scenario={type,bases,docks,beaches,approach,focus}
   for(const p of towns)addPortDistrict(map,p.x,p.z)
   const pads=beaches.flatMap((p,i)=>addBeachDistrict(map,p,approach[i],i))
+  coastalWorks(map)
   terraces(map,pads)
+  excavate(map)
   for(let i=0;i<2;i++){
     const b=bases[i],sign=i?-1:1
     const local=(x,z)=>[b.x+x*sign,b.z+z*sign]

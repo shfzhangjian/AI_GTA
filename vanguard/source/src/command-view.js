@@ -11,7 +11,7 @@ const groundZ=e=>e.z-(e.y||0)*altitude
 // Enlarge small silhouettes only at command distances. A cap per class
 // prevents a distant soldier from growing into the next formation slot.
 export function modelScale(w,e){
-  if(!w.classic||w.view.fps||e.deck||e.kind==='carrier'||e.kind==='landing')return 1
+  if(e.bunker||!w.classic||w.view.fps||e.deck||e.kind==='carrier'||e.kind==='landing')return 1
   const d=DEFS[e.kind]
   if(d.building&&e.kind!=='turret')return 1
   const size=clamp(w.h/900,.72,1.45)/w.ppm
@@ -56,6 +56,14 @@ export function openingView(w,net){
       return fit(w,f.x+r*dx,f.z+r*dz-128,1430*k,1740*k)
     }
     if(type==='islands')return fit(w,f.x,f.z,940*k,1130*k)
+    const lead=state.entities.find(e=>e.assault===1&&e.team===team)
+    if(lead){
+      const fleet=state.entities.filter(e=>e.team===team&&e.assault&&e.assault<=3)
+      const x=fleet.reduce((sum,e)=>sum+e.x,0)/fleet.length
+      const z=fleet.reduce((sum,e)=>sum+e.z,0)/fleet.length
+      const portrait=w.h>w.w
+      return fit(w,x+(f.x-x)*(portrait?.105:.21),z+(f.z-z)*.18+14,portrait?390:615*k,580*k)
+    }
     const ship=approach[type==='defend'?0:1]
     const x=f.x+(f.x-ship.x)*.88,z=f.z+(f.z-ship.z)*.88
     return fit(w,x,z,451*k,518*k)

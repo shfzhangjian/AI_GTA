@@ -2,8 +2,9 @@ import * as T from 'three'
 import {coastDistance, groundHeight, coastZ, mapRandom, HALF_W, HALF_H, BASE_X, BASE_Z} from './maps.js'
 import {cliffMaterial,forest,mountains,meadow} from './terrain-natural.js'
 import {addSurface} from './terrain-surface.js'
+import {addEarthworks} from './coast-render.js'
 import {addCity} from './city-render.js'
-import {cityGround} from './city.js'
+import {cityGround,trenchDistance} from './city.js'
 
 const tau = 2*Math.PI
 const rgb = hex=>new T.Color(hex).toArray()
@@ -170,11 +171,47 @@ export function makeTerrain(map) {
       })
     }
     for(const {x,z,h,r} of map.trees){
-      if(paved(x,z))continue
+      if(paved(x,z)||trenchDistance(map.geo,x,z,4)<4)continue
       const palm=desert||coastDistance(map,x,z)>-90||rand()<.15
       const group=palm?palms:trees
       group.push({x,z,h,r:r*(palm?1.46:1.72),y:groundHeight(map,x,z)})
       contacts.push([x,z,r*1.85,.48])
+    }
+    // Small, uneven shelter belts pick out the distant height field from a
+    // passenger's eye level. Keep the port roads and garrison yards clear.
+    const {beaches:shores,approach,bases,docks:ports}=map.scenario
+    for(const [i,p] of shores.entries()){
+      const angle=Math.atan2(p.x-approach[i].x,p.z-approach[i].z)
+      const c=Math.cos(angle),s=Math.sin(angle)
+      const plant=(u,v,h,palm)=>{
+        const x=p.x+c*u+s*v,z=p.z-s*u+c*v
+        if(paved(x,z)||coastDistance(map,x,z)>-13||trenchDistance(map.geo,x,z,5)<5)return
+        if(bases.some(b=>Math.hypot(b.x-x,b.z-z)<200)||ports.some(b=>Math.hypot(b.x-x,b.z-z)<124))return
+        if(Math.abs(x)>HALF_W-40||Math.abs(z)>HALF_H-40)return
+        const y=groundHeight(map,x,z)
+        const group=palm?palms:trees
+        group.push({x,y,z,h,r:h*between(.31,.45)})
+        contacts.push([x,z,h*.46,.73])
+      }
+      for(let side of [-1,1]){
+        if(!desert){
+          for(let j=0;j<37;j++){
+            const v=between(225,842),u=side*between(v<450?125:21,420)
+            for(let k=0;k<11;k++){
+              plant(u+between(-33,33),v+between(-23,23),between(4.8,13.5),rand()<.15)
+            }
+          }
+          for(let j=0;j<8;j++){
+            const v=between(37,170),u=side*between(217,293)
+            for(let k=0;k<8;k++)plant(u+between(-24,24),v+between(-18,18),between(5,11),rand()<.75)
+          }
+        }
+        for(const [u,v] of [[18,83],[54,52],[54,130],[101,27],[146,28],[112,169],[155,167]]){
+          if(desert&&rand()<.72)continue
+          for(let j=0;j<4;j++)plant(side*u+between(-3.5,3.5),v+between(-3.6,3.6),
+            j===0?between(6.2,11.8):between(.96,2.3),!j)
+        }
+      }
     }
     // Scatter basalt and pale stones along the full contour, including
     // sheltered coves. Keep the landing beaches and port aprons clear.
@@ -252,12 +289,14 @@ export function makeTerrain(map) {
       }
     }
   }
+  const updateWorks=map.geo&&addEarthworks(root,map,contacts)
   const pathAt=addSurface(root,map,contacts,clock)
   if(map.city)addCity(root,map)
   const skyline=map.geo?null:mountains(root,map)
   const updateTrees=forest(root,trees,clock,map.geo?'broadleaf':'pine')
   const updatePalms=forest(root,palms,clock,'palm')
-  const updateGrass=meadow(root,map,clock,map.city?(x,z)=>cityGround(map,x,z)?1:pathAt(x,z):pathAt)
+  const paved=(x,z)=>cityGround(map,x,z)||(map.geo&&trenchDistance(map.geo,x,z,2.33)<2.33)
+  const updateGrass=meadow(root,map,clock,map.city?(x,z)=>paved(x,z)?1:pathAt(x,z):pathAt)
   const material=cliffMaterial(),landCells=[]
   for(const batch of sectors.values()) {
     const m=batch.mesh(material)
@@ -279,6 +318,7 @@ export function makeTerrain(map) {
         const distance=fp?cam.position.distanceTo(b.center)-b.radius:0
         m.visible=!fp||distance<(cam.position.y<-.15?120:cam.position.y<7?4800:15400)
       }
+      if(updateWorks)updateWorks(cam)
       updateTrees(cam)
       updatePalms(cam)
       updateGrass(cam)

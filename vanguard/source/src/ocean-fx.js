@@ -118,7 +118,7 @@ export class OceanFX{
     if(type==='special'&&kind==='submarine')this.splash(x,z,1.15)
     if(type==='special'&&kind==='landing'&&e.troops){
       const hull=units.get(e.id)
-      if(hull){
+      if(hull&&!hull.e.assault){
         const yaw=hull.e.yaw
         const dx=Math.sin(yaw),dz=Math.cos(yaw)
         const squad=[...e.troops].sort((a,b)=>{

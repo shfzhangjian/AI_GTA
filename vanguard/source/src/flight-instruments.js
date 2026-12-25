@@ -116,7 +116,7 @@ function system(c,e,kind,state){
       d.naval?['GUN',e.cooldown,d.reload]:['FLR',e.flareCooldown,10]):
       d.launchRange?['MSL',e.launchCooldown,d.launchReload]:['AMP',0,1]
     const cd=remaining||0
-    const progress=kind==='landing'&&!j?(e.cargo||0)/5:1-clamp(cd/period)
+    const progress=kind==='landing'&&!j?(e.cargo||0)/(e.manifest?.length||5):1-clamp(cd/period)
     const y=162+j*37
     text(c,label,36,y,18,white)
     for(let k=0;k<13;k++){
@@ -144,7 +144,7 @@ function helm(c,e,hdg,kind,state){
   text(c,((e.speed||0)*1.25).toFixed(1)+' M/S',128,148,16,green)
   const air=kind==='carrier'&&state?.entities?.find(u=>u.deck&&u.carrier===e.id)
   const label=kind==='submarine'?'DEPTH '+Math.max(0,-(e.y||0)*1.25).toFixed(1)+' M':
-    kind==='landing'?'TROOPS  '+(e.cargo??5):
+    kind==='landing'?(e.assault?'CARGO  ':'TROOPS  ')+(e.cargo??5):
     kind==='carrier'?air?'DECK  '+air.deck.toUpperCase():'DECK  CLEAR':'GUN  '+Math.round((((Math.PI-(e.aim||0))/tau)%1+1)%1*360)+'°'
   text(c,label,128,231,19,amber)
 }

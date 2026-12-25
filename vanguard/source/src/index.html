@@ -47,8 +47,15 @@
   <button data-action="embark"><i data-icon="Plane"></i><span></span></button>
   <button data-action="deck"><span></span><kbd>L</kbd></button>
   <button data-action="special"><span></span><kbd>R</kbd></button>
+  <button data-action="marine" title="跟随登陆兵上岸，随后直接操控"><i data-icon="ScanLine"></i>登陆兵视角<kbd>↵</kbd></button>
   <button data-action="closeup" title="斜俯视跟拍 · 轻点画面返回指挥">舰艇近景<kbd>C</kbd></button>
  </div>
+ <section class="panel" id="waves" aria-label="登陆进度" hidden>
+  <button data-action="beach"></button>
+  <button data-action="flotilla" data-wave="1"><b>1</b><span></span></button>
+  <button data-action="flotilla" data-wave="2"><b>2</b><span></span></button>
+  <button data-action="flotilla" data-wave="3"><b>3</b><span></span></button>
+ </section>
  <div id="defense" class="panel" hidden><button data-action="front">前线</button><b></b><span></span><button data-action="wave">迎战</button></div>
  <div id="notice"  hidden></div>
  <div id="minicluster">

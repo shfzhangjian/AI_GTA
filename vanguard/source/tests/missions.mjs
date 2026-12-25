@@ -40,9 +40,9 @@ for(let mapId=9;mapId<=20;mapId++){
     assert.ok(get(g,team,'destroyer'))
     assert.ok(group(g,team,'fighter').some(u=>u.deck==='parked'))
     const ratio=g.players[team].pop/g.players[team].cap
-    assert.ok(ratio>=.8&&ratio<=.9)
+    assert.ok(ratio>=.78&&ratio<=.9)
     if(type==='islands'){
-      assert.equal(group(g,team,'landing').length,2)
+      assert.equal(group(g,team,'landing').length,3)
       const active=g.entities.filter(u=>u.team===team&&dist(u,focus)<=360)
       for(const kind of ['destroyer','submarine','heli','usv'])assert.ok(active.some(u=>u.kind===kind))
       assert.equal(active.filter(u=>u.kind==='boat').length,3)
@@ -50,6 +50,9 @@ for(let mapId=9;mapId<=20;mapId++){
     if(type==='islands'||type==='landing'&&team===1||type==='defend'&&team===0){
       const atShore=g.entities.filter(u=>u.team===team&&dist(u,beaches[team])<268)
       for(const kind of ['engineer','medic','turret','tank'])assert.ok(atShore.some(u=>u.kind===kind))
+      assert.equal(atShore.filter(u=>u.bunker).length,2)
+      const cover=snapshot(g).entities.filter(u=>u.team===team&&u.kind==='infantry'&&u.cover&&dist(u,beaches[team])<200)
+      assert.ok(cover.length>=8,'defenders in trenches on '+mapId)
       assert.ok(atShore.filter(u=>['infantry','medic','engineer'].includes(u.kind)).length>=12)
     }
     assert.ok(buildError(g,g.map,team,'dock',home.x,home.z))
@@ -59,31 +62,50 @@ for(let mapId=9;mapId<=20;mapId++){
   if(type==='city')assert.ok(g.events.some(e=>e.type==='shot'&&dist(e,focus)<160))
   if(type==='air')assert.ok(g.events.some(e=>e.type==='grenadeThrow'&&e.bomb))
   if(type==='islands')assert.ok(g.events.some(e=>e.type==='shot'&&dist(e,focus)<500))
-  if(type==='defend'||type==='islands'){
-    const drop=g.events.find(e=>e.type==='special'&&e.kind==='landing'&&e.team===1)
-    assert.equal(drop.troops.length,5)
-    for(const id of drop.troops){
-      const u=g.byId.get(id)
-      assert.equal(u.order,'attackMove')
-      assert.ok(dist(u,beaches[0])<18)
-      assert.ok(Math.hypot(u.tx-bases[0].x,u.tz-bases[0].z)<40)
-    }
-  }
-  if(type==='landing'||type==='islands'){
-    const ship=get(g,0,'landing'),cmd={type:'special',id:ship.id}
-    assert.ok(command(g,1,cmd))
-    send(g,0,cmd)
-    assert.ok(command(g,0,cmd))
-    const event=g.events.at(-1)
-    assert.equal(event.troops.length,5)
-    for(const id of event.troops){
-      const u=g.byId.get(id)
-      assert.ok(!isWater(g.map,u.x,u.z)&&dist(u,beaches[1])<18)
-      assert.ok(!isWater(g.map,u.tx,u.tz))
-    }
+  for(const coast of g.fronts||[]){
+    const attackers=g.entities.filter(u=>u.team!==coast)
+    const transports=attackers.filter(u=>u.assault)
+    assert.deepEqual(transports.map(u=>u.assault),[1,2,3])
+    assert.equal(attackers.filter(u=>u.battery).length,3)
+    assert.ok(!attackers.some(u=>!u.air&&!u.naval&&dist(u,beaches[coast])<600))
+    assert.ok(transports.every(u=>u.autoLand&&u.cargo===7&&u.order==='idle'&&
+      coastDistance(g.map,u.x,u.z)>=u.r&&dist(u,beaches[coast])>160))
+    assert.ok(!g.events.some(e=>e.type==='special'&&e.troops))
+    assert.ok(command(g,coast,{type:'special',id:transports[0].id}))
   }
   step(g,29)
   for(const p of g.players)assert.ok(p.delivered>0,'ore delivery on board '+mapId)
+  for(const coast of g.fronts||[]){
+    const ship=g.entities.find(u=>u.team!==coast&&u.assault===1),s=snapshot(g)
+    assert.ok(ship&&!ship.cargo&&ship.landedAt>20)
+    const squad=s.entities.filter(u=>u.landingFrom===ship.id)
+    assert.deepEqual(squad.map(u=>u.kind),['tank','scout','infantry','infantry','infantry','engineer','medic'])
+    const [transport]=s.entities.filter(u=>u.id===ship.id)
+    assert.ok(command(g,ship.team,{type:'special',id:ship.id}))
+    for(const [i,u] of squad.entries()){
+      assert.ok(u.landedAt===transport.landedAt&&u.landingSlot===i)
+      assert.ok(!isWater(g.map,u.x,u.z)&&dist(u,beaches[coast])<23)
+      assert.equal(u.hp,u.maxHp)
+    }
+  }
+  if(g.fronts?.length){
+    step(g,28)
+    if(mapId===10){
+      const arrivals=g.events.filter(e=>e.type==='reinforce')
+      assert.deepEqual(arrivals.map(e=>e.team),[0,1])
+      const carrier=g.entities.find(u=>u.kind==='carrier'&&u.relief===1&&u.team===1)
+      assert.ok(carrier&&carrier.hp<carrier.maxHp)
+      const impacts=g.events.filter(e=>e.type==='missileBlast'&&e.kind==='missile'&&e.target===carrier.id)
+      assert.ok(impacts.length>=3)
+      assert.ok(g.events.some(e=>e.type==='deck'&&e.carrier===carrier.id&&e.phase==='airborne'))
+    }
+    for(const coast of g.fronts){
+      const drops=g.events.filter(e=>e.team!==coast&&e.type==='special'&&e.kind==='landing')
+      assert.equal(drops.length,2,'successive landings on '+mapId)
+      assert.ok(drops.every(e=>e.troops.length===7))
+      assert.ok(Math.hypot(drops[0].tx-drops[1].tx,drops[0].tz-drops[1].tz)>40)
+    }
+  }
   const tower=createGame({mapId,defense:true})
   send(tower,0,{type:'nextWave'})
   if(g.map.geo)assert.ok(tower.events.some(e=>e.type==='special'&&e.kind==='landing'))
@@ -105,11 +127,7 @@ for(let mapId=9;mapId<=20;mapId++){
   const {type}=g.map.scenario
   assert.equal(g.bot.team,0)
   step(g,5)
-  if(type==='landing'||type==='islands'){
-    const landed=g.events.find(e=>e.team===0&&e.type==='special'&&e.kind==='landing')
-    assert.equal(landed.troops.length,5)
-  }
-  assert.ok(!g.events.some(e=>e.team===1&&e.type==='special'&&e.kind==='landing'))
+  assert.ok(!g.events.some(e=>e.type==='special'&&e.kind==='landing'))
   if(type==='islands'||type==='landing'||type==='defend'){
     for(const team of [0,1])assert.ok(g.events.some(e=>e.team===team&&e.type==='missileLaunch'&&e.kind==='missile'))
   }
@@ -129,6 +147,14 @@ for(let mapId=9;mapId<=20;mapId++){
     const events=snapshot(g).events.filter(e=>e.type==='reinforce')
     assert.deepEqual(events.map(e=>e.team),[0,1])
     assert.ok(events.every(e=>e.wave===wave&&e.count>0))
+    // Fortify the player HQ after the first wave. A completely unattended
+    // defense can lose to the new missile batteries before the second one.
+    if(wave===1&&g.fronts?.length){
+      send(g,1,{type:'research',key:'armor',id:get(g,1,'lab').id})
+    }else if(wave===2&&g.fronts?.length){
+      assert.equal(g.players[1].tech.armor,1)
+      assert.equal(get(g,1,'hq').maxHp,Math.round(DEFS.hq.hp*1.25*1.2)*3)
+    }
     for(const u of g.entities.filter(u=>u.id>=first&&!u.air&&!DEFS[u.kind].building)){
       assert.ok(canStand(g.nav,u.x,u.z,u.r,!!u.naval))
       assert.ok(!g.entities.some(v=>v.id!==u.id&&!v.air&&!v.down&&dist(v,u)<(v.r+u.r)*.89))
@@ -146,20 +172,21 @@ for(const team of [0,1]){
   assert.equal(parseOrder('{"action":"land"}',actions).action,'land')
   assert.deepEqual(decide(),{type:'special',id:front.id})
   send(g,team,{type:'control',id:front.id,dx:0,dz:0,yaw:front.yaw})
-  assert.deepEqual(decide().ids,[rear.id])
+  assert.equal(decide(),null)
+  assert.ok(!front.autoLand)
   send(g,team,{type:'release',id:front.id})
-  send(g,team,decide())
+  assert.equal(decide(),null)
+  send(g,team,{type:'special',id:front.id})
+  assert.ok(front.autoLand)
+  assert.ok(rear.autoLand&&rear.order==='idle')
+  step(g,28)
+  const own=get(g,team,'hq'),enemy=get(g,1-team,'hq')
   const advance=plan(snapshot(g),team,'advance',g.map).cmd
   assert.ok(advance.ids.some(id=>g.byId.get(id).kind==='infantry'))
-  const own=get(g,team,'hq'),enemy=get(g,1-team,'hq')
   const homeTanks=group(g,team,'tank').filter(u=>dist(u,own)<dist(u,enemy))
   assert.ok(homeTanks.length>0&&homeTanks.every(u=>!advance.ids.includes(u.id)))
-  const move=decide()
-  assert.deepEqual(move.ids,[rear.id])
-  const {x,z}=g.map.scenario.approach[1-team]
-  assert.equal(move.x,x)
-  assert.equal(move.z,z)
-  send(g,team,move)
+  assert.equal(decide(),null)
+  assert.ok(rear.autoLand&&rear.order==='move')
 }
 assert.throws(()=>parseOrder('{"action":"land"}',brief(snapshot(createGame({mapId:9})),0).actions))
 

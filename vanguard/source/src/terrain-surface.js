@@ -205,6 +205,11 @@ const baseShader = /* glsl */ `
   base *= vec3(1.) - detail.g * vec3(.72,.71,.63);
   float nearDetail = isOrthographic ? .22 : 1.-smoothstep(5.,39.,length(vViewPosition));
   float compact = smoothstep(.19,.88,road+dirt*.82 + .13*detail.a);
+  #ifdef ISLAND_TERRAIN
+    float soil=dirtBank*smoothstep(.22,.75,dirtBank+.34*g.g);
+    base=mix(base,mix(vec3(.136,.087,.048),vec3(.35,.21,.105),f.r)*(.76+.34*g.a),soil);
+    compact=max(compact,soil);
+  #endif
   float sand = max(arid, beach);
   vec2 world = vec2(p.x,-p.y);
   vec2 fineUV=world*.265 + .052*(g.bg-.5);
@@ -321,7 +326,7 @@ export function addSurface(root,map,contacts,clock) {
       mat.transparent=true
       mat.forceSinglePass=true
     }
-    mat.customProgramCacheKey=()=>layer+(islands?'Survey':'V4')
+    mat.customProgramCacheKey=()=>layer+(islands?'Survey-earthworks':'V4')
     if(islands)mat.defines={ISLAND_TERRAIN:1}
     if(islands&&bottom)mat.side=T.DoubleSide
     mat.onBeforeCompile = shader=>{
@@ -339,7 +344,8 @@ export function addSurface(root,map,contacts,clock) {
       if(islands&&!sea&&!bottom)uniforms.strata=scan('cliff')
       if(!sea)for(const key of scans)uniforms[key]=scan(key)
       for(const [name,v] of Object.entries(colors)) uniforms[name]={value:new T.Color(v)}
-      shader.vertexShader='uniform float time; varying vec3 mapPos;\n'+(sea?swellGLSL+(islands?islandShore:shoreFn):islands&&bottom?islandShore:'')+shader.vertexShader.replace(
+      const excavation=islands&&!sea&&!bottom
+      shader.vertexShader=(excavation?'attribute float earth; varying float dirtBank;\n':'')+'uniform float time; varying vec3 mapPos;\n'+(sea?swellGLSL+(islands?islandShore:shoreFn):islands&&bottom?islandShore:'')+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\n'+(sea?`
            vec2 xz=(modelMatrix*vec4(position,1.)).xz;
            mapPos=vec3(xz,shoreAt(xz));
@@ -354,8 +360,9 @@ export function addSurface(root,map,contacts,clock) {
            vec2 xz=(modelMatrix*vec4(position,1.)).xz;
            transformed.y=-.055-39.945*smoothstep(1.,49.,shoreAt(xz));
            mapPos=vec3(xz,transformed.y);
-        `:islands?'mapPos=vec3(position.xz,position.y);':'mapPos=vec3(position.xz,uv.y);'))
+        `:islands?'dirtBank=earth; mapPos=vec3(position.xz,position.y);':'mapPos=vec3(position.xz,uv.y);'))
       shader.fragmentShader = [
+        excavation?'varying float dirtBank;':'',
         'uniform float time,beachWidth,arid;uniform vec2 maskUV,patchCenter;uniform float patchOn;uniform sampler2D trails;',
         'uniform sampler2D grain,pattern,flax,flaxN,grit,gritN,sandy,sandyN;',
         'uniform vec3 '+Object.keys(colors).join(',')+';',

@@ -24,14 +24,17 @@ export function openChart(dialog){
   const ships=a.own.filter(e=>e.kind==='landing'&&e.cargo).sort((l,r)=>
     distance(l,s.beaches[1-a.team])-distance(r,s.beaches[1-a.team]))
   if(ships.length)add('登陆队','Ship',()=>jump(ships[0]))
-  const launcher=a.own.find(e=>e.kind==='missile')
+  const launcher=a.own.find(e=>e.battery)||a.own.find(e=>e.kind==='missile')
   if(launcher)add('远程火力','Target',()=>jump(launcher))
   const jet=a.own.find(e=>e.air&&!e.deck&&['bomber','fighter'].includes(e.kind))
   if(jet)add('空中编队','Plane',()=>jump(jet))
+  const carrier=a.own.find(e=>e.kind==='carrier'&&e.relief)
+  if(carrier)add('增援航母','Ship',()=>jump(carrier))
   if(!a.state.defense)add('开场位置','Flag',()=>openingView(w,a.network))
   const hint=a.state.defense?'守住指挥中心，击退六波来袭部队。':description
   const notes=[]
-  if(ships.some(e=>e.canLand))notes.push('选中抵岸的登陆舰，按 R 或点「放下跳板」。')
+  if(ships.some(e=>e.assault))notes.push('点选梯队可定位，按回车进入登陆兵视角。')
+  else if(ships.some(e=>e.canLand))notes.push('选中抵岸的登陆舰，按 R 或点「放下跳板」。')
   if(a.state.reserves)notes.push('双方共有四批增援，首批在 35 秒时到达，之后每隔 70 秒一批。')
   const teams=factions.map((label,i)=>'<span class="chart-side">'+label+(a.team===i?' · 我方':'')+'</span>').join('')
   const buttons=points.map(({label,symbol},i)=>'<button data-jump="'+i+'">'+icon(symbol,15)+label+'</button>').join('')

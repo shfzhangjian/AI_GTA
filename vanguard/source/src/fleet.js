@@ -228,6 +228,10 @@ export function animateFleet(root,t,moving,aim,recoil,e,state,bridgeView) {
   const plane=root.name==='carrier'&&e&&state?.entities?.find(a=>a.carrier===e.id&&a.deck)
   const phase=plane?.deckProgress||0
   const localZ=plane?(plane.x-e.x)*Math.sin(e.yaw)+(plane.z-e.z)*Math.cos(e.yaw):0
+  const open=e?.cargo!==0?0:e?.landedAt==null?1:Math.max(0,Math.min(1,(state.time-e.landedAt)/.86))
+  const stowed=e?.assault?1.29:0
+  const angle=stowed+(1.912-stowed)*open*open*(3-2*open)
+  const reach=Math.min(1,Math.max(0,(open-.17)*1.27))
   const takeoff=plane?.deck==='takeoff',landing=plane?.deck==='landing'
   for(const n of root.children){
     switch(n.name){
@@ -238,7 +242,16 @@ export function animateFleet(root,t,moving,aim,recoil,e,state,bridgeView) {
         n.rotation.y=aim
         n.position.set(gun[0]-.166*recoil*Math.sin(aim),gun[1],gun[2]-.166*recoil*Math.cos(aim))
         break
-      case 'bowRamp':n.rotation.x=e?.cargo===0?1.912:0;break
+      case 'bowRamp':case 'rampMid':case 'rampTip':{
+        const i=n.name==='bowRamp'?0:n.name==='rampMid'?1:2
+        const y=2.95*i*reach,z=.158*i
+        n.rotation.x=angle
+        n.position.y=3.15+y*Math.cos(angle)-z*Math.sin(angle)
+        n.position.z=52.2+y*Math.sin(angle)+z*Math.cos(angle)
+        break
+      }
+      case 'redSignal':n.visible=open<.96;break
+      case 'greenSignal':n.visible=open>=.96;break
       case 'baffle':n.rotation.x=-.984*(takeoff?Math.max(0,Math.min(1,phase*9,(.7-phase)*5)):0);break
       case 'shuttle':
         if(takeoff){
@@ -351,11 +364,55 @@ function landing(root,p) {
   m.cyl(dark,5.7,5.882,31,1.376,.511,10)
   artillery(root,p,'landing')
   for(let j=0;j<35;j++)m.box(white,0,3.175,-49.75+j*2.91,.17,.022,1.289)
-  const ramp=part(root,'bowRamp',0,3.15,52.2)
-  ramp.box(slate,0,4.5,0,7,9,.242,.086)
-  for(let i=-9;i<=9;i++)ramp.box(i%2?ochre:black,i*.355,8.786,.135,.351,.284,.034)
-  for(const l of sides)ramp.box(p.w,l*3.326,4.5,.129,.312,8.989,.144)
-  for(let j=0;j<29;j++)ramp.box(steel,0,.148+j*.309,-.132,6.524,.091,.038)
+  // Three telescoping tread plates stow against the bow. Nested rails
+  // clear the cargo lane while their slide shoes remain on the previous lip.
+  for(const [i,name] of ['bowRamp','rampMid','rampTip'].entries()){
+    const ramp=part(root,name,0,3.15,52.2)
+    const w=7.56-i*.27
+    ramp.box(i===1?0x556674:slate,0,1.55,0,w,3.1,.135,.055)
+    for(const l of sides){
+      ramp.box(black,l*(w/2-.13),1.55,-.089,.23,3.04,.13)
+      ramp.box(ochre,l*(w/2-.13),1.55,-.161,.11,2.95,.026)
+      ramp.box(steel,l*(w/2-.15),1.55,.083,.24,3.1,.109)
+    }
+    for(let j=0;j<11;j++){
+      ramp.box(steel,0,.076+j*.269,-.092,w-.62,.079,.043)
+      for(const a of sides)ramp.box(black,a*1.12,.077+j*.269,-.117,.71,.065,.018)
+    }
+    if(i===2){
+      for(let j=-9;j<=9;j++)ramp.box(j%2?ochre:black,j*.36,2.961,-.099,.355,.262,.061)
+      number(ramp,'07',0,1.579,.096,1.12)
+    }
+  }
+  const halt=part(root,'redSignal'),go=part(root,'greenSignal')
+  for(const a of sides){
+    const x=a*3.96
+    m.box(black,x,3.304,51.9,.358,.347,.553,.043)
+    m.rod(steel,[x-.22,3.264,52.13],[x+.22,3.264,52.13],.227,10)
+    m.cyl(slate,x,4.094,51.67,.075,1.81,8)
+    m.box(dark,x,5.068,51.67,.314,.628,.261,.048)
+    for(const k of [-1,1]){
+      m.box(black,x,5.068+k*.134,51.519,.224,.208,.044)
+      ;(k===1?halt:go).box(k===1?red:green,x,5.068+k*.134,51.481,.18,.167,.042,.02)
+    }
+    for(let j=0;j<18;j++){
+      const z=49.38-j*2.4
+      m.box(j%2?black:ochre,a*3.733,3.176,z,.21,.035,2.397)
+      m.box(black,a*2.026,3.181,z,.075,.031,2.347)
+      for(const k of sides)m.box(steel,a*3.44,3.185,z+k*.174,.111,.041,.114)
+    }
+    for(const z of [44.25,40.2,31.67,27.62]){
+      m.rod(steel,[a*4.172,4.752,z],[a*3.88,4.752,z],.055)
+      m.box(black,a*4.181,4.055,z,.206,1.32,.235)
+      m.box(amber,a*4.018,4.874,z,.158,.135,.22,.041)
+    }
+    m.rod(ochre,[a*3.92,4.752,27.61],[a*3.92,4.752,44.25],.041,6)
+    for(let j=0;j<5;j++){
+      const z=45+j*1.42
+      m.box(j%2?white:p.a,a*5.017,3.245,z,1.47,.162,1.312,.041)
+    }
+    rail(m,a*5.668,3.15,44.636,51.48,1.08)
+  }
 }
 
 function submarine(root,p) {

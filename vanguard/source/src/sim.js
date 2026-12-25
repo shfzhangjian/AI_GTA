@@ -8,6 +8,8 @@ import { createMap, isWater, groundHeight, coastDistance, coastZ, HALF_W, HALF_H
 import { makeNav, updateNav, canStand, nearestPoint, route, hasCover } from './navigation.js'
 
 import {stepMedical,medicalSnapshot,tryDown} from './medical.js'
+import {trenchCover} from './city.js'
+import {batteryRange,supplyLimit,fireSupport,moveConvoy,convoySnapshot,cargoCost} from './convoy.js'
 import {deployMission,reinforce} from './missions.js'
 import {sail,dockYaw,landingPlan,initShip,deployNavy,serviceDeck,deckCommand,navalStep,navalSpecial,navalAI,intercept,fireTorpedo,navalLock} from './naval.js'
 import {initFlight,fly,deployFlare} from './aviation.js'
@@ -81,7 +83,7 @@ const own=(obj,key)=>typeof key==='string' && Object.hasOwn(obj,key)
 const alive=e=>e.hp>0
 const ready=e=>e.hp>0 && e.progress>=1
 const active=e=>ready(e)&&!e.down&&!e.evac
-const hostile=(a,b)=>b && b.team!==a.team && b.hp>0 && !b.down
+const hostile=(a,b)=>b && b.team!==a.team && b.hp>0 && !b.down && !b.unloading
 const canTarget=(e,u)=>u.submerged||u.deck==='parked'||e.submerged ? false : e.kind==='sam' ? u.air&&!u.ecm :
   !u.air || e.air || (e.naval&&e.kind!=='submarine') || e.kind==='beam' || e.kind==='scout' || e.kind==='turret'
 const torpedoOnly=(e,u)=>u?.naval&&DEFS[e.kind].torpedoRange&&(e.submerged||u.submerged)
@@ -329,11 +331,11 @@ function recalc(g) {
       if(ready(e)){
         cap+=def.supply||0
         income+=def.income||0
-        pop+=def.pop
+        pop+=def.pop+(e.manifest&&e.cargo?cargoCost(DEFS):0)
       }
       for (const q of e.queue) pop+=DEFS[q.key]?.pop||0
     }
-    p.cap=Math.min(130,cap)
+    p.cap=Math.min(supplyLimit(g),cap)
     p.income=round(income*(p.race===0?1.15:1)*(1+p.tech.economy*.25))
     p.pop=pop
   }
@@ -492,6 +494,7 @@ export function command(g,team,cmd,pilot=team) {
       // A commander can occupy one unit at a time. Switching vehicles
       // relinquishes the previous one even if a release message was lost.
       releasePilot(g,pilot)
+      if(e.assault)e.autoLand=false
       assign(e,'control')
     }
     e.control={pilot,dx:dx/len,dz:dz/len,yaw:angle(yaw),pitch:clamp(pitch||0,-1.49,1.49),
@@ -541,12 +544,13 @@ export function command(g,team,cmd,pilot=team) {
     if(!bounded(x,z))return '目标超出战场'
     const trucks=group.filter(u=>u.kind==='missile')
     if(!trucks.length)return '请选择巡航导弹车'
-    const inRange=trucks.filter(u=>sq(x-u.x,z-u.z)<=DEFS.missile.range**2)
+    const inRange=trucks.filter(u=>sq(x-u.x,z-u.z)<=(u.battery?batteryRange:DEFS.missile.range)**2)
     if(!inRange.length)return '目标超出导弹射程'
     const ready=inRange.filter(u=>u.cooldown<1e-6)
     if(!ready.length)return '导弹装填中'
     for(const u of ready){
       u.aim=Math.atan2(x-u.x,z-u.z)
+      if(u.battery)u.manualUntil=g.time+DEFS.missile.reload
       launchMissile(g,u,null,x,z)
     }
     return ''
@@ -565,17 +569,21 @@ export function command(g,team,cmd,pilot=team) {
     if(!target || target.team===team || !alive(target)||target.down) return '请选择敌方目标'
     const canAttack=group.filter(b=>b.kind==='jammer'?target.kind==='drone':b.kind==='drone'?!target.submerged:b.kind==='usv'?!target.air&&!target.submerged&&target.kind!=='submarine':DEFS[b.kind].damage>0&&(canTarget(b,target)||torpedoOnly(b,target)))
     if(!canAttack.length)return '请选择作战单位'
-    for(const b of canAttack) assign(b,'attack',target.x,target.z,target.id)
+    for(const b of canAttack){
+      if(b.assault)b.autoLand=false
+      assign(b,'attack',target.x,target.z,target.id)
+    }
     return ''
   }
   if(type==='stop') {
     if(!group.length)return '请选择单位'
-    for(const b of group)idle(b)
+    for(const b of group){if(b.assault)b.autoLand=false;idle(b)}
     return ''
   }
   if(type==='move' || type==='attackMove'){
     if(!units.length) return '请选择可移动单位'
     if(!bounded(x,z)) return '目标超出战场'
+    for(const u of units)if(u.assault)u.autoLand=false
     formation(g,units.filter(u=>!u.air&&!u.naval),type,x,z)
     formation(g,units.filter(u=>u.air),type,x,z)
     formation(g,units.filter(u=>u.naval),type,x,z)
@@ -590,7 +598,7 @@ export function snapshot(g) {
   return {
     time:round(g.time),winner:g.winner,
     ...(g.defense&&{defense:defenseSnapshot(g)}),
-    ...(g.map.geo&&{islands:true}),
+    ...(g.map.geo&&{islands:true,supplyLimit:supplyLimit(g)}),
     ...(g.reserves&&{reserves:{...g.reserves}}),
     grenades:g.grenades.map(publicOrdnance),missiles:g.missiles.map(publicOrdnance),
     players:g.players.map(p=>({...p,tech:{...p.tech},credits:Math.floor(p.credits)})),
@@ -605,6 +613,7 @@ export function snapshot(g) {
       order:e.order,target:e.target??e.focus,tx:e.tx,tz:e.tz,cooldown:round(e.cooldown),
       ...(e.rally && {rally:{...e.rally}}),...medicalSnapshot(g,e),...freightSnapshot(e),...robotSnapshot(e),
       ...(e.repairTarget&&g.time<e.repairUntil?{repairTarget:e.repairTarget}:{}),
+      ...convoySnapshot(e),
       ...(e.cargo&&!e.wave&&!e.control&&!landingPlan(g,e,DEFS).error&&{canLand:true}),
       ...(e.naval?{naval:true,speed:round(e.speed),vx:round(e.vx),vz:round(e.vz),launchCooldown:round(e.launchCooldown),
         torpedoCooldown:round(e.torpedoCooldown),ciwsCooldown:round(e.ciwsCooldown),specialCooldown:round(e.specialCooldown),
@@ -670,9 +679,12 @@ export function step(g,dt=.05) {
       continue
     }
     if(e.queue.length && produce(g,e,dt)) changed=true
+    if(e.disembarkUntil>g.time)continue
+    if(e.unloading)e.unloading=false
     if(e.repairing || e.kind==='engineer') service(g,e,dt)
     if(e.naval){e.lastX=e.x;e.lastZ=e.z;e.sailed=false}
-    if(e.disembarkUntil>g.time)continue
+    if(e.assault)moveConvoy(g,e,simAPI)
+    if(e.battery)fireSupport(g,e,simAPI)
     if(e.kind==='mine'||e.kind==='hauler')economyStep(g,e,dt,simAPI)
     if(['drone','usv','jammer'].includes(e.kind))robotStep(g,e,dt,simAPI)
     else if(DEFS[e.kind].damage) act(g,e,dt)
@@ -725,7 +737,7 @@ function produce(g,e,dt) {
     p.tech[q.key]++
     if(q.key==='armor') {
       for(const u of g.entities) if(u.team===e.team && alive(u)) {
-        const maxHp=maxHealth(g,u.team,u.kind)
+        const maxHp=Math.round(maxHealth(g,u.team,u.kind)*(u.durability||1))
         // Divide first so a fully repaired structure stays exactly at 100%.
         u.hp=(u.hp/u.maxHp)*maxHp
         u.maxHp=maxHp
@@ -900,7 +912,7 @@ function acquire(g,e,def) {
 }
 
 function damage(g,source,victim,n) {
-  if(!alive(victim)||victim.down)return
+  if(!alive(victim)||victim.down||victim.unloading)return
   if(victim.spottedUntil>g.time)n*=1.15
   victim.hp-=n
   if(alive(victim))return
@@ -921,7 +933,11 @@ function shoot(g,e,target,tx,tz,ty) {
     tz=target.z
     ty=target.y+DEFS[target.kind].height*.55
   }
-  const amount=def.damage*(e.boss?1.9:1)*(1+.2*g.players[e.team].tech.weapons)*(e.control?1.2:1)*(target&&covered(g,target)?.65:1)
+  // Small ground weapons can suppress deck crews but barely damage a hull.
+  // Heavy anti-ship missiles and torpedoes bypass this gunnery modifier.
+  const armored=g.fronts?.length&&target&&(target.naval&&DEFS[target.kind].length>40||target.kind==='tank')
+  const armor=armored?e.kind==='destroyer'?.28:e.kind==='tank'||e.kind==='beam'?.115:e.kind==='turret'?.08:.02:1
+  const amount=armor*def.damage*(e.boss?1.9:1)*(1+.2*g.players[e.team].tech.weapons)*(e.control?1.2:1)*(target&&covered(g,target)?.65:1)
   // Gunfire resolves on the firing tick. The tracer renderer receives
   // distance-dependent flight time, unlike physical guided projectiles.
   const velocity=e.kind==='tank'?1120:def.air?805:e.kind==='destroyer'?715:640
@@ -1106,10 +1122,10 @@ function botTurn(g) {
     let kind=(!lab && !buildings.some(b=>b.kind==='lab'))?'lab':
       !buildings.some(b=>b.kind==='factory')?'factory':
       !buildings.some(b=>b.kind==='airfield')?'airfield':
-      p.cap<130 && p.pop>p.cap-10?'reactor':
+      p.cap<supplyLimit(g) && p.pop>p.cap-10?'reactor':
       buildings.filter(b=>b.kind==='sam').length<2?'sam':'turret'
     if(kind==='turret'&&buildings.filter(e=>e.kind==='turret').length>=5+k)kind='reactor'
-    if(kind!=='reactor'||p.cap<130) {
+    if(kind!=='reactor'||p.cap<supplyLimit(g)) {
       for(let i=0;i<24;i++) {
         const a=(kind==='turret'?Math.PI:0)+(team?0:Math.PI)+Math.sin(i*2.4)*1.2
         const x=hq.x+Math.cos(a)*(110+i%7*8),z=hq.z+Math.sin(a)*(95+i%7*8)
@@ -1146,8 +1162,8 @@ function botTurn(g) {
 }
 
 const onFoot=e=>e.kind==='infantry'||e.kind==='engineer'||e.kind==='medic'
-const covered=(g,e)=>onFoot(e)&&hasCover(g.nav,e.x,e.z,e.r)
-const controlledRange=e=>DEFS[e.kind].range*1.15*(e.control?.aim?1.32:1)
+const covered=(g,e)=>onFoot(e)&&(hasCover(g.nav,e.x,e.z,e.r)||trenchCover(g.map,e.x,e.z))
+const controlledRange=e=>e.battery?batteryRange:DEFS[e.kind].range*1.15*(e.control?.aim?1.32:1)
 
 // These helpers also drive the reticle in the browser. The host computes all
 // trajectories and checks the actual lock against its own state when firing.
@@ -1162,7 +1178,7 @@ export function missileLock(state,entity,yaw,pitch,torpedo=false){
   if(entity?.naval)return navalLock(state,entity,yaw,pitch,torpedo,DEFS)
   if(!entity || (!entity.air && !DEFS[entity.kind]?.air && !['sam','missile'].includes(entity.kind))||!Number.isFinite(yaw)||!Number.isFinite(pitch))return null
   const ux=Math.sin(yaw)*Math.cos(pitch),uy=Math.sin(pitch),uz=Math.cos(yaw)*Math.cos(pitch)
-  const def=DEFS[entity.kind],range=def.launchRange||1.15*1.32*def.range
+  const def=DEFS[entity.kind],range=entity.battery?batteryRange:def.launchRange||1.15*1.32*def.range
   let lock=null,score=Infinity
   for(const e of state.entities) {
     if(!hostile(entity,e)||e.ecm||!canTarget(entity,e))continue
@@ -1216,12 +1232,12 @@ function launchMissile(g,e,target,x,z){
   const ty=target?target.y+DEFS[target.kind].height*.55:groundHeight(g.map,x,z)+.05
   const distance=Math.hypot(x-e.x,z-e.z,ty-sy)
   const cruise=e.kind==='missile'
-  const flight=cruise?.8+distance/235:e.naval?.55+distance/263:.33+distance/490
+  const flight=e.battery?.8+distance/394:cruise?.8+distance/235:e.naval?.55+distance/263:.33+distance/490
   const peak=cruise?clamp(distance*.18,15,236):clamp(distance*.052,5,80)
   const p={id:g.projectileId++,source:e.id,team:e.team,kind:e.kind,missile:true,
     x:e.x,y:sy,z:e.z,sy,tx:x,ty,tz:z,target:target?.id??null,
     vx:(x-e.x)/flight,vy:(ty-sy+4*peak)/flight,vz:(z-e.z)/flight,
-    age:0,flight,peak,radius:def.radius,cap:cruise?302:e.naval?371:615,
+    age:0,flight,peak,radius:def.radius,cap:e.battery?546:cruise?302:e.naval?371:615,
     strength:(def.warhead||def.damage)*(1+.2*g.players[e.team].tech.weapons)}
   if(e.air||e.naval)e.launchCooldown=def.launchReload
   else e.cooldown=def.reload
@@ -1264,7 +1280,7 @@ function travel(g,p,x,y,z) {
     hit=Math.min(hit,cylinderTime(p,dx,dy,dz,o,o.r+.09,(o.h||4)+.09,p.torpedo?-10:-.25))
   }
   for(const u of g.entities){
-    if(!alive(u)||u.id===p.source||u.down)continue
+    if(!alive(u)||u.id===p.source||u.down||u.unloading)continue
     const def=DEFS[u.kind]
     if((u.team===p.team&&!def.building)||(p.torpedo&&!u.naval)||u.deck==='parked')continue
     if(u.naval&&u.kind!=='boat'){

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {earthGrid} from './islands.js'
 import {HALF_W,HALF_H} from './maps.js'
 
 // Half-float filtering is core in WebGL 2. Keep the sign and the fractional
@@ -29,7 +30,7 @@ export const islandShore=/* glsl */`
 // Render only tiles with land. Grid cells that twist get interior samples of
 // the same bilinear surface used by the simulation, to keep feet on slopes.
 // Shared edge normals are calculated with a one-cell overlap.
-export function addRelief(root,{cols,rows,field,relief},material){
+export function addRelief(root,{cols,rows,field,relief,banks},material){
   const dx=2*HALF_W/(cols-1),dz=2*HALF_H/(rows-1)
   const edgeX=Math.ceil(640/dx),edgeZ=Math.ceil(640/dz)
   const tile=48,tolerance=.095
@@ -47,8 +48,9 @@ export function addRelief(root,{cols,rows,field,relief},material){
       if(field[index(i,j)]<=1){dry=true;break}
     }
     if(!dry)continue
-    const stride=nx+1,points=[],normals=[],triangles=[]
-    function vertex(i,j,h,u,v){
+    const stride=nx+1,points=[],normals=[],triangles=[],earth=[]
+    function vertex(i,j,h,u,v,disturbed=0){
+      earth.push(disturbed)
       points.push(i*dx-HALF_W,h,j*dz-HALF_H)
       const n=1/Math.sqrt(1+u*u+v*v)
       normals.push(-u*n,n,-v*n)
@@ -63,7 +65,21 @@ export function addRelief(root,{cols,rows,field,relief},material){
          field[index(left,top+1)]>1&&field[index(left+1,top+1)]>1)continue
       const h=points[3*a+1],hx=points[3*b+1]-h,hz=points[3*c+1]-h
       const twist=points[3*d+1]-h-hx-hz
-      if(Math.abs(twist)<4*tolerance){
+      const bank=banks?.get(left+top*cols)
+      if(bank){
+        const n=earthGrid,stride=n+1,start=points.length/3
+        for(let v=0;v<=n;v++)for(let u=0;u<=n;u++){
+          const k=u+stride*v,h=bank.height
+          const west=u?1:0,east=u<n?1:0,north=v?1:0,south=v<n?1:0
+          vertex(left+u/n,top+v/n,h[k],
+            (h[k+east]-h[k-west])*n/(dx*(east+west)),
+            (h[k+south*stride]-h[k-north*stride])*n/(dz*(north+south)),bank.earth[k])
+          if(u&&v){
+            const r=start+k
+            triangles.push(r-stride-1,r-1,r-stride, r-1,r,r-stride)
+          }
+        }
+      }else if(Math.abs(twist)<4*tolerance){
         triangles.push(a,c,b,c,d,b)
       }else if(Math.abs(twist)<=16*tolerance){
         const mid=points.length/3
@@ -88,6 +104,7 @@ export function addRelief(root,{cols,rows,field,relief},material){
     const g=new T.BufferGeometry()
     g.setAttribute('position',new T.Float32BufferAttribute(points,3))
     g.setAttribute('normal',new T.Float32BufferAttribute(normals,3))
+    g.setAttribute('earth',new T.Uint8BufferAttribute(earth,1,true))
     g.setIndex(triangles)
     g.computeBoundingSphere()
     const mesh=new T.Mesh(g,material)

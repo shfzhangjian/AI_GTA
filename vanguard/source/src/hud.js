@@ -1,3 +1,5 @@
+import {batteryRange} from './convoy.js'
+import {findMarine,updateWaves} from './boarding.js'
 import {scenes} from './scenarios.js'
 import {quickShips,major,oceanMap,deckText,shipPower,measure,METRES} from './scale.js'
 import {icon,emblem,crystal} from './icons.js'
@@ -22,7 +24,7 @@ const details={
   carrier:'J 接管舰载机，L 弹射或召回。可生产战斗机，近防炮自动拦截',
   destroyer:'舰炮压制，近防炮拦截来弹。E 反舰导弹，G 鱼雷',
   submarine:'R 下潜或上浮，水下按 G 发射鱼雷，水面可用 E 发射反舰导弹',
-  landing:'搭载 5 人登陆队。接近海岸后按 R 放下跳板',
+  landing:'预编队搭载装甲与步兵，按回车随队登陆。船坞生产的登陆舰可运送五人小队',
   medic:'自动救治伤员，与战友抬担架后送复苏',airfield:'可生产四种飞行器，增加 20 人口上限',
   fighter:'高速截击，航炮和追踪飞弹，按 J 驾驶',heli:'悬停支援与近距压制，按 U 驾驶',
   bomber:'按预测落点空投重磅航弹，按 O 驾驶',sam:'自动发射追踪导弹拦截敌机',
@@ -127,18 +129,20 @@ export class Hud{
     document.body.classList.toggle('fp',!!fp)
     $('fp-controls').hidden=!fp
     const u=a.world.units.get(fp)?.e
+    const riding=!!(a.world.passenger||a.world.onRamp)
+    document.body.classList.toggle('riding',riding)
     document.body.classList.toggle('pilot',!!u?.air)
     document.body.classList.toggle('skipper',!!major(u))
     $('frag').hidden=!!major(u)&&!DEFS[u.kind].torpedoRange
     $('frag').firstElementChild.innerHTML=icon(major(u)?'Target':u?.air?'Shield':'Bomb')
     $('shoot').firstElementChild.innerHTML=icon(u?.kind==='bomber'?'Bomb':'Crosshair')
     $('chase').hidden=!(major(u)&&DEFS[u.kind].launchRange)&&!u?.air&&u?.kind!=='missile'
-    $('mousehint').textContent=major(u)?'W/S 进退　A/D 转向　右键测距　左键开火'+(DEFS[u.kind].launchRange?'　E 反舰导弹':'')+(DEFS[u.kind].torpedoRange?'　G 鱼雷':''):u?.air?'W/S 油门　A/D 转向　Shift/Q 升降　右键瞄准　左键'+(u.kind==='bomber'?'投弹':'机炮')+'　E 飞弹　G 干扰弹':'右键瞄准　左键开火　按住 G 预览投掷　Shift 冲刺'
+    $('mousehint').textContent=riding?'移动视角观察战场　上岸后可自由行动　F 返回指挥':major(u)?'W/S 进退　A/D 转向　右键测距　左键开火'+(DEFS[u.kind].launchRange?'　E 反舰导弹':'')+(DEFS[u.kind].torpedoRange?'　G 鱼雷':''):u?.air?'W/S 油门　A/D 转向　Shift/Q 升降　右键瞄准　左键'+(u.kind==='bomber'?'投弹':'机炮')+'　E 飞弹　G 干扰弹':'右键瞄准　左键开火　按住 G 预览投掷　Shift 冲刺'
     $('chase').classList.toggle('active',!!a.world.track)
     $('tooltip').hidden=true
     const m=$('target-action')
     m.hidden=!(a.build||a.attack||a.bombard)
-    if(!m.hidden)m.innerHTML=(a.bombard?'选择导弹落点 · 射程 4850 米':a.build?'选择位置建造'+DEFS[a.build].name:'指定进攻目标')+'<button data-action="cancel">取消</button>'
+    if(!m.hidden)m.innerHTML=(a.bombard?(a.mobileArmy.some(e=>e.battery)?'大陆远火 · 射程 21.9 公里':'选择导弹落点 · 射程 4850 米'):a.build?'选择位置建造'+DEFS[a.build].name:'指定进攻目标')+'<button data-action="cancel">取消</button>'
     for(const b of $('deck').children)b.classList.toggle('chosen',b.dataset.key===a.build)
     $('orders').children[1].classList.toggle('active',a.attack)
   }
@@ -155,6 +159,7 @@ export class Hud{
     $('kills').textContent=p.kills
     const own=s.entities.filter(e=>e.team===team)
     const units=a.chosen
+    updateWaves(a,$('waves'))
     const siege=s.defense,panel=$('defense')
     panel.hidden=!siege
     if(siege){
@@ -175,18 +180,19 @@ export class Hud{
     $('barrage').hidden=!!w.view.fps||a.bombard||!!a.build||a.attack||!units.some(u=>u.kind==='missile')
     const e=units[0]||own.find(e=>e.kind==='hq')
     const single=units.length===1&&!a.bombard&&!a.attack&&!a.build
-    const [embark,deck,special,closeup]=$('ship-orders').children
+    const [embark,deck,special,marine,closeup]=$('ship-orders').children
     const host=own.find(u=>u.kind==='carrier')
     const parked=e?.kind==='carrier'&&own.find(u=>u.carrier===e.id&&u.deck==='parked')
     embark.hidden=!single||e?.kind!=='carrier'||!!w.view.fps
     deck.hidden=!single||!host||!['carrier','fighter'].includes(e?.kind)
-    special.hidden=!single||!['landing','submarine'].includes(e?.kind)
+    marine.hidden=!single||!e?.assault||e.kind!=='landing'||!!w.view.fps||!e.cargo&&!findMarine(a,e)
+    special.hidden=!!w.passenger||!single||!['landing','submarine'].includes(e?.kind)
     closeup.hidden=!single||!e?.naval||!!w.view.fps
-    $('ship-orders').hidden=embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden
+    $('ship-orders').hidden=embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden&&marine.hidden
     if(!embark.hidden)embark.querySelector('span').textContent=parked?'驾驶舰载机':'生产舰载机'
     if(!deck.hidden)deck.querySelector('span').textContent=deckText(a,e)
     if(!special.hidden){
-      special.querySelector('span').textContent=shipPower(e)
+      special.querySelector('span').textContent=shipPower(e,s.time)
       special.disabled=e.kind==='landing'&&!e.cargo
     }
     if(e){
@@ -201,7 +207,7 @@ export class Hud{
       $('size').hidden=n>1
       const hp=n>1?units.reduce((v,u)=>v+u.hp,0):e.hp
       const total=n>1?units.reduce((v,u)=>v+u.maxHp,0):e.maxHp
-      const label=n>1?'编队 × '+n:e.kind==='hauler'?e.status+' · '+e.load:e.kind==='mine'?'库存 '+e.stock+' / 840':DEFS[e.kind].name
+      const label=n>1?'编队 × '+n:e.kind==='hauler'?e.status+' · '+e.load:e.kind==='mine'?'库存 '+e.stock+' / 840':e.battery?'远程火箭车':e.bunker?'岸防碉堡':DEFS[e.kind].name
       const tone=hp<.28*total?'#ff765a':hp<.54*total?'#ffd966':'#62e592'
       $('unitname').textContent=label
       $('hp').textContent=e.progress<1?'建造 '+Math.floor(e.progress*100)+'%':hp+' / '+total
@@ -215,7 +221,7 @@ export class Hud{
         if(major(e)){
           const fish=e.torpedoCooldown>0?e.torpedoCooldown.toFixed(1)+'s':'就绪'
           $('frag').querySelector('span').textContent=e.torpedoCooldown>0?fish:'鱼雷'
-          $('charge').textContent=DEFS[e.kind].torpedoRange?'G 鱼雷  ·  '+fish:e.kind==='landing'?'登陆队  ·  '+e.cargo+' 人':'近防炮  ·  '+(e.ciwsCooldown>0?'装填':'就绪')
+          $('charge').textContent=e.assault?(e.cargo?'坦克 · 装甲车 · 5 人小队':'已放下跳板'):DEFS[e.kind].torpedoRange?'G 鱼雷  ·  '+fish:e.kind==='landing'?'登陆队  ·  '+e.cargo+' 人':'近防炮  ·  '+(e.ciwsCooldown>0?'装填':'就绪')
           $('launch').textContent=e.launchCooldown>0?e.launchCooldown.toFixed(1)+'s':'反舰弹'
           $('launch').classList.toggle('ready',!!w.lock&&e.launchCooldown<=0)
         }else if(e.air){
@@ -228,6 +234,11 @@ export class Hud{
         $('frag').querySelector('span').textContent=e.grenadeCooldown>0?Math.ceil(e.grenadeCooldown)+'s':'手雷'
         }
         $('fp-status').querySelector('small').textContent=hp+' / '+total
+        if(w.passenger||w.onRamp){
+          $('fp-status').querySelector('b').textContent='登陆兵 · '+(w.passenger?'甲板':'抢滩')
+          $('fp-status').querySelector('small').textContent=w.passenger?'第 '+e.assault+' 批':'跟随小队'
+          $('charge').textContent=w.passenger?'抵岸后自动离舰':'上岸后接管步兵'
+        }
       }
     }
     for(const b of $('deck').children){
@@ -274,7 +285,7 @@ export class Hud{
         const pt=a.pointer||{x:cx,y:cy}
         for(const e of a.mobileArmy)if(e.kind==='missile'){
           const c=w.screen(e.x,e.z)
-          ring(c.x,c.y,DEFS.missile.range*w.ppm,'#ffe27bbd',2)
+          ring(c.x,c.y,(e.battery?batteryRange:DEFS.missile.range)*w.ppm,'#ffe27bbd',2)
         }
         ring(pt.x,pt.y,DEFS.missile.radius*w.ppm,'#ff8755',2)
       }
@@ -296,6 +307,7 @@ export class Hud{
       if(e.id===fp)continue
       const own=e.team===a.team,selected=a.ids.includes(e.id),hovered=a.hover===e.id
       const d=DEFS[e.kind]
+      if(fp&&(w.onRamp||w.passenger||own))continue
       const showHp=fp?(!w.chase&&!own&&hit>.16&&w.view.ads<.15):hit>.04||e.hp<e.maxHp||e.progress<1||hovered||selected&&!d.building
       if(fp&&Math.hypot(e.x-w.view.x,e.z-w.view.z)>d.r+220)continue
       if(!showHp&&!selected&&!hovered&&!e.repairing)continue
@@ -344,6 +356,6 @@ export class Hud{
       g.fillStyle='#3eebff22';g.strokeStyle='#87edff';g.lineWidth=1
       g.fillRect(b.x,b.y,b.dx,b.dy);g.strokeRect(b.x,b.y,b.dx,b.dy)
     }
-    if(fp)drawSight(g,w)
+    if(fp&&!w.passenger&&!w.onRamp)drawSight(g,w)
   }
 }

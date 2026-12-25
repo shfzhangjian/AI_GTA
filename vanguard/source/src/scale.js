@@ -16,4 +16,5 @@ export function deckText(a,e){
  }
  return ({parked:'弹射起飞',landing:'进场中',takeoff:'起飞中'})[e?.deck]||'返航着舰'
 }
-export const shipPower=u=>u?.kind==='submarine'?(u.submerged?'上浮':'下潜'):u?.cargo?'放下跳板':'已登陆'
+export const shipPower=(u,time=0)=>u?.assault&&u.cargo&&!u.canLand?
+  (!u.autoLand?'恢复航行':u.depart>time?'提前出发':'自动靠岸'):u?.kind==='submarine'?(u.submerged?'上浮':'下潜'):u?.cargo?'放下跳板':'已登陆'

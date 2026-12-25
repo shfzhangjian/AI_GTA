@@ -1,6 +1,7 @@
 // Scenario orders are issued once at spawn. Players can replace any of them.
 // The same fictional forces and facilities are used on every island.
 import {nearestPoint} from './navigation.js'
+import {assemble,cargoCost,reliefShip,supplyLimit,reinforceHull} from './convoy.js'
 import {dockYaw,serviceDeck} from './naval.js'
 import {HALF_W,HALF_H} from './maps.js'
 
@@ -82,46 +83,55 @@ export function deployMission(g,api){
   }
   if(city)return
 
-  // Each front keeps a clear central ramp. The two wings use ordinary
-  // infantry, medics and engineers, independently selectable from the ship.
-  const fronts=islands?[0,1]:attacker>=0?[1-attacker]:[]
+  // Every assault formation starts afloat. Split shore positions into the
+  // trench line, two reinforced gun positions and the inland reserve.
+  const fronts=g.fronts=islands?[0,1]:attacker>=0?[1-attacker]:[]
+  // Island HQs must survive sustained off-map-range fire long enough for
+  // a second reserve column to affect the battle. They remain destructible.
+  if(fronts.length)for(const u of g.structures)if(u.kind==='hq')reinforceHull(u,3)
   for(const coast of fronts){
-    const invader=1-coast,p=approach[coast],beach=beaches[coast],yaw=bearing(p,beach)
+    const beach=beaches[coast],yaw=bearing(approach[coast],beach)
     const inland=(a,b)=>offset(beach,yaw,a,b)
-    place(invader,'landing',p,yaw)
-    place(invader,'boat',offset(p,yaw,-48,67),yaw)
-    if(!islands){
-      place(invader,'landing',inland(-260,129),yaw)
-      place(invader,'boat',inland(-112,-95),yaw)
-      place(invader,'destroyer',inland(-351,-115),yaw)
-    }
-    const defense=[['tank',174,55],['tank',212,-49],['scout',107,-31],['scout',149,38],
+    const defense=[['tank',174,55],['tank',212,-49],['scout',107,-31],['scout',165,37],
       ['beam',229,19],['medic',183,26],['engineer',153,-37]]
-    const assault=[['tank',31,-54],['scout',25,34],['engineer',18,-46],['missile',24,63]]
-    for(let i=0;i<10;i++){
-      const side=i%2?1:-1
-      defense.push(['infantry',149+i%4*12,side*(14+Math.floor(i/2)*9)])
-      if(i<7)assault.push(['infantry',13+i%3*6,side*(12+Math.floor(i/2)*8)])
+    for(const side of [-1,1]){
+      for(const u of [12,17,22,26,41,46,51,54])defense.push(['infantry',146,side*u])
+      const gun=place(coast,'turret',inland(94,side*45),yaw+Math.PI)
+      gun.bunker=true
+      reinforceHull(gun,1.7)
     }
     if(!islands){
-      assault.push(['tank',14,84],['beam',21,-88],['scout',15,-19])
-      for(let i=0;i<8;i++)assault.push(['infantry',13+i%3*6,(i%2?1:-1)*(49+Math.floor(i/2)*7)])
-      for(let i=0;i<7;i++)defense.push(['infantry',221+i%4*9,(i%2?1:-1)*(21+Math.floor(i/2)*9)])
-      // A second line replaces some of the withdrawn base garrison.
-      for(let i=0;i<8;i++){
-        const flank=(i-3.5)*10
-        const u=place(coast,'infantry',inland(294+i%3*13,flank),yaw+Math.PI)
-        const rally=inland(117,flank)
-        if(u)assign(u,'attackMove',rally.x,rally.z)
-      }
+      for(let i=0;i<8;i++)place(coast,'infantry',inland(249+i%3*13,(i-3.5)*10),yaw+Math.PI)
       place(coast,'tank',inland(266,-37),yaw+Math.PI)
       place(coast,'medic',inland(280,20),yaw+Math.PI)
+      place(coast,'sam',inland(214,42),yaw+Math.PI)
     }
-    vanguard(coast,beach,yaw,defense,inland(92,0),yaw+Math.PI)
-    vanguard(invader,beach,yaw,assault,inland(119,0))
-    place(invader,'medic',inland(14,-26),yaw)
-    for(const side of [-1,1])place(coast,'turret',inland(176,side*58),yaw+Math.PI)
-    if(!islands)place(coast,'sam',inland(214,42),yaw+Math.PI)
+    vanguard(coast,beach,yaw,defense,null,yaw+Math.PI)
+  }
+  for(const coast of fronts){
+    const invader=1-coast,beach=beaches[coast],yaw=bearing(approach[coast],beach)
+    const inland=(a,b)=>offset(beach,yaw,a,b)
+    assemble(g,coast,api)
+    place(invader,'boat',inland(-165,145),yaw)
+    place(invader,'boat',inland(-181,-173),yaw)
+    place(invader,'destroyer',inland(-250,-224),yaw)
+    if(!islands){
+      place(invader,'destroyer',inland(-337,210),yaw)
+      // Those crews are now aboard the transports. Retain a home guard.
+      const pool=g.entities.filter(u=>u.team===invader&&u.kind==='infantry').slice(-12)
+      g.entities=g.entities.filter(u=>!pool.includes(u))
+      for(const u of pool)g.byId.delete(u.id)
+    }
+    const home=bases[invader],course=bearing(home,beach)
+    // The supply depots support embarked crews as well as the fleet itself.
+    for(let i=0;i<4;i++)place(invader,'reactor',offset(home,course,-110,(i-1.5)*37),course)
+    const battery=g.entities.find(u=>u.team===invader&&u.kind==='missile')
+    for(const [i,unit] of [battery,...[-1,1].map(side=>place(invader,'missile',offset(battery,course,0,side*22),course))].entries()){
+      unit.battery=true
+      unit.cooldown=10
+      unit.aim=unit.yaw=course
+      unit.salvo=i
+    }
   }
 
   const contact=[[],[]]
@@ -135,7 +145,7 @@ export function deployMission(g,api){
       Object.assign(jet,{carrier:carrier.id,deck:'parked',deckProgress:0})
       serviceDeck(g,jet,0,api)
     }
-    if(team!==attacker)vessel('landing',240,147)
+    if(team!==attacker&&!islands)vessel('landing',240,147)
     vessel('boat',152,-239)
     if(islands){
       // Opposing columns use a matching order. Each escort has its own
@@ -148,14 +158,24 @@ export function deployMission(g,api){
       }
     }else{
       vessel('usv',128,-134)
-      vessel('submarine',486,-315)
-      vessel('destroyer',355,-145)
+      if(team===attacker){
+        const p=beaches[1-team],heading=bearing(approach[1-team],p)
+        place(team,'submarine',offset(p,heading,-450,210),heading)
+        place(team,'destroyer',offset(p,heading,-478,-138),heading)
+      }else{
+        vessel('submarine',486,-315)
+        vessel('destroyer',355,-145)
+      }
     }
     if(team===attacker){
       const beach=beaches[1-team],course=bearing(approach[1-team],beach)
       place(team,'heli',offset(beach,course,-248,97),course)
       place(team,'fighter',offset(beach,course,-1380,-173),course)
       place(team,'bomber',offset(beach,course,-1004,72),course)
+      for(const lane of [-155,155]){
+        const wing=place(team,'fighter',offset(beach,course,-1850,lane),course)
+        assign(wing,'attackMove',beach.x,beach.z)
+      }
       continue
     }
     if(!islands)place(team,'heli',offset(home,yaw,155,-84),yaw)
@@ -205,19 +225,28 @@ export function deployMission(g,api){
     if(u.launchCooldown!==undefined)u.launchCooldown=time
     if(u.naval)u.torpedoCooldown=time+1
   }
-  // Give each launcher a distinct opening objective. Coastal batteries and
-  // escorts exchange fire without dropping both volleys on the infantry.
   for(const coast of fronts){
     const invader=1-coast,beach=beaches[coast]
     const near=(team,kind)=>g.entities.filter(u=>u.team===team&&u.kind===kind)
-      .sort((a,b)=>dist(a,beach)-dist(b,beach))[0]
-    const salvo=(launcher,target,delay)=>{
-      if(!launcher||!target)return
-      assign(launcher,'attack',target.x,target.z,target.id)
-      launcher.cooldown=delay
+      .sort((a,b)=>dist(a,beach)-dist(b,beach))
+    const escorts=near(invader,'destroyer')
+    const guns=near(coast,'turret').filter(u=>u.bunker)
+    for(const [i,gun] of guns.entries()){
+      const escort=escorts[i%escorts.length]
+      assign(gun,'attack',escort.x,escort.z,escort.id)
+      if(dist(escort,gun)<1500)assign(escort,'attack',gun.x,gun.z,gun.id)
     }
-    salvo(near(invader,'missile'),near(coast,'turret'),1.85)
-    if(!islands)salvo(near(coast,'missile'),near(invader,'destroyer'),3.25)
+    if(islands)continue
+    const sub=near(invader,'submarine')[0]
+    sub.submerged=true
+    const launcher=near(coast,'missile')[0],target=escorts[0]
+    assign(launcher,'attack',target.x,target.z,target.id)
+    launcher.cooldown=3.25
+    const bomber=near(invader,'bomber')[0],sam=near(coast,'sam')[0]
+    assign(bomber,'attack',sam.x,sam.z,sam.id)
+    bomber.launchCooldown=3
+    const fighter=near(invader,'fighter').find(u=>!u.deck)
+    assign(fighter,'attackMove',beach.x,beach.z)
   }
   for(const team of [0,1]){
     for(const [i,u] of contact[team].entries()){
@@ -240,7 +269,7 @@ export function reinforce(g,team,api,wave){
   const {DEFS,assign}=api,{place}=placement(g,api)
   const home=bases[team],enemy=bases[1-team],course=bearing(home,enemy)
   const p=g.players[team],first=g.sequence
-  if(p.cap<130&&p.cap-p.pop<16){
+  if(p.cap<supplyLimit(g)&&p.cap-p.pop<16){
     const site=offset(home,course+wave*1.7,138)
     place(team,'reactor',site,course)
     api.recalc(g)
@@ -274,36 +303,42 @@ export function reinforce(g,team,api,wave){
       add(wave%2?'destroyer':'submarine',offset(focus,course,-505,121),course,focus)
       add('boat',offset(focus,course,-399,-129),course,focus)
     }
+    if(wave===1){
+      const origin=offset(shore,yaw,-1080,attack?-420:420)
+      const carrier=add('carrier',origin,yaw,offset(shore,yaw,-600,attack?-444:444))
+      if(carrier){
+        carrier.relief=wave
+        const jet=add('fighter',carrier,carrier.yaw)
+        if(jet){
+          Object.assign(jet,{carrier:carrier.id,deck:'parked',deckProgress:0})
+          serviceDeck(g,jet,0,api)
+          assign(jet,'attackMove',shore.x,shore.z)
+        }
+      }
+    }
     if(attack){
-      // Divide the arrival between the sea, the air and the landing party
-      // so that the entire wave cannot be lost to one ground explosion.
+      if(wave>1&&room>=cargoCost(DEFS)+DEFS.landing.pop){
+        const ship=reliefShip(g,coast,api,wave)
+        if(ship)room-=cargoCost(DEFS)+DEFS.landing.pop
+      }
       if(type!=='islands')add('destroyer',offset(shore,yaw,-532,-210),yaw,shore)
       const support=add('bomber',offset(shore,yaw,-1150,34),yaw,enemy)
       if(support)support.launchCooldown=1.6
       add('heli',offset(shore,yaw,-473,84),yaw,shore)
+      if(type!=='islands')add('boat',offset(shore,yaw,-193,135),yaw)
     }
-    if(attack&&wave%2&&room>=10){
-      const ship=add('landing',approach[coast],yaw)
-      if(ship){
-        const start=g.sequence
-        if(!api.navalSpecial(g,ship,api)){
-          for(let id=start;id<g.sequence;id++){
-            const u=g.byId.get(id)
-            room-=DEFS[u.kind].pop
-            assign(u,'attackMove',enemy.x,enemy.z)
-          }
-        }else assign(ship,'move',approach[coast].x,approach[coast].z)
+    if(!attack||type==='islands'){
+      const p=beaches[team],angle=bearing(approach[team],p)
+      const units=wave%2?['tank','scout','medic','engineer','infantry','infantry','infantry','infantry','infantry']:
+        ['beam','missile','tank','medic','infantry','infantry','infantry']
+      for(const [i,kind] of units.entries()){
+        const side=(i%2?-1:1)*(12+Math.floor(i/2)*7)
+        const origin=offset(p,angle,327+i*3,side)
+        const u=add(kind,origin,angle+Math.PI,offset(p,angle,125,side))
+        if(u)u.relief=wave
       }
+      add('heli',offset(p,angle,372,73),angle+Math.PI,p)
     }
-    const units=wave%2?['tank','scout','medic','engineer','infantry','infantry','infantry','infantry','infantry']:
-      ['beam','missile','tank','medic','infantry','infantry','infantry']
-    for(const [i,kind] of units.entries()){
-      const side=(i%2?-1:1)*(12+Math.floor(i/2)*7)
-      const origin=offset(shore,yaw,(attack?18:185)+i*2,side)
-      add(kind,origin,attack?yaw:yaw+Math.PI,attack?enemy:offset(shore,yaw,67,side))
-    }
-    if(attack&&type!=='islands')add('boat',offset(shore,yaw,-193,135),yaw)
-    if(!attack)add('heli',offset(shore,yaw,372,73),yaw+Math.PI,shore)
   }
   if(afterSupply===g.sequence){
     // At maximum supply, a stationary gun still provides a useful reserve.

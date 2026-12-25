@@ -24,7 +24,7 @@ export function bind(a){
     if(on)sound('optic',.75)
   }
   function arm(){
-    if(!v.fps||a.dialog.page||v.primed)return
+    if(!v.fps||a.dialog.page||v.primed||w.passenger||w.onRamp)return
     if(major(w.units.get(v.fps)?.e))return a.action('torpedo')
     if(w.units.get(v.fps)?.e.air)return a.action('flare')
     if(w.units.get(v.fps)?.e.grenadeCooldown>0)return a.hud.flash('投掷器正在装填',800)
@@ -53,6 +53,7 @@ export function bind(a){
     const r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-((keys.has('KeyA')&&(v.fps||t-leftAt>=190))||keys.has('ArrowLeft')?1:0)+joy.x
     if(a.observing&&(v.fps||a.director.active))return
     if(v.fps){
+      if(w.passenger||w.onRamp)return
       const unit=w.units.get(v.fps)?.e
       if(unit?.deck){
         if(unit.deck!=='parked'){v.yaw=unit.yaw;v.up=unit.deck==='landing'?-.12:-.035}
@@ -90,7 +91,7 @@ export function bind(a){
   $('hud').addEventListener('click',e=>{
     const b=e.target.closest('button')
     if(!b)return
-    if(b.dataset.action)a.action(b.dataset.action)
+    if(b.dataset.action)a.action(b.dataset.action,Number(b.dataset.wave))
     if(b.dataset.tab){a.cancel();a.hud.tab(b.dataset.tab)}
     if(b.dataset.key)a.produce(b.dataset.key)
     if(b.dataset.cancel)a.issue({type:'cancel',id:+b.dataset.cancel,index:+b.dataset.index})
@@ -265,6 +266,9 @@ export function bind(a){
     if(w.closeup){
       if(['KeyC','Escape','KeyV'].includes(k))a.action('cinema')
       return
+    }
+    if(k==='Enter'&&!v.fps&&a.chosen[0]?.assault){
+      e.preventDefault();a.action('marine');return
     }
     if(k==='KeyT'){a.voice();return}
     if(k==='Escape'&&!$('voice-menu').hidden){a.closeVoice();return}
