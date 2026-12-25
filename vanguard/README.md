@@ -1,4 +1,4 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.5
+# 钢铁前线 · 地球战役 VANGUARD 6.6
 
 [网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
@@ -8,11 +8,13 @@
 
 [双帆水道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=10) · [翡翠海岸](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=15) · [林荫大道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=18) · [旧城广场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=19) · [烬湾海战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=17) · [烬湾空袭](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20) · [接管拦截机](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20&side=red)
 
-[![双帆水道登陆战实机画面，点击观看 60 秒集锦](./media/assault.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault)
+[![双帆水道登陆战实机画面，点击观看 2 分钟集锦](./media/assault.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault)
 
-[观看新版 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault) · [下载视频](./media/assault.mp4)
+[观看 12 个战区的 2 分钟实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault) · [下载视频](./media/assault.mp4)
 
 从[全球战区](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=10)选「双帆水道」，或直接进入上面的地图。舰队在海上集结，三批登陆舰在远程火箭、舰炮与机群支援下驶向滩头。点梯队编号即可跟踪。按 **回车** 或点「登陆兵视角」与坦克、装甲侦察车和队友一同离舰。上岸后即可移动和射击，按 **F** 返回指挥，按 **N** 可驾驶登陆舰。
+
+游戏内置 24 条普通话男声指挥口令，拦截、起降和夺滩时会自动播报。单选飞机或火箭车，按 **C** 跟拍，轻点画面返回。火箭齐射时可跟随一枚弹体，镜头自动拉远，再向命中点推进。飞行甲板受损会中止起降，按 **R** 维修航母。舰载机和潜艇也能加入攻击。登陆部队建立人数优势并守住滩头 15 秒后获得 300 晶矿，战区胜负仍取决于双方指挥中心。
 
 守岛步兵依托战壕和碉堡迎击。第一批援军包括航母与舰载机，火箭部队会打击对方的增援航母。9 张新海图的普通对战会在第 35、105、175、245 秒为双方增援。海岸线和起伏经过游戏尺度调整，战区名称、城市街区、基地与兵力均为虚构。
 

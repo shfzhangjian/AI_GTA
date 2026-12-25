@@ -424,7 +424,7 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 [![双帆水道登陆战实机画面，点击观看 60 秒集锦](./vanguard/media/assault.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault)
 
-从[全球战区](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=10)选双帆水道。三批舰艇在舰炮和空中掩护下靠岸。选中登陆舰按 **回车** 跟随步兵冲下跳板，按 **F** 返回指挥。守岛部队依托战壕和碉堡抵抗，双方分阶段获得支援。[观看抢滩行动 60 秒实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault)。
+从[全球战区](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=10)选双帆水道。三批舰艇在舰炮和空中掩护下靠岸。选中登陆舰按 **回车** 跟随步兵冲下跳板，按 **F** 返回指挥。单选飞机或远程火箭车按 **C** 跟拍。近防炮可拦截来袭火箭，飞行甲板受损会中止起降。守住滩头可获得 300 晶矿。[观看抢滩行动 2 分钟实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#assault)。
 
 [扫码组队](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [本地 AI 指挥](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [舰艇近景、双 AI 对战、战役与守塔实录](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [联机下载](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) · [源码与说明](./vanguard/)
 

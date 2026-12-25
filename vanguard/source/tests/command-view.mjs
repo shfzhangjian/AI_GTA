@@ -307,6 +307,42 @@ async function exercise(touch){
   const front=await ships()
   assert.ok(front.every(n=>n>0),label+' front view should show active ships from both sides '+front)
   assert.deepEqual(await page.evaluate(()=>window.__game.ids),[ship.id],'battle view preserves selection')
+  if(touch)await page.setViewportSize({width:844,height:390})
+  await open(10)
+  for(const [jump,name] of [['空中编队','飞机跟拍'],['远程火力','远火跟拍']]){
+    await press('#theater')
+    await press('[data-jump]:has-text("'+jump+'")')
+    await settle()
+    const button='#ship-orders [data-action=closeup]'
+    assert.match(await page.locator(button).textContent(),new RegExp(name))
+    if(touch)await press(button)
+    else await page.keyboard.press('KeyC')
+    await settle()
+    const result=await page.evaluate(async()=>{
+      const w=window.__game.world
+      const id=w.closeup.id
+      const samples=[]
+      for(let i=0;i<12;i++){
+        await new Promise(done=>requestAnimationFrame(done))
+        const u=w.units.get(id)
+        if(!u.e.air)break
+        const p=u.root.position.clone().project(w.cam)
+        samples.push([p.x*w.w/2,p.y*w.h/2])
+      }
+      return {samples,active:window.__game.cinema}
+    })
+    assert.ok(result.active)
+    if(name==='飞机跟拍'){
+      assert.equal(result.samples.length,12)
+      for(const [x,y] of result.samples)assert.ok(Math.hypot(x,y)<.01,'tracked aircraft drifted from projected centre')
+    }
+    if(touch)await page.touchscreen.tap(422,195)
+    else await page.keyboard.press('KeyC')
+    await settle()
+    assert.ok(await page.isVisible(button))
+    assert.equal(await page.evaluate(()=>window.__game.world.closeup),null)
+  }
+  console.log(label,'tracked aircraft and battery, subpixel centre alignment and command return passed')
   assert.deepEqual(errors,[])
   console.log(label,'naval opening',fleet,'original',originalFleet,'front',front)
   console.log(label,'visible',initial.visible,'usable',initial.usable,'original',natural.usable,'box',selected.ids.length,'zoom',initial.zoom,'infantry',initial.infantry[0].toFixed(2),'tank',initial.tank[0].toFixed(2),'move and FPS return passed')

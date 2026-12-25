@@ -73,7 +73,15 @@ for(let mapId=9;mapId<=20;mapId++){
     assert.ok(!g.events.some(e=>e.type==='special'&&e.troops))
     assert.ok(command(g,coast,{type:'special',id:transports[0].id}))
   }
+  const firstSalvo=mapId===11?g.missiles.filter(p=>g.byId.get(p.source)?.battery):null
   step(g,29)
+  if(firstSalvo){
+    assert.equal(firstSalvo.length,3)
+    for(const p of firstSalvo){
+      const burst=g.events.find(e=>e.type==='missileBlast'&&e.missile===p.id)
+      assert.ok(burst&&dist(burst,beaches[1])<500,'Long Cape rockets clear the friendly shipyard')
+    }
+  }
   for(const p of g.players)assert.ok(p.delivered>0,'ore delivery on board '+mapId)
   for(const coast of g.fronts||[]){
     const ship=g.entities.find(u=>u.team!==coast&&u.assault===1),s=snapshot(g)
@@ -207,3 +215,85 @@ assert.throws(()=>parseOrder('{"action":"land"}',brief(snapshot(createGame({mapI
   assert.ok((boat.x-x)*Math.sin(dock.yaw)+(boat.z-z)*Math.cos(dock.yaw)>75)
 }
 console.log('Mission boards passed: deployment, urban combat, amphibious orders, AI landings, air raids, economy, shipyards and survival.')
+
+// A live battle, without injecting damage, teleporting transports or forcing
+// victory. Link launch / intercept / impact by projectile ID on the authority.
+{
+  const g=createGame({mapId:10,seed:42,difficulty:1,races:[0,1]})
+  const rockets=new Set(),stopped=new Set(),landed=new Set()
+  let carrier,disabled,jetHits=0,torpedo,sunk,secured
+  for(let i=0;i<82*20;i++){
+    step(g)
+    carrier??=g.entities.find(u=>u.kind==='carrier'&&u.relief&&u.team===1)
+    for(const e of g.events){
+      if(e.team===0&&e.type==='special'&&e.troops)landed.add(e.id)
+      if(e.type==='missileLaunch'&&e.kind==='missile'&&e.target===carrier?.id&&g.time<41)rockets.add(e.missile)
+      if(e.type==='intercept'&&rockets.has(e.missile)){
+        assert.equal(e.target,carrier.id)
+        stopped.add(e.missile)
+      }
+      if(e.type==='deckDisabled'&&e.id===carrier?.id){
+        assert(rockets.has(e.missile)&&!stopped.has(e.missile))
+        assert(carrier.deckDisabled)
+        assert(!disabled)
+        disabled=g.time
+        const work=carrier.queue[0]?.progress
+        assert.match(command(g,1,{type:'train',id:e.id,kind:'fighter'}),/甲板/)
+        assert.match(command(g,1,{type:'deck',id:e.id}),/甲板/)
+        assert.equal(carrier.queue[0]?.progress,work)
+      }
+      if(e.type==='missileBlast'&&e.target===carrier?.id){
+        assert(!stopped.has(e.missile))
+        if(e.kind==='fighter'&&e.damage>0){assert(disabled<g.time);jetHits++}
+        if(e.torpedo&&e.kind==='submarine'&&e.damage>0)torpedo=e.id
+      }
+      if(e.type==='death'&&e.id===carrier?.id)sunk={at:g.time,killer:e.killer}
+      if(e.type==='beachhead'){
+        assert.equal(landed.size,3)
+        assert(e.count>=2&&e.team===0&&e.secured&&e.bonus>0)
+        assert(!secured)
+        secured=e
+      }
+    }
+    g.events=[]
+    if(i===1050){
+      const u=snapshot(g).entities.find(u=>u.id===carrier.id)
+      assert(u.deckDisabled&&Number.isFinite(u.deckHitX)&&Number.isFinite(u.deckHitZ))
+    }
+  }
+  assert(rockets.size>=6&&stopped.size>0&&stopped.size<rockets.size)
+  assert(jetHits>=1&&torpedo&&sunk.killer===torpedo)
+  assert(secured.securedAt>sunk.at&&g.winner===null)
+  const [head]=snapshot(g).beachheads
+  assert(head.secured&&head.progress===1&&head.securedAt===secured.securedAt)
+}
+
+// A deck closure stops work already in progress. A pilot on approach waves
+// off, and an aircraft on the catapult stays aboard until repair completes.
+for(const landing of [false,true]){
+  const g=createGame({mapId:7,seed:42,ai:false})
+  const ship=get(g,0,'carrier'),jet=g.entities.find(u=>u.carrier===ship.id)
+  send(g,0,{type:'train',kind:'fighter',id:ship.id})
+  send(g,0,{type:'deck',id:ship.id})
+  if(landing){
+    step(g,5)
+    send(g,0,{type:'deck',id:jet.id})
+    assert.equal(jet.deck,'landing')
+  }
+  const progress=ship.queue[0].progress
+  Object.assign(ship,{deckDisabled:true,deckRestore:.95,hp:ship.maxHp*.945})
+  step(g)
+  assert.equal(ship.queue[0].progress,progress)
+  assert.equal(jet.deck,landing?null:'parked')
+  assert.match(command(g,0,{type:'deck',id:jet.id}),/甲板/)
+  if(!landing)for(const type of ['move','attack','attackMove','control']){
+    assert.match(command(g,0,{type,id:jet.id,ids:[jet.id],dx:0,dz:0,yaw:0,x:0,z:0,target:get(g,1,'hq').id}),/甲板/)
+  }
+  send(g,0,{type:'repair',ids:[ship.id]})
+  step(g,1)
+  assert(!ship.deckDisabled&&ship.queue[0].progress>progress)
+  assert.equal(g.events.filter(e=>e.type==='deckReady'&&e.id===ship.id).length,1)
+  send(g,0,{type:'deck',id:jet.id})
+  assert.equal(jet.deck,landing?'landing':'takeoff')
+}
+console.log('Joint strike, deck damage, recovery and beachhead control passed.')

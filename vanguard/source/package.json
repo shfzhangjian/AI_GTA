@@ -1,12 +1,12 @@
 {
   "name": "vanguard",
-  "version": "6.5.0",
+  "version": "6.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
-    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs && node tests/rooms.mjs && node tests/ai-tactics.mjs && node tests/ai-model.mjs && node tests/director.mjs && node tests/replay.mjs && node tests/missions.mjs && node tests/earthworks.mjs",
+    "test": "node tests/sim.mjs && node tests/economy.mjs && node tests/defense.mjs && node tests/medical.mjs && node tests/ocean.mjs && node tests/scale.mjs && node tests/lan.mjs && node tests/rooms.mjs && node tests/ai-tactics.mjs && node tests/ai-model.mjs && node tests/director.mjs && node tests/tracking.mjs && node tests/replay.mjs && node tests/missions.mjs && node tests/earthworks.mjs",
     "test:browser": "node tests/browser.mjs && node tests/modes.mjs",
     "test:lan-browser": "node tests/lan-browser.mjs",
     "verify": "npm run build && npm test && npm run test:command && npm run test:browser && npm run test:theaters && npm run test:lan-browser",

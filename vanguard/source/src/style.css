@@ -762,3 +762,19 @@ body.riding #ads{right:var(--edge);bottom:90px}
 @media(orientation:portrait) and (max-height:738px){
  #waves{top:190px}
 }
+#beachhead{position:absolute;top:18%;left:50%;transform:translateX(-50%);pointer-events:none;min-width:225px;display:grid;gap:4px;color:#fff;--tint:#75eaff;background:linear-gradient(95deg,#071b2ee8,#153655f2,#071b2ee8);padding:10px 25px;text-align:center;border-top:1px solid var(--tint);box-shadow:0 7px 18px #04152e35;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#beachhead b{color:var(--tint);letter-spacing:.12em;font-size:17px}
+#beachhead span{font-size:13px;font-weight:600}
+#beachhead i{height:3px;position:absolute;bottom:0;left:0;background:var(--tint);width:var(--held)}
+#beachhead.secured{--tint:#80ffca;padding:15px 42px}
+#beachhead.secured b{font-size:26px}
+#beachhead.hostile{--tint:#ffac83}
+#ship-orders [data-action=deck]:disabled{color:#ffbaa0}
+@media(max-width:740px),(max-height:590px){
+ #hud #beachhead{min-width:155px;top:31%;padding:6px 12px;gap:2px}
+ #hud #beachhead b{font-size:14px}
+ #hud #beachhead span{font-size:10px}
+}
+/* Keep the barrage order and camera control accessible with one launcher selected. */
+#hud:has(#barrage:not([hidden])) #ship-orders{transform:translateX(6px)}
+#hud:has(#ship-orders:not([hidden])) #barrage{transform:translateX(calc(-100% - 6px))}

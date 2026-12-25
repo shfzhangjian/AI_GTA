@@ -16,7 +16,7 @@ const forward=(ship,z,x=DECK_LANE)=>({
   z:ship.z+Math.cos(ship.yaw)*z-Math.sin(ship.yaw)*x
 })
 const atSea=e=>e&&e.hp>0&&e.naval
-const freeDeck=(g,ship)=>!g.entities.some(u=>u.deck&&u.carrier===ship.id&&u.hp>0)
+const freeDeck=(g,ship)=>!ship.deckDisabled&&!g.entities.some(u=>u.deck&&u.carrier===ship.id&&u.hp>0)
 const smooth=t=>t*t*(3-2*t)
 
 // Local +Z is the slipway. Sample across a pier-width to avoid jitter
@@ -74,7 +74,9 @@ function deckEvent(g,e,api,phase){
   api.emit(g,e,'deck',{phase,carrier:e.carrier})
 }
 
+export const deckClosed='飞行甲板损毁，请先维修航母'
 export function deckCommand(g,e,api){
+  if(e.deckDisabled||e.deck==='parked'&&g.byId.get(e.carrier)?.deckDisabled)return deckClosed
   if(e.kind==='carrier'){
     const jet=g.entities.find(u=>u.carrier===e.id&&u.deck==='parked'&&u.hp>0)
     if(jet)return deckCommand(g,jet,api)
@@ -92,6 +94,7 @@ export function deckCommand(g,e,api){
   }else if(e.deck)return '飞机正在起降'
   else{
     const choices=g.entities.filter(u=>u.team===e.team&&u.kind==='carrier'&&atSea(u)&&freeDeck(g,u))
+    if(!choices.length&&g.entities.some(u=>u.team===e.team&&u.deckDisabled))return deckClosed
     if(!choices.length)return '无可用甲板，请先让其他战机起飞'
     const ship=choices.find(u=>u.id===e.carrier)||choices.sort((a,b)=>distance(e,a)-distance(e,b))[0]
     e.carrier=ship.id;e.deck='landing';e.deckProgress=0
@@ -115,6 +118,20 @@ export function serviceDeck(g,e,dt,api){
     else{e.deck=null;e.carrier=null;e.altitude=api.DEFS.fighter.altitude}
     return
   }
+  if(ship.deckDisabled){
+    if(e.deck==='landing'){
+      e.deck=e.approach=null
+      e.deckProgress=0
+      e.altitude=api.DEFS.fighter.altitude
+      e.homeX=ship.x;e.homeZ=ship.z
+      deckEvent(g,e,api,'waveoff')
+      return
+    }
+    if(e.deck==='takeoff'){
+      e.deck='parked';e.deckProgress=0
+      deckEvent(g,e,api,'aborted')
+    }
+  }
   const deck=api.DEFS.carrier.deckHeight
   const start=forward(ship,-72)
   const d=api.DEFS.fighter
@@ -123,7 +140,7 @@ export function serviceDeck(g,e,dt,api){
     e.hp=Math.min(e.maxHp,e.hp+dt*22)
     e.launchCooldown=Math.max(0,e.launchCooldown-dt*2)
     e.flareCooldown=Math.max(0,e.flareCooldown-dt*2)
-    if(['move','attack','attackMove'].includes(e.order))deckCommand(g,e,api)
+    if(!ship.deckDisabled&&['move','attack','attackMove'].includes(e.order))deckCommand(g,e,api)
   }
   if(e.deck==='takeoff'){
     const t=e.deckProgress=Math.min(1,e.deckProgress+dt/4.9)
@@ -278,7 +295,7 @@ export function intercept(g,p,api){
     const range=e.assault?122:d.ciwsRange
     if(!range||Math.hypot(distance(p,e),p.y-d.eye)>range)continue
     e.ciwsCooldown=e.assault?7.5:d.ciwsReload
-    api.emit(g,e,'intercept',{missile:p.id,y:d.eye,tx:p.x,ty:p.y,tz:p.z})
+    api.emit(g,e,'intercept',{missile:p.id,target:p.target,source:p.source,y:d.eye,tx:p.x,ty:p.y,tz:p.z})
     return true
   }
   return false
@@ -298,7 +315,8 @@ export function navalStep(g,e,dt,api){
     const l=distance(e,u),r=api.DEFS[u.kind].r
     const score=l-r-(u.id===e.target?100:0)-(u.kind==='carrier'?15:0)-(u.kind==='destroyer'?6:0)
     if(!u.submerged&&score<best&&l<d.launchRange+r){missile=u;best=score}
-    if(d.torpedoRange&&score<closest&&l<d.torpedoRange+r){torpedo=u;closest=score}
+    const priority=u.id===e.target?-Infinity:score
+    if(d.torpedoRange&&priority<closest&&l<d.torpedoRange+r){torpedo=u;closest=priority}
   }
   if(torpedo&&e.torpedoCooldown<1e-6)fireTorpedo(g,e,torpedo,bearing(e,torpedo),api)
   if(missile&&e.launchCooldown<1e-6&&!e.submerged)api.launchMissile(g,e,missile)
@@ -306,7 +324,7 @@ export function navalStep(g,e,dt,api){
 
 export function navalAI(g,army,enemy,issue){
   for(const e of army){
-    if(e.deck==='parked'&&g.time>1.4)issue({type:'deck',id:e.id})
+    if(e.deck==='parked'&&!g.byId.get(e.carrier)?.deckDisabled&&g.time>1.4)issue({type:'deck',id:e.id})
     if(e.kind==='submarine'&&!e.submerged&&g.time>4.2)issue({type:'special',id:e.id})
     if(e.assault)continue
     if(e.kind==='landing'&&e.cargo&&g.map.geo){

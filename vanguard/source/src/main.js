@@ -99,6 +99,7 @@ class Game{
     this.attack=false;this.bombard=false;this.build=null;this.place=null;this.lost=false
     this.hover=null;this.alertAt=-20;this.medAt=-18
     this.accumulator=0;this.lastTime=0;this.syncAt=0
+    this.beachViewUntil=0
     this.world.reset(map,team,state)
     this.bridge.reset()
     this.ids=this.base?[this.base.id]:[]
@@ -189,6 +190,8 @@ class Game{
       this.hud.flash(occupied?'队友已接管此单位':injured?'受伤或参与救援，已交还控制权':'所控单位已阵亡，已返回指挥视角')
     }
     if(!this.observing)for(const e of s.events){
+      if(e.type==='deckDisabled')this.hud.flash(e.team===this.team?'航母甲板受损 · 暂停起降，立即维修':'敌航母甲板受损 · 已暂停起降',3400)
+      if(e.type==='deckReady'&&e.team===this.team)this.hud.flash('甲板已修复 · 恢复起降')
       if(e.type==='reinforce'&&e.team===this.team){
         this.hud.flash('第 '+e.wave+' 批增援已到达 · '+e.count+' 个单位',3200)
         this.bridge.call('Ready',2)
@@ -208,8 +211,9 @@ class Game{
     }
     if(w.closeup){
       if(w.units.has(w.closeup.id))w.closeup.lostAt=null
+      else if(DEFS[w.closeup.kind].air)this.action('cinema')
       else w.closeup.lostAt??=s.time
-      if(s.winner!=null||w.closeup.lostAt!=null&&s.time-w.closeup.lostAt>14.5)this.action('cinema')
+      if(w.closeup&&(s.winner!=null||w.closeup.lostAt!=null&&s.time-w.closeup.lostAt>14.5))this.action('cinema')
     }
     if(s.winner!=null&&old.winner==null){
       if(!this.observing&&!this.network&&this.current.campaign&&s.winner===this.team)this.territory=captureRegion(w.map.id)
@@ -327,7 +331,10 @@ class Game{
       }
       case 'beach':{
         const beach=w.map.scenario?.beaches?.[1-landingTeam(this)]
-        if(this.live&&beach)this.locate(beach,.21)
+        if(this.live&&beach){
+          this.locate(beach,.21)
+          this.beachViewUntil=this.state.time+5
+        }
         this.live=true;this.hud.sync()
         break
       }
@@ -362,9 +369,9 @@ class Game{
       case 'pause':if(!this.network)this.dialog.settings(true);break
       case 'settings':this.dialog.settings();break
       case 'closeup':
-        if(!w.view.fps&&!this.cinema&&c.length===1&&c[0].naval){
+        if(!w.view.fps&&!this.cinema&&c.length===1&&(c[0].naval||c[0].air||c[0].kind==='missile')){
           this.stopInput();this.cancel();this.live=true
-          w.followShip(c[0])
+          w.followUnit(c[0])
           this.action('cinema')
         }
         break
@@ -539,6 +546,8 @@ class Game{
         this.update(snapshot(this.local))
       }
     }
+    const interval=this.network ? .05 : this.spectator&&!this.replay ? .1 : 0
+    this.world.sampleFlights(paused?0:dt,this.accumulator,interval)
     if(this.director.active)this.director.update(this.state,paused?0:dt)
     this.audience.tick()
     if(t>=this.syncAt){

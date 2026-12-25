@@ -1,6 +1,7 @@
 import {makeImpact} from './impact.js'
 import {makeOrdnance} from './ordnance.js'
 import {mounts} from './fleet.js'
+import {DECK_LANE} from './scale.js'
 import * as T from 'three'
 import {makeWreck} from './models.js'
 import {sound} from './audio.js'
@@ -182,12 +183,20 @@ export function createEffects(scene,floor=()=>0){
       else sound('prime',volume*.22,pan)
     }else if(e.type==='intercept'){
       sound('vulcan',volume*.91,pan,false,1.14)
-      for(let j=0;j<8;j++){
-        const u=j/8
-        shots.push({x:x+(rand()-.5)*.65,y:e.y,z:z+(rand()-.5)*.6,tx:tx+u*1.7-1,ty:e.ty+rand()*.63,tz:tz+rand()*.62,
-          light:true,t:0,life:.056+u*.164,self:false,hit:false})
+      // CIWS tracers originate at the ship's actual mount. Stagger the
+      // bursts so a complete intercept remains legible across several frames.
+      const muzzle=new T.Vector3(x,e.y,z),mount=mounts[k]
+      if(unit&&mount){
+        muzzle.set(...mount.slice(0,3)).multiplyScalar(unit.root.scale.x)
+          .applyQuaternion(unit.root.quaternion).add(unit.root.position)
       }
-      explosion(tx,e.ty,tz,4.8,true);sound('frag',volume*.46,pan)
+      for(let j=0;j<10;j++){
+        const u=j/10
+        shots.push({x:muzzle.x,y:muzzle.y,z:muzzle.z,
+          tx:tx+(rand()-.5)*7,ty:e.ty+(rand()-.5)*7,tz:tz+(rand()-.5)*7,
+          ciws:true,light:true,t:-u*.212,life:.081+.083*rand(),self:false,hit:false})
+      }
+      explosion(tx,e.ty,tz,k==='carrier'?9.2:6.1,true);sound('frag',volume*.46,pan)
     }else if(e.type==='missileLaunch'){
       if(e.torpedo){sound('torpedo',volume,pan,local);return}
       if(k==='missile'||k==='sam'){
@@ -268,6 +277,11 @@ export function createEffects(scene,floor=()=>0){
       sphere.center.set(x,1+obj.root.position.y,z);sphere.radius=r+3
       if(!fr.intersectsSphere(sphere))continue
       if(!e.naval&&k!=='boat'&&!e.air)decal.draw(x,e.y+.035,z,r*(DEFS[k].building?3.55:3.2),0x1a150f,.76,r*2.85)
+      if(e.deckDisabled){
+        const p=v.set(DECK_LANE,21,Math.max(-81,Math.min(81,e.deckHitZ||0)))
+          .applyQuaternion(obj.root.quaternion).add(obj.root.position)
+        lightAt(p.x,p.y,p.z,0xff6513,430+87*Math.cos(14*time),46)
+      }
       if(e.id===controlled)continue
       if(e.air){
         if(e.deck==='parked'||k==='drone')continue
@@ -332,6 +346,7 @@ export function createEffects(scene,floor=()=>0){
     }
     for(let i=shots.length-1;i>=0;i--){
       const s=shots[i],{x,y,z,tx,ty,tz,beam,light,r}=s
+      if(s.t<0){s.t+=dt;continue}
       const p=s.t/s.life,f=1-p
       if(s.ignition){
         const extension=(2+Math.sin(3*p)*5)*r,dx=s.dx,dz=s.dz
@@ -351,7 +366,7 @@ export function createEffects(scene,floor=()=>0){
         if(y-floor(x,z)<r*2)groundLight.draw(x,floor(x,z)+.07,z,r*5.5,0xff931a,f*f*1.25)
       }else{
         const pulse=Math.max(0,1-s.t/(light?.063:.118))
-        const flash=light?.82:s.naval?7:3.72
+        const flash=s.ciws?6.2:light?.82:s.naval?7:3.72
         if(!light&&pulse>0)lightAt(x,y+.25,z,beam?0x32cfff:0xffbb4a,14*flash*pulse,4+flash*2)
         if((!s.self||s.naval)&&pulse>0){
           const glow=Math.max(flash,Math.min(24,pixel(x,y,z)*4))
@@ -368,7 +383,7 @@ export function createEffects(scene,floor=()=>0){
           const q=Math.max(0,head-Math.min(.42,Math.max(.056,.036/s.life)))
           const px=x+(tx-x)*head,py=y+(ty-y)*head+(s.arc||0)*4*head*(1-head),pz=z+(tz-z)*head
           const scale=Math.min(3.4,pixel(px,py,pz))
-          const width=Math.max(light?.018:.052,scale*(light?.4:.66))
+          const width=s.ciws?Math.max(.11,scale*.69):Math.max(light?.018:.052,scale*(light?.4:.66))
           trail(x+(tx-x)*q,y+(ty-y)*q+(s.arc||0)*4*q*(1-q),z+(tz-z)*q,px,py,pz,width,0xffcb50,1.91)
           lights.draw(px,py,pz,Math.max(light?.44:1.33,scale*3.4),0xfff3b1,2.2)
         }

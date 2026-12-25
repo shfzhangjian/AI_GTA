@@ -9,9 +9,9 @@ import { makeNav, updateNav, canStand, nearestPoint, route, hasCover } from './n
 
 import {stepMedical,medicalSnapshot,tryDown} from './medical.js'
 import {trenchCover} from './city.js'
-import {batteryRange,supplyLimit,fireSupport,moveConvoy,convoySnapshot,cargoCost} from './convoy.js'
+import {updateBeachheads,strikeDisabledCarrier,batteryRange,supplyLimit,fireSupport,moveConvoy,convoySnapshot,cargoCost} from './convoy.js'
 import {deployMission,reinforce} from './missions.js'
-import {sail,dockYaw,landingPlan,initShip,deployNavy,serviceDeck,deckCommand,navalStep,navalSpecial,navalAI,intercept,fireTorpedo,navalLock} from './naval.js'
+import {deckClosed,sail,dockYaw,landingPlan,initShip,deployNavy,serviceDeck,deckCommand,navalStep,navalSpecial,navalAI,intercept,fireTorpedo,navalLock} from './naval.js'
 import {initFlight,fly,deployFlare} from './aviation.js'
 export {bombImpact} from './aviation.js'
 
@@ -431,6 +431,8 @@ export function command(g,team,cmd,pilot=team) {
   const valid=e && !e.wave && e.team===team && active(e)
   const occupied=u=>u.control!=null && u.control.pilot!==pilot
   if(valid&&occupied(e))return '队友正在驾驶该单位'
+  const grounded=u=>u.deck==='parked'&&g.byId.get(u.carrier)?.deckDisabled
+  if(valid&&type==='control'&&grounded(e))return deckClosed
   if(type==='build') {
     const error=buildError(g,g.map,team,kind,x,z)
     if(error)return error
@@ -520,6 +522,7 @@ export function command(g,team,cmd,pilot=team) {
     if(e.queue.length>=6) return '生产队列已满'
     let job
     if(type==='train'){
+      if(e.deckDisabled)return deckClosed
       if(!own(DEFS,kind) || (DEFS[kind].producer!==e.kind&&!(kind==='fighter'&&e.kind==='carrier'))) return '此建筑无法生产该单位'
       if(DEFS[kind].naval&&!g.nav.sea) return '此战场没有可通航水域'
       if(p.pop+DEFS[kind].pop>p.cap) return '人口不足，请建造反应炉'
@@ -538,8 +541,12 @@ export function command(g,team,cmd,pilot=team) {
   }
   if(!Array.isArray(cmd.ids)||!cmd.ids.length||cmd.ids.length>200||!cmd.ids.every(Number.isSafeInteger))return '请选择单位'
   const selected=[...new Set(cmd.ids)].map(i=>g.byId.get(i)).filter(b=>b?.team===team&&!b.wave&&active(b))
-  const group=selected.filter(u=>!occupied(u))
-  if(selected.length&&!group.length)return '队友正在驾驶所选单位'
+  const flyingOrder=type==='move'||type==='attackMove'||type==='attack'
+  const group=selected.filter(u=>!occupied(u)&&!(flyingOrder&&grounded(u)))
+  if(selected.length&&!group.length){
+    if(flyingOrder&&selected.some(grounded))return deckClosed
+    return '队友正在驾驶所选单位'
+  }
   if(type==='bombard'){
     if(!bounded(x,z))return '目标超出战场'
     const trucks=group.filter(u=>u.kind==='missile')
@@ -599,6 +606,7 @@ export function snapshot(g) {
     time:round(g.time),winner:g.winner,
     ...(g.defense&&{defense:defenseSnapshot(g)}),
     ...(g.map.geo&&{islands:true,supplyLimit:supplyLimit(g)}),
+    ...(g.beachheads&&{beachheads:g.beachheads.map(b=>({...b,progress:round(b.progress)}))}),
     ...(g.reserves&&{reserves:{...g.reserves}}),
     grenades:g.grenades.map(publicOrdnance),missiles:g.missiles.map(publicOrdnance),
     players:g.players.map(p=>({...p,tech:{...p.tech},credits:Math.floor(p.credits)})),
@@ -614,6 +622,7 @@ export function snapshot(g) {
       ...(e.rally && {rally:{...e.rally}}),...medicalSnapshot(g,e),...freightSnapshot(e),...robotSnapshot(e),
       ...(e.repairTarget&&g.time<e.repairUntil?{repairTarget:e.repairTarget}:{}),
       ...convoySnapshot(e),
+      ...(e.kind==='carrier'&&{deckDisabled:!!e.deckDisabled,deckHitX:e.deckHitX||0,deckHitZ:e.deckHitZ||0}),
       ...(e.cargo&&!e.wave&&!e.control&&!landingPlan(g,e,DEFS).error&&{canLand:true}),
       ...(e.naval?{naval:true,speed:round(e.speed),vx:round(e.vx),vz:round(e.vz),launchCooldown:round(e.launchCooldown),
         torpedoCooldown:round(e.torpedoCooldown),ciwsCooldown:round(e.ciwsCooldown),specialCooldown:round(e.specialCooldown),
@@ -710,10 +719,12 @@ export function step(g,dt=.05) {
     }
   }
   if(changed)recalc(g)
+  if(g.beachheads)updateBeachheads(g,dt,simAPI)
   if(g.defense)advanceDefense(g,dt,simAPI)
 }
 
 function produce(g,e,dt) {
+  if(e.deckDisabled)return false
   const q=e.queue[0],def=DEFS[q.key],p=g.players[e.team]
   q.progress=Math.min(1,q.progress+dt/(def||TECH[q.key]).time)
   if(q.progress<.999999) return false
@@ -749,6 +760,13 @@ function produce(g,e,dt) {
   return true
 }
 
+function checkDeckRepair(g,e){
+  if(e.deckDisabled&&e.hp/e.maxHp>=e.deckRestore){
+    e.deckDisabled=false
+    emit(g,e,'deckReady',{y:DEFS.carrier.deckHeight})
+  }
+}
+
 function service(g,e,dt) {
   const p=g.players[e.team]
   e.heal-=dt
@@ -757,6 +775,7 @@ function service(g,e,dt) {
     const gain=Math.min(rate*dt,e.maxHp-e.hp,p.credits/.18)
     p.credits=Math.max(0,p.credits-gain*.18)
     e.hp+=gain
+    if(gain>0)checkDeckRepair(g,e)
     if(e.hp>=e.maxHp) e.repairing=false
     if(e.heal<=0 && gain>0){
       emit(g,e,'repair',{target:e.id,tx:e.x,tz:e.z})
@@ -771,6 +790,7 @@ function service(g,e,dt) {
   }
   if(target){
     target.hp=Math.min(target.maxHp,target.hp+7)
+    checkDeckRepair(g,target)
     if(target.hp>=target.maxHp)target.repairing=false
     e.repairTarget=target.id;e.repairUntil=g.time+.55
     emit(g,e,'repair',{target:target.id,tx:target.x,tz:target.z})
@@ -1233,7 +1253,10 @@ function launchMissile(g,e,target,x,z){
   const distance=Math.hypot(x-e.x,z-e.z,ty-sy)
   const cruise=e.kind==='missile'
   const flight=e.battery?.8+distance/394:cruise?.8+distance/235:e.naval?.55+distance/263:.33+distance/490
-  const peak=cruise?clamp(distance*.18,15,236):clamp(distance*.052,5,80)
+  // The long crossing on Long Cape puts the launch depot directly behind
+  // its shipyard. Use a higher arc for that mission's mainland battery.
+  const ceiling=e.battery&&g.map.id===11?480:236
+  const peak=cruise?clamp(distance*.18,15,ceiling):clamp(distance*.052,5,80)
   const p={id:g.projectileId++,source:e.id,team:e.team,kind:e.kind,missile:true,
     x:e.x,y:sy,z:e.z,sy,tx:x,ty,tz:z,target:target?.id??null,
     vx:(x-e.x)/flight,vy:(ty-sy+4*peak)/flight,vz:(z-e.z)/flight,
@@ -1311,7 +1334,10 @@ function detonate(g,p) {
   let total=0
   for(const u of g.entities){
     if(!hostile(p,u)||u.deck==='parked'||(p.torpedo&&!u.naval))continue
-    const d=Math.hypot(Math.max(0,Math.sqrt(d2(u,p))-u.r),Math.max(0,p.y-u.y-DEFS[u.kind].height,u.y-p.y))
+    // The capital ship's submerged hull reaches the same depth here as
+    // in the swept contact test. A torpedo striking its keel is a direct hit.
+    const draft=p.torpedo&&u.kind==='carrier'?7:0
+    const d=Math.hypot(Math.max(0,Math.sqrt(d2(u,p))-u.r),Math.max(0,p.y-u.y-DEFS[u.kind].height,u.y-draft-p.y))
     if(d>=p.radius)continue
     // Solid cover stops blast pressure. Trees only mitigate direct fire.
     if(p.y<4+groundHeight(g.map,p.x,p.z) && !inSight(g,{x:p.x,z:p.z},u,Math.sqrt(d2(u,p))||.001))continue
@@ -1319,6 +1345,15 @@ function detonate(g,p) {
     hits.push({target:u.id,damage:round(amount)})
     total+=amount
     damage(g,source,u,amount)
+    if(u.kind==='carrier'&&u.hp>0&&!u.deckDisabled&&p.kind==='missile'&&p.missile&&amount>=120){
+      const dx=p.x-u.x,dz=p.z-u.z
+      u.deckDisabled=true
+      u.deckHitX=round(clamp(dx*Math.cos(u.yaw)-dz*Math.sin(u.yaw),-32,32))
+      u.deckHitZ=round(clamp(dx*Math.sin(u.yaw)+dz*Math.cos(u.yaw),-138,138))
+      u.deckRestore=Math.min(1,Math.max(.95,u.hp/u.maxHp+.03))
+      emit(g,u,'deckDisabled',{source:p.source,missile:p.id,x:p.x,y:DEFS.carrier.deckHeight,z:p.z})
+      strikeDisabledCarrier(g,u,simAPI)
+    }
   }
   const target=hits.find(h=>h.target===p.target)?.target??hits[0]?.target??null
   const extra=p.missile?{missile:p.id,...(p.torpedo&&{torpedo:true}),tx:p.tx,ty:p.ty,tz:p.tz}:{grenade:p.id,bomb:!!p.bomb}

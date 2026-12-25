@@ -35,6 +35,13 @@ video{width:100%;aspect-ratio:16/9;display:block;background:#020b10;box-shadow:0
 footer{padding-bottom:42px;align-items:flex-start}
 footer a{color:#fff}
 @media(max-width:600px){header{padding:14px 0}nav{gap:14px}.intro{align-items:flex-start;padding-top:24px;flex-direction:column}.play{padding:8px 16px}section{padding:22px 0}.row{gap:6px}p{font-size:14px}main{width:92%}}
+#chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1px;margin:15px 0;background:var(--line);border:1px solid var(--line)}
+#chapters button{background:#091a27;color:#e5f2fa;text-align:left;padding:11px 14px;border:none;cursor:pointer;font-weight:600;line-height:1.5;font-family:inherit;font-size:14px}
+#chapters time{font:13px ui-monospace,monospace;color:#8cbbd5;margin-right:12px}
+#chapters button:is(:hover,:focus-visible){background:#15374b}
+#chapters button[aria-current]{color:white;box-shadow:inset 3px 0 var(--cyan);background:#123c50}
+#chapters button[aria-current] time{color:var(--cyan)}
+@media(max-width:520px){#chapters{grid-template-columns:1fr 1fr}#chapters button{font-size:13px;padding:12px 7px}#chapters time{margin-right:7px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -46,14 +53,36 @@ footer a{color:#fff}
 <div class="row intro"><h1>钢铁前线 · 地球战役</h1><a class="play" href="./?mode=earth&amp;map=10">进入战役 →</a></div>
 <nav aria-label="视频和下载"><a href="./?mode=online">多人联机 →</a><a href="./?mode=duel">双 AI 对战 →</a><a href="#assault">抢滩行动 ↓</a><a href="#islands">海岛攻防 ↓</a><a href="#rts">经典 RTS ↓</a><a href="#duel">双 AI 实录 ↓</a><a href="#campaign">战役实录 ↓</a><a href="#defense">守塔实录 ↓</a><a href="./Vanguard-LAN.zip" download>下载局域网版</a><a href="https://github.com/shfzhangjian/AI_GTA/tree/main/vanguard/source#readme">中文手册 ↗</a></nav>
 <section id="assault">
-<small>01 / BEACHHEAD　·　60 秒　·　1080p</small>
+<small>01 / BEACHHEAD　·　2 分钟　·　1080p</small>
 <div class="row"><h2>抢滩行动</h2><a href="./?map=10">直接登陆 →</a></div>
-<p>从全球战区进入双帆水道。跟随第一批登陆兵踏上海滩，切换指挥视角观看舰炮与空中支援、远程火箭打击、航母增援和守岛部队反击。</p>
-<video controls playsinline preload="metadata" poster="./media/assault.jpg" src="./media/assault.mp4" aria-label="抢滩行动 60 秒实机集锦">
-<track src="./media/assault.vtt" kind="subtitles" srclang="zh" label="简体中文" default>
-<a href="./media/assault.mp4">观看登陆战实机集锦</a>
+<p>跟随普通话男声口令，从地球仪进入 12 个战区，穿越城市街巷、海湾与岛礁。第 40 秒起进入双帆水道，跟随步兵上岸，追踪远火弹群突破拦截，再看战机与潜艇合力击沉航母、登陆部队夺取滩头。</p>
+<video controls playsinline preload="metadata" poster="./media/assault.jpg?v=66" src="./media/assault.mp4?v=66" aria-label="抢滩行动 2 分钟实机集锦">
+<track src="./media/assault.vtt?v=66" kind="subtitles" srclang="zh" label="简体中文" default>
+<a href="./media/assault.mp4?v=66">观看登陆战实机集锦</a>
 </video>
-<p>选中登陆舰按回车或点「登陆兵视角」随队下船，按 F 返回指挥。<a href="./media/assault.mp4" download>下载视频 ↓</a></p>
+<div id="chapters" role="group" aria-label="点击战区或战斗片段定位视频">
+ <button type="button" data-second="0"><time>00:00</time>全球战区</button>
+ <button type="button" data-second="3"><time>00:03</time>棱港新城</button>
+ <button type="button" data-second="6"><time>00:06</time>林荫大道</button>
+ <button type="button" data-second="9"><time>00:09</time>旧城广场</button>
+ <button type="button" data-second="13"><time>00:13</time>烬湾海战</button>
+ <button type="button" data-second="17"><time>00:17</time>烬湾空袭</button>
+ <button type="button" data-second="21"><time>00:21</time>长岬海峡</button>
+ <button type="button" data-second="24"><time>00:24</time>环星浅礁</button>
+ <button type="button" data-second="27"><time>00:27</time>苍羽列岛</button>
+ <button type="button" data-second="30"><time>00:30</time>流光群岛</button>
+ <button type="button" data-second="33"><time>00:33</time>翡翠海岸</button>
+ <button type="button" data-second="37"><time>00:37</time>双月群岛</button>
+ <button type="button" data-second="40"><time>00:40</time>双帆水道</button>
+ <button type="button" data-second="60.8"><time>01:00</time>登陆兵视角</button>
+ <button type="button" data-second="77.7"><time>01:17</time>远火跟拍</button>
+ <button type="button" data-second="86.1"><time>01:26</time>甲板受损</button>
+ <button type="button" data-second="96.9"><time>01:36</time>战机突击</button>
+ <button type="button" data-second="105.4"><time>01:45</time>潜艇鱼雷</button>
+ <button type="button" data-second="111.3"><time>01:51</time>航母沉没</button>
+ <button type="button" data-second="114.8"><time>01:54</time>抢滩成功</button>
+</div>
+<p>选中登陆舰按回车或点「登陆兵视角」随队下船，按 F 返回指挥。单选飞机或火箭车按 C 跟拍。<a href="./media/assault.mp4?v=66" download>下载视频 ↓</a></p>
 </section>
 <section id="islands">
 <small>02 / ISLANDS　·　60 秒</small>
@@ -110,6 +139,24 @@ const clips = document.querySelectorAll('video')
 for (const clip of clips) clip.addEventListener('play', () => {
   for (const other of clips) if (other !== clip) other.pause()
 })
+const film=document.querySelector('#assault video')
+const chapters=[...document.querySelectorAll('#chapters button')]
+let active
+function syncChapter(){
+  const current=chapters.filter(b=>Number(b.dataset.second)<=film.currentTime).pop()
+  if(active===current)return
+  if(active)active.removeAttribute('aria-current')
+  active=current
+  if(active)active.setAttribute('aria-current','true')
+}
+for(const button of chapters)button.onclick=()=>{
+  film.currentTime=Number(button.dataset.second)
+  syncChapter()
+  film.play().catch(()=>{ /* Native player controls stay available. */ })
+  if(film.getBoundingClientRect().top<0)film.scrollIntoView({block:'start'})
+}
+film.addEventListener('timeupdate',syncChapter)
+syncChapter()
 </script>
 </body>
 </html>

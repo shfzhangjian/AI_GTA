@@ -7,6 +7,7 @@ import {assembly,part,lit,finish} from './model-forge.js'
 import {makeWreck,animateModel} from './models.js'
 import {sound} from './audio.js'
 import {Depths} from './ocean-depths.js'
+import {deckFire} from './deck-fire.js'
 import {oceanSpray} from './ocean-spray.js'
 import {wave,tide} from './ocean-waves.js'
 
@@ -94,12 +95,16 @@ export class OceanFX{
     root.position.y=(e.y||0)+scale*((fore+aft+left+right)*.25-.045)
     root.rotation.set(pitch*.81,yaw,roll*.68,'YXZ')
   }
-  splash(x,z,size,delay=0){
-    if(this.columns.length<52)this.columns.push({x,z,size,t:-delay})
+  splash(x,z,size,delay=0,impact=false){
+    if(this.columns.length<52)this.columns.push({x,z,size,t:-delay,impact})
   }
   event(e,view,race,units){
     if(!this.root.visible)return false
     const {x,z,kind,type}=e,def=DEFS[kind]
+    if(type==='deckDisabled'){
+      const hull=units.get(e.id)
+      if(hull)hull.root.userData.newDeckHit=true
+    }
     if(type==='death'&&def?.naval){
       const mesh=makeWreck(kind,race,e.team)
       const yaw=e.yaw??units.get(e.id)?.root.rotation.y??0
@@ -136,7 +141,17 @@ export class OceanFX{
       this.splash(e.tx,e.tz,def?.naval?.88:.24,.12)
     }
     if((type==='grenadeBlast'||type==='missileBlast')&&isWater(this.map,x,z)&&(e.y||0)<5){
-      this.splash(x,z,e.torpedo?4.36:e.bomb?3.3:type==='missileBlast'?3.27:.92)
+      const hull=e.torpedo&&units.get(e.target)?.root
+      if(hull?.name==='carrier'){
+        // Move the spray to the waterline outside the flight deck overhang.
+        const dx=Math.sin(hull.rotation.y),dz=Math.cos(hull.rotation.y)
+        const rx=x-hull.position.x,rz=z-hull.position.z
+        const offset=Math.max(-111,Math.min(111,rx*dx+rz*dz))
+        const side=(rx*dz-rz*dx<0?-1:1)*(33-Math.max(0,Math.abs(offset)-62)*.13)
+        const bx=hull.position.x+dx*offset+dz*side,bz=hull.position.z+dz*offset-dx*side
+        this.splash(bx,bz,7.15,0,true)
+        for(const j of [-1,1])this.splash(bx+dx*j*13,bz+dz*j*13,4.4,.135+j*.06)
+      }else this.splash(x,z,e.torpedo?4.36:e.bomb?3.3:type==='missileBlast'?3.27:.92,0,e.torpedo)
     }
     if(type==='missileLaunch'&&e.torpedo)this.splash(x,z,.61)
     return false
@@ -163,7 +178,9 @@ export class OceanFX{
     const ttl=6.5+Math.min(11,L*.066)
     while(trace.points.length&&t-trace.points[trace.points.length-1].t>ttl)trace.points.pop()
     bound.center.set(x,1,z);bound.radius=L*.69+90
-    if(!frustum.intersectsSphere(bound))return
+    const visible=frustum.intersectsSphere(bound)
+    if(e.kind==='carrier')deckFire(root,e,this.spray,t,visible&&root.visible)
+    if(!visible)return
     const width=e.kind==='carrier'?W*.54:W*.88
     for(const p of trace.points){
       const a=t-p.t,fade=1-smooth(a/ttl),w=width*(.84+.12*a)+1.44*a
@@ -204,11 +221,10 @@ export class OceanFX{
     let obj=this.ammo.get(m.id)
     if(!obj){
       obj=this.fish.clone()
-      obj.position.set(m.x,m.y,m.z)
       this.root.add(obj)
       this.ammo.set(m.id,obj)
     }
-    obj.position.lerp(vector.set(m.x,m.y,m.z),1-Math.exp(-24*dt))
+    obj.position.set(m.x,m.y,m.z)
     obj.quaternion.setFromUnitVectors(forward,vector.set(m.vx,m.vy,m.vz).normalize())
     obj.userData.frame=t
     const {x,y,z}=obj.position,yaw=Math.atan2(m.vx,m.vz)
@@ -297,12 +313,22 @@ const forward=new T.Vector3(0,0,1)
 
 // Pressure wave, a short opaque core, fingers of white water and finer drops
 // at ballistic heights, finally a ring of foam remaining on the surface.
-function column(c,time,{foam,mist}){
+function column(c,time,{foam,mist,fire}){
   const {x,z,size:r}=c
   const u=c.t/Math.sqrt(r),splash=Math.min(1,r*3)
   const diameter=(1.55+u*5.65)*r
   foam(x,.083,z,diameter,diameter,.054*time,milk,.72*splash*(1-smooth(u,.36,2.54)),1)
   foam(x,.076,z,3*r+diameter*.33,3*r+diameter*.33,0,milk,.79*(1-smooth(u,.26,2)))
+  if(c.impact&&u<.44){
+    const k=u/.44,w=r*(5.2+4*k),h=1.1*r+k*r*2
+    fire(x,h,z,w,w,.17,0xff6209,(1-k)*1.38,2,2.52)
+    fire(x,h,z,w*.51,w*.47,-.43,0xffdeb0,(1-k)**2,0,1.89)
+    for(let i=0;i<16;i++){
+      const a=i*2.39,d=r*k*(1+f(i*.716)*2.2)
+      fire(x+Math.cos(a)*d,1+r*k*(6.2-2.2*k)*(.5+f(i*.38)),z+Math.sin(a)*d,
+        .074*r,.49*r,-.79*Math.cos(a),0xffa130,(1-k)*.92,1,1.8)
+    }
+  }
   if(u>1.91)return
   const h=r*Math.max(0,11.65*u-6.63*u*u)
   const wide=.32+.78*r

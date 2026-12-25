@@ -145,7 +145,7 @@ function helm(c,e,hdg,kind,state){
   const air=kind==='carrier'&&state?.entities?.find(u=>u.deck&&u.carrier===e.id)
   const label=kind==='submarine'?'DEPTH '+Math.max(0,-(e.y||0)*1.25).toFixed(1)+' M':
     kind==='landing'?(e.assault?'CARGO  ':'TROOPS  ')+(e.cargo??5):
-    kind==='carrier'?air?'DECK  '+air.deck.toUpperCase():'DECK  CLEAR':'GUN  '+Math.round((((Math.PI-(e.aim||0))/tau)%1+1)%1*360)+'°'
+    kind==='carrier'?e.deckDisabled?'DECK  CLOSED':air?'DECK  '+air.deck.toUpperCase():'DECK  CLEAR':'GUN  '+Math.round((((Math.PI-(e.aim||0))/tau)%1+1)%1*360)+'°'
   text(c,label,128,231,19,amber)
 }
 function display(c,i,render){

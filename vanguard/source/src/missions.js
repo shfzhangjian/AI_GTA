@@ -86,6 +86,9 @@ export function deployMission(g,api){
   // Every assault formation starts afloat. Split shore positions into the
   // trench line, two reinforced gun positions and the inland reserve.
   const fronts=g.fronts=islands?[0,1]:attacker>=0?[1-attacker]:[]
+  if(fronts.length)g.beachheads=fronts.map(coast=>({
+    team:1-coast,coast,x:beaches[coast].x,z:beaches[coast].z,count:0,progress:0,secured:false,securedAt:null
+  }))
   // Island HQs must survive sustained off-map-range fire long enough for
   // a second reserve column to affect the battle. They remain destructible.
   if(fronts.length)for(const u of g.structures)if(u.kind==='hq')reinforceHull(u,3)

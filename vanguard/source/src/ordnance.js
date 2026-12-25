@@ -68,7 +68,8 @@ export function makeOrdnance(scene){
        obj.userData.plume=[]
      }
      const old=obj.position.clone()
-     obj.position.lerp(offset(dir),1-Math.exp(-dt*34))
+     if(big&&state.sampled)offset(obj.position)
+     else obj.position.lerp(offset(dir),1-Math.exp(-dt*34))
      dir.set(p.vx,p.vy,p.vz).normalize()
      const {x,y,z}=obj.position
      if(big){

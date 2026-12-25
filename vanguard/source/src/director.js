@@ -324,6 +324,9 @@ export class Director {
     }
     return {members,entries,sea,air,radius}
   }
+  displayed(e){
+    return e?.air ? this.a.world.units.get(e.id)?.pose||e : e
+  }
   tactical(u,t,aspect){
     const group=this.shot?(this.shot.group??=this.formation(u,t)):this.formation(u,t)
     const {members,entries,sea,air,radius}=group
@@ -336,7 +339,7 @@ export class Director {
     // Include complete oriented hulls, towers and elevated aircraft. Measure
     // in screen-plane world units, before choosing a zoom for this viewport.
     for(const initial of [u,...members]){
-      const e=this.units.get(initial.id)??initial
+      const e=this.displayed(this.units.get(initial.id)??initial)
       if(e!==u&&d2(u,e)>Math.max(radius*2.7,760)**2)continue
       const d=DEFS[e.kind],c=Math.abs(Math.cos(e.yaw||0)),s=Math.abs(Math.sin(e.yaw||0))
       const rx=d.building||!d.length?d.r:(d.width*c+d.length*s)*.5
@@ -357,6 +360,7 @@ export class Director {
   // two unrecognisable specks separated by several kilometres of empty field.
   compose(u,t,dt,cut){
     const w=this.a.world,v=w.view,aspect=w.w/w.h
+    u=this.displayed(u);t=this.displayed(t)
     const size=scale(u)
     let x=u.x,z=u.z-center(u)*cos/sin
     let height=Math.max(45,1.35*size,1.83*size/aspect,u.air?135:0,u.kind==='hq'?123:0)
@@ -382,6 +386,7 @@ export class Director {
     w.lens()
   }
   aim(u,t,dt,cut){
+    u=this.displayed(u);t=this.displayed(t)
     const v=this.a.world.view,deck=!!u.deck
     let yaw=u.air||u.naval?u.yaw:u.aim
     let up=deck?-.035:u.air?(u.pitch||0)-.21:u.naval?-.095:-.04

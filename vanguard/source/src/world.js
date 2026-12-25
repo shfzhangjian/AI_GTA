@@ -1,5 +1,7 @@
 import {addBunker} from './coast-render.js'
 import {unloading,landUnit,loadDeck,onDeck,seat} from './boarding.js'
+import {recordRounds,roundAt,followRound} from './chase.js'
+import {recordFlight,sampleFlight,remoteTime} from './flight-track.js'
 import {modelScale,pitch} from './command-view.js'
 import * as T from 'three'
 import {makeTerrain} from './terrain.js'
@@ -171,6 +173,7 @@ export class World {
     return best
   }
   reset(map,team,state){
+    this.flightTime=null;this.rounds=new Map();this.renderState=null
     this.closeup=null
     this.ocean.reset(map);this.service.reset();this.fx.clear();this.front=null;this.shake=this.blastHeat=0
     for(const item of this.units.values())this.scene.remove(item.root)
@@ -203,6 +206,8 @@ export class World {
   }
   accept(state){
     this.state=state
+    this.renderState=null
+    recordRounds(this.rounds,state)
     const ids=new Set()
     for(const e of state.entities){
       ids.add(e.id)
@@ -216,9 +221,15 @@ export class World {
         this.scene.add(root)
       }
       if(e.hp<item.e.hp)item.hit=1
+      if(e.air)recordFlight(item,e,state.time)
       item.e=e
     }
     for(const e of state.events){
+      const round=this.chase||this.closeup?.round
+      if(round&&round.id===e.missile){
+        if(e.type==='intercept')round.end={x:e.tx,y:e.ty,z:e.tz,intercepted:true}
+        if(e.type==='missileBlast')round.end={x:e.x,y:e.y,z:e.z}
+      }
       if(!this.ocean.event(e,this.view,state.players[e.team]?.race,this.units))
         this.fx.event(e,this.view,state.players[e.team]?.race,this.units.get(e.id))
       if(e.type==='deck'&&this.view.fps===e.id)this.shake=e.phase==='parked'?.14:.062
@@ -241,8 +252,9 @@ export class World {
       if((e.type==='shot'||e.type==='missileLaunch')&&item){
         item.recoil=1
         if(this.view.fps===e.id&&!this.passenger){
-          this.shake=['infantry','engineer','scout'].includes(e.kind)?.058:.125
-          this.kick=this.shake
+          const autoCannon=item.e.air&&e.type==='shot'
+          this.shake=autoCannon?Math.max(this.shake,.016):['infantry','engineer','scout'].includes(e.kind)?.058:.125
+          this.kick=autoCannon?.008:this.shake
         }
       }
       if(e.type==='death'){
@@ -251,6 +263,13 @@ export class World {
       }
     }
     for(const [id,u] of this.units)if(!ids.has(id)){this.scene.remove(u.root);this.units.delete(id)}
+  }
+  sampleFlights(dt,remainder,interval){
+    const time=this.state.time
+    this.flightTime=interval?remoteTime(this.flightTime,time,dt,interval):time-.05+remainder
+    for(const u of this.units.values())if(u.e.air)u.pose=sampleFlight(u,this.flightTime)
+    this.renderState=this.state.missiles.length?{...this.state,sampled:true,
+      missiles:this.state.missiles.map(p=>roundAt(this.rounds.get(p.id),this.flightTime))}:this.state
   }
   ghost(kind,x,z,valid){
     if(this.preview&&this.preview.name!==kind){
@@ -271,14 +290,17 @@ export class World {
   }
   // Read-only tracking shot. The controls restore the exact command view
   // before accepting another order, so the angled shot never affects picking.
-  followShip(e){
-    this.closeup={id:e.id,kind:e.kind,angle:e.yaw+(e.team?.93:-1.12),time:this.clock,old:{...this.view}}
+  followShip(e){this.followUnit(e)}
+  followUnit(e){
+    this.closeup={id:e.id,kind:e.kind,altitude:e.y||0,angle:e.yaw+(e.team?.93:-1.12),time:this.clock,old:{...this.view}}
     this.sizeCloseup()
     this.focus(e.x,e.z)
   }
   sizeCloseup(){
     const length=DEFS[this.closeup.kind].length
-    const height=Math.max(14,length*1.05,length*1.82*this.h/this.w)
+    const height=this.closeup.kind==='missile'?65:DEFS[this.closeup.kind].air?
+      Math.max(44,length*3.6,Math.max(60,length*6)*this.h/this.w):
+      Math.max(14,length*1.05,length*1.82*this.h/this.w)
     this.view.zoom=clamp(this.height*this.view.zoom/height,.003,5.2)
     this.lens()
   }
@@ -376,20 +398,29 @@ export class World {
       if(this.chase){
         const c=this.chase
         cam.fov=61;cam.updateProjectionMatrix()
-        const retreat=(c.finished?1+(this.clock-c.finished)*2:1)*(c.torpedo?2.3:4.6)
-        cam.position.set(c.at.x+(-4.5*c.dx+2.4*c.dz)*retreat,c.at.y+(c.torpedo?.24:2.6)*retreat,c.at.z+(-4.5*c.dz-2.4*c.dx)*retreat)
-        cam.lookAt(c.at.x+c.dx*1.45,c.at.y+.18,c.at.z+c.dz*1.45)
-        cam.rotateZ(-.045*(c.finished?0:1))
+        const age=c.finished==null?0:Math.min(1,(this.clock-c.finished)/.92)
+        const back=c.distance*(1+.67*age*age)
+        const side=back*.53,rise=back*(c.torpedo?.045:.59)
+        cam.position.set(c.at.x-back*c.dx+side*c.dz,c.at.y+rise,c.at.z-back*c.dz-side*c.dx)
+        cam.lookAt(c.at.x+c.dx*back*.06,c.at.y,c.at.z+c.dz*back*.06)
         view.x=cam.position.x;view.z=cam.position.z
       }
       this.sky.position.copy(cam.position)
     }else if(this.closeup){
       const {id,angle,time,kind}=this.closeup
-      const target=this.units.get(id)?.root.position
-      if(target)this.focus(target.x,target.z)
-      const azimuth=angle+.23*Math.sin((this.clock-time)*.31)
-      const tilt=.59,arm=this.distance*Math.cos(tilt)
-      cam.position.set(view.x+arm*Math.sin(azimuth),this.distance*Math.sin(tilt)+DEFS[kind].height*.28,view.z+arm*Math.cos(azimuth))
+      const {round}=this.closeup
+      const target=round?.at||this.units.get(id)?.root.position
+      const air=DEFS[kind].air||!!round
+      if(target){
+        if(air){
+          // Do not clamp the camera at the command map's pan limits.
+          view.x=target.x;view.z=target.z;this.closeup.altitude=target.y
+        }else this.focus(target.x,target.z)
+      }
+      const azimuth=round?round.heading+2.32:angle+.23*Math.sin((this.clock-time)*.31)
+      const tilt=air?.81:.59,arm=this.distance*Math.cos(tilt)
+      const height=air?this.closeup.altitude:DEFS[kind].height*.28
+      cam.position.set(view.x+arm*Math.sin(azimuth),this.distance*Math.sin(tilt)+height,view.z+arm*Math.cos(azimuth))
       cam.rotation.set(-tilt,azimuth,0,'YXZ')
     }else{
       cam.position.set(view.x+shake*(Math.random()-.5),this.distance*Math.sin(pitch),view.z+this.distance*Math.cos(pitch))
@@ -435,11 +466,17 @@ export class World {
       u.recoil*=Math.exp(-dt*9);u.hit*=Math.exp(-dt*5)
       const visible=this.view.fps||this.closeup?.id===e.id||Math.abs(e.x-this.view.x)<this.width*.6+DEFS[e.kind].r+50&&Math.abs(e.z-this.view.z)<this.depth*.6+(e.y||0)*1.4+DEFS[e.kind].r+50
       root.visible=!!visible&&(e.id!==this.view.fps||['carrier','destroyer','landing','boat'].includes(e.kind))&&!this.service.replaces(e)
-      root.position.lerp(v.set(e.x,(e.y||0),e.z),!visible||this.instant?1:smooth)
-      if(e.naval)root.position.y=e.y||0
-      root.rotation.y=approach(root.rotation.y,e.yaw,this.instant?1:smooth*.8)
-      if(e.air){root.rotation.x+=(-e.pitch-root.rotation.x)*smooth;root.rotation.z+=(e.roll-root.rotation.z)*smooth}
-      if(e.naval||e.deck)this.ocean.pose(root,e,t,dt)
+      if(e.air){
+        const p=u.pose||e
+        root.position.set(p.x,p.y,p.z)
+        root.rotation.set(-p.pitch,p.yaw,p.roll,'YXZ')
+      }else{
+        root.position.lerp(v.set(e.x,(e.y||0),e.z),!visible||this.instant?1:smooth)
+        if(e.naval)root.position.y=e.y||0
+        root.rotation.y=approach(root.rotation.y,e.yaw,this.instant?1:smooth*.8)
+      }
+      const posed=u.pose||e
+      if(e.naval||posed.deck)this.ocean.pose(root,posed,t,dt)
       else if(this.map.geo&&!e.air&&DEFS[e.kind].r>1&&!DEFS[e.kind].building){
         const {x,z}=root.position,a=root.rotation.y
         const rise=t=>groundHeight(this.map,x+Math.sin(t)*2,z+Math.cos(t)*2)
@@ -469,23 +506,24 @@ export class World {
         u.ramp=null
       }
     }
-    // Only follow the local launch, then hold the detonation for a moment.
-    const p=this.track&&this.state.missiles.find(m=>m.source===this.view.fps)
-    if(!this.track)this.chase=null
-    else if(p){
-      const h=Math.hypot(p.vx,p.vz)||1
-      if(!this.chase)this.chase={at:new T.Vector3(p.x,p.y,p.z),dx:p.vx/h,dz:p.vz/h}
-      this.chase.torpedo=p.torpedo;this.chase.dx=p.vx/h;this.chase.dz=p.vz/h
-      this.chase.at.lerp(v.set(p.x,p.y,p.z),1-Math.exp(-dt*29))
-    }else if(this.chase){
-      this.chase.finished??=this.clock
-      if(t-this.chase.finished>.86)this.chase=null
+    const frame=this.renderState||this.state
+    this.chase=this.track?followRound(this.chase,this.view.fps,frame.missiles,t,dt):null
+    const shot=this.closeup
+    if(shot?.kind==='missile'){
+      const previous=shot.round
+      shot.round=followRound(previous,shot.id,frame.missiles,t,dt)
+      if(previous&&!shot.round)this.sizeCloseup()
+      if(shot.round){
+        const height=(shot.round.distance*1.96+20)*Math.max(1,this.h/this.w)
+        this.view.zoom=clamp(this.height*this.view.zoom/height,.003,5.2)
+        this.lens()
+      }
     }
     this.instant=false;this.camera()
     this.terrain.update(t,this.cam)
     this.service.update(dt,t,this.units,this.cam,this.state,this.view.fps)
-    this.ocean.update(dt,t,this.units,this.cam,this.state,this.view.fps,this)
-    this.fx.update(dt,t,this.units,this.cam,this.view.fps,this.state)
+    this.ocean.update(dt,t,this.units,this.cam,frame,this.view.fps,this)
+    this.fx.update(dt,t,this.units,this.cam,this.view.fps,frame)
     if(this.high){this.optics(this);return}
     this.gl.clear()
     this.gl.render(this.scene,this.cam)

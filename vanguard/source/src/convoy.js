@@ -108,3 +108,49 @@ export function fireSupport(g,e,api){
   api.launchMissile(g,e,target||null,aim.x,aim.z)
   e.cooldown=14
 }
+
+// The attackers must actually get off their transports and hold the strip.
+// The progress bar drains if troops withdraw, are evacuated, or lose control.
+export function updateBeachheads(g,dt,api){
+  for(const head of g.beachheads){
+    if(head.secured)continue
+    // Complete the first echelon before measuring the hold. A lost ship
+    // or one reassigned by a player no longer blocks this objective.
+    const incoming=g.entities.some(u=>u.team===head.team&&u.assault<=3&&
+      (u.autoLand||g.time-u.landedAt<7.2))
+    let lead, defenders=0, count=0
+    for(const u of g.entities){
+      if(u.air||u.naval||u.hp<=0||u.disembarkUntil>g.time||u.down||u.evac||u.progress<1||dist(head,u)>125)continue
+      const d=api.DEFS[u.kind]
+      if(u.team===head.coast){
+        if(d.damage)defenders++
+      }else if(!d.building&&d.damage&&u.kind!=='hauler'){
+        count++
+        if(u.disembarkUntil!=null)lead=u
+      }
+    }
+    head.count=count
+    const holding=lead&&count>=2&&count>defenders
+    head.progress=lead&&!incoming?Math.min(1,Math.max(0,head.progress+(holding?1:-2)*dt/15)):0
+    if(head.progress<1)continue
+    head.secured=true
+    head.securedAt=Math.round(g.time*1000)/1000
+    const bonus=300
+    g.players[head.team].credits+=bonus
+    api.emit(g,lead,'beachhead',{...head,bonus})
+  }
+}
+
+// Coordinate available reserves only once, on confirmation of a flight-deck
+// hit. Explicit orders, a player at the controls or losses can prevent it.
+export function strikeDisabledCarrier(g,ship,api){
+  if(!ship.relief||ship.strikeCalled||!g.fronts?.includes(ship.team))return
+  ship.strikeCalled=true
+  const reserves=g.entities.filter(u=>u.team!==ship.team&&u.hp>0&&!u.control&&u.order==='idle')
+  const submarine=reserves.filter(u=>u.kind==='submarine'&&dist(u,ship)<api.DEFS.submarine.torpedoRange)
+    .sort((a,b)=>dist(a,ship)-dist(b,ship))[0]
+  const fighter=reserves.find(u=>u.kind==='fighter'&&u.deck==='parked'&&!g.byId.get(u.carrier)?.deckDisabled)
+  // Acquire the naval lock after the fighter has cleared its own deck.
+  if(fighter)fighter.launchCooldown=Math.max(fighter.launchCooldown,3)
+  for(const unit of [submarine,fighter])if(unit)api.assign(unit,'attack',ship.x,ship.z,ship.id)
+}

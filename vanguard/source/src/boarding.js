@@ -161,7 +161,8 @@ export function updateWaves(a,bar){
   bar.hidden=!!(a.observing||state.defense||w.view.fps||!group.length||a.attack||a.bombard||a.build)
   if(bar.hidden)return
   const own=team===a.team
-  const label=own?'登陆梯队':'敌方梯队'
+  const secured=state.beachheads?.some(b=>b.team===team&&b.secured)
+  const label=secured?(own?'已占滩头':'滩头失守'):(own?'登陆梯队':'敌方梯队')
   const start=bar.firstElementChild
   start.classList.toggle('start',!a.live)
   start.textContent=a.live?label:'▶ 开始行动'
@@ -180,4 +181,23 @@ export function updateWaves(a,bar){
     b.lastElementChild.textContent=phase
     b.style.setProperty('--progress',(ship?.cargo?100*clamp(1-dist/(n===1?136:n===2?245:257)):100)+'%')
   }
+}
+
+// Reconstruct the objective from the authoritative snapshot even on a
+// late join. Keep a shorter status in the flotilla bar after the banner.
+export function beachReport(a,panel){
+  const team=landingTeam(a)
+  const {state}=a
+  const b=state.beachheads?.find(x=>x.team===team)
+  panel.hidden=!b||(!b.secured&&!(b.progress>0))||(b.secured&&state.time-b.securedAt>8&&!(state.time<a.beachViewUntil))
+  if(panel.hidden)return
+  const enemy=!a.observing&&team!==a.team
+  const who=a.observing?(team?'红方 · ':'蓝方 · '):''
+  panel.classList.toggle('hostile',enemy)
+  panel.classList.toggle('secured',!!b.secured)
+  panel.firstElementChild.textContent=who+(b.secured?(enemy?'滩头失守':'抢滩成功'):(enemy?'敌军抢滩':'争夺滩头'))
+  panel.querySelector('span').textContent=b.secured?
+    (enemy?'敌军已建立滩头阵地':'滩头阵地已建立 · 补给到达'):
+    b.count+' 个单位在岸 · '+Math.floor(b.progress*100)+'%'
+  panel.style.setProperty('--held',(b.secured?100:b.progress*100)+'%')
 }

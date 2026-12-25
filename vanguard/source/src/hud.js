@@ -1,5 +1,5 @@
 import {batteryRange} from './convoy.js'
-import {findMarine,updateWaves} from './boarding.js'
+import {findMarine,updateWaves,beachReport} from './boarding.js'
 import {scenes} from './scenarios.js'
 import {quickShips,major,oceanMap,deckText,shipPower,measure,METRES} from './scale.js'
 import {icon,emblem,crystal} from './icons.js'
@@ -160,6 +160,7 @@ export class Hud{
     const own=s.entities.filter(e=>e.team===team)
     const units=a.chosen
     updateWaves(a,$('waves'))
+    beachReport(a,$('beachhead'))
     const siege=s.defense,panel=$('defense')
     panel.hidden=!siege
     if(siege){
@@ -181,16 +182,23 @@ export class Hud{
     const e=units[0]||own.find(e=>e.kind==='hq')
     const single=units.length===1&&!a.bombard&&!a.attack&&!a.build
     const [embark,deck,special,marine,closeup]=$('ship-orders').children
-    const host=own.find(u=>u.kind==='carrier')
+    const assigned=own.find(u=>u.kind==='carrier'&&u.id===e?.carrier)
+    const host=e?.kind==='carrier'?e:e?.deck?assigned:
+      own.find(u=>u.kind==='carrier'&&!u.deckDisabled)||assigned||own.find(u=>u.kind==='carrier')
     const parked=e?.kind==='carrier'&&own.find(u=>u.carrier===e.id&&u.deck==='parked')
     embark.hidden=!single||e?.kind!=='carrier'||!!w.view.fps
     deck.hidden=!single||!host||!['carrier','fighter'].includes(e?.kind)
     marine.hidden=!single||!e?.assault||e.kind!=='landing'||!!w.view.fps||!e.cargo&&!findMarine(a,e)
     special.hidden=!!w.passenger||!single||!['landing','submarine'].includes(e?.kind)
-    closeup.hidden=!single||!e?.naval||!!w.view.fps
+    closeup.hidden=!single||!(e?.naval||e?.air||e?.kind==='missile')||!!w.view.fps
+    if(!closeup.hidden)closeup.firstChild.textContent=e.air?'飞机跟拍 ':e.kind==='missile'?'远火跟拍 ':'舰艇近景 '
     $('ship-orders').hidden=embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden&&marine.hidden
     if(!embark.hidden)embark.querySelector('span').textContent=parked?'驾驶舰载机':'生产舰载机'
-    if(!deck.hidden)deck.querySelector('span').textContent=deckText(a,e)
+    if(!deck.hidden){
+      deck.disabled=!!host.deckDisabled
+      deck.querySelector('span').textContent=deck.disabled?'甲板受损 · 暂停起降':deckText(a,e)
+    }
+    embark.disabled=!!e?.deckDisabled
     if(!special.hidden){
       special.querySelector('span').textContent=shipPower(e,s.time)
       special.disabled=e.kind==='landing'&&!e.cargo
@@ -207,7 +215,7 @@ export class Hud{
       $('size').hidden=n>1
       const hp=n>1?units.reduce((v,u)=>v+u.hp,0):e.hp
       const total=n>1?units.reduce((v,u)=>v+u.maxHp,0):e.maxHp
-      const label=n>1?'编队 × '+n:e.kind==='hauler'?e.status+' · '+e.load:e.kind==='mine'?'库存 '+e.stock+' / 840':e.battery?'远程火箭车':e.bunker?'岸防碉堡':DEFS[e.kind].name
+      const label=n>1?'编队 × '+n:e.kind==='hauler'?e.status+' · '+e.load:e.kind==='mine'?'库存 '+e.stock+' / 840':e.deckDisabled?'航母 · 甲板受损':e.battery?'远程火箭车':e.bunker?'岸防碉堡':DEFS[e.kind].name
       const tone=hp<.28*total?'#ff765a':hp<.54*total?'#ffd966':'#62e592'
       $('unitname').textContent=label
       $('hp').textContent=e.progress<1?'建造 '+Math.floor(e.progress*100)+'%':hp+' / '+total

@@ -60,7 +60,7 @@ export function drawSight(g,w){
    g.save();g.strokeStyle='#f4fff995';g.lineWidth=1.5;g.shadowBlur=3;g.shadowColor='#000'
    targetBox(g,w.w/2,w.h/2,Math.min(w.h*.25,w.w*.27))
    g.font='600 12px system-ui';g.textAlign='center';g.fillStyle='#fff'
-   g.fillText(c.finished?'抵达目标':(c.torpedo?'鱼雷深度   /   ':'飞弹高度   /   ')+measure(Math.abs(c.at.y))+' m',w.w/2,w.h*.78)
+   g.fillText(c.finished!=null?(c.end?.intercepted?'已被拦截':'跟拍结束'):(c.torpedo?'鱼雷深度   /   ':'飞弹高度   /   ')+measure(Math.abs(c.at.y))+' m',w.w/2,w.h*.78)
    g.restore();return
  }
  const e=u.e,cx=w.w/2,cy=w.h/2,def=DEFS[e.kind]
