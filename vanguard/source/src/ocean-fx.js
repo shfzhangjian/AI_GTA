@@ -1,3 +1,4 @@
+import {modelScale} from './command-view.js'
 import {DECK_LANE} from './scale.js'
 import * as T from 'three'
 import {isWater,coastZ} from './maps.js'
@@ -105,7 +106,7 @@ export class OceanFX{
       mesh.position.set(x,e.y||0,z);mesh.rotation.set(0,yaw,0,'YXZ')
       const L=def.length,W=def.width
       this.root.add(mesh)
-      this.wrecks.push({mesh,x,z,L,W,yaw,start:e.y||0,sign:e.id%2?1:-1,t:0,life:5.5+.064*L})
+      this.wrecks.push({mesh,kind,naval:true,x,z,L,W,yaw,start:e.y||0,sign:e.id%2?1:-1,t:0,life:5.5+.064*L})
       this.splash(x,z,1.25+.025*L)
       for(const side of [-1,1]){
         this.splash(x+Math.sin(yaw)*L*.27*side,z+Math.cos(yaw)*L*.27*side,.76+.015*L,.42+.14*side)
@@ -142,7 +143,7 @@ export class OceanFX{
   }
   wake(e,root,t,dt){
     const {foam,mist}=this.spray
-    const {x,z}=root.position,d=DEFS[e.kind],L=d.length,W=d.width
+    const {x,z}=root.position,d=DEFS[e.kind],L=d.length*root.scale.x,W=d.width*root.scale.x
     const yaw=root.rotation.y,dx=Math.sin(yaw),dz=Math.cos(yaw)
     const speed=clamp((e.speed||0)/d.speed)
     const deep=1-smooth(-(e.y||0),.45,6.7)
@@ -258,7 +259,7 @@ export class OceanFX{
       }
     }
   }
-  update(dt,t,units,cam,state,fps){
+  update(dt,t,units,cam,state,fps,world){
     if(!this.root.visible)return
     const under=this.underwater(cam)
     frustum.setFromProjectionMatrix(mat.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
@@ -277,7 +278,10 @@ export class OceanFX{
       if((w.t+=dt)>=w.life){
         w.mesh.removeFromParent()
         this.wrecks.splice(i,1)
-      }else sink(w,t,this.spray)
+      }else{
+        w.mesh.scale.setScalar(world?modelScale(world,w):1)
+        sink(w,t,this.spray)
+      }
     }
     for(let i=this.columns.length-1;i>=0;i--){
       const c=this.columns[i]
@@ -324,7 +328,7 @@ function column(c,time,{foam,mist}){
 }
 
 function sink(w,time,{foam,mist,fire}){
-  const {x,z,L,W,mesh,life,yaw,sign,t}=w
+  const {x,z,mesh,life,yaw,sign,t}=w,L=w.L*mesh.scale.x,W=w.W*mesh.scale.x
   const progress=t/life,dx=Math.sin(yaw),dz=Math.cos(yaw)
   const roll=sign*(.073*Math.sin(t*4.6)+1.42*smooth(progress,.1,.86))
   const pitch=-.47*smooth(progress,.13,.79)

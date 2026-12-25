@@ -49,7 +49,10 @@ export const waterShader=`
   sky=mix(sky,vec3(.88,.91,.98),smoothstep(.44,.77,.52*cloud.a+.48*cloud.b)*.53);
   vec3 ocean=mix(seaA,seaB,depth);
   ocean=mix(ocean,vec3(.016,.219,.276),.15+.26*s.a);
-  ocean*=.67+.38*s.b+.24*n.b+.098*k.g+.24*swellAt.x;
+  // Break up long parallel wave bands when seen across a ship's beam.
+  float scaleLight=isOrthographic?.13:.24;
+  ocean*=.62+.42*s.b+.25*n.b+.13*k.g+scaleLight*swellAt.x;
+  ocean+=vec3(.012,.063,.061)*smoothstep(.42,.70,tideBand.r*.45+s.g*.55);
   ocean*=1.-.5*reef;
   ocean*=.78+.31*tideBand.b+.18*tideBand.g;
   ocean=mix(ocean,vec3(.008,.238,.236),.26*reef+.13*tideBand.a);
@@ -61,6 +64,11 @@ export const waterShader=`
   float glint=dot(reflected,normalize(vec3(.14,.6,-.87)));
   vec3 glare=vec3(1.,.88,.64)*(pow(sun,62.)+7.*pow(sun,530.));
   glare+=vec3(.77,.91,1.)*pow(max(0.,glint),175.)*(.099+.53*smoothstep(.41,.82,k.g))*(isOrthographic?.24:.91);
+  if(isOrthographic){
+    float wavelets=.48*n.r+.29*k.b+.23*rip.g;
+    float lights=pow(max(0.,dot(reflected,normalize(vec3(-.42,.62,-.68)))),34.);
+    glare+=vec3(.77,.90,1.)*lights*smoothstep(.54,.76,wavelets)*.69*(1.-distant);
+  }
   float crest=smoothstep(.32,.61,swellAt.x)*smoothstep(.56,.8,n.g*.32+k.g*.46+(.4*rip.r+.6*k.b)*.22);
   float shore=shoreZ+n.g*.39+k.r*.24+.28*sin(time*2.2+n.b*3.1);
   float foam=1.-smoothstep(.17,.91,shore);

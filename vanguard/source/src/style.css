@@ -655,3 +655,17 @@ body.fp :is(#ledger,#supply){display:none}
  #hud #map-label time{display:none}
  #hud #badge{width:37px}
 }
+
+#view-tools{display:flex;position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;overflow:hidden}
+#view-tools button{height:32px;padding:0 12px;gap:8px;font-size:13px;font-weight:600}
+#view-tools kbd{position:static;color:#afc4d6;font:600 11px var(--number)}
+#command-view{border-right:1px solid var(--line)}
+#command-view[aria-pressed=true]{color:#93f3ff;background:#1271a454}
+#view-tools button:hover{background:#199cec4f}
+@media(max-width:1100px),(max-height:630px){
+ #view-tools kbd{display:none}
+ #view-tools button{font-size:12px;padding:0 8px;height:30px}
+}
+@media(orientation:portrait) and (max-width:600px){
+ #view-tools button{padding:0 5px;font-size:11px;height:32px}
+}

@@ -1,3 +1,4 @@
+import {openingView,atOpening} from './command-view.js'
 import {major} from './scale.js'
 import {HALF_W,HALF_H} from './maps.js'
 import {DEFS} from './sim.js'
@@ -47,6 +48,7 @@ export function bind(a){
   }
   a.poll=(dt,t)=>{
     if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
+    if(w.closeup)return
     const f=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-joy.y
     const r=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-((keys.has('KeyA')&&(v.fps||t-leftAt>=190))||keys.has('ArrowLeft')?1:0)+joy.x
     if(a.observing&&(v.fps||a.director.active))return
@@ -69,7 +71,15 @@ export function bind(a){
       if(a.pointer)a.preview(a.pointer)
     }
   }
-  window.addEventListener('resize',()=>{w.resize();a.hud.resize()})
+  window.addEventListener('resize',()=>{
+    const initial=w.classic&&!v.fps&&!w.closeup&&atOpening(w)
+    w.resize();a.hud.resize()
+    if(initial){
+      openingView(w,a.network)
+      w.opening={...v}
+    }
+    if(w.closeup)w.sizeCloseup()
+  })
   window.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()})
   window.addEventListener('blur',a.stopInput)
   document.addEventListener('visibilitychange',()=>{a.stopInput();a.lastTime=0})
@@ -88,7 +98,7 @@ export function bind(a){
   c.addEventListener('wheel',e=>{
     e.preventDefault()
     if(a.observing)a.audience.manual()
-    if(v.fps||a.dialog.page)return
+    if(v.fps||a.dialog.page||w.closeup)return
     w.zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-120,120)*.0038),e.clientX,e.clientY)
   },{passive:false})
   document.addEventListener('mousemove',e=>{
@@ -107,6 +117,7 @@ export function bind(a){
     if(e.button===0)fire=false
   })
   c.addEventListener('pointerdown',e=>{
+    if(w.closeup){a.action('cinema');return}
     if(a.dialog.page||a.lost||a.aiUI?.dialog.open)return
     if(a.observing)a.audience.manual()
     const x=e.clientX,y=e.clientY,touch=e.pointerType==='touch'
@@ -185,7 +196,7 @@ export function bind(a){
       a.box=null
       const units=a.own.filter(u=>{
         if(DEFS[u.kind].building||u.kind==='hauler')return false
-        const pos=w.screen(u.x,u.z,(u.y||0)+.65)
+        const pos=w.unitPoint(u)
         return (pos.x-x)*(pos.x-p.sx)<=0&&(pos.y-y)*(pos.y-p.sy)<=0
       })
       if(units.length)a.select(units.map(u=>u.id),e.shiftKey)
@@ -250,10 +261,14 @@ export function bind(a){
       else a.audience.manual()
       return
     }
-    if(a.observing&&!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space'].includes(k))return
+    if(a.observing&&!['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ShiftLeft','ShiftRight','Space','KeyZ','KeyG'].includes(k))return
     unlock()
     if(a.dialog.page){if(k==='Escape')a.dialog.escape();return}
     if(a.observing&&k!=='ShiftLeft'&&k!=='ShiftRight')a.audience.manual()
+    if(w.closeup){
+      if(['KeyC','Escape','KeyV'].includes(k))a.action('cinema')
+      return
+    }
     if(k==='KeyT'){a.voice();return}
     if(k==='Escape'&&!$('voice-menu').hidden){a.closeVoice();return}
     if(k==='KeyL'){a.action('deck');return}
@@ -271,7 +286,7 @@ export function bind(a){
     if(k==='KeyG'&&v.fps)arm()
     if(k==='Space'&&v.fps)pulseUntil=performance.now()+125
     keys.add(k)
-    const acts={KeyK:'carrier',KeyY:'destroyer',KeyI:'submarine',KeyN:'landing',KeyU:'heli',KeyJ:'fighter',KeyO:'bomber',KeyQ:'all',KeyA:'attack',KeyB:'bombard',KeyX:'stop',KeyR:'repair',KeyF:'fps',Space:'base',Equal:'in',Minus:'out',KeyP:'pause',KeyM:'sound',KeyH:'settings'}
+    const acts={KeyC:'closeup',KeyZ:'view',KeyG:'battle',KeyK:'carrier',KeyY:'destroyer',KeyI:'submarine',KeyN:'landing',KeyU:'heli',KeyJ:'fighter',KeyO:'bomber',KeyQ:'all',KeyA:'attack',KeyB:'bombard',KeyX:'stop',KeyR:'repair',KeyF:'fps',Space:'base',Equal:'in',Minus:'out',KeyP:'pause',KeyM:'sound',KeyH:'settings'}
     if(k==='KeyF'||k==='KeyP'||k==='KeyM')a.action(acts[k])
     else if(!v.fps){
       // A is also the pan-left key. Use attack mode on a short press.

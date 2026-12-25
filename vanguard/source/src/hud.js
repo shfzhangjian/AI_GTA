@@ -172,13 +172,14 @@ export class Hud{
     $('barrage').hidden=!!w.view.fps||a.bombard||!!a.build||a.attack||!units.some(u=>u.kind==='missile')
     const e=units[0]||own.find(e=>e.kind==='hq')
     const single=units.length===1&&!a.bombard&&!a.attack&&!a.build
-    const [embark,deck,special]=$('ship-orders').children
+    const [embark,deck,special,closeup]=$('ship-orders').children
     const host=own.find(u=>u.kind==='carrier')
     const parked=e?.kind==='carrier'&&own.find(u=>u.carrier===e.id&&u.deck==='parked')
     embark.hidden=!single||e?.kind!=='carrier'||!!w.view.fps
     deck.hidden=!single||!host||!['carrier','fighter'].includes(e?.kind)
     special.hidden=!single||!['landing','submarine'].includes(e?.kind)
-    $('ship-orders').hidden=embark.hidden&&deck.hidden&&special.hidden
+    closeup.hidden=!single||!e?.naval||!!w.view.fps
+    $('ship-orders').hidden=embark.hidden&&deck.hidden&&special.hidden&&closeup.hidden
     if(!embark.hidden)embark.querySelector('span').textContent=parked?'驾驶舰载机':'生产舰载机'
     if(!deck.hidden)deck.querySelector('span').textContent=deckText(a,e)
     if(!special.hidden){
@@ -292,7 +293,7 @@ export class Hud{
       const showHp=fp?(!w.chase&&!own&&hit>.16&&w.view.ads<.15):hit>.04||e.hp<e.maxHp||e.progress<1||hovered||selected&&!d.building
       if(fp&&Math.hypot(e.x-w.view.x,e.z-w.view.z)>d.r+220)continue
       if(!showHp&&!selected&&!hovered&&!e.repairing)continue
-      const p=root.position,s=w.screen(p.x,p.z,p.y),r=w.ppm*d.r
+      const p=root.position,s=w.screen(p.x,p.z,p.y),r=w.ppm*d.r*root.scale.x
       if(!fp&&(s.x< -r||s.x>w.w+r||s.y< -r||s.y>w.h+180))continue
       if(!fp&&(selected||hovered)){
         if(major(e)){
@@ -301,7 +302,7 @@ export class Hud{
           for(const end of [-1,1])for(const side of [-1,1]){
             g.beginPath()
             for(const [i,j] of [[.34,.55],[.53,.55],[.53,.28]]){
-              const along=d.length*end*i,offset=d.width*side*j
+              const along=d.length*root.scale.x*end*i,offset=d.width*root.scale.x*side*j
               const q=w.screen(p.x+along*dx+offset*dz,p.z+along*dz-offset*dx,p.y)
               g.lineTo(q.x,q.y)
             }
@@ -319,9 +320,9 @@ export class Hud{
         }
       }
       if(showHp){
-        const m=w.screen(p.x,p.z,p.y+d.height*Math.max(e.progress,.33)+.28)
+        const m=w.screen(p.x,p.z,p.y+d.height*root.scale.x*Math.max(e.progress,.33)+.28)
         if(m.hidden||m.x<0||m.y<0||m.x>w.w||m.y>w.h)continue
-        const len=fp?46:clamp(r*1.7,22,85),k=Math.round(m.x-len*.5),y=Math.round(m.y)-7
+        const len=fp?46:clamp(r*1.7,w.classic?(d.r<.6?12:17):22,85),k=Math.round(m.x-len*.5),y=Math.round(m.y)-7
         g.fillStyle='#05141de0';g.fillRect(k-1,y-1,len+2,5)
         g.fillStyle=e.progress<1?'#ffd262':own?'#59ec91':'#ff6856'
         g.fillRect(k,y,len*(e.progress<1?e.progress:e.hp/e.maxHp),3)

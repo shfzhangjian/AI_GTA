@@ -47,6 +47,10 @@ try{
  const start=()=>click('[data-menu="start"]')
  await p.waitForTimeout(1600)
  await snap(p,'base')
+ // Keep the original tank and build-site pixel checks in the original view.
+ // tests/command-view.mjs covers adaptive framing and picking in classic view.
+ assert.equal(await p.locator('#command-view').getAttribute('aria-pressed'),'true')
+ await click('#command-view')
  await p.mouse.click(965,486)
  assert.equal(await p.locator('#unitname').innerText(),'主战坦克')
  await p.waitForFunction(()=>audioCheck.decoded===56&&audioCheck.beds===10)
@@ -97,6 +101,7 @@ try{
  await click('#pause')
  await snap(p,'help')
  await click('[data-menu=back]')
+ await click('#command-view')
  for(const id of [1,2,3,4,6,5]){
   await click('#battle')
   await choose(id)
@@ -189,7 +194,8 @@ try{
  await p.waitForSelector('[data-key=medic]')
  await p.close()
  const m=await open({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:2})
- await m.touchscreen.tap(528,212)
+ await m.touchscreen.tap(483,187)
+ assert.equal(await m.locator('#unitname').innerText(),'主战坦克')
  await snap(m,'mobile')
  await m.locator('#orders [data-action=fps]').tap()
  await m.waitForSelector('#return')

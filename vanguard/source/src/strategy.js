@@ -39,7 +39,7 @@ export function overlay(a,g){
    g.save();g.beginPath();g.ellipse(x,y,r,r*.64,0,0,Math.PI*2);g.strokeStyle='#86ffdcab';g.setLineDash([7,6]);g.stroke();g.restore()
  }
  for(const {root,e} of w.units.values()){
-   const d=DEFS[e.kind],tiny=d.r*w.ppm<(d.r<.6?1.15:4.1),spot=e.spot>now&&e.team!==a.team,active=a.ids.includes(e.id)
+   const d=DEFS[e.kind],tiny=d.r*root.scale.x*w.ppm<(d.r<.6?1.15:4.1),spot=e.spot>now&&e.team!==a.team,active=a.ids.includes(e.id)
    if(!tiny&&!spot&&e.kind!=='hauler')continue
    const {x,y}=w.screen(root.position.x,root.position.z,root.position.y)
    if(x<0||x>w.w||y<0||y>w.h)continue
@@ -63,7 +63,7 @@ export function overlay(a,g){
      g.moveTo(-4,z-5);g.lineTo(4,z-5);g.lineTo(0,z);g.fill()
    }
    if(e.kind==='hauler'&&!tiny&&w.ppm>3&&(active||truck||!document.getElementById('ledger').hidden)){
-     const h=-d.height*w.ppm-22
+     const h=-d.height*root.scale.y*w.ppm-22
      g.fillStyle='#071829cc';g.fillRect(-40,h-4,80,20);g.fillStyle='#a3ffde'
      g.font='600 12px system-ui';g.textAlign='center';g.fillText(e.status+'  '+e.load,0,h+10)
    }

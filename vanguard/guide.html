@@ -44,9 +44,19 @@ footer a{color:#fff}
 </header>
 <main>
 <div class="row intro"><h1>钢铁前线 · 地球战役</h1><a class="play" href="./?mode=earth&amp;map=7">进入战役 →</a></div>
-<nav aria-label="视频和下载"><a href="./?mode=online">多人联机 →</a><a href="./?mode=duel">双 AI 对战 →</a><a href="#campaign">战役实录 ↓</a><a href="#defense">守塔实录 ↓</a><a href="./Vanguard-LAN.zip" download>下载局域网版</a><a href="https://github.com/shfzhangjian/AI_GTA/tree/main/vanguard/source#readme">中文手册 ↗</a></nav>
+<nav aria-label="视频和下载"><a href="./?mode=online">多人联机 →</a><a href="./?mode=duel">双 AI 对战 →</a><a href="#duel">双 AI 实录 ↓</a><a href="#campaign">战役实录 ↓</a><a href="#defense">守塔实录 ↓</a><a href="./Vanguard-LAN.zip" download>下载局域网版</a><a href="https://github.com/shfzhangjian/AI_GTA/tree/main/vanguard/source#readme">中文手册 ↗</a></nav>
+<section id="rts">
+<small>01 / CLASSIC RTS　·　60 秒</small>
+<div class="row"><h2>大部队集结与舰队出航</h2><a href="./?map=7">进入深蓝海峡 →</a></div>
+<p>框选部队、沿海推进、迎战守塔最后一波。第 24 秒起，跟随八艇编队出海，转入航母甲板、驱逐舰舰桥和水下鱼雷视角。</p>
+<video controls playsinline preload="metadata" poster="./media/rts.jpg" src="./media/rts.mp4" aria-label="经典指挥视角与舰艇近景实机集锦">
+<track src="./media/rts.vtt" kind="subtitles" srclang="zh" label="简体中文" default>
+<a href="./media/rts.mp4">观看 60 秒实机集锦</a>
+</video>
+<p>在游戏里按 Z 切换比例，按 G 聚焦战线。选中一艘舰艇按 C 或点「舰艇近景」开始跟拍，轻点画面返回。<a href="./media/rts.mp4" download>下载视频 ↓</a></p>
+</section>
 <section id="duel">
-<small>01 / QWEN4　×　QWEN4　·　60 秒</small>
+<small>02 / QWEN4　×　QWEN4　·　60 秒</small>
 <div class="row"><h2>双 AI 对决 · 深蓝海峡</h2><a href="./?mode=replay">跟随导播看完整对局 ↗</a></div>
 <p>红方率先空袭，蓝方航母随后被击毁。两位指挥官各拿下 22 次击毁，谁能先攻破对方基地？</p>
 <video controls playsinline preload="metadata" poster="./media/duel.jpg" src="./media/duel.mp4" aria-label="深蓝海峡双 AI 对战实机集锦">
@@ -56,7 +66,7 @@ footer a{color:#fff}
 <p>两方由同一台电脑上独立运行的两个 Qwen4 会话指挥。整局用时 9 分 1.6 秒。打开回放即可自由移动镜头、暂停或加速，无需安装模型。</p>
 </section>
 <section id="campaign">
-<small>02 / CAMPAIGN　·　60 秒</small>
+<small>03 / CAMPAIGN　·　60 秒</small>
 <div class="row"><h2>海陆空联合作战</h2><a href="./?map=7">试玩深蓝海峡 →</a></div>
 <p>从建造船坞到舰载机升空。按 J 登机，按 L 弹射起飞，按 F 切回指挥视角。</p>
 <video controls playsinline preload="metadata" poster="./media/fleet.webp" src="./media/campaign.mp4" aria-label="海陆空联合作战实录">
@@ -65,7 +75,7 @@ footer a{color:#fff}
 </video>
 </section>
 <section id="defense">
-<small>03 / DEFENSE　·　21 秒</small>
+<small>04 / DEFENSE　·　21 秒</small>
 <div class="row"><h2>六波守塔</h2><a href="./?mode=defense">开始布防 →</a></div>
 <p>沿橙色箭头寻找敌军来向。首波前架设炮塔，第四波前补上防空阵地，波次间派工程兵抢修。</p>
 <video controls playsinline preload="metadata" poster="./media/defense.jpg" src="./media/defense.mp4" aria-label="守塔攻防实录">
@@ -74,7 +84,7 @@ footer a{color:#fff}
 </video>
 </section>
 </main>
-<footer>双 AI 集锦由实战指令回放录制，另两段由脚本操作游戏录制。三段均经剪辑和混音，以 720p 播放。<a href="#duel">回到双 AI 集锦 ↑</a></footer>
+<footer>双 AI 集锦来自指令回放，其余视频用脚本操作游戏录制。首段剪辑自多场实战，部分镜头加速。四段均为 720p，经过剪辑和混音。<a href="#rts">回到舰队集锦 ↑</a></footer>
 <script>
 const clips = document.querySelectorAll('video')
 for (const clip of clips) clip.addEventListener('play', () => {

@@ -196,12 +196,12 @@ export function createEffects(scene){
       if(!local||!DEFS[k].air)for(let i=0;i<12;i++)puff(x+(rand()-.5)*1.3,e.y-1,z+(rand()-.5)*2.2,2.81,0xb6ada5,.46,.7+rand(),rand()*.65,rand()*3-1.5,rand()*3-1.5)
     }else if(e.type==='shot'){
       const beam=k==='beam',light=smallArms(k)||k==='scout'||k==='usv'||k==='jammer'
-      const mount=mounts[k],yaw=unit?.root.rotation.y||0
-      const mx=mount?x+Math.sin(yaw)*mount[2]+Math.cos(yaw)*mount[0]:x
-      const mz=mount?z+Math.cos(yaw)*mount[2]-Math.sin(yaw)*mount[0]:z
-      const a=Math.atan2(tx-mx,tz-mz),d=Math.min(Math.hypot(tx-mx,tz-mz)*.75,mount?.[3]||barrels[k]||1)
+      const scale=unit?.root.scale.x||1,mount=mounts[k],yaw=unit?.root.rotation.y||0
+      const mx=mount?x+scale*(Math.sin(yaw)*mount[2]+Math.cos(yaw)*mount[0]):x
+      const mz=mount?z+scale*(Math.cos(yaw)*mount[2]-Math.sin(yaw)*mount[0]):z
+      const a=Math.atan2(tx-mx,tz-mz),d=Math.min(Math.hypot(tx-mx,tz-mz)*.75,(mount?.[3]||barrels[k]||1)*scale)
       const sx=mx+Math.sin(a)*d,sz=mz+Math.cos(a)*d
-      const y=mount?mount[1]+(unit?.root.position.y||0):DEFS[k].air?(unit?.root.position.y??0)+(levels[k]||1.02):local?e.y:levels[k]||e.y||1.2,ty=e.ty??.6
+      const y=mount?mount[1]*scale+(unit?.root.position.y||0):DEFS[k].air?(unit?.root.position.y??0)+(levels[k]||1.02)*scale:local?e.y:(levels[k]||e.y||1.2)*scale,ty=e.ty??.6
       const len=Math.hypot(tx-sx,tz-sz)
       const naval=DEFS[k].naval
       const life=beam?.27:Math.max(.055,Number.isFinite(e.flight)?e.flight:len/750)

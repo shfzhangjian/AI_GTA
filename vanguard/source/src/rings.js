@@ -42,7 +42,7 @@ export function selectionRings(scene){
         if(!hovered&&(!selected.has(e.id)||e.kind==='hq'&&!live))continue
         const p=root.position
         data.setXYZW(count,p.x,e.kind==='boat'?-.085:p.y+.055,p.z,own?selected.has(e.id)?0:1:2)
-        dimensions.setXY(count++,DEFS[e.kind].r*1.17+3/world.ppm,3.8)
+        dimensions.setXY(count++,DEFS[e.kind].r*root.scale.x*1.17+3/world.ppm,world.classic?2.8:3.8)
       }
     }
     g.instanceCount=count

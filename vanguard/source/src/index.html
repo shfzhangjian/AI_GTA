@@ -47,10 +47,15 @@
   <button data-action="embark"><i data-icon="Plane"></i><span></span></button>
   <button data-action="deck"><span></span><kbd>L</kbd></button>
   <button data-action="special"><span></span><kbd>R</kbd></button>
+  <button data-action="closeup" title="斜俯视跟拍 · 轻点画面返回指挥">舰艇近景<kbd>C</kbd></button>
  </div>
  <div id="defense" class="panel" hidden><button data-action="front">前线</button><b></b><span></span><button data-action="wave">迎战</button></div>
  <div id="notice"  hidden></div>
  <div id="minicluster">
+  <div id="view-tools" class="panel">
+   <button id="command-view" data-action="view" title="切换经典和真实比例 · Z"><span>经典比例</span><kbd>Z</kbd></button>
+   <button id="front-view" data-action="battle" title="聚焦编队与交火双方 · G">战线<kbd>G</kbd></button>
+  </div>
   <div id="map-frame" class="panel"><canvas id="minimap" width="576" height="432" title="点按移动镜头 · 右键下达指令"></canvas><span class="north">N</span></div>
   <div id="maptools">
    <button class="panel" data-action="base" title="回到基地 · 空格" aria-label="回到基地"><i data-icon="LocateFixed"></i></button>

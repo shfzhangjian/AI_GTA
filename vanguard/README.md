@@ -1,10 +1,18 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.2
+# 钢铁前线 · 地球战役 VANGUARD 6.3
 
-[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [三段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
+[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
 
 [![在地球仪上选择战区](./media/earth.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7)
+
+## 经典指挥视角与舰艇近景
+
+[![八艇编队出航，点击观看 60 秒实机集锦](./media/rts.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html#rts)
+
+- **Z** 切换经典与原比例。默认的经典比例会放大远处的小单位。第一视角、地图距离和射程保持原比例。
+- **G** 查看交火战线。点下方单位头像，镜头会容纳整支选中编队。手机可长按后拖框，再点小地图上方的「战线」。
+- 在[深蓝海峡](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7)选中一艘舰艇，按 **C** 或点「舰艇近景」，从侧上方跟拍。点画面或再按 **C** 原位返回。按 **F** 可亲自驾驶，驾驶时 **C** 改为追踪弹体。
 
 ## 从哪里开始
 

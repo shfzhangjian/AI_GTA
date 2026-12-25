@@ -6,6 +6,7 @@ import {Audience} from './audience.js'
 import {supply,captureRegion} from './campaign.js'
 import {createGame,snapshot,command,step,DEFS,TECH,buildError} from './sim.js'
 import {createMap,coastZ} from './maps.js'
+import {openingView,homeView,toggleView,frameGroup,battleView} from './command-view.js'
 import {World} from './world.js'
 import {Hud,$} from './hud.js'
 import {Dialog} from './dialog.js'
@@ -97,11 +98,11 @@ class Game{
     this.ids=this.base?[this.base.id]:[]
     if(!state.defense&&map.id>=7){
       const ship=this.own.find(u=>u.kind==='carrier')
-      if(ship){this.ids=[ship.id];this.world.focus(ship.x,ship.z)}
+      if(ship)this.ids=[ship.id]
     }
-    if(!state.defense&&map.id===1&&!this.network)this.world.focus(0,160)
-    if(!state.defense&&map.id===6&&!this.network)this.world.focus(-80,230)
-    if(state.defense&&this.base)this.locate(this.base,.131)
+    openingView(this.world,this.network)
+    this.world.opening={...this.world.view}
+    this.viewTools()
     this.rate=1
     $('ledger').hidden=true
     this.hud.reset();this.hud.mode()
@@ -191,6 +192,11 @@ class Game{
         this.alertAt=s.time;this.hud.flash(w.view.fps?'基地遭到攻击，按 F 返回指挥':'基地遭到攻击，按空格返回')
       }
     }
+    if(w.closeup){
+      if(w.units.has(w.closeup.id))w.closeup.lostAt=null
+      else w.closeup.lostAt??=s.time
+      if(s.winner!=null||w.closeup.lostAt!=null&&s.time-w.closeup.lostAt>14.5)this.action('cinema')
+    }
     if(s.winner!=null&&old.winner==null){
       if(!this.observing&&!this.network&&this.current.campaign&&s.winner===this.team)this.territory=captureRegion(w.map.id)
       if(document.pointerLockElement)document.exitPointerLock()
@@ -239,6 +245,11 @@ class Game{
     this.attack=false;this.bombard=false;this.build=null;this.place=null;this.world.ghost()
     this.hud.mode()
   }
+  viewTools(){
+    const b=$('command-view')
+    b.setAttribute('aria-pressed',String(this.world.classic))
+    b.querySelector('span').textContent=this.world.classic?'经典比例':'原比例'
+  }
   locate(u,zoom){
     const w=this.world
     w.view.zoom=zoom??Math.min(1.6,Math.max(.06,23/Math.max(16,DEFS[u.kind].length||12)))
@@ -253,10 +264,16 @@ class Game{
     return p
   }
   action(id){
-    if(this.observing&&!['in','out','base','sound'].includes(id))return
+    if(this.observing&&!['in','out','base','sound','view','battle'].includes(id))return
     if(this.observing&&id!=='sound')this.audience.manual()
     const w=this.world,c=this.chosen
     switch(id){
+      case 'view':
+        if(!w.view.fps){toggleView(w,this.network);this.viewTools()}
+        break
+      case 'battle':
+        if(!w.view.fps)battleView(w,this.observing?[]:c)
+        break
       case 'wave':if(this.issue({type:'nextWave'}))this.action('front');break
       case 'front':{
         const d=this.state.defense
@@ -302,19 +319,31 @@ class Game{
       case 'setup':case 'lan':this.dialog.setup(id==='lan');break
       case 'pause':if(!this.network)this.dialog.settings(true);break
       case 'settings':this.dialog.settings();break
+      case 'closeup':
+        if(!w.view.fps&&!this.cinema&&c.length===1&&c[0].naval){
+          this.stopInput();this.cancel();this.live=true
+          w.followShip(c[0])
+          this.action('cinema')
+        }
+        break
       case 'cinema':
         this.cinema=!this.cinema
+        if(!this.cinema)w.endCloseup()
         document.body.classList.toggle('cinema',this.cinema)
         break
       case 'sound':setSound(!audible());this.hud.sound();break
       case 'in':case 'out':w.zoom(id==='in'?1.6:1/1.6);break
       case 'all':this.select(this.own.filter(e=>!DEFS[e.kind].building&&e.kind!=='hauler').map(e=>e.id));break
       case 'base':
-        if(this.base){this.locate(this.base,.195);this.select([this.base.id])}
+        if(this.base){homeView(w,this.base);this.select([this.base.id])}
         break
       case 'focus':{
         const u=c[0]||this.base
-        if(u){this.locate(u);if(!c.length)this.select([u.id])}
+        if(u){
+          if(c.length>1||w.classic)frameGroup(w,c.length?c:[u])
+          else this.locate(u)
+          if(!c.length)this.select([u.id])
+        }
         break
       }
       case 'bombard':
@@ -350,7 +379,7 @@ class Game{
           const uid=w.view.fps,unit=w.units.get(uid)?.e
           if(document.pointerLockElement)document.exitPointerLock()
           w.leave()
-          if(unit)this.locate(unit)
+          if(unit&&!w.classic)this.locate(unit)
           this.issue({type:'release',id:uid})
           this.select([uid])
         }else{

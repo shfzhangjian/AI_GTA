@@ -1,3 +1,4 @@
+import {modelScale,pitch} from './command-view.js'
 import * as T from 'three'
 import {makeTerrain} from './terrain.js'
 import {makeOptics} from './optic-render.js'
@@ -11,7 +12,6 @@ import {createEffects} from './effects.js'
 
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const approach=(value,target,speed)=>value+Math.atan2(Math.sin(target-value),Math.cos(target-value))*speed
-const pitch=.693
 const v=new T.Vector3(),diff=new T.Vector3()
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(20800,48,28),new T.ShaderMaterial({
@@ -53,6 +53,8 @@ export class World {
     this.ortho=new T.OrthographicCamera(-25,25,15,-15,.1,48000)
     this.fpCam=new T.PerspectiveCamera(70,1,.105,26000)
     this.cam=this.ortho
+    this.classic=true
+    try{this.classic=localStorage.getItem('vanguard-view')!=='scale'}catch{}
     this.view={x:-95,z:28,zoom:1,fps:0,yaw:0,up:0,aim:false,ads:0}
     this.sun=new T.DirectionalLight(0xfff1d6,2.1)
     this.hemi=new T.HemisphereLight(0xd7e9ff,0xbaa589,1.8)
@@ -135,29 +137,34 @@ export class World {
     v.set(x,y,z).project(this.fpCam)
     return {x:(v.x+1)*this.w*.5,y:(1-v.y)*this.h*.5,hidden:v.z>1||v.z<0}
   }
+  unitPoint(e){
+    const root=this.units.get(e.id).root,d=DEFS[e.kind],p=root.position
+    return this.screen(p.x,p.z,p.y+d.height*root.scale.y*(d.naval?.2:d.building?.29:.41))
+  }
   pick(x,y,extra=0){
     let best=null,score=1
     for(const {e,root} of this.units.values()){
       if(e.down||e.evac)continue
-      const d=DEFS[e.kind],p=this.screen(root.position.x,root.position.z,root.position.y+(d.naval?d.height*.2:d.height*(d.building?.29:.41)))
+      const d=DEFS[e.kind],p=this.unitPoint(e),scale=root.scale.x
       if((d.naval||e.kind==='dock')&&e.kind!=='boat'){
         const a=e.kind==='dock'?Math.PI*.5:root.rotation.y,dx=(x-p.x)/this.ppm,dz=(y-p.y)/(this.ppm*Math.sin(pitch))
         const along=Math.abs(Math.sin(a)*dx+Math.cos(a)*dz),across=Math.abs(Math.cos(a)*dx-Math.sin(a)*dz)
         const pad=(extra+3)/this.ppm
-        if(across<d.width*.55+pad&&along<d.length*.5+pad){
-          const rank=.34+.3*along/d.length+.52*across/(d.width+pad*2)
+        if(across<d.width*scale*.55+pad&&along<d.length*scale*.5+pad){
+          const rank=.34+.3*along/(d.length*scale)+.52*across/(d.width*scale+pad*2)
           if(rank<score){score=rank;best=e}
         }
         continue
       }
-      const r=Math.max(9,d.r*this.ppm)+extra
-      const s=((x-p.x)/r)**2+((y-p.y)/Math.max(r*.8,d.height*.54*this.ppm+extra))**2
+      const r=Math.max(9,d.r*this.ppm*scale)+extra
+      const s=((x-p.x)/r)**2+((y-p.y)/Math.max(r*.8,d.height*.54*this.ppm*scale+extra))**2
       const rank=e.deck&&s<1?s*.3:s
       if(rank<score){score=rank;best=e}
     }
     return best
   }
   reset(map,team,state){
+    this.closeup=null
     this.ocean.reset(map);this.service.reset();this.fx.clear();this.front=null;this.shake=this.blastHeat=0
     for(const item of this.units.values())this.scene.remove(item.root)
     this.units.clear()
@@ -253,7 +260,29 @@ export class World {
     }
     this.preview.position.set(x,.09,z);this.preview.material.color.set(valid?0x49f7eb:0xff3b33)
   }
+  // Read-only tracking shot. The controls restore the exact command view
+  // before accepting another order, so the angled shot never affects picking.
+  followShip(e){
+    this.closeup={id:e.id,kind:e.kind,angle:e.yaw+(e.team?.93:-1.12),time:this.clock,old:{...this.view}}
+    this.sizeCloseup()
+    this.focus(e.x,e.z)
+  }
+  sizeCloseup(){
+    const length=DEFS[this.closeup.kind].length
+    const height=Math.max(14,length*1.05,length*1.82*this.h/this.w)
+    this.view.zoom=clamp(this.height*this.view.zoom/height,.003,5.2)
+    this.lens()
+  }
+  endCloseup(){
+    if(!this.closeup)return
+    const {old}=this.closeup
+    this.closeup=null
+    this.view.zoom=old.zoom
+    this.focus(old.x,old.z)
+    this.lens()
+  }
   enter(e){
+    if(!this.view.fps)this.overview={...this.view}
     this.track=false;this.chase=null;this.hitAt=-40;this.kick=this.throwAnim=0
     this.lock=null;this.view.fps=e.id;this.view.yaw=e.air||e.naval?e.yaw:e.aim;this.view.up=e.deck?-.025:e.naval?(e.kind==='carrier'?-.18:-.09):e.air?(e.kind==='bomber'?-.56:-.19):-.035
     this.cam=this.fpCam
@@ -262,8 +291,19 @@ export class World {
     this.camera()
   }
   leave(){
+    const old=this.overview,unit=this.units.get(this.view.fps)?.e
+    this.overview=null
     if(this.gun)this.gunCam.remove(this.gun)
     this.track=false;this.chase=null;this.gun=null;this.view.fps=0;this.view.ads=0;this.view.aim=false;this.cam=this.ortho
+    if(old&&this.classic){
+      this.view.zoom=old.zoom
+      this.focus(old.x,old.z)
+      this.lens()
+      if(unit){
+        const z=unit.z-(unit.y||0)/Math.tan(pitch)
+        if(Math.abs(unit.x-old.x)>this.width*.43||Math.abs(z-old.z)>this.depth*.3)this.focus(unit.x,z)
+      }
+    }
     this.pan(0,0);this.camera()
   }
   camera(){
@@ -314,6 +354,14 @@ export class World {
         view.x=cam.position.x;view.z=cam.position.z
       }
       this.sky.position.copy(cam.position)
+    }else if(this.closeup){
+      const {id,angle,time,kind}=this.closeup
+      const target=this.units.get(id)?.root.position
+      if(target)this.focus(target.x,target.z)
+      const azimuth=angle+.23*Math.sin((this.clock-time)*.31)
+      const tilt=.59,arm=this.distance*Math.cos(tilt)
+      cam.position.set(view.x+arm*Math.sin(azimuth),this.distance*Math.sin(tilt)+DEFS[kind].height*.28,view.z+arm*Math.cos(azimuth))
+      cam.rotation.set(-tilt,azimuth,0,'YXZ')
     }else{
       cam.position.set(view.x+shake*(Math.random()-.5),this.distance*Math.sin(pitch),view.z+this.distance*Math.cos(pitch))
       cam.rotation.set(-pitch,0,0)
@@ -356,16 +404,22 @@ export class World {
     for(const u of this.units.values()){
       const {root,e}=u
       u.recoil*=Math.exp(-dt*9);u.hit*=Math.exp(-dt*5)
-      const visible=this.view.fps||Math.abs(e.x-this.view.x)<this.width*.6+DEFS[e.kind].r+50&&Math.abs(e.z-this.view.z)<this.depth*.6+(e.y||0)*1.4+DEFS[e.kind].r+50
+      const visible=this.view.fps||this.closeup?.id===e.id||Math.abs(e.x-this.view.x)<this.width*.6+DEFS[e.kind].r+50&&Math.abs(e.z-this.view.z)<this.depth*.6+(e.y||0)*1.4+DEFS[e.kind].r+50
       root.visible=!!visible&&(e.id!==this.view.fps||['carrier','destroyer','landing','boat'].includes(e.kind))&&!this.service.replaces(e)
       root.position.lerp(v.set(e.x,e.y||0,e.z),!visible||this.instant?1:smooth)
       if(e.naval)root.position.y=e.y||0
       root.rotation.y=approach(root.rotation.y,e.yaw,this.instant?1:smooth*.8)
       if(e.air){root.rotation.x+=(-e.pitch-root.rotation.x)*smooth;root.rotation.z+=(e.roll-root.rotation.z)*smooth}
       if(e.naval||e.deck)this.ocean.pose(root,e,t,dt)
-      root.scale.y=e.progress<1?.08+e.progress*.92:1
+      const scale=modelScale(this,e)
+      root.scale.set(scale,scale*(e.progress<1?.08+e.progress*.92:1),scale)
       u.aim=approach(u.aim,e.aim,smooth)
-      if(root.visible)animateModel(root,t+e.id*.31,e.moving,u.aim-root.rotation.y,u.recoil,this.high && !!this.view.fps && (e.x-this.view.x)**2+(e.z-this.view.z)**2<529,e,this.state,e.id===this.view.fps)
+      if(root.visible){
+        const detail=this.closeup?.id===e.id||this.high&&(
+          this.view.fps?(e.x-this.view.x)**2+(e.z-this.view.z)**2<529:
+          e.naval&&DEFS[e.kind].length*this.ppm>165)
+        animateModel(root,t+e.id*.31,e.moving,u.aim-root.rotation.y,u.recoil,detail,e,this.state,e.id===this.view.fps)
+      }
     }
     // Only follow the local launch, then hold the detonation for a moment.
     const p=this.track&&this.state.missiles.find(m=>m.source===this.view.fps)
@@ -382,7 +436,7 @@ export class World {
     this.instant=false;this.camera()
     this.terrain.update(t,this.cam)
     this.service.update(dt,t,this.units,this.cam,this.state,this.view.fps)
-    this.ocean.update(dt,t,this.units,this.cam,this.state,this.view.fps)
+    this.ocean.update(dt,t,this.units,this.cam,this.state,this.view.fps,this)
     this.fx.update(dt,t,this.units,this.cam,this.view.fps,this.state)
     if(this.high){this.optics(this);return}
     this.gl.clear()

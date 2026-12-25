@@ -160,6 +160,55 @@ const pair=frame([blue,red])
   assert.equal(inbound.director.label,'飞弹来袭')
   assert.equal(inbound.view.x,hq.x)
 }
+// Reserve room for the HUD. Verify a complete local formation on both
+// screens, without zooming all the way out to include remote headquarters.
+function onScreen(w,e){
+  const y=(e.z-w.view.z)*Math.sin(.693)-(e.y+DEFS[e.kind].height*.48)*Math.cos(.693)
+  return Math.abs(e.x-w.view.x)<w.width*.47&&Math.abs(y)<w.height*.34
+}
+for(const [width,height] of [[1600,900],[390,844]]){
+  for(const [mapId,blueMin,redMin] of [[0,45,0],[1,12,12],[3,45,13],[6,19,0],[7,7,7]]){
+    const g=createGame({mapId,seed:42,races:[0,1],ai:true}),s=snapshot(g)
+    const open=classic=>{
+      const {director,world}=harness(s,g.map,width,height)
+      world.classic=classic
+      director.start()
+      return world
+    }
+    const w=open(true)
+    const shown=s.entities.filter(e=>onScreen(w,e))
+    assert.ok(shown.filter(e=>e.team===0).length>=blueMin,'blue coverage on map '+mapId)
+    assert.ok(shown.filter(e=>e.team===1).length>=redMin,'red coverage on map '+mapId)
+    assert.ok(w.width<(mapId===7?3800:650),'stay local on map '+mapId)
+    if(mapId===6)assert.equal(shown.filter(e=>e.order==='attackMove').length,19)
+    const original=open(false)
+    if(mapId===1||mapId===3||mapId===7){
+      assert.ok(s.entities.filter(e=>onScreen(original,e)).length<shown.length/2)
+    }
+  }
+}
+{
+  const {director:d,view:v,advance}=harness(pair)
+  d.start()
+  const initial={...v}
+  const passer=unit(7,'fighter',1,200,180,{y:275})
+  advance(1,frame([blue,red,passer],1))
+  assert.equal(v.x,initial.x)
+  assert.equal(v.z,initial.z)
+  assert.ok(Math.abs(v.zoom/initial.zoom-1)<.02,'a late fly-by must not reframe the shot')
+}
+{
+  const {director:d,view:v,world:w,advance}=harness(frame([blue,{...red,x:90,z:0}]))
+  w.classic=false
+  d.start()
+  const zoom=v.zoom
+  w.classic=true
+  advance(2)
+  assert.ok(v.zoom<zoom*.75,'widen during a continuous shot')
+  w.classic=false
+  advance(1)
+  assert.ok(v.zoom>zoom*.95,'restore original camera scale')
+}
 for(const mapId of [0,1,3,7,8]){
   const game=createGame({mapId,seed:42,races:[0,1],ai:true})
   const {director:d,advance,view:v}=harness(snapshot(game),game.map)
@@ -176,4 +225,4 @@ for(const mapId of [0,1,3,7,8]){
   }
   assert.ok(fp&&back,'expected a camera cycle on map '+mapId)
 }
-console.log('Director passed: event priority, line of sight, real-scale framing, camera transitions, read-only simulation on five maps.')
+console.log('Director passed: event priority, line of sight, classic and real-scale framing on desktop and portrait, camera transitions, read-only simulation on five maps.')
