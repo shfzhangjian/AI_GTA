@@ -129,9 +129,20 @@ async function play(mobile){
       const before=await status()
       assert.equal(before.unit,'指挥中心')
       teams.push(before)
+      // G is a camera command in overview. Its viewport rectangle changes
+      // minimap pixels even while paused. Restore the exact view and compare
+      // every pixel again before testing blocked gameplay commands.
+      await page.keyboard.press('g')
+      await settle()
+      const front=await status()
+      assert.notEqual(front.hash,before.hash,device+' front camera should move')
+      assert.deepEqual({...front,hash:before.hash},before,device+' front camera changed team data')
+      await press('[data-watch-team="'+team+'"]')
+      await settle()
+      assert.deepEqual(await status(),before,device+' team camera did not restore paused map')
       // Try real combat hotkeys, a map order and the dormant command buttons.
       // Even an accessibility click reaching a hidden control must be inert.
-      for(const key of ['q','f','j','k','r','e','g','x','b','t'])await page.keyboard.press(key)
+      for(const key of ['q','f','j','k','r','e','c','x','b','t'])await page.keyboard.press(key)
       if(mobile)await page.touchscreen.tap(width*.56,height*.46)
       else await page.mouse.click(width*.56,height*.46,{button:'right'})
       await page.evaluate(()=>{
