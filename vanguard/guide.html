@@ -35,13 +35,13 @@ video{width:100%;aspect-ratio:16/9;display:block;background:#020b10;box-shadow:0
 footer{padding-bottom:42px;align-items:flex-start}
 footer a{color:#fff}
 @media(max-width:600px){header{padding:14px 0}nav{gap:14px}.intro{align-items:flex-start;padding-top:24px;flex-direction:column}.play{padding:8px 16px}section{padding:22px 0}.row{gap:6px}p{font-size:14px}main{width:92%}}
-#chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1px;margin:15px 0;background:var(--line);border:1px solid var(--line)}
-#chapters button{background:#091a27;color:#e5f2fa;text-align:left;padding:11px 14px;border:none;cursor:pointer;font-weight:600;line-height:1.5;font-family:inherit;font-size:14px}
-#chapters time{font:13px ui-monospace,monospace;color:#8cbbd5;margin-right:12px}
-#chapters button:is(:hover,:focus-visible){background:#15374b}
-#chapters button[aria-current]{color:white;box-shadow:inset 3px 0 var(--cyan);background:#123c50}
-#chapters button[aria-current] time{color:var(--cyan)}
-@media(max-width:520px){#chapters{grid-template-columns:1fr 1fr}#chapters button{font-size:13px;padding:12px 7px}#chapters time{margin-right:7px;font-size:12px}}
+.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:1px;margin:15px 0;background:var(--line);border:1px solid var(--line)}
+.chapters button{background:#091a27;color:#e5f2fa;text-align:left;padding:11px 14px;border:none;cursor:pointer;font-weight:600;line-height:1.5;font-family:inherit;font-size:14px}
+.chapters time{font:13px ui-monospace,monospace;color:#8cbbd5;margin-right:12px}
+.chapters button:is(:hover,:focus-visible){background:#15374b}
+.chapters button[aria-current]{color:white;box-shadow:inset 3px 0 var(--cyan);background:#123c50}
+.chapters button[aria-current] time{color:var(--cyan)}
+@media(max-width:520px){.chapters{grid-template-columns:1fr 1fr}.chapters button{font-size:13px;padding:12px 7px}.chapters time{margin-right:7px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -50,8 +50,42 @@ footer a{color:#fff}
 <a href="../">← 返回游戏大厅</a>
 </header>
 <main>
-<div class="row intro"><h1>钢铁前线 · 地球战役</h1><a class="play" href="./?mode=earth&amp;map=10">进入战役 →</a></div>
-<nav aria-label="视频和下载"><a href="./?mode=online">多人联机 →</a><a href="./?mode=duel">双 AI 对战 →</a><a href="#assault">抢滩行动 ↓</a><a href="#islands">海岛攻防 ↓</a><a href="#rts">经典 RTS ↓</a><a href="#duel">双 AI 实录 ↓</a><a href="#campaign">战役实录 ↓</a><a href="#defense">守塔实录 ↓</a><a href="./Vanguard-LAN.zip" download>下载局域网版</a><a href="https://github.com/shfzhangjian/AI_GTA/tree/main/vanguard/source#readme">中文手册 ↗</a></nav>
+<div class="row intro"><h1>钢铁前线 · 地球战役</h1><a class="play" href="./?mode=earth&amp;map=21&amp;v=67">进入战役 →</a></div>
+<nav aria-label="视频和下载"><a href="./?mode=online">多人联机 →</a><a href="./?mode=duel">双 AI 对战 →</a><a href="#quartet">四岛战役 ↓</a><a href="#assault">抢滩行动 ↓</a><a href="#islands">海岛攻防 ↓</a><a href="#rts">经典 RTS ↓</a><a href="#duel">双 AI 实录 ↓</a><a href="#campaign">战役实录 ↓</a><a href="#defense">守塔实录 ↓</a><a href="./Vanguard-LAN.zip" download>下载局域网版</a><a href="https://github.com/shfzhangjian/AI_GTA/tree/main/vanguard/source#readme">中文手册 ↗</a></nav>
+<section id="quartet">
+<small>NEW / QUARTET　·　80 秒　·　1080p</small>
+<div class="row"><h2>断潮群岛 · 四岛战役</h2><a href="./?map=21&amp;v=67">开始战役 →</a></div>
+<p>一艘巡逻舰在外海遭到突袭。四路舰队从港口出航，守备军出动飞机和导弹反击。点下面的章节切换镜头，跟随登陆兵冲下跳板。</p>
+<video controls playsinline preload="metadata" poster="./media/quartet.jpg" src="./media/quartet.mp4?v=67" aria-label="断潮群岛四岛战役实机剪辑">
+<track src="./media/quartet.vtt?v=67" kind="subtitles" srclang="zh" label="简体中文" default>
+<a href="./media/quartet.mp4">观看四岛战役实机剪辑</a>
+</video>
+<div class="chapters" aria-label="四岛战役章节">
+ <button type="button" data-second="0"><time>00:00</time>全球战区</button>
+ <button type="button" data-second="5.5"><time>00:05</time>暗礁空袭</button>
+ <button type="button" data-second="8"><time>00:08</time>驱逐舰中弹</button>
+ <button type="button" data-second="13.5"><time>00:13</time>港口登船</button>
+ <button type="button" data-second="16.7"><time>00:16</time>编队出航</button>
+ <button type="button" data-second="20"><time>00:20</time>外海机场</button>
+ <button type="button" data-second="22.5"><time>00:22</time>舰队拦截</button>
+ <button type="button" data-second="27"><time>00:27</time>半岛齐射</button>
+ <button type="button" data-second="29.5"><time>00:29</time>飞弹跟拍</button>
+ <button type="button" data-second="34"><time>00:34</time>长浦港区</button>
+ <button type="button" data-second="37"><time>00:37</time>海峡交锋</button>
+ <button type="button" data-second="42"><time>00:42</time>北线登陆</button>
+ <button type="button" data-second="45"><time>00:45</time>守军反击</button>
+ <button type="button" data-second="47.5"><time>00:47</time>联合齐射</button>
+ <button type="button" data-second="50.5"><time>00:50</time>防空拦截</button>
+ <button type="button" data-second="53.5"><time>00:53</time>南线海战</button>
+ <button type="button" data-second="57"><time>00:57</time>航母增援</button>
+ <button type="button" data-second="59"><time>00:59</time>南屿上岸</button>
+ <button type="button" data-second="62"><time>01:02</time>主岛会师</button>
+ <button type="button" data-second="68"><time>01:08</time>登陆兵视角</button>
+ <button type="button" data-second="73"><time>01:13</time>晴川滩头</button>
+ <button type="button" data-second="76"><time>01:16</time>战果结算</button>
+</div>
+<div class="row"><p>标准难度，28 个实机镜头，含变速剪辑和 17 句普通话男声口令。</p><a href="./media/quartet.mp4" download>下载视频 ↓</a></div>
+</section>
 <section id="assault">
 <small>01 / BEACHHEAD　·　2 分钟　·　1080p</small>
 <div class="row"><h2>抢滩行动</h2><a href="./?map=10">直接登陆 →</a></div>
@@ -60,7 +94,7 @@ footer a{color:#fff}
 <track src="./media/assault.vtt?v=66" kind="subtitles" srclang="zh" label="简体中文" default>
 <a href="./media/assault.mp4?v=66">观看登陆战实机集锦</a>
 </video>
-<div id="chapters" role="group" aria-label="点击战区或战斗片段定位视频">
+<div id="chapters" class="chapters" role="group" aria-label="点击战区或战斗片段定位视频">
  <button type="button" data-second="0"><time>00:00</time>全球战区</button>
  <button type="button" data-second="3"><time>00:03</time>棱港新城</button>
  <button type="button" data-second="6"><time>00:06</time>林荫大道</button>
@@ -133,14 +167,15 @@ footer a{color:#fff}
 </video>
 </section>
 </main>
-<footer>双 AI 集锦来自指令回放，其余视频用脚本操作游戏录制。首段剪辑自多场实战，部分镜头加速。四段均为 720p，经过剪辑和混音。<a href="#rts">回到舰队集锦 ↑</a></footer>
+<footer>影像由实机战斗或指令回放录制，部分镜头经过变速、切换视角和混音。<a href="#quartet">回到四岛战役 ↑</a></footer>
 <script>
 const clips = document.querySelectorAll('video')
 for (const clip of clips) clip.addEventListener('play', () => {
   for (const other of clips) if (other !== clip) other.pause()
 })
-const film=document.querySelector('#assault video')
-const chapters=[...document.querySelectorAll('#chapters button')]
+for (const section of document.querySelectorAll('#quartet,#assault')) {
+const film=section.querySelector('video')
+const chapters=[...section.querySelectorAll('.chapters button')]
 let active
 function syncChapter(){
   const current=chapters.filter(b=>Number(b.dataset.second)<=film.currentTime).pop()
@@ -157,6 +192,7 @@ for(const button of chapters)button.onclick=()=>{
 }
 film.addEventListener('timeupdate',syncChapter)
 syncChapter()
+}
 </script>
 </body>
 </html>

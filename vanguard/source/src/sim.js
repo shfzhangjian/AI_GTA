@@ -10,6 +10,7 @@ import { makeNav, updateNav, canStand, nearestPoint, route, hasCover } from './n
 import {stepMedical,medicalSnapshot,tryDown} from './medical.js'
 import {trenchCover} from './city.js'
 import {updateBeachheads,strikeDisabledCarrier,batteryRange,supplyLimit,fireSupport,moveConvoy,convoySnapshot,cargoCost} from './convoy.js'
+import {deployQuartet,updateQuartet,quartetSnapshot,shieldIntercept} from './quartet.js'
 import {deployMission,reinforce} from './missions.js'
 import {deckClosed,sail,dockYaw,landingPlan,initShip,deployNavy,serviceDeck,deckCommand,navalStep,navalSpecial,navalAI,intercept,fireTorpedo,navalLock} from './naval.js'
 import {initFlight,fly,deployFlare} from './aviation.js'
@@ -107,9 +108,10 @@ export function createGame({mapId=0,seed=1,races=[0,1],edits=[],ai=true,defense=
   for(let team=0;team<2;team++) base(g,team)
   if(defense)initDefense(g,level)
   if(map.scenario){
-    deployMission(g,simAPI)
+    if(map.id===21&&!defense)deployQuartet(g,simAPI)
+    else deployMission(g,simAPI)
     if(map.geo){
-      if(!defense)g.reserves={wave:1,at:35}
+      if(!defense&&!g.quartet)g.reserves={wave:1,at:35}
       for(const e of g.entities)settle(g,e)
     }
     recalc(g)
@@ -324,7 +326,7 @@ function reinforcements(g,team){
 function recalc(g) {
   for (let team=0;team<2;team++) {
     const p=g.players[team]
-    let cap=0,pop=0,income=0
+    let cap=g.quartet?220:0,pop=0,income=0
     for(const e of g.entities) {
       if(e.team!==team || !alive(e)||e.wave) continue
       const def=DEFS[e.kind]
@@ -431,6 +433,9 @@ export function command(g,team,cmd,pilot=team) {
   const valid=e && !e.wave && e.team===team && active(e)
   const occupied=u=>u.control!=null && u.control.pilot!==pilot
   if(valid&&occupied(e))return '队友正在驾驶该单位'
+  const loading=u=>u.loadingUntil>g.time
+  const loadingMessage='部队正在登船，待跳板收起后可出航'
+  if(valid&&loading(e)&&['control','special'].includes(type))return loadingMessage
   const grounded=u=>u.deck==='parked'&&g.byId.get(u.carrier)?.deckDisabled
   if(valid&&type==='control'&&grounded(e))return deckClosed
   if(type==='build') {
@@ -542,8 +547,9 @@ export function command(g,team,cmd,pilot=team) {
   if(!Array.isArray(cmd.ids)||!cmd.ids.length||cmd.ids.length>200||!cmd.ids.every(Number.isSafeInteger))return '请选择单位'
   const selected=[...new Set(cmd.ids)].map(i=>g.byId.get(i)).filter(b=>b?.team===team&&!b.wave&&active(b))
   const flyingOrder=type==='move'||type==='attackMove'||type==='attack'
-  const group=selected.filter(u=>!occupied(u)&&!(flyingOrder&&grounded(u)))
+  const group=selected.filter(u=>!occupied(u)&&!(flyingOrder&&(grounded(u)||loading(u))))
   if(selected.length&&!group.length){
+    if(flyingOrder&&selected.some(loading))return loadingMessage
     if(flyingOrder&&selected.some(grounded))return deckClosed
     return '队友正在驾驶所选单位'
   }
@@ -607,6 +613,7 @@ export function snapshot(g) {
     ...(g.defense&&{defense:defenseSnapshot(g)}),
     ...(g.map.geo&&{islands:true,supplyLimit:supplyLimit(g)}),
     ...(g.beachheads&&{beachheads:g.beachheads.map(b=>({...b,progress:round(b.progress)}))}),
+    ...(g.quartet&&{quartet:quartetSnapshot(g.quartet)}),
     ...(g.reserves&&{reserves:{...g.reserves}}),
     grenades:g.grenades.map(publicOrdnance),missiles:g.missiles.map(publicOrdnance),
     players:g.players.map(p=>({...p,tech:{...p.tech},credits:Math.floor(p.credits)})),
@@ -622,6 +629,7 @@ export function snapshot(g) {
       ...(e.rally && {rally:{...e.rally}}),...medicalSnapshot(g,e),...freightSnapshot(e),...robotSnapshot(e),
       ...(e.repairTarget&&g.time<e.repairUntil?{repairTarget:e.repairTarget}:{}),
       ...convoySnapshot(e),
+      ...(e.wing&&{wing:e.wing,lane:e.lane,loadingUntil:e.loadingUntil??0}),
       ...(e.kind==='carrier'&&{deckDisabled:!!e.deckDisabled,deckHitX:e.deckHitX||0,deckHitZ:e.deckHitZ||0}),
       ...(e.cargo&&!e.wave&&!e.control&&!landingPlan(g,e,DEFS).error&&{canLand:true}),
       ...(e.naval?{naval:true,speed:round(e.speed),vx:round(e.vx),vz:round(e.vz),launchCooldown:round(e.launchCooldown),
@@ -656,6 +664,7 @@ export function step(g,dt=.05) {
   }
   g.time+=dt
   g.tick++
+  if(g.quartet)updateQuartet(g,dt,simAPI)
   if(g.reserves&&g.time+1e-7>=g.reserves.at){
     const {wave,at}=g.reserves
     for(const team of [0,1]){
@@ -693,7 +702,7 @@ export function step(g,dt=.05) {
     if(e.repairing || e.kind==='engineer') service(g,e,dt)
     if(e.naval){e.lastX=e.x;e.lastZ=e.z;e.sailed=false}
     if(e.assault)moveConvoy(g,e,simAPI)
-    if(e.battery)fireSupport(g,e,simAPI)
+    if(e.battery&&!g.quartet)fireSupport(g,e,simAPI)
     if(e.kind==='mine'||e.kind==='hauler')economyStep(g,e,dt,simAPI)
     if(['drone','usv','jammer'].includes(e.kind))robotStep(g,e,dt,simAPI)
     else if(DEFS[e.kind].damage) act(g,e,dt)
@@ -941,7 +950,11 @@ function damage(g,source,victim,n) {
   g.players[source.team].kills++
   emit(g,victim,'death',{killer:source.id,yaw:victim.yaw})
   if(victim.kind==='carrier')for(const u of g.entities)if(u.carrier===victim.id&&u.deck==='parked')damage(g,source,u,u.hp)
-  if(victim.kind==='hq' && g.winner===null)g.winner=source.team
+  if(g.quartet)g.quartet.losses[victim.team]++
+  if(victim.kind==='hq' && g.winner===null&&(!g.quartet||!victim.team)){
+    g.winner=source.team
+    if(g.quartet)Object.assign(g.quartet,{title:'指挥网中断',detail:'联合舰队指挥中心失守，列岛守备军获胜。'})
+  }
 }
 
 function shoot(g,e,target,tx,tz,ty) {
@@ -1035,6 +1048,7 @@ function act(g,e,dt) {
   e.cooldown=Math.max(0,e.cooldown-dt)
   e.grenadeCooldown=Math.max(0,e.grenadeCooldown-dt)
   if(e.air){if(!e.deck)fly(g,e,dt,simAPI);return}
+  if(e.battery&&g.quartet&&!e.control&&e.order==='idle')return
   if(e.naval)navalStep(g,e,dt,simAPI)
   e.moving=false
   if(e.control) {
@@ -1163,7 +1177,7 @@ function botTurn(g) {
     const reserve=army.filter(e=>e.order==='idle' && !e.naval && !e.focus)
     if(reserve.length)issue({type:'attackMove',ids:reserve.map(e=>e.id),x:close.x,z:close.z})
   }
-  if(bot.attack<=t) {
+  if(!g.quartet&&bot.attack<=t) {
     const wave=army.filter(e=>!e.naval && (e.order==='idle' || !close)
       &&(!g.map.geo||!e.deck&&(e.air||d2(e,enemy)<d2(e,hq))))
     wave.sort((a,b)=>d2(a,enemy)-d2(b,enemy))
@@ -1255,7 +1269,7 @@ function launchMissile(g,e,target,x,z){
   const flight=e.battery?.8+distance/394:cruise?.8+distance/235:e.naval?.55+distance/263:.33+distance/490
   // The long crossing on Long Cape puts the launch depot directly behind
   // its shipyard. Use a higher arc for that mission's mainland battery.
-  const ceiling=e.battery&&g.map.id===11?480:236
+  const ceiling=e.battery&&g.quartet?710:e.battery&&g.map.id===11?480:236
   const peak=cruise?clamp(distance*.18,15,ceiling):clamp(distance*.052,5,80)
   const p={id:g.projectileId++,source:e.id,team:e.team,kind:e.kind,missile:true,
     x:e.x,y:sy,z:e.z,sy,tx:x,ty,tz:z,target:target?.id??null,
@@ -1387,7 +1401,10 @@ function advanceOrdnance(g,dt){
       }
       continue
     }
-    if(intercept(g,p,simAPI)){g.missiles.splice(i,1);continue}
+    if(intercept(g,p,simAPI)||g.quartet&&shieldIntercept(g,p,simAPI)){
+      if(g.quartet)g.quartet.intercepts[1-p.team]++
+      g.missiles.splice(i,1);continue
+    }
     if(target?.submerged){p.target=null;p.lost=true;p.ty=.05}
     // Recompute the intercept point from the live target. Lose the lock on
     // death, then finish at its last known position. Cap lateral correction.

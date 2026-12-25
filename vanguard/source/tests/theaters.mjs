@@ -78,7 +78,7 @@ async function test(width,height){
     await click('#chart')
     assert(await p.isHidden('#modal'))
     await click('#battle')
-    for(const [chapter,count] of [[0,9],[1,7],[2,3],[3,2]]){
+    for(const [chapter,count] of [[0,9],[1,8],[2,3],[3,2]]){
       await click('[data-chapter="'+chapter+'"]')
       assert.equal(await p.locator('[data-map]').count(),count)
     }

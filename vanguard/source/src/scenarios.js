@@ -1,7 +1,7 @@
 // Geography inspires the scenery. Each roster, spawn and mission is fictional.
 export const chapters=[
   ['经典',[0,7,8,1,2,3,4,6,5]],
-  ['岛屿与海岸',[10,11,14,12,13,15,16]],
+  ['岛屿与海岸',[10,11,14,12,13,15,16,21]],
   ['城市攻坚',[9,18,19]],
   ['烬湾战事',[17,20]]
 ]
@@ -17,14 +17,16 @@ export const scenes={
   17:['烬湾海战','舰队交锋','苍穹远征舰队与赤曜海防舰队在沙岩岛外海交锋。接管舰桥，或在战区图上选择登陆队。'],
   18:['林荫大道','城市攻坚','钟楼与板式住宅围绕宽阔的林荫主街，步兵可从两翼街巷穿行。'],
   19:['旧城广场','城市攻坚','穿过坡屋顶街区，在喷泉广场迎战，注意街角的掩体。'],
-  20:['烬湾空袭','空袭与拦截','苍穹机群接近赤曜基地，守军战机升空迎击。可以切换到座舱驾驶，或指挥地面防空部队。']
+  20:['烬湾空袭','空袭与拦截','苍穹机群接近赤曜基地，守军战机升空迎击。可以切换到座舱驾驶，或指挥地面防空部队。'],
+  21:['断潮群岛','四岛战役','从孤舰遇袭开始。蓝方掩护四路登船，分别控制四座岛的滩头。红方坚守 14 分钟，或摧毁蓝方指挥中心。']
 }
 export function sides(id){
+  if(id===21)return ['联合舰队','列岛守备军']
   return id===17?['苍穹远征舰队','赤曜海防舰队']:id===20?['苍穹航空队','赤曜防空部队']:['蓝方','红方']
 }
 export function firstUnit(scenario,own,team){
   const {type,focus}=scenario
-  const kind=({landing:team?'scout':'landing',defend:team?'landing':'scout',
+  const kind=({quartet:team?'bomber':'destroyer',landing:team?'scout':'landing',defend:team?'landing':'scout',
     city:'tank',islands:'destroyer',air:team?'fighter':'bomber'})[type]
   const distance=e=>Math.hypot(e.x-focus.x,e.z-focus.z)
   const options=own.filter(e=>e.kind===kind&&!e.deck)

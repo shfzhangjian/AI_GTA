@@ -49,7 +49,27 @@ export function loadDeck(item,state,clock,passenger,high){
   }
   for(const [i,obj] of item.load.entries()){
     obj.visible=passenger!==e.id||i!==seat
-    if(obj.visible)animateModel(obj,clock+i*.73,false,0,0,high&&!!passenger)
+    // During embarkation the same manifest crosses the bow in reverse order.
+    // The visual is derived from host time, including on reconnect and seek.
+    const [lane,z]=slots[i],left=e.loadingUntil-state.time
+    let walking=false
+    if(left>0){
+      const track=i===1?0:i===0?1:i-2
+      const armor=i<2
+      const k=clamp((14.7-left-track*(armor?3.45:1.31)-(armor?0:4.38))/(armor?3.29:4))
+      const start=armor?73+track*11:69+track*2.45
+      const fore=start+(z-start)*k
+      const lift=clamp((61-fore)/8.8)
+      const spread=armor?0:lane*(1.7-.7*lift)
+      obj.position.set(spread,.08+lift*3.14,fore)
+      obj.rotation.y=armor?0:Math.PI*(1-ease((k-.87)/.13))
+      obj.rotation.x=lift>0&&lift<1?(armor?.30:-.30):0
+      walking=k>0&&k<1
+    }else if(e.loadingUntil){
+      obj.position.set(lane,3.22,z)
+      obj.rotation.set(0,0,0)
+    }
+    if(obj.visible)animateModel(obj,clock+i*.73,walking,0,0,high&&!!passenger)
   }
 }
 
@@ -107,6 +127,7 @@ export function findMarine(a,ship){
 export function takeSeat(a,ship){
   const w=a.world
   if(!ship?.assault||ship.kind!=='landing'||ship.team!==a.team)return
+  if(ship.loadingUntil>a.state.time)return a.hud.flash('部队正在登船，请等待跳板收起')
   const soldier=findMarine(a,ship)
   if(!ship.cargo&&!soldier)return a.hud.flash('该舰已无可接管的步兵')
   a.stopInput()
@@ -158,7 +179,7 @@ export function updateWaves(a,bar){
   const {state,world:w}=a
   const team=landingTeam(a)
   const group=state.entities.filter(e=>e.assault<=3&&e.team===team)
-  bar.hidden=!!(a.observing||state.defense||w.view.fps||!group.length||a.attack||a.bombard||a.build)
+  bar.hidden=!!(state.quartet||a.observing||state.defense||w.view.fps||!group.length||a.attack||a.bombard||a.build)
   if(bar.hidden)return
   const own=team===a.team
   const secured=state.beachheads?.some(b=>b.team===team&&b.secured)

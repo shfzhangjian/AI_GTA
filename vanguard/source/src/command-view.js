@@ -31,7 +31,7 @@ function setFrame(w,x,z,zoom){
 
 // Fit both axes, including narrow touch screens. Leave room below the
 // formation for orders and production, and above it for the resource bar.
-function fit(w,x,z,width,depth){
+export function fit(w,x,z,width,depth){
   const scale=w.height*w.view.zoom
   const height=Math.max(width*w.h/w.w,depth*Math.sin(pitch))
   setFrame(w,x,z,scale/height)
@@ -50,6 +50,7 @@ export function openingView(w,net){
   if(!defense&&map.scenario){
     const {type,focus:f,bases,approach}=map.scenario
     const k=w.classic?1:.73
+    if(type==='quartet')return fit(w,f.x+95,f.z-48,790*k,835*k)
     if(type==='city')return fit(w,f.x,f.z+7,352*k,302*k)
     if(type==='air'){
       const dx=bases[0].x-f.x,dz=bases[0].z-f.z,r=490/Math.hypot(dx,dz)

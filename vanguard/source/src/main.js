@@ -1,3 +1,4 @@
+import {trackQuartet} from './quartet-ui.js'
 import {takeSeat,rideUpdate,landingTeam} from './boarding.js'
 import {AiUI} from './ai-ui.js'
 import {Commander} from './ai-control.js'
@@ -114,6 +115,8 @@ class Game{
     this.world.opening={...this.world.view}
     this.viewTools()
     this.rate=1
+    this.followFront=!!state.quartet&&!this.network&&!this.observing
+    this.frontShot=null
     $('ledger').hidden=true
     this.hud.reset();this.hud.mode()
     this.ai?.newMatch()
@@ -148,7 +151,7 @@ class Game{
           this.network=true;this.live=true
           const {mapId,seed,edits}=m.config
           this.begin(createMap(mapId,seed,edits),net.team,m.state)
-          this.hud.flash(net.mode==='coop'?'合作守塔 · 和队友守住六波攻势':(this.team?'红方':'蓝方')+'已就位，摧毁敌方指挥中心')
+          this.hud.flash(m.state.quartet?(net.team?'列岛守备军 · 坚守 14 分钟或摧毁敌方指挥中心':'联合舰队 · 在四座岛建立滩头阵地'):net.mode==='coop'?'合作守塔 · 和队友守住六波攻势':(this.team?'红方':'蓝方')+'已就位，摧毁敌方指挥中心')
         }else{
           this.lost=false;this.closeVoice()
           this.dialog.close();this.update(m.state)
@@ -182,6 +185,7 @@ class Game{
     this.director?.observe(s)
     this.audience?.observe(s)
     rideUpdate(this)
+    if(s.quartet)trackQuartet(this)
     this.ids=this.ids.filter(id=>this.available(id))
     if(w.view.fps&&!this.director.active&&!this.available(w.view.fps)&&!(w.passenger&&w.units.has(w.view.fps))){
       const injured=w.units.has(w.view.fps),occupied=w.units.get(w.view.fps)?.e.pilot!=null
@@ -438,6 +442,7 @@ class Game{
           const score=e=>Math.hypot(e.x-w.view.x,e.z-w.view.z)+(e.kind==='tank'?0:e.kind==='boat'&&w.view.z>26?-11:6)
           const u=army.filter(u=>DEFS[u.kind].damage&&u.kind!=="usv").sort((a,b)=>score(a)-score(b))[0]
           if(!u){this.hud.flash('请先生产作战单位');return}
+          if(u.loadingUntil>this.state.time)return this.hud.flash('正在登船，请等待跳板收起')
           this.select([u.id]);w.enter(u);this.lastControl=0;this.hud.sync()
           if(this.network&&!w.onRamp)this.issue({type:'control',id:u.id,dx:0,dz:0,yaw:w.view.yaw,pitch:w.view.up})
           if(matchMedia('(pointer:fine)').matches&&w.canvas.requestPointerLock){

@@ -336,7 +336,8 @@ export class Dialog{
     const won=this.a.state.winner===this.a.team
     const def=this.a.state.defense
     const campaign=!this.a.network&&this.a.current.campaign
-    const summary=def?'守塔战 · 第 '+def.wave+' / '+def.total+' 波 · 守军累计奖励 '+def.bonus+' 晶矿':won?'敌方指挥中心已被摧毁。':'我方指挥中心已被摧毁。'
+    const q=this.a.state.quartet
+    const summary=q?q.detail+'　·　已占领 '+q.fronts.filter(b=>b.secured).length+' / 4　·　我方拦截 '+q.intercepts[this.a.team]+' 枚':def?'守塔战 · 第 '+def.wave+' / '+def.total+' 波 · 守军累计奖励 '+def.bonus+' 晶矿':won?'敌方指挥中心已被摧毁。':'我方指挥中心已被摧毁。'
     this.open('result',won?'战斗胜利':'战斗失利',won?'Flag':'Shield','<p>'+(this.a.territory||summary)+'</p><p>'+names[this.a.world.map.id]+'　·　用时 '+fmt(this.a.state.time)+'　·　击毁 '+this.a.player.kills+'</p><div class="actions">'+(campaign?btn('earth','地球战役','Globe'):btn('new','选择战场'))+(this.a.network?'':btn('restart','再战一局','RotateCcw','primary'))+'</div>',false,false)
   }
   settings(pause=false){

@@ -1,5 +1,6 @@
+import {quartetChart,bindQuartetChart} from './quartet-ui.js'
 import {scenes,sides} from './scenarios.js'
-import {updateMini,chartPoint} from './minimap.js'
+import {updateMini,chartPoint,frontAt} from './minimap.js'
 import {openingView,frameGroup,pitch} from './command-view.js'
 import {icon} from './icons.js'
 import {groundHeight} from './maps.js'
@@ -36,22 +37,28 @@ export function openChart(dialog){
   if(ships.some(e=>e.assault))notes.push('点选梯队可定位，按回车进入登陆兵视角。')
   else if(ships.some(e=>e.canLand))notes.push('选中抵岸的登陆舰，按 R 或点「放下跳板」。')
   if(a.state.reserves)notes.push('双方共有四批增援，首批在 35 秒时到达，之后每隔 70 秒一批。')
-  const teams=factions.map((label,i)=>'<span class="chart-side">'+label+(a.team===i?' · 我方':'')+'</span>').join('')
+  const four=!!a.state.quartet
+  const teams=factions.map((label,i)=>'<span class="chart-side">'+label+(a.team===i?' · 我方':'')+(four?'<em></em>':'')+'</span>').join('')
   const buttons=points.map(({label,symbol},i)=>'<button data-jump="'+i+'">'+icon(symbol,15)+label+'</button>').join('')
+  const info=four?quartetChart():'<b>'+type+'</b><p>'+hint+'</p>'
+  const foot=four?'':'<small>'+notes.join('')+'点按地图定位镜头。'+(map.geo?'岛岸及起伏按游戏比例重绘，基地和兵力为虚构设定。':'城市街区为虚构布局。')+'</small>'
   const html='<div class="chart-grid"><section><canvas id="chart" width="1152" height="864" aria-label="点击地图定位镜头"></canvas><div class="chart-key">'+teams+'</div></section>'+
-    '<aside><b>'+type+'</b><p>'+hint+'</p><div class="chart-buttons">'+buttons+'</div>'+
-    '<small>'+notes.join('')+'点按地图定位镜头。'+(map.geo?'岛岸及起伏按游戏比例重绘，基地和兵力为虚构设定。':'城市街区为虚构布局。')+'</small></aside></div>'
+    '<aside>'+info+'<div class="chart-buttons">'+buttons+'</div>'+foot+'</aside></div>'
   dialog.open('theater',name+' · 战区图','Globe',html,true)
   byId('sheet').classList.add('chart-panel')
   const c=byId('chart')
-  updateMini(c,w,a.ids)
-  if(a.network)dialog.chartTimer=setInterval(()=>updateMini(c,w,a.ids),170)
+  const refresh=four?bindQuartetChart(dialog):null
+  const update=()=>{updateMini(c,w,a.ids);refresh?.()}
+  update()
+  if(a.network)dialog.chartTimer=setInterval(update,170)
   for(const b of byId('sheet').querySelectorAll('[data-jump]'))b.onclick=()=>{
     dialog.close()
     points[+b.dataset.jump].go()
   }
   c.onclick=event=>{
     const p=chartPoint(event,c,map)
+    const index=four?frontAt(p,a.state.quartet):-1
+    if(index>=0)return byId('q-sectors').children[index].firstElementChild.click()
     dialog.close()
     w.focus(p.x,p.z-groundHeight(map,p.x,p.z)/Math.tan(pitch))
   }

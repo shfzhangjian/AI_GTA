@@ -52,6 +52,7 @@ export function bridge(a){
      const own=e.team===a.team,local=v.fps===e.id
      const range=Math.hypot(e.x-v.x,e.z-v.z)
      const pan=v.fps?0:(e.x-v.x)/236
+     if(e.type==='dispatch'&&e.call)call(own?e.call:e.answer,6)
      if(e.type==='death'&&['carrier','destroyer','submarine','landing'].includes(e.kind)){
        sound('sinking',2.1/(1+range/460),pan)
        if(own&&(local||!v.fps&&range<420))call('Leak')

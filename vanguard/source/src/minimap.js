@@ -217,6 +217,55 @@ export function paintMap(canvas,map,showBases=true) {
   c.restore()
 }
 
+// Keep the chart's transport lanes behind the actual ship silhouettes.
+function crossingLanes(c,map,S){
+  c.save()
+  c.setLineDash([4,3])
+  c.strokeStyle='#b8f3ff9c';c.lineWidth=1.15
+  for(const [i,p] of map.scenario.ports.entries()){
+    const b=map.scenario.lanes[i]
+    contour(c,[[p.x/S,p.z/S],[b.x/S,b.z/S]])
+    c.stroke()
+  }
+  c.restore()
+}
+
+// The right margin carries clickable labels. The minimap gets only small
+// objective rings and the amber pulse for the latest dispatch.
+const labelOffset=93,labelWidth=62,labelHeight=20
+export function frontAt(p,q){
+  const S=WIDTH/432
+  return q.fronts.findIndex(f=>Math.abs((p.x-f.x)/S-labelOffset)<=labelWidth/2&&Math.abs((p.z-f.z)/S)<=labelHeight/2)
+}
+function objectiveLayer(c,state,S,chart,range){
+  const q=state.quartet
+  c.save()
+  q.fronts.forEach((f,i)=>{
+    const x=f.x/S,z=f.z/S
+    const tint=f.secured?'#87ffcd':f.hold>0?'#ffda7a':'#ffc3a8'
+    range(x,z,11,'#062237cf',3)
+    range(x,z,11,tint,1.25)
+    if(f.hold>0&&!f.secured){
+      c.beginPath();c.arc(x,z,11,-Math.PI/2,twoPI*(Math.min(f.hold/12,1)-.25))
+      c.lineWidth=3;c.strokeStyle='#fff';c.stroke()
+    }
+    if(!chart)return
+    const dx=x+labelOffset-labelWidth/2,dy=z-labelHeight/2
+    contour(c,[[x+11,z],[dx,z]])
+    c.strokeStyle=tint;c.lineWidth=.76;c.stroke()
+    c.beginPath();c.roundRect(dx,dy,labelWidth,labelHeight,3)
+    c.fillStyle='#092134ef';c.fill();c.stroke()
+    c.font='bold 11px system-ui,sans-serif';c.textBaseline='middle'
+    c.fillStyle=tint;c.fillText(f.secured?'✓':'ABCD'[i],dx+6,z+.5)
+    c.fillStyle='white';c.fillText(f.name,dx+22,z+.5)
+    c.fillStyle=tint;c.fillText('›',dx+52,z)
+  })
+  const pulse=15+Math.sin(state.time*3)*2
+  range(q.x/S,q.z/S,pulse,'#442203bf',4)
+  range(q.x/S,q.z/S,pulse,'#ffd46f',2)
+  c.restore()
+}
+
 export function updateMini(canvas,world,selectedIds=[]) {
   const {map,state,view}=world
   if(!map||!state)return
@@ -296,6 +345,7 @@ export function updateMini(canvas,world,selectedIds=[]) {
       disk(c,x,z,r,tint)
     }
   }
+  if(state.quartet)crossingLanes(c,map,S)
   for(const e of state.entities){
     if(e.hp<=0)continue
     if(e.kind==='hq')bases.push(e)
@@ -322,6 +372,7 @@ export function updateMini(canvas,world,selectedIds=[]) {
     unit(e,true)
   }
   c.beginPath()
+  if(state.quartet){objectiveLayer(c,state,S,canvas.id==='chart',range);c.beginPath()}
   const x=view.x/S,z=view.z/S
   if(view.fps){
     const yaw=Math.PI*.5-view.yaw

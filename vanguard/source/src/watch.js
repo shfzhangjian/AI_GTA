@@ -38,13 +38,13 @@ function labels(orders){
 }
 function scene(state){
   // A snapshot, never the live game object or application configuration.
-  const {time,winner,players,entities,events,grenades,missiles,defense}=state
+  const {time,winner,players,entities,events,grenades,missiles,defense,quartet}=state
   if(!Number.isFinite(time)||!Array.isArray(players)||!Array.isArray(entities)||entities.length>1024)throw Error('无效观战帧')
   const sides=players.map(({race,credits,income,pop,cap,kills,tech,delivered,trips,lastDelivery})=>({
     race,credits,income,pop,cap,kills,delivered,trips,lastDelivery,
     tech:tech&&{weapons:tech.weapons,armor:tech.armor,drive:tech.drive,economy:tech.economy}
   }))
-  return {time,winner,players:sides,entities,events,grenades,missiles,defense}
+  return {time,winner,players:sides,entities,events,grenades,missiles,defense,quartet}
 }
 function finish(channel,reason){
   if(channel.open){

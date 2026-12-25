@@ -1,3 +1,4 @@
+import {updateQuartet} from './quartet-ui.js'
 import {batteryRange} from './convoy.js'
 import {findMarine,updateWaves,beachReport} from './boarding.js'
 import {scenes} from './scenarios.js'
@@ -159,8 +160,12 @@ export class Hud{
     $('kills').textContent=p.kills
     const own=s.entities.filter(e=>e.team===team)
     const units=a.chosen
-    updateWaves(a,$('waves'))
-    beachReport(a,$('beachhead'))
+    updateQuartet(a)
+    if(s.quartet)$('waves').hidden=$('beachhead').hidden=true
+    else{
+      updateWaves(a,$('waves'))
+      beachReport(a,$('beachhead'))
+    }
     const siege=s.defense,panel=$('defense')
     panel.hidden=!siege
     if(siege){
@@ -189,6 +194,7 @@ export class Hud{
     embark.hidden=!single||e?.kind!=='carrier'||!!w.view.fps
     deck.hidden=!single||!host||!['carrier','fighter'].includes(e?.kind)
     marine.hidden=!single||!e?.assault||e.kind!=='landing'||!!w.view.fps||!e.cargo&&!findMarine(a,e)
+    marine.disabled=e?.loadingUntil>s.time
     special.hidden=!!w.passenger||!single||!['landing','submarine'].includes(e?.kind)
     closeup.hidden=!single||!(e?.naval||e?.air||e?.kind==='missile')||!!w.view.fps
     if(!closeup.hidden)closeup.firstChild.textContent=e.air?'飞机跟拍 ':e.kind==='missile'?'远火跟拍 ':'舰艇近景 '
@@ -200,8 +206,9 @@ export class Hud{
     }
     embark.disabled=!!e?.deckDisabled
     if(!special.hidden){
-      special.querySelector('span').textContent=shipPower(e,s.time)
-      special.disabled=e.kind==='landing'&&!e.cargo
+      const wait=e.loadingUntil>s.time
+      special.querySelector('span').textContent=shipPower(e,s.time)+(wait?' '+Math.ceil(e.loadingUntil-s.time)+'s':'')
+      special.disabled=wait||e.kind==='landing'&&!e.cargo
     }
     if(e){
       if(this.lastPortrait!==e.kind){

@@ -181,6 +181,13 @@ export function createEffects(scene,floor=()=>0){
       if(e.bomb)sound('prime',volume*.57,pan,local,.88)
       else if(local)sound('exhaust',.19,.22)
       else sound('prime',volume*.22,pan)
+    }else if(e.type==='screen'){
+      shots.push({screen:true,x,y:e.y,z,tx,ty:e.ty,tz,t:0,life:e.flight})
+      sound('launch',volume*.9,pan)
+      for(let j=0;j<8;j++)puff(x,e.y,z,1.35+rand()*2,0xf4e7cb,.61,.6+rand(),4,(rand()-.5)*8,(rand()-.5)*8)
+    }else if(e.type==='intercept'&&e.shield){
+      explosion(tx,e.ty,tz,12,true)
+      sound('frag',volume*.84,pan)
     }else if(e.type==='intercept'){
       sound('vulcan',volume*.91,pan,false,1.14)
       // CIWS tracers originate at the ship's actual mount. Stagger the
@@ -348,7 +355,18 @@ export function createEffects(scene,floor=()=>0){
       const s=shots[i],{x,y,z,tx,ty,tz,beam,light,r}=s
       if(s.t<0){s.t+=dt;continue}
       const p=s.t/s.life,f=1-p
-      if(s.ignition){
+      if(s.screen){
+        const h=Math.min(1,(s.t+dt)/s.life),tail=Math.max(0,h-.12)
+        const alt=k=>y+(ty-y)*k+108*k*(1-k)
+        const ax=x+(tx-x)*h,ay=alt(h),az=z+(tz-z)*h
+        const thick=Math.max(.42,Math.min(4,pixel(ax,ay,az)))
+        trail(x+(tx-x)*tail,alt(tail),z+(tz-z)*tail,ax,ay,az,thick,0xc5f6ff,2.4)
+        lights.draw(ax,ay,az,thick*10,0xffe6b2,2.3)
+        for(let j=0;j<4;j++){
+          const k=Math.max(0,h-dt*(j*.25)/s.life)
+          puff(x+(tx-x)*k,alt(k),z+(tz-z)*k,thick*2.1,0xe4f1fb,.62,.72,1,.3,.3)
+        }
+      }else if(s.ignition){
         const extension=(2+Math.sin(3*p)*5)*r,dx=s.dx,dz=s.dz
         const bx=x-dx*4*r,bz=z-dz*4*r
         for(const [width,c,b] of [[.62,0xfb5722,1.36],[.27,0xffe48a,2.36]]){

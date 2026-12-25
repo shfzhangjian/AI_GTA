@@ -1,8 +1,18 @@
-# 钢铁前线 · 地球战役 VANGUARD 6.6
+# 钢铁前线 · 地球战役 VANGUARD 6.7
 
 [网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
+
+## 断潮群岛 · 四岛战役
+
+[蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=67) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=67) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=67#quartet) · [下载 80 秒视频](./media/quartet.mp4)
+
+[![断潮群岛增援舰队](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=67#quartet)
+
+暗礁海域的巡逻舰遭遇突袭。北辰舰队、东部编队、岚湾联队和南部编队从四港出发，穿过交火海域。外海机场会派出机群，港区防空阵地和舰艇可以拦截来弹。每艘船都能被接管，也会因战损退出战斗。
+
+点击「开始战役」，用「跟随」追踪战报，或在战区图点选港口和登陆舰。按 **Enter** 跟随步兵上岸，按 **F** 返回指挥。蓝方需要在 14 分钟内逐岛建立 12 秒人数优势，红方可以守住任意一岛或摧毁蓝方指挥中心。战役中的岛屿、城市、编队及冲突均为虚构。
 
 ## 抢滩行动 · 从舰队集结到第一视角登陆
 
@@ -32,8 +42,8 @@
 
 | 玩法 | 首次行动 |
 | --- | --- |
-| 地球战役 | 从三个篇章的 20 个战区任选一处进攻。夺取战区后，每个相邻己方战区为下一场战斗多提供 180 晶矿。进度保存在当前浏览器和站点。 |
-| 遭遇战 | 先在苍松谷地练习采矿和生产，或去深蓝海峡接管舰队。20 张预设地图和一张自定义战场均采用 21.6 × 16.2 公里的战场尺度。 |
+| 地球战役 | 从三个篇章的 21 个战区任选一处进攻。夺取战区后，每个相邻己方战区为下一场战斗多提供 180 晶矿。进度保存在当前浏览器和站点。 |
+| 遭遇战 | 先在苍松谷地练习采矿和生产，或去深蓝海峡接管舰队。21 张预设地图和一张自定义战场均采用 21.6 × 16.2 公里的战场尺度。 |
 | 守塔 | 开局有 40 秒布防。守住指挥中心并击退六波敌军，或提前摧毁敌方指挥中心。第三波和第六波有首领。 |
 
 星盾联邦擅长经济扩张，熔铁机族耐久更高，灵能星裔机动更快。选好种族后，先看「后勤」里的运输车。晶矿运回指挥中心才能用于生产、升级科技或建设船坞。派侦察无人机标记目标，用反无人机阵地保护基地，派工程兵和医疗兵支援前线。

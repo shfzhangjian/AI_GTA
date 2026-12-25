@@ -240,7 +240,9 @@ export function navalSpecial(g,e,api){
     u.disembarkUntil=g.time+(e.assault?7.2:4.8)
     if(e.assault){
       Object.assign(u,{landingFrom:e.id,landingSlot:i,landedAt:g.time,unloading:true})
-      const enemy=g.map.scenario.bases[1-e.team]
+      const zone=g.quartet?.fronts[e.lane]
+      if(zone)Object.assign(u,{lane:e.lane,wing:e.wing})
+      const enemy=zone?{x:zone.x+94,z:beach.z}:g.map.scenario.bases[1-e.team]
       api.assign(u,'attackMove',enemy.x+(i-3)*3,enemy.z)
       continue
     }

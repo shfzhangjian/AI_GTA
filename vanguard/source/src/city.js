@@ -4,7 +4,7 @@ export const BLOCK=96
 const abs=Math.abs
 const protectedArea=(x,z,r)=>Math.hypot(abs(x)-900,z)<230+r||Math.hypot(abs(x)-105,z)<55+r
 
-function district(map,x,z,nx,nz,port){
+function district(map,x,z,nx,nz,port,capital=false){
   const city=map.city??={districts:[],buildings:[],cover:[]}
   const boulevard=map.id===18,oldTown=map.id===19
   const d={x,z,nx,nz,port,lots:[]}
@@ -30,10 +30,10 @@ function district(map,x,z,nx,nz,port){
     if(park)continue
     for(const sx of [-1,1])for(const sz of [-1,1]){
       const k=seed+41*sx*Math.sign(cx-x)+71*sz
-      const warehouse=port||a>4||b>3
+      const warehouse=port&&(!capital||i===-2&&j>=0)||a>4||b>3
       const span=oldTown?14.6:boulevard?17:16
       const px=cx+sx*span,pz=cz+sz*span
-      const crown=!port&&!oldTown&&!boulevard&&i===-2&&j===-1&&sx===-1&&sz===-1
+      const crown=(!port||capital)&&!oldTown&&!boulevard&&i===-2&&j===-1&&sx===-1&&sz===-1
       const clock=boulevard&&abs(px)===31&&pz===-31
       const fountain=oldTown&&abs(px)<35&&abs(pz)<35
       const type=fountain?'fountain':clock?'clock':warehouse?'depot':oldTown?'heritage':
@@ -85,10 +85,13 @@ export function layoutCity(map){
   return map
 }
 
-// A four-block settlement for a flat coastal terrace. The caller chooses
+// A waterfront district on a flat coastal terrace. The caller chooses
 // the centre, clear of the shoreline, terrain relief and starting units.
 export function addPortDistrict(map,x,z){
-  return district(map,x,z,1,1,true)
+  const target=map.scenario?.cityTarget
+  const capital=target&&target.x===x&&target.z===z
+  const size=capital?2:1
+  return district(map,x,z,size,size,true,capital)
 }
 
 // A local street grid follows the beach. +v goes inland and +u follows
@@ -213,7 +216,7 @@ export function trenchDistance(geo,x,z,limit){
 // destructible units, so only their adjoining earthworks belong to the map.
 export function coastalWorks(map){
   const {bases,beaches,approach,type}=map.scenario
-  const teams=type==='landing'?[1]:type==='defend'?[0]:type==='islands'?[0,1]:[]
+  const teams=type==='landing'?[1]:type==='defend'?[0]:type==='islands'?[0,1]:type==='quartet'?[1,2,3,4]:[]
   const lanes=map.geo.lanes=[],posts=map.geo.posts=[]
   for(const team of teams){
     const b=beaches[team],a=approach[team]

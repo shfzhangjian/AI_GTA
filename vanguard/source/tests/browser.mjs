@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
-import {mkdirSync} from 'node:fs'
+import {mkdirSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 mkdirSync('checks',{recursive:true})
 const browser=await chromium.launch({headless:true,channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -53,7 +53,9 @@ try{
  await click('#command-view')
  await p.mouse.click(965,486)
  assert.equal(await p.locator('#unitname').innerText(),'主战坦克')
- await p.waitForFunction(()=>audioCheck.decoded===56&&audioCheck.beds===10)
+ const clips=readdirSync('public/audio').filter(name=>name.endsWith('.mp3'))
+ assert.equal(clips.filter(name=>/^v[A-Z]/.test(name)).length,24)
+ await p.waitForFunction(count=>audioCheck.decoded===count&&audioCheck.beds===10,clips.length)
  await p.mouse.click(1082,695,{button:'right'})
  assert.ok(await p.evaluate(()=>audioCheck.shots>0))
  await p.keyboard.press('KeyM')

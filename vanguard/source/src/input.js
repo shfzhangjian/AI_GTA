@@ -85,6 +85,7 @@ export function bind(a){
   window.addEventListener('blur',a.stopInput)
   document.addEventListener('visibilitychange',()=>{a.stopInput();a.lastTime=0})
   window.addEventListener('pointerdown',e=>{
+    if(a.followFront&&!e.target.closest('#q-event,#q-follow,[data-action="rate"],[data-action="sound"],[data-action="pause"]'))a.followFront=false
     unlock()
     if(e.target.closest('button'))sound('click',.48)
   },true)
@@ -97,6 +98,7 @@ export function bind(a){
     if(b.dataset.cancel)a.issue({type:'cancel',id:+b.dataset.cancel,index:+b.dataset.index})
   })
   c.addEventListener('wheel',e=>{
+    a.followFront=false
     e.preventDefault()
     if(a.observing)a.audience.manual()
     if(v.fps||a.dialog.page||w.closeup)return
@@ -254,6 +256,7 @@ export function bind(a){
   window.addEventListener('keydown',e=>{
     const k=e.code
     if(e.repeat||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return
+    if(a.followFront&&!['KeyM','KeyP'].includes(k))a.followFront=false
     if(a.observing&&['KeyV','Escape'].includes(k)){
       if(k==='KeyV')a.audience.toggleDirector()
       else a.audience.manual()

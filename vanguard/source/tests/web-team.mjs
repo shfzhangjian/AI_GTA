@@ -1,4 +1,4 @@
-// node tests/web-team.mjs [--pages] [--islands] [--versus|--coop] [--players=2|4] [--upload|--no-upload]
+// node tests/web-team.mjs [--pages] [--islands|--quartet] [--versus|--coop] [--players=2|4] [--upload|--no-upload]
 // The only request routed in local mode is the gameplay HTML document.
 // No service mocks, session sharing, camera permissions or logged invitations.
 import {chromium,devices} from 'playwright'
@@ -8,7 +8,8 @@ import {setTimeout as delay} from 'node:timers/promises'
 
 const args=process.argv.slice(2)
 const live=args.includes('--pages')
-const islands=args.includes('--islands')
+const quartet=args.includes('--quartet')
+const islands=quartet||args.includes('--islands')
 const base=new URL('https://shfzhangjian.github.io/AI_GTA/vanguard/')
 const entry=live?null:'dist/index.html'
 const count=Number(args.find(x=>x.startsWith('--players='))?.split('=')[1]||4)
@@ -151,7 +152,7 @@ async function scenario(mode){
   await press(host,menu(mode))
   if(islands){
     await press(host,'[data-chapter="1"]')
-    await press(host,coop?'[data-map="15"]':'[data-map="10"]')
+    await press(host,quartet?'[data-map="21"]':coop?'[data-map="15"]':'[data-map="10"]')
   }else await press(host,'[data-map="0"]')
   await press(host,menu('host'))
   const invite=await qr(host)
@@ -190,8 +191,20 @@ async function scenario(mode){
   check(s.filter(v=>v.red).length===(coop?0:size/2)&&s.every(v=>v.side===(v.red?'红方':'蓝方')),
     'balanced teams and HUD side labels')
   log(expected,'manual launch',s.map(v=>v.side).join(' / '),'game clocks',s.map(v=>v.clock).join('/'))
-  if(islands)check(s.every(v=>v.map===(coop?'翡翠海岸':'双帆水道')),'chosen theater on all clients')
-  if(islands&&!coop){
+  if(islands)check(s.every(v=>v.map===(quartet?'断潮群岛':coop?'翡翠海岸':'双帆水道')),'chosen theater on all clients')
+  if(quartet&&!coop){
+    check(await all(({p})=>p.locator('[data-q-front]').count().then(n=>n===4)),'four island objectives on each peer')
+    await wait(()=>all(async({p})=>await text(p,'#q-event strong')==='四港登船'),'embarkation synchronized',32000)
+    await press(host,'#theater')
+    await wait(()=>all(async({p})=>await text(p,'#q-event strong')==='联合出航'),'convoys depart even while chart open',42000)
+    check((await p.locator('[data-transports]').count())===4,'all four fleets can be selected from chart')
+    await press(host,'[data-transports="1"]')
+    await wait(()=>active(p,'[data-action=marine]'),'host can board',9000)
+    await press(host,'[data-action=marine]')
+    await wait(()=>active(p,'body.fp.riding'),'host observing passenger',10000)
+    check(await all(async({p},i)=>!i||!await active(p,'body.fp.riding')),'personal camera remains local')
+    log('Verified four fronts, synchronized departure, passenger view and independent cameras')
+  }else if(islands&&!coop){
     const ramp='#ship-orders [data-action="special"]'
     const landed=async({p})=>await text(p,ramp+' span')==='已登陆'
     check(await all(async({p})=>await p.locator('#waves [data-wave]').count()===3),'all peers see three transports')

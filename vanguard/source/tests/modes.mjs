@@ -53,7 +53,7 @@ async function play(name,viewport,touch){
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))
     await shot('earth')
     // The same globe must switch campaigns without mixing pins or scores.
-    for(const [chapter,ids] of [['1',[10,11,14,12,13,15,16]],['2',[9,18,19,17,20]]]){
+    for(const [chapter,ids] of [['1',[10,11,14,12,13,15,16,21]],['2',[9,18,19,17,20]]]){
       await el('#chapter').selectOption(chapter)
       const actual=await el('#zones [data-zone]').evaluateAll(buttons=>buttons.map(b=>+b.dataset.zone))
       assert.deepEqual(actual,ids)

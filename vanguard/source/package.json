@@ -1,6 +1,6 @@
 {
   "name": "vanguard",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -17,7 +17,8 @@
     "test:watch": "node tests/watch.mjs",
     "test:replay": "node tests/replay-browser.mjs",
     "test:command": "node tests/command-view.mjs",
-    "test:theaters": "node tests/theaters.mjs"
+    "test:theaters": "node tests/theaters.mjs",
+    "test:quartet": "node tests/quartet.mjs && node tests/quartet-browser.mjs"
   },
   "dependencies": {
     "fflate": "0.8.2",

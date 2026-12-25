@@ -4,7 +4,7 @@
 import {layoutCity} from './city.js'
 import {islandMap,coastDistance,groundHeight} from './islands.js'
 export {coastDistance,groundHeight}
-export const MAX_MAP=20
+export const MAX_MAP=21
 const HALF_W=216, HALF_H=162, BASE_X=95, BASE_Z=28
 export const WORLD_SCALE=40
 const width=HALF_W*WORLD_SCALE,depth=HALF_H*WORLD_SCALE

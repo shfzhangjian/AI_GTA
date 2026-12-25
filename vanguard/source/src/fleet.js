@@ -228,7 +228,7 @@ export function animateFleet(root,t,moving,aim,recoil,e,state,bridgeView) {
   const plane=root.name==='carrier'&&e&&state?.entities?.find(a=>a.carrier===e.id&&a.deck)
   const phase=plane?.deckProgress||0
   const localZ=plane?(plane.x-e.x)*Math.sin(e.yaw)+(plane.z-e.z)*Math.cos(e.yaw):0
-  const open=e?.cargo!==0?0:e?.landedAt==null?1:Math.max(0,Math.min(1,(state.time-e.landedAt)/.86))
+  const open=e?.loadingUntil>state?.time?Math.min(1,(e.loadingUntil-state.time)/.92):e?.cargo!==0?0:e?.landedAt==null?1:Math.max(0,Math.min(1,(state.time-e.landedAt)/.86))
   const stowed=e?.assault?1.29:0
   const angle=stowed+(1.912-stowed)*open*open*(3-2*open)
   const reach=Math.min(1,Math.max(0,(open-.17)*1.27))

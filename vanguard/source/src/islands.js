@@ -1,3 +1,4 @@
+import {quartetBoard,quartetDistricts} from './quartet-map.js'
 import {atlas} from "./island-data.js"
 import {unzlibSync} from 'fflate'
 import {addPortDistrict,addBeachDistrict,coastalWorks,trenchDistance} from './city.js'
@@ -204,11 +205,11 @@ export function islandMap(map,rand){
   const id=map.id===20?17:map.id
   if(!boards.has(id)){
     if(boards.size>=3)boards.delete(boards.keys().next().value)
-    boards.set(id,decode(id))
+    boards.set(id,id===21?quartetBoard(cols,rows):decode(id))
   }
-  const {geo,bases,docks,beaches,approach,towns}=boards.get(id)
+  const {geo,bases,docks,beaches,approach,towns,...extra}=boards.get(id)
   map.geo={...geo,relief:geo.relief.slice()}
-  const type=({10:'landing',11:'landing',14:'landing',15:'defend',20:'air'})[map.id]||'islands'
+  const type=({10:'landing',11:'landing',14:'landing',15:'defend',20:'air',21:'quartet'})[map.id]||'islands'
   let focus=type==='air'?bases[1]:beaches[type==='defend'?0:1]
   if(type==='islands'){
     const middle={x:(bases[0].x+bases[1].x)/2,z:(bases[0].z+bases[1].z)/2}
@@ -219,9 +220,10 @@ export function islandMap(map,rand){
       best=cost;focus=p
     }
   }
-  map.scenario={type,bases,docks,beaches,approach,focus}
+  map.scenario={type,bases,docks,beaches,approach,focus,...extra}
   for(const p of towns)addPortDistrict(map,p.x,p.z)
   const pads=beaches.flatMap((p,i)=>addBeachDistrict(map,p,approach[i],i))
+  if(type==='quartet')pads.push(...quartetDistricts(map))
   coastalWorks(map)
   terraces(map,pads)
   excavate(map)
@@ -231,7 +233,7 @@ export function islandMap(map,rand){
     map.roads.push({w:7,path:[local(-152,-30),local(-67,22),local(0,0),local(79,-21),local(143,0)]})
     for(const p of [docks[i],beaches[i]])map.roads.push({w:5,path:[local(0,0),[p.x,p.z]]})
   }
-  const access=[...bases,...towns]
+  const access=[...bases,...towns,...(extra.ports||[])]
   const plant=(x,z)=>{
     if(coastDistance(map,x,z)>-13||Math.abs(x)>8580||Math.abs(z)>6420)return
     if(access.some(p=>Math.hypot(x-p.x,z-p.z)<178)||docks.some(p=>Math.hypot(x-p.x,z-p.z)<117))return
