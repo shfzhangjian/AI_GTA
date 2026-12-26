@@ -1,0 +1,17 @@
+{
+  "name": "sky-raid-3d",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs --open",
+    "build": "node build.cjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

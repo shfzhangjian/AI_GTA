@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#092139">
+<title>空袭先锋 3D · SKY RAID</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="menu.css">
+</head>
+<body>
+<main id="app">
+ <div id="sky"><canvas id="sunset"></canvas></div><canvas id="space"></canvas>
+ <div id="home">
+  <div class="title">
+   <svg class="wings" viewBox="0 0 108 19" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#071f3a" d="M0 2h46v3h16V2h46v4h-4v4h-5v4h-5v3H15v-3h-5v-4H5V6H0z"/>
+    <g fill="#ffae2c"><path id="wing" d="M2 3h40v3H5V5H2zm6 5h36v3H11v-1H8zm6 5h32v3H17v-1h-3z"/><use href="#wing" transform="translate(108,0) scale(-1,1)"/></g>
+    <path fill="#fff09b" d="M2 3h40v1H2zm64 0h40v1H66z"/>
+    <path fill="#071f3a" d="M51 0h6v4h8v6h-4v9H47v-9h-4V4h8z"/>
+    <path fill="#ffc541" d="M53 0h2v3h2v3h6v2h-2v2h-3v3h2v4h-3v-2h-2v-1h-2v1h-2v2h-3v-4h2v-3h-3V8h-2V6h6V3h2z"/>
+   </svg>
+   <h1 aria-label="空袭先锋"><canvas id="logo" width="224" height="76"></canvas></h1>
+   <div class="subtitle"><i></i>SKY RAID <em>3D</em><i></i></div>
+  </div>
+  <div class="menu">
+   <button class="primary" id="solo"><span data-icon="plane"></span>单人出击<b></b></button>
+   <button id="multi"><span data-icon="team"></span>局域网联机<b></b></button>
+   <button id="mode"><span></span><span>坦克大战</span><b></b></button>
+   <button id="how"><span data-icon="book"></span>飞行手册<b></b></button>
+  </div>
+ </div>
+ <div id="utility"><button id="sound" title="音效" aria-label="切换音效"></button><button id="full" title="切换全屏" aria-label="切换全屏" data-icon="full"></button></div>
+ <div id="version">SKY RAID　 /　3D EDITION</div>
+<nav id="fleet" aria-label="预览战机"><button id="prev" aria-label="上一架">◀</button><div><strong id="planeName"></strong><small id="planeClass"></small></div><button id="next" aria-label="下一架">▶</button></nav>
+<div id="loading">正在装配载具…</div>
+ <div id="flight" hidden>
+  <canvas id="field"></canvas>
+  <div id="hud">
+   <div class="panel hp"><div class="row"><strong id="callsign"></strong><span id="life"></span></div><div class="meter"><div id="health"></div></div><div id="score"></div></div>
+   <div class="panel mission"><div class="row"><strong id="objective"></strong><span id="distance"></span></div><div class="meter"><div id="armor"></div></div><div id="route"></div></div>
+   <div class="panel map"><canvas id="map" width="172" height="111"></canvas></div>
+   <div id="notice"></div><div id="controlHelp" hidden>WASD 移动　·　空格自动射击　·　左键瞄准开火</div>
+   <div id="skills"></div>
+   <div id="upgrade" class="panel" hidden><span class="gold">战地强化</span><button data-mod="1">1　机炮射速 +32%</button><button data-mod="2">2　副武冷却 -21%</button><button data-mod="3">3　修复并加快支援</button></div>
+   <div id="dead"></div>
+   <button id="camera" title="切换视角 C">视角 C</button><button id="pause" data-icon="pause" aria-label="暂停菜单"></button>
+  </div>
+  <div id="touch" hidden>
+   <div id="pad"><div></div></div>
+   <button data-action="fire">机炮</button><button data-action="alt">副武</button><button data-action="dash">加速</button>
+   <button data-action="strike">空袭</button><button data-action="heal">维修</button><button data-action="ping">标记</button>
+  </div>
+ </div>
+ <div id="overlay" hidden><div id="dialog"></div></div>
+ <div id="toast" hidden></div>
+</main>
+<script src="world.js"></script>
+<script src="battle.js"></script>
+<script src="tank.js"></script>
+<script src="art.js"></script>
+<script src="render.js"></script>
+<script src="network.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

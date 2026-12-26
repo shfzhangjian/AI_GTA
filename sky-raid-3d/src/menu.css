@@ -1,0 +1,49 @@
+#sky{background:linear-gradient(90deg,#060d2866,transparent 56%),url(media/dusk.png) center center / cover no-repeat}
+#space{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#space:active{cursor:grabbing}
+.subtitle em{font-style:normal;background:#ff7426;color:#fff5c7;font-size:.87em;letter-spacing:.03em;line-height:1;padding:0 .24em .1em;transform:skew(-10deg);box-shadow:0 0 0 .1em var(--ink),0 .16em 0 .1em var(--ink);text-shadow:1px 2px #9b2c18;margin-left:-.38em}
+#home{left:22%;top:49%;--unit:min(1vw,1.73vh)}
+#home .menu{gap:calc(var(--unit)*1.13)}
+@media (orientation:portrait){#home .menu button{min-height:min(38px,5.2vh)}#home .menu{gap:min(1.3vh,12px)}}
+#version{font-size:clamp(12px,1vw,17px)}
+#loading{position:absolute;left:66%;top:48%;transform:translate(-50%,-50%);padding:.52em .85em;background:#071d39d9;border:2px solid #ffb039;text-align:center;z-index:40}
+#fleet{position:absolute;right:4%;bottom:6%;display:flex;align-items:center;padding:.52em .62em;gap:.75em;background:#061931ed;box-shadow:0 0 0 3px #05112a,inset 0 0 0 2px #6695b0,0 5px 0 3px #03173380}
+#fleet div{display:grid;text-align:center;min-width:7.2em}
+#fleet strong{color:#ffce50;line-height:1.2}
+#fleet small{color:#dcf5fc;font-size:.72em}
+#fleet button{font:1em Pixel;width:1.72em;height:1.92em;padding:0 0 .2em;box-shadow:inset 0 -3px #07172a;background:#173a5d;color:#fff4cd}
+#camera{pointer-events:auto;position:absolute;right:1.4em;top:9.3em;font-size:.9em;padding:.3em .6em .5em}
+.touch #camera{right:4.4em;top:10em}
+#field{background:transparent}
+#mode{background:#18544c;color:#b5ffcd;border-color:#62d5a2;box-shadow:inset 0 -5px #0b3936,0 0 0 3px #061831,0 5px 0 3px #03173388}
+#mode:hover{background:#267861}
+.ground #mode{background:#184b76;color:#9bf2ff;border-color:#52dbf7}
+.ground #sky{filter:hue-rotate(23deg) saturate(.78) brightness(.8)}
+.ground #sky:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#03112c 0%,#08153780 26%,transparent 61%);pointer-events:none}
+.ground .map{display:none}
+.ground #camera,.ground .touch #camera{top:1.15em;right:1.5em}
+.ground #hud{font-size:clamp(11px,min(1.27vw,2.05vh),22px)}
+.ground .hp,.ground .mission{top:.6em}
+.ground #skills{bottom:.65em}
+.ground #notice:not(:empty){top:6.8em}
+.ground #upgrade{left:.55em}
+.ground #controlHelp{bottom:4.3em}
+@media(max-aspect-ratio:11/10){
+ .ground #hud{font-size:clamp(10px,2.6vw,15px)}
+ .ground .mission{top:6.75em;transform:none}
+ .ground #notice:not(:empty){top:13.2em}
+ .ground #skills{font-size:.78em}
+ .ground .touch #skills{bottom:max(170px,22vh)}
+}
+@media(max-height:520px){.ground #score,.ground #controlHelp{display:none}.ground .touch #skills{bottom:.35em}}
+#dialog{background:#081c36f5}
+@media(max-aspect-ratio:11/10){
+ #home{top:71%;left:50%}
+ #sky{background-position:60% top;background-size:auto 65%,auto 65%;background-color:#062a56}
+ #fleet{right:auto;left:50%;bottom:2.5%;transform:translateX(-50%);font-size:min(3.6vw,1.67vh)}
+ #loading{left:50%;top:27%}
+ #version{display:none}
+ #home{--unit:min(2.18vw,.87vh);top:68%}
+ .menu{width:78%}
+}
+@media(max-height:520px) and (orientation:landscape){#fleet{font-size:12px;bottom:3%}}
