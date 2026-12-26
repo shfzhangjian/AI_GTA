@@ -107,6 +107,9 @@ const Team = (() => {
       case 'jump':
         Martial.jump();
         break;
+      case 'assist':
+        if (g.training?.trio || g.training?.cross || g.support) Crossing.answer(g, p);
+        break;
       case 'strike':
         Fracture.strike(Number.isFinite(val) ? wrap(val) : null);
         break;
@@ -117,7 +120,7 @@ const Team = (() => {
         castPet();
         break;
       case 'weapon':
-        Arms.equip(Number.isInteger(val) ? val : undefined);
+        Arms.equip(val);
         break;
       case 'stunt':
         Stunts.trigger();
@@ -155,6 +158,7 @@ const Team = (() => {
     let extra = false;
     if (g.training?.duo) coach(g, dt);
     if (g.support) Crown.coach(g);
+    Crossing.route(g);
     // Consume both players' inputs before the first integration step. Holding
     // guard and jumping in the same host tick works in either seat order.
     for (const s of g.team) {
@@ -208,6 +212,7 @@ const Team = (() => {
       Arms.tick(p, dt);
       Duel.tick(g, dt);
       Quill.tick(g, dt);
+      Crossing.step(g, p, dt);
       movePlayer(dt);
       Fracture.step(g, dt, extra);
       extra = true;
@@ -228,7 +233,8 @@ const Team = (() => {
     g.training.duo = true;
     g.training.trio = trio;
     p.pid = 1;
-    const q = { ...structuredClone(p), pid: 2, weapon: 1, x: -60, y: -39 };
+    const pole = p.weapon === 1 ? 2 : 1;
+    const q = { ...structuredClone(p), pid: 2, weapon: trio ? Arms.cycle(p.weapon) : pole, x: -60, y: -39 };
     const seat = (p, buddy, pet) => ({
       id: p.pid,
       p,
@@ -250,7 +256,11 @@ const Team = (() => {
     g.team = g.party = [human, partner];
     g.activeSeat = human;
     if (trio) {
-      const z = seat({ ...structuredClone(p), pid: 3, weapon: 2, x: 106, y: -109 }, {}, (g.pet + 2) % 3);
+      const z = seat(
+        { ...structuredClone(p), pid: 3, weapon: Arms.cycle(p.weapon, 2), x: 106, y: -109 },
+        {},
+        (g.pet + 2) % 3,
+      );
       Companions.reset({ ...g, buddy: z.buddy, pet: z.pet });
       Object.assign(z.buddy, { x: 139, y: -103, fire: Infinity });
       g.team.push(z);
@@ -280,6 +290,7 @@ const Team = (() => {
       waypoint: g.waypoint,
       silent: 0,
     });
+    if (g.training.cross) return Crossing.coach(g, b);
     if (g.training.trio) return Relay.coach(g);
     b.silent = 0;
     const f = g.training.foe;
@@ -296,7 +307,7 @@ const Team = (() => {
     if (q.acro || q.tech) return;
     if (b.swap) {
       Duel.resetHold(q);
-      q.weapon = q.weapon === 1 ? 0 : 1;
+      q.weapon = q.weapon === 3 ? (p.weapon === 1 ? 2 : 1) : 3;
       b.swap = false;
     }
     if (
@@ -321,7 +332,7 @@ const Team = (() => {
       const p = JSON.parse(template);
       p.pid = s.id;
       p.cloak = old?.cloak ?? (s.id === 1 || s.id === 3);
-      p.weapon = old?.weapon ?? s.weapon;
+      p.weapon = Arms.valid(old?.weapon) ? old.weapon : s.weapon;
       if (s.id !== g.team[0].id) {
         // Spawn in an open flank of the formation, never directly between
         // the anchor and their chase camera. Keep the first pair in aid range.
@@ -373,7 +384,8 @@ const Team = (() => {
         resetIn = 0;
       }
       const id = [1, 2, 3, 4].find((i) => !G.team.some((s) => s.id === i));
-      const s = { id, pet, fp: true, yaw: 0, weapon: [1, 2, 3].includes(opts.weapon) ? opts.weapon : 0 };
+      const weapon = Arms.valid(opts.weapon) ? opts.weapon : Arms.cycle(1, id - 1);
+      const s = { id, pet, fp: true, yaw: 0, weapon };
       const anchor = G.team.find(living) || G.team[0];
       G.team.push(s);
       place(G, s, anchor);
@@ -492,6 +504,7 @@ const Team = (() => {
       'bursts',
       'arcs',
       'exchange',
+      'cross',
       'relay',
       'bossShot',
       'showcase',

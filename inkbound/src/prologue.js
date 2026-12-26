@@ -178,6 +178,7 @@ function flatIntro(u) {
         time: u,
         jump: fly,
         awake: wake,
+        arm: Arms.preferred(),
         swing: 0.49 * sin(fly * 1.6),
       });
     }

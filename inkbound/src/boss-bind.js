@@ -280,7 +280,13 @@ const BossBind = (() => {
     }
     // Leave room for the teammate's head and chest during the approach.
     for (const { p: q } of g.team) {
-      if (q !== p && q.hp > 0 && dist(p, q) < 122) {
+      if (q !== p && q.hp > 0 && dist(p, q) < 152) {
+        const peer = q.airAction?.motion || Technique.sample(q.tech, Technique.part(q), q.form.z);
+        if (peer) {
+          const [waist, head] = Clash.hurtboxes(q, peer);
+          const center = blend(waist[0], head[0], 30.8 / 27);
+          bones.push(waist, [center, center, 18]);
+        }
         bones.push([[q.x, q.form.z + 19, q.y], [q.x, q.form.z + 71, q.y], 19]);
       }
     }

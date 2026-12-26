@@ -1,0 +1,103 @@
+{
+  "source": "https://commons.wikimedia.org/wiki/File:Kettukaripayattu.webm",
+  "samples": 23,
+  "sampleHz": 24,
+  "sourceHz": "24000/1001",
+  "sourceFrameRangeZeroBased": [
+    588,
+    610
+  ],
+  "startPTS": 24.532,
+  "hitPTS": 25.241,
+  "endPTS": 25.449,
+  "validPoseCount": 23,
+  "qualityMetric": "[min, median, max]",
+  "visibilityMinOfPresenceAndVisibility": {
+    "handL": [
+      0.8092,
+      0.8405,
+      0.965
+    ],
+    "handR": [
+      0.1793,
+      0.2213,
+      0.3878
+    ],
+    "footL": [
+      0.9386,
+      0.9441,
+      0.9633
+    ],
+    "footR": [
+      0.3982,
+      0.436,
+      0.7335
+    ]
+  },
+  "wristGapMeters": [
+    0.2449,
+    0.3431,
+    0.4663
+  ],
+  "ankleGapMeters": [
+    0.2708,
+    0.4724,
+    0.6771
+  ],
+  "maximumAnkleGapIndex": 17,
+  "frameDeltaMeters": {
+    "handL": [
+      0.0159,
+      0.0815,
+      0.1492
+    ],
+    "handR": [
+      0.0204,
+      0.0632,
+      0.1538
+    ],
+    "footL": [
+      0.0124,
+      0.0438,
+      0.1242
+    ],
+    "footR": [
+      0.0121,
+      0.0462,
+      0.1388
+    ],
+    "pelvis": [
+      0.0103,
+      0.0362,
+      0.0793
+    ]
+  },
+  "pelvisTravelX": -0.72254,
+  "phases": [
+    {
+      "index": 0,
+      "time": 0.0,
+      "phase": "预备"
+    },
+    {
+      "index": 8,
+      "time": 0.3333,
+      "phase": "沉身蓄势"
+    },
+    {
+      "index": 12,
+      "time": 0.5,
+      "phase": "迈步"
+    },
+    {
+      "index": 17,
+      "time": 0.7083,
+      "phase": "弓步前送参考峰值"
+    },
+    {
+      "index": 22,
+      "time": 0.9167,
+      "phase": "收步转势"
+    }
+  ]
+}

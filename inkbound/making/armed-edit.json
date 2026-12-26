@@ -1,0 +1,74 @@
+[
+  {
+    "id": "opening",
+    "start": 0,
+    "source": [
+      0,
+      354
+    ]
+  },
+  {
+    "id": "fight1",
+    "start": 354,
+    "source": [
+      0,
+      67
+    ]
+  },
+  {
+    "id": "fight2",
+    "start": 421,
+    "source": [
+      0,
+      62
+    ]
+  },
+  {
+    "id": "fight3",
+    "start": 483,
+    "source": [
+      0,
+      60
+    ]
+  },
+  {
+    "id": "fight4",
+    "start": 543,
+    "source": [
+      0,
+      84
+    ]
+  },
+  {
+    "id": "troupe",
+    "start": 627,
+    "source": [
+      0,
+      212
+    ]
+  },
+  {
+    "id": "cloak",
+    "start": 839,
+    "source": [
+      10,
+      118
+    ]
+  },
+  {
+    "id": 1,
+    "start": 947,
+    "source": [
+      50,
+      189
+    ]
+  },
+  {
+    "id": 3,
+    "start": 1086,
+    "source": [
+      502,
+      766
+    ]
+  }
+]

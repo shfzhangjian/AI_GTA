@@ -3,7 +3,8 @@
 const Forge = (() => {
   const { A, D, M, unit, cross, dot, blend, dir, frame, pt, emit, ball, stick, bend, along, X } = Ink3;
   const pins = new Map();
-  const active = () => Ink3.enabled && preferences.forge !== false && mode !== 'intro' && !G?.paper;
+  const active = () =>
+    Ink3.enabled && preferences.forge === true && mode !== 'intro' && !G?.paper && !G?.training?.company;
   function part(name, f, w, h, d, color) {
     emit('forge' + name, f, [w, h, d], color, -1, 0, 1);
   }

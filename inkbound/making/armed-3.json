@@ -1,0 +1,294 @@
+{
+  "seed": 722,
+  "realm": 3,
+  "arms": [
+    3,
+    1,
+    2
+  ],
+  "events": [
+    {
+      "f": 0,
+      "kind": "enter",
+      "pid": 0
+    },
+    {
+      "f": 56,
+      "kind": "reach",
+      "hp": 1
+    },
+    {
+      "f": 64,
+      "kind": "bind",
+      "hp": 0.9876810712111989,
+      "by": 0
+    },
+    {
+      "f": 84,
+      "kind": "wind",
+      "hp": 0.9876810712111989,
+      "by": 2
+    },
+    {
+      "f": 96,
+      "kind": "breach",
+      "hp": 0.9876810712111989,
+      "grip": 0.03526488275437556,
+      "by": 2
+    },
+    {
+      "f": 115,
+      "kind": "break",
+      "pid": 0,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 151,
+      "kind": "chain",
+      "pid": 1,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 175,
+      "kind": "chain",
+      "pid": 2,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 197,
+      "kind": "chain",
+      "pid": 3,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 216,
+      "kind": "chain",
+      "pid": 1,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 235,
+      "kind": "finish",
+      "pid": 0,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 298,
+      "kind": "fall",
+      "pid": 0,
+      "bound": true,
+      "kill": false
+    },
+    {
+      "f": 367,
+      "kind": "cast",
+      "pid": 0
+    },
+    {
+      "f": 413,
+      "kind": "morph",
+      "pid": 0
+    },
+    {
+      "f": 470,
+      "kind": "reach",
+      "hp": 0.5
+    },
+    {
+      "f": 474,
+      "kind": "bind",
+      "hp": 0.48831405964698726,
+      "by": 0
+    },
+    {
+      "f": 494,
+      "kind": "wind",
+      "hp": 0.48831405964698726,
+      "by": 2
+    },
+    {
+      "f": 506,
+      "kind": "breach",
+      "hp": 0.48831405964698726,
+      "grip": 0.038730499182482614,
+      "by": 2
+    },
+    {
+      "f": 524,
+      "kind": "break",
+      "pid": 0,
+      "bound": true,
+      "kill": true
+    },
+    {
+      "f": 560,
+      "kind": "chain",
+      "pid": 1,
+      "bound": true,
+      "kill": true
+    },
+    {
+      "f": 584,
+      "kind": "chain",
+      "pid": 2,
+      "bound": true,
+      "kill": true
+    },
+    {
+      "f": 606,
+      "kind": "chain",
+      "pid": 3,
+      "bound": true,
+      "kill": true
+    },
+    {
+      "f": 625,
+      "kind": "chain",
+      "pid": 1,
+      "bound": true,
+      "kill": true
+    },
+    {
+      "f": 644,
+      "kind": "finish",
+      "pid": 0,
+      "bound": true,
+      "kill": true
+    },
+    {
+      "f": 707,
+      "kind": "fall",
+      "pid": 0,
+      "bound": true,
+      "kill": true
+    }
+  ],
+  "counters": [],
+  "cloak": [
+    56,
+    469
+  ],
+  "moments": [
+    [
+      156,
+      "chain",
+      [
+        1
+      ]
+    ],
+    [
+      181,
+      "chain",
+      [
+        2
+      ]
+    ],
+    [
+      203,
+      "chain",
+      [
+        3
+      ]
+    ],
+    [
+      222,
+      "chain",
+      [
+        1
+      ]
+    ],
+    [
+      263,
+      "finish",
+      [
+        1
+      ]
+    ],
+    [
+      268,
+      "finish",
+      [
+        1,
+        3
+      ]
+    ],
+    [
+      272,
+      "finish",
+      [
+        1,
+        3,
+        2
+      ]
+    ],
+    [
+      565,
+      "chain",
+      [
+        1
+      ]
+    ],
+    [
+      590,
+      "chain",
+      [
+        2
+      ]
+    ],
+    [
+      612,
+      "chain",
+      [
+        3
+      ]
+    ],
+    [
+      631,
+      "chain",
+      [
+        1
+      ]
+    ],
+    [
+      672,
+      "finish",
+      [
+        1
+      ]
+    ],
+    [
+      677,
+      "finish",
+      [
+        1,
+        3
+      ]
+    ],
+    [
+      681,
+      "finish",
+      [
+        1,
+        3,
+        2
+      ]
+    ]
+  ],
+  "length": 787,
+  "framesChecked": 1105,
+  "pairsChecked": 17680,
+  "hits": 14,
+  "assists": [
+    6,
+    4,
+    4
+  ],
+  "victory": true,
+  "geometry": []
+}

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>三兵器真人动作采样 · 白板幸存者</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#111417;--card:#191d20;--text:#f5f5ed;--line:#34383b;--soft:#a5adb1;--accent:#ff714c;--gold:#ffc468;--teal:#62d1c3;--mono:'SFMono-Regular',Menlo,Consolas,monospace}
+body{margin:0;background:var(--ink);color:var(--text);font:15px/1.6 'SF Pro Display','PingFang SC','Microsoft YaHei',sans-serif}button,a{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:0;font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:hover,a:hover{color:#fff}button:disabled{opacity:.35;cursor:default}h1,h2,h3,p,dl,dd{margin:0}header{border-bottom:1px solid var(--line)}.wrap{width:min(92vw,1300px);margin:auto}.row,nav,.brand,.navlink,.tabs,.tabs button,.legend,.status,.transport,.view,.actions,.readouts,.toolbar,.label,.source,.source a{display:flex;align-items:center}.row{justify-content:space-between;gap:18px}header .row{height:79px}.brand{gap:15px;line-height:1.1;white-space:nowrap}.brand strong{font-size:19px;letter-spacing:.09em}.brand small{display:block;color:var(--soft);font:700 9px Arial;letter-spacing:.18em;margin-top:5px}.seal{display:flex;transform:skew(-21deg);gap:3px;margin-left:5px}.seal i{width:7px;height:26px;background:var(--accent);border-radius:1px}.seal i:first-child{transform:translateY(4px)}.seal i:last-child{transform:translateY(-4px)}nav{gap:24px}.navlink{gap:7px;color:#d5d9db;white-space:nowrap;font-size:14px;font-weight:600}.primary{padding:9px 16px;border-radius:6px;background:var(--accent);color:#24110b}.primary:hover{color:#140a05;background:#ff8d6a}svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}.heading{margin:31px 0 21px}h1{font-size:clamp(25px,2.38vw,35px);letter-spacing:.05em;line-height:1.24}.eyebrow{color:var(--soft);font:600 11px/1.5 var(--mono);letter-spacing:.13em}.heading .eyebrow{margin-top:6px}.tabs{gap:3px;background:#1d2226;border:1px solid var(--line);padding:4px;border-radius:8px}.tabs button,.view button,.actions button{display:flex;align-items:center;justify-content:center;gap:9px;color:#bdc4c8;border-radius:5px;white-space:nowrap}.tabs button{height:42px;min-width:120px;padding:0 19px;font-weight:650}.tabs button svg{width:27px;height:21px}.tabs button:hover,.view button:hover,.actions button:hover:not(:disabled){background:#ffffff14}.tabs button[aria-pressed=true],.view button[aria-pressed=true]{color:#fff;background:#393f43}.tabs button[aria-pressed=true] svg{color:var(--accent)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 336px;background:var(--card);border:1px solid #3d4144;border-radius:12px;overflow:hidden}.player{min-width:0;display:flex;flex-direction:column}.stage{position:relative;flex:1;min-height:375px;height:clamp(380px,44vh,515px);isolation:isolate;background:radial-gradient(ellipse 65% 80% at 50% 63%,#293136,#1a1f23 72%,#161b1f)}.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}.stage canvas:active{cursor:grabbing}.toolbar,.status{position:absolute;left:21px;right:20px;justify-content:space-between;pointer-events:none}.toolbar{top:16px}.status{bottom:14px;font-size:12px;color:#b8c1c6;gap:10px}.toolbar>*{pointer-events:auto}.label{gap:9px;letter-spacing:.03em;font-weight:630}.label b{color:var(--accent);font:600 13px var(--mono)}.view{padding:2px;gap:2px;background:#101417b8;border:1px solid var(--line);border-radius:6px}.view button{height:30px;font-size:12px;padding:0 13px}.legend{gap:16px}.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}.legend span:before{content:'';display:block;width:7px;height:7px;background:var(--color);border-radius:50%}.orange{--color:var(--accent)}.teal{--color:var(--teal)}.gold{--color:var(--gold)}
+.controls{border-top:1px solid var(--line);padding:12px 22px 17px}.transport{justify-content:space-between;gap:10px}.actions{gap:6px}.actions button{min-width:33px;height:35px;padding:0 7px}.actions #play{background:var(--accent);color:#190d07;width:36px;border-radius:50%;margin:0 1px}.actions #play:hover{background:#ff9065}.actions #speed{background:#2c3236;font:600 13px var(--mono);padding:0 11px;margin-left:8px}.time{font:13px var(--mono);color:var(--soft);font-variant-numeric:tabular-nums}.time b{font-weight:500;color:white}.time #num{color:var(--accent);margin-left:13px}.scrub{position:relative;height:45px;margin:3px 7px 0}.scrub canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}.scrub input{position:absolute;inset:0 -8px;width:calc(100% + 16px);height:100%;margin:0;cursor:ew-resize;opacity:.001}.scrub:focus-within{outline:1px solid var(--gold)}.phases{display:flex;justify-content:space-between;gap:6px}.phases button{flex:1;display:block;text-align:center;color:#c1c7cb;font-size:13px;line-height:1.35;border:1px solid transparent;border-radius:5px;padding:6px 3px}.phases button:hover{border-color:#52585b}.phases button[aria-pressed=true]{color:#ffe1d5;background:#ff70431c;border-color:#ff704355}.phases span{font:10px var(--mono);margin-right:6px;color:var(--soft)}.phases button[aria-pressed=true] span{color:var(--accent)}
+aside{border-left:1px solid var(--line);padding:25px;display:flex;flex-direction:column;gap:20px}aside p,.method p{font-size:14px;color:#bdc3c7;line-height:1.72}h2{font-size:22px;letter-spacing:.06em}h3{font-size:15px;font-weight:650;letter-spacing:.04em}aside h2{margin:6px 0 7px}.eyebrow.accent{color:var(--accent)}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:13px;border-block:1px solid var(--line);padding:15px 0}.readouts dt{color:#bcc3c7;font-size:13px}.readouts dd{font:600 25px/1.6 var(--mono);color:var(--color)}.readouts small{font:12px var(--mono);color:#a8adb2}.readouts canvas{width:100%;height:37px;display:block}.readouts>div{min-width:0}.quality .row{margin:0 0 7px}.quality b{font:600 14px var(--mono);color:var(--teal)}.quality span{font-size:12px;color:#aab1b5}.meta{margin-top:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.meta a,.source a{gap:4px;color:#ff926e;font-size:14px;white-space:nowrap;font-weight:600;display:inline-flex;align-items:center}.meta a:hover,.source a:hover{text-decoration:underline}.meta span{font:12px var(--mono);color:#aab1b5}.meta svg,.source svg{width:14px;height:14px}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:4%;margin:29px 0;padding:0 1px}.method h3{margin-bottom:7px}.sources{border-top:1px solid var(--line);padding:23px 0 40px}.sources h2{font-size:19px;margin-bottom:15px}.source{display:grid;grid-template-columns:110px 1fr 135px 126px;gap:17px;border-top:1px solid #ffffff17;padding:15px 0}.source small{display:block;font-size:12px;color:var(--soft);line-height:1.6}.source p{font-size:14px;overflow-wrap:anywhere}.source strong{font-size:15px}.source .lic{color:#c8cecf;font-size:13px}.source .name{font-size:15px}.source .name:hover{color:var(--accent)}
+@media(max-width:1000px){.wrap{width:94vw}.lab{grid-template-columns:1fr 295px}aside{padding:18px;gap:15px}.tabs button{min-width:97px;padding:0 12px}.controls{padding-inline:15px}.toolbar,.status{left:14px;right:14px}.status{font-size:11px}.view button{padding:0 9px}.phases span{display:block;margin:0 0 3px}.time{font-size:12px}}
+@media(max-width:840px){.lab{display:block}.stage{flex:auto;min-height:0;height:clamp(335px,54vw,415px)}aside{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:start;padding:22px;gap:18px 26px}.readouts{border:0;padding:0}.meta{margin:auto 0}.source{grid-template-columns:80px 1fr 110px}.source .ext{grid-area:2/2}.source .lic{grid-area:1/3}.method{margin:23px 0}.heading{margin:24px 0 17px}nav{gap:13px}.tabs button{min-width:90px}.brand{gap:10px}.brand strong{font-size:17px}}
+@media(max-width:660px){.wrap{width:92vw}header .row{height:61px;gap:9px}.brand small,nav svg{display:none}.brand strong{font-size:15px}.seal{gap:2px;margin-left:3px}.seal i{width:4px;height:19px}.navlink{font-size:12px}.primary{padding:7px 9px;border-radius:5px}.heading{display:block;margin:19px 0 14px}.heading .eyebrow{display:none}.tabs{margin-top:15px}.tabs button{flex:1;min-width:0;height:36px;padding:0 5px;gap:6px;font-size:14px}.tabs button svg{width:21px}.stage{height:335px}.toolbar,.status{left:12px;right:12px}.toolbar{top:11px}.status{bottom:12px}.label{font-size:13px;gap:6px}.legend{gap:11px}.view button{height:28px;padding:0 8px;font-size:11px}.status .hint{display:none}.controls{padding:10px 12px 12px}.actions{gap:1px}.actions #speed{margin-left:3px;padding:0 7px}.time{font-size:11px}.time #num{display:block;text-align:right;margin:4px 0 0}.scrub{margin-top:0}.phases{gap:2px}.phases button{font-size:12px;white-space:nowrap}.phases span{font-size:10px}aside{display:flex;align-items:stretch;padding:18px}.readouts{order:-1;border-bottom:1px solid var(--line);padding-bottom:13px;gap:24px}.readouts dd{font-size:22px}.readouts canvas{height:28px}aside h2{font-size:20px;margin:3px 0 5px}.method{display:block;margin:22px 1px}.method div+div{margin-top:18px}.source{grid-template-columns:1fr auto;gap:8px;padding:16px 0}.source .name{grid-area:1/1}.source>div{grid-area:2/1/3/3}.source .lic{grid-area:3/1}.source .ext{grid-area:3/2}.sources{padding-top:18px}.sources h2{margin-bottom:8px}}
+@media(max-width:380px){nav{gap:9px}.brand .seal{display:none}h1{font-size:22px}.stage{height:290px}.phases button{font-size:11px}.actions #speed{padding:0 5px}.actions button{min-width:29px;padding:0 3px}.label b{display:none}.view button{padding:0 6px}}
+@media(max-width:805px){.heading{flex-wrap:wrap}.tabs{max-width:100%}.tabs button{padding-inline:9px;min-width:0}}
+@media(max-width:660px){.tabs{width:100%}.tabs button{white-space:nowrap;padding-inline:1px;gap:4px}.tabs svg{width:17px}}
+@media(max-width:375px){.tabs svg{display:none}}
+</style>
+<body>
+<header><div class="wrap row">
+<div class="brand"><span class="seal" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>火柴人演武</strong><small>INKBOUND &nbsp; / &nbsp; MOTION LAB</small></div></div>
+<nav aria-label="游戏入口"><a href="../../media/gameplay.mp4" class="navlink"><svg viewBox="0 0 20 20"><rect x="1" y="3" width="18" height="14" rx="3"/><path d="M8 7l5 3-5 3Z"/></svg>实机录像</a><a href="../../#troupe" class="navlink">三兵合演</a><a href="../../#cross" class="navlink primary">侧翼拆招<svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a></nav></div></header>
+<main class="wrap">
+<div class="row heading"><div><h1>三兵器真人动作采样</h1><div class="eyebrow">MOTION STUDIES &nbsp;/&nbsp; 04 TAKES</div></div>
+<div class="tabs" role="group" aria-label="选择样本">
+<button data-take="0"><svg viewBox="0 0 29 20"><path d="m2 16 24-13 1 2L3 18ZM6 14l1 2m15-11 1 2"/></svg>齐眉棍</button>
+<button data-take="1"><svg viewBox="0 0 29 20"><path d="m2 18 19-13 6-3-3 5-3-2m1 2c-1 5-4 6-7 7m7-7q-1 5 0 6"/></svg>红缨枪</button>
+<button data-take="2"><svg viewBox="0 0 29 20"><path d="m4 16 9-6m1 0 11-8m-5 5-1-2m-5 5-1-2" stroke-width="2"/><path d="m3 17 8-5" stroke-width="4"/></svg>回切</button>
+<button data-take="3"><svg viewBox="0 0 29 20"><path d="M4 17 13 10" stroke-width="4"/><path d="M12 10 24 1M17 16 27 8m-6 0h6v6" stroke-width="2"/></svg>开棍</button>
+</div></div>
+<div class="lab">
+<section class="player" aria-label="逐帧查看关节轨迹">
+<div class="stage"><canvas id="figure" aria-label="真人骨架，左右拖动改变观察角度。"></canvas>
+<div class="toolbar"><div class="label"><b id="seq"></b><span id="phase"></span></div><div class="view" role="group" aria-label="观察视角"><button data-yaw="0">原视角</button><button data-yaw="90">侧转</button><button data-yaw="top">俯看</button></div></div>
+<div class="status"><div class="legend"><span class="orange" id="mainhand"></span><span class="gold">骨盆中心</span><span class="teal">双脚</span></div><div class="hint">拖动画面旋转 · 拖动下方时间轴逐帧看</div></div></div>
+<div class="controls">
+<div class="transport"><div class="actions">
+<button id="prev" title="上一帧（←）" aria-label="上一帧"><svg viewBox="0 0 20 20"><path d="M5 4v12m10-12L7 10l8 6Z"/></svg></button>
+<button id="play" aria-label="播放" title="播放或暂停（空格）"></button>
+<button id="next" title="下一帧（→）" aria-label="下一帧"><svg viewBox="0 0 20 20"><path d="M15 4v12M5 4l8 6-8 6Z"/></svg></button>
+<button id="speed" title="切换播放速度">0.5×</button></div>
+<div class="time"><b id="now"></b> / <span id="total"></span><span id="num"></span></div></div>
+<div class="scrub"><canvas id="ruler" aria-hidden="true"></canvas><input type="range" min="0" step="1" id="bar" aria-label="逐帧拖动"></div>
+<div class="phases" role="group" aria-label="跳转动作节点"></div>
+</div></section>
+<aside aria-label="动作说明">
+<div><div class="eyebrow accent" id="tag"></div><h2 id="action"></h2><p id="detail"></p></div>
+<dl class="readouts"><div class="gold"><dt>骨盆高度</dt><dd><span id="height"></span> <small>cm</small></dd><canvas id="hips"></canvas></div>
+<div class="teal"><dt>双踝间距</dt><dd><span id="span"></span> <small>cm</small></dd><canvas id="feet"></canvas></div></dl>
+<div class="quality"><div class="row"><h3>全身检测通过</h3><div><b id="good"></b> <span>帧</span></div></div><p id="limits"></p></div>
+<div class="meta"><a id="original" target="_blank" rel="noopener">查看原片 ↗</a><span id="range"></span></div>
+</aside></div>
+<section class="method"><div><h3>怎么看这张动作谱</h3><p>拖动时间轴，或用左右方向键逐帧查看。橙线追踪选定手腕，黄点标记骨盆中心，青线记录左右脚踝。两条曲线分别显示骨盆高度和双踝的空间距离。</p></div>
+<div><h3>从真人到火柴人</h3><p>单机位视频估算出每帧 16 个位置。骨盆起伏可辅助判断重心，深度和距离均为估计。游戏按角色身材调整步幅与握距，用兵器模型和敌人的位置判定实际碰撞。</p></div></section>
+<section class="sources"><h2>原片与许可</h2><div id="sources"></div></section>
+</main>
+<script>
+'use strict';
+const takes=/*TAKES*/;
+const info=[
+ {name:'齐眉棍',title:'转身沉步下截',tag:'长棍对练',phases:[[0,'预备'],[7,'上架'],[12,'开步'],[18,'下截'],[28,'回收']],
+ note:'先向左上方架棍，右脚外开，再屈膝下截。观察前手下探后，骨盆如何继续下沉。游戏横扫借用这段步法和转体节奏。',
+ limit:'左腕可见度均值 0.70。右腕被身体遮住，均值仅 0.21。四处腿部识别错位经邻帧插值。下截时刻按画面估计。'},
+ {name:'红缨枪',title:'弓步进身前送',tag:'长杆步法参考',phases:[[0,'预备'],[8,'沉身'],[12,'迈步'],[17,'前送'],[22,'收步']],
+ note:'原片持木杆。双脚拉开，骨盆向前移，左手引导长杆前送。游戏借用这一段做突刺，枪头、红缨和滑把另行模拟。',
+ limit:'左腕可见度中位数 0.84，右腕仅 0.22。前送选在双踝间距最大的一帧。原片未测枪尖和接触时间。'},
+ {name:'甩棍',title:'抬棍回切',tag:'固定长度短棍训练',phases:[[0,'预备'],[5,'抬手'],[9,'举棍'],[13,'过中线'],[25,'收势']],
+ note:'以右腕带动短棍，抬起后回切。原片使用固定长度训练棍，画面中没有击中靶子。游戏短打以过中线的时刻同步节奏。',
+ limit:'右腕原始可见度均值 0.66。右肘和右腕有 20 帧人工标注，另 6 帧插值。甩棍的伸缩由游戏模拟。'},
+ {name:'甩棍开棍',title:'提腕外摆',tag:'ASP 伸缩棍训练',phases:[[0,'预备'],[6,'抬手'],[12,'外摆'],[17,'回腕'],[31,'立定']],
+ note:'开棍由右腕带起。游戏将这次外摆接入短棍回切的前段，按握把和棍节长度计算伸出距离。按 3 或 4 可以比较两段素材。',
+ limit:'右腕可见度均值 0.95。32 帧中有 4 帧经插值补齐，脚尖部分出画。外摆换向用来同步动作，原片没有击中目标。'}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const text=(s,v)=>{$(s).textContent=v}, clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+const pad=n=>String(n).padStart(2,'0');
+const orange='#ff714c',gold='#ffc468',teal='#62d1c3';
+const mix=(a,b,r)=>a.map((x,j)=>x+r*(b[j]-x));
+const dot=(a,b)=>Math.hypot(...a.map((x,j)=>x-b[j]));
+const time=t=>t.toFixed(3);
+const stage=$('#figure'),bar=$('#bar');
+let id=0,take,frames,view='0',angle=0,F=0,clock=0,run=false,speed=.5,last=0,plots,raf;
+function makeSources(){
+ takes.forEach((t,i)=>{
+  const row=document.createElement('div');
+  row.className='source';
+  row.innerHTML='<strong></strong><div><p></p><small></small></div><a class="lic" target="_blank" rel="noopener"></a><a class="ext" target="_blank" rel="noopener">原始来源 ↗</a>';
+  row.querySelector('strong').textContent=info[i].name;
+  row.querySelector('p').textContent=t.title;
+  row.querySelector('small').textContent=t.author+' · '+time(t.start)+'–'+time(t.start+t.duration)+' s';
+  const lic=row.querySelector('.lic');
+  lic.href=i<2?'https://creativecommons.org/publicdomain/zero/1.0/':'https://www.dvidshub.net/about/copyright';
+  lic.textContent=i<2?'CC0 1.0 ↗':'美国公有领域 ↗';
+  row.querySelector('.ext').href=t.source;
+  $('#sources').append(row);
+ });
+}
+function setup(canvas){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(2,devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){
+  canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);
+ }
+ const c=canvas.getContext('2d');
+ c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.lineCap=c.lineJoin='round';
+ return [c,w,h];
+}
+function path(c,points,color,thickness=1,pattern=[]){
+ if(!points.length)return;
+ c.beginPath();c.setLineDash(pattern);
+ points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ c.strokeStyle=color;c.lineWidth=thickness;c.stroke();c.setLineDash([]);
+}
+function disk(c,[x,y],r,color,rim=null,lineWidth=1){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+ if(rim){c.strokeStyle=rim;c.lineWidth=lineWidth;c.stroke()}
+}
+function sample(at){
+ const k=Math.floor(at),f=frames[k],g=frames[Math.min(k+1,frames.length-1)];
+ return Object.fromEntries(Object.entries(f).map(([key,p])=>[key,mix(p,g[key],at-k)]));
+}
+function pose(){
+ const [c,w,h]=setup(stage), f=sample(F), focus='hand'+take.hand;
+ const a=angle*Math.PI/180, tilt=view==='top'?1.40:.145;
+ const u=Math.sin(a),v=Math.cos(a),s=Math.sin(tilt),b=Math.cos(tilt);
+ const rotate=([x,y,z])=>[x*v-z*u,-y*b+(x*u+z*v)*s,x*u+z*v+y*s];
+ const pts=frames.flatMap(k=>Object.values(k).map(rotate));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)-.11,y1=Math.max(...ys)+.06;
+ const scale=Math.min((h-110)/Math.max(1.27,y1-y0),(w-54)/Math.max(1.03,x1-x0));
+ const cx=w/2-.5*(x0+x1)*scale,cy=h*.5+8-.5*(y0+y1)*scale;
+ const proj=p=>{const [x,y,d]=rotate(p);return [cx+x*scale,cy+y*scale,d]};
+ const ink=clamp(scale*.041,4.6,10);
+ c.save();
+ for(let i=-16;i<=16;i++){
+  const r=i*.25,col=i%4?'#b8d4dd0e':'#b8d4dd1c';
+  path(c,[proj([r,0,-4]),proj([r,0,4])],col);
+  path(c,[proj([-4,0,r]),proj([4,0,r])],col);
+ }
+ c.restore();
+ function ghost(frame,alpha){
+  c.save();c.globalAlpha=alpha;
+  const p=Object.fromEntries(Object.entries(frame).map(([k,v])=>[k,proj(v)]));
+  const neck=proj(mix(frame.shoulderL,frame.shoulderR,.5));
+  for(const arm of ['L','R']){
+   path(c,[neck,p['shoulder'+arm],p['elbow'+arm],p['hand'+arm]],'#aabbc1',ink*.58);
+   path(c,[p.pelvis,p['hip'+arm],p['knee'+arm],p['foot'+arm],p['toe'+arm]],'#aabbc1',ink*.63);
+  }
+  path(c,[p.head,neck,p.pelvis],'#aabbc1',ink*.7);
+  disk(c,p.head,.095*scale,'#aabbc1');c.restore();
+ }
+ for(const [delay,alpha] of [[10,.092],[5,.154]])if(F>=delay)ghost(sample(F-delay),alpha);
+ for(const [j,color] of [[focus,orange],['pelvis',gold],['footL',teal],['footR',teal]]){
+  const points=frames.map(v=>proj(v[j]));
+  path(c,points,color+'62',1.4,[3,4]);
+  path(c,[...points.slice(0,Math.floor(F)+1),proj(f[j])],color,j===focus?2.8:2);
+  disk(c,points[0],2.7,color);
+ }
+ const [x,y,z]=f.pelvis,base=proj([x,0,z]);
+ const p=Object.fromEntries(Object.entries(f).map(([k,v])=>[k,proj(v)]));
+ const neck=proj(mix(f.shoulderL,f.shoulderR,.5));
+ path(c,[p.pelvis,base],gold+'b5',1.3,[4,4]);
+ c.beginPath();c.ellipse(base[0],base[1],ink*1.6,ink*(.35+s*.7),0,0,Math.PI*2);
+ c.lineWidth=1.7;c.strokeStyle=gold;c.stroke();
+ const foot=k=>proj([f[k][0],0,f[k][2]]);
+ path(c,[foot('footL'),foot('footR')],teal+'a5',1.6,[5,4]);
+ const bones=[];
+ function add(a,b,w){bones.push({a,b,width:w*ink,depth:(a[2]+b[2])/2})}
+ for(const k of ['L','R']){
+   add(neck,p['shoulder'+k],1.03);add(p['shoulder'+k],p['elbow'+k],.9);
+   add(p['elbow'+k],p['hand'+k],.78);add(p.pelvis,p['hip'+k],1.08);
+   add(p['hip'+k],p['knee'+k],1.02);add(p['knee'+k],p['foot'+k],.88);
+   add(p['foot'+k],p['toe'+k],.8);
+ }
+ add(p.head,neck,.85);add(neck,p.pelvis,1.28);
+ for(const bone of bones.sort((a,b)=>a.depth-b.depth)){
+  path(c,[bone.a,bone.b],'#171c20',bone.width+2.6);
+  path(c,[bone.a,bone.b],bone.depth<p.pelvis[2]-.05?'#bbc7cc':'#fbf7eb',bone.width);
+ }
+ disk(c,p.head,Math.max(10,.098*scale),'#252c30','#fff9ec',ink*.73);
+ for(const key in p){
+  if(key==='head'||key.startsWith('toe'))continue;
+  const color=key===focus?orange:key==='pelvis'?gold:key.startsWith('foot')?teal:null;
+  if(color){disk(c,p[key],ink*1.65,color+'26',color+'8a',1);disk(c,p[key],ink*.86,color,'#172024',1.7)}
+  else disk(c,p[key],ink*.53,'#2c353a','#edece4',ink*.26);
+ }
+ const hand=p[focus], sign=hand[0]<w*.5?-1:1;
+ const end=clamp(hand[0]+sign*80,64,w-64);
+ const yy=clamp(hand[1]-23,65,h-53);
+ if(Math.abs(end-hand[0])>39&&Math.abs(end-p.head[0])>47){
+  path(c,[[hand[0]+sign*9,hand[1]-7],[hand[0]+sign*24,yy],[end,yy]],orange+'c2',1);
+  c.fillStyle=orange;c.font='600 11px sans-serif';c.textAlign=sign<0?'right':'left';
+  c.fillText(take.hand==='L'?'左腕':'右腕',end+sign*5,yy+4);
+ }
+}
+function updateCharts(){
+ const [c,w,h]=setup($('#ruler')),n=frames.length-1,y=h*.5,px=F/n*w;
+ path(c,[[0,y],[w,y]],'#484e51',3);path(c,[[0,y],[px,y]],orange,3);
+ for(let i=0;i<=n;i++){
+  const k=info[id].phases.some(p=>p[0]===i)?7:4;
+  path(c,[[i*w/n,y-k],[i*w/n,y+k]],i<=F?orange:'#707a7e',1.5);
+ }
+ const key=Math.round(n*take.hit);
+ disk(c,[key*w/n,y],4.3,gold,'#191d20',1.5);
+ disk(c,[clamp(px,7,w-7),y],6,orange,'#f7e8dc',2);
+ for(const [name,values,col] of plots){
+  const [g,ww,hh]=setup($(name)),lo=Math.min(...values),gap=Math.max(.001,Math.max(...values)-lo);
+  const pts=values.map((v,i)=>[5+(ww-10)*i/n,hh-5-(hh-10)*(v-lo)/gap]);
+  const point=mix(pts[Math.floor(F)],pts[Math.ceil(F)],F%1);
+  path(g,pts,col+'57',1.6);
+  path(g,[...pts.slice(0,Math.floor(F)+1),point],col,1.8);
+  path(g,[[point[0],0],[point[0],hh]],col+'99',1);
+  disk(g,point,3.6,col,'#171e21',1);
+ }
+}
+function render(){
+ const i=Math.round(F),f=sample(F);
+ bar.value=i;
+ text('#height',(f.pelvis[1]*100).toFixed(1));text('#span',(dot(f.footL,f.footR)*100).toFixed(1));
+ text('#now',time(F/(frames.length-1)*take.duration));
+ text('#num',pad(i+1)+' / '+pad(frames.length)+' 帧');
+ $('#prev').disabled=F<=0;$('#next').disabled=F>=frames.length-1;
+ const k=info[id].phases.findLastIndex(p=>p[0]<=i);
+ text('#phase',info[id].phases[k][1]);
+ $$('.phases button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ bar.setAttribute('aria-valuetext','第 '+(i+1)+' 帧，'+info[id].phases[k][1]);
+ pose();updateCharts();
+}
+function playing(value){
+ cancelAnimationFrame(raf);run=value;last=performance.now();
+ $('#play').setAttribute('aria-label',run?'暂停':'播放');
+ $('#play').innerHTML='<svg viewBox="0 0 20 20" style="fill:currentColor;stroke-width:1">'+(run?'<path d="M5 4h3v12H5zM12 4h3v12h-3z"/>':'<path d="M6 4v12l10-6Z"/>')+'</svg>';
+ if(run){
+  if(F===frames.length-1)F=0;
+  const tick=now=>{
+   if(!run)return;
+   F+=Math.min(.08,(now-last)*.001)*speed*(frames.length-1)/take.duration;
+   if(F>frames.length-1)F=0;
+   last=now;render();raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+ }else F=Math.round(F);
+}
+function jump(n){playing(false);F=clamp(n,0,frames.length-1);render()}
+function camera(which,yaw){
+ view=which;angle=yaw;$$('.view button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.yaw===view));pose();
+}
+function select(n){
+ playing(false);id=n;take=takes[id];frames=take.frames;
+ const data=info[id], hand=take.hand==='L'?'左腕':'右腕';
+ $$('.tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',id===i));
+ text('#seq','0'+(id+1)+' /');text('#mainhand',hand+'轨迹');
+ text('#action',data.title);text('#tag',data.name+'　/　'+data.tag);
+ text('#detail',data.note);text('#limits',data.limit);text('#good',take.valid+' / '+frames.length);
+ text('#range',time(take.start)+' – '+time(take.start+take.duration)+' s');$('#original').href=take.source;
+ text('#total',time(take.duration)+' s');bar.max=frames.length-1;
+ plots=[['#hips',frames.map(f=>f.pelvis[1]),gold],['#feet',frames.map(f=>dot(f.footL,f.footR)),teal]];
+ $('.phases').replaceChildren(...data.phases.map(([at,name])=>{
+  const btn=document.createElement('button');
+  btn.innerHTML='<span>'+pad(at+1)+'</span>'+name;btn.onclick=()=>jump(at);return btn;
+ }));
+ F=Math.round(take.hit*(frames.length-1));camera('0',0);render();
+}
+$$('.tabs button').forEach(b=>b.onclick=()=>select(+b.dataset.take));
+$$('.view button').forEach(b=>b.onclick=()=>camera(b.dataset.yaw,+b.dataset.yaw||0));
+bar.oninput=()=>jump(+bar.value);
+$('#prev').onclick=()=>jump(Math.round(F)-1);$('#next').onclick=()=>jump(Math.round(F)+1);
+$('#play').onclick=()=>{playing(!run);render()};
+$('#speed').onclick=()=>{speed=speed===1?.25:speed===.25?.5:1;text('#speed',speed+'×')};
+let drag;
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,angle]};
+stage.onpointermove=e=>{if(drag)camera(view==='top'?'top':'free',drag[1]+(e.clientX-drag[0])*.66)};
+stage.onlostpointercapture=()=>{drag=null};
+window.onkeydown=e=>{
+ if(e.metaKey||e.altKey||e.ctrlKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();jump(Math.round(F)+(e.code==='ArrowLeft'?-1:1))}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(!e.repeat)$('#play').click()}
+ if(/^Digit[1234]$/.test(e.code))select(+e.code.slice(-1)-1);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){playing(false);render()}});
+new ResizeObserver(()=>render()).observe($('.player'));
+if(location.protocol==='file:')for(const link of document.querySelectorAll('nav a[href^="../../#"]')) link.href='../../白板幸存者.html'+link.hash;
+makeSources();select(0);
+</script>
+</body>
+</html>

@@ -2,7 +2,17 @@
 // the swept contact test use these same extents, including the moving baton.
 const Arms = (() => {
   const { frame, pt, stick, ball, solid } = Ink3;
-  const names = ['毛笔', '齐眉棍', '红缨枪', '甩棍'];
+  // Slot 0 denotes unarmed enemies. Keep numeric IDs stable in saves and packets.
+  const names = ['', '齐眉棍', '红缨枪', '甩棍'];
+  const playable = Object.freeze([1, 2, 3]);
+  const valid = (id) => playable.includes(id);
+  const preferred = () => (valid(preferences.weapon) ? preferences.weapon : playable[0]);
+  const cycle = (id, step = 1) => playable[(playable.indexOf(id) + step) % playable.length];
+  if ('weapon' in preferences && !valid(preferences.weapon)) {
+    // No explicit preference lets the host distribute weapons by seat.
+    delete preferences.weapon;
+    save();
+  }
   const speed = [1, 1.12, 1.07, 0.71],
     force = [1, 1.23, 1.34, 0.83],
     butt = [29, 39, 30, 8];
@@ -25,11 +35,12 @@ const Arms = (() => {
         );
   function equip(id) {
     if (!playing()) return;
+    if (id != null && !valid(id)) return;
     if (Net.action('weapon', id)) return;
     const p = G.p;
     if (id == null && p.silk && Silk.follow('seize')) return;
-    id = Number.isInteger(id) && id >= 0 && id <= 3 ? id : ((p.nextArm ?? p.weapon ?? 0) + 1) % 4;
-    if (p.airAction || p.acro || p.spin > 0 || p.tech || p.dash > 0 || p.pendingSmash || Duel.active(p)) {
+    if (id == null) id = cycle(p.nextArm ?? p.weapon);
+    if (p.silk || p.airAction || p.acro || p.spin > 0 || p.tech || p.dash > 0 || p.pendingSmash || Duel.active(p)) {
       p.nextArm = id;
       return;
     }
@@ -49,6 +60,7 @@ const Arms = (() => {
     p.swap = max(0, (p.swap || 0) - dt);
     if (
       p.nextArm != null &&
+      !p.silk &&
       !p.airAction &&
       !p.acro &&
       !p.spin &&
@@ -241,8 +253,12 @@ const Arms = (() => {
   function emblem(i) {
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${icons[i]}</svg>`;
   }
-  const spins = ['转笔', '舞棍', '转枪', '甩花'];
+  const spins = ['', '舞棍', '转枪', '甩花'];
   return {
+    playable,
+    valid,
+    preferred,
+    cycle,
     names,
     moves,
     spins,

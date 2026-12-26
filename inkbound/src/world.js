@@ -193,30 +193,168 @@ function localReveal(g) {
   const a = g.p.reveal || g.showcase;
   return a && a.pid === g.p.pid && g.time - a.since < revealLength[a.kind] ? a : null;
 }
-// Fit both ends of the strike in the destination frustum before damping the
-// dolly. A new striker can begin at floor level while the lens is 180 units up.
-function relayDistance(g, r, actor, x, y, h, yaw, pitch) {
-  const s = sin(pitch),
-    co = cos(pitch),
-    si = sin(yaw),
-    cs = cos(yaw),
-    focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H));
-  function fit(o, height) {
-    const dx = o.x - x,
-      dy = o.y - y,
-      dz = height - h,
-      u = dx * cs + dy * si,
-      f = dx * si - dy * cs,
-      span = max((abs(u) + 23) / (W * 0.43), abs(s * f + co * dz) / (H * 0.39));
-    return focal * span - f * co + dz * s;
+// During an exchange the outgoing fighter's reaction is part of the shot.
+// Keep the original contact and both ends of every participating body in
+// the final, damped frustum. All of this state belongs to the local camera.
+function stageGroup(s, actors, points, age, point) {
+  s.principals = actors.map((p) => p.pid);
+  s.fitPoints = points;
+  s.impact = 1 - smooth(0.015, 0.115, age);
+  for (const p of actors) {
+    const z = p.form.z;
+    points.push([p.x, p.y, z, 10], [p.x, p.y, z + 76, 10]);
   }
-  const foe = g.foes.find((f) => f.uid === r.uid);
-  return max(
-    fit(r, r.z + (foe ? 82 * Clash.scale(foe) : 84)),
-    fit(r, r.z),
-    actor ? fit(actor, actor.form.z + 89) : 0,
-    actor ? fit(actor, actor.form.z) : 0,
+  if (point && age < 0.16) {
+    s.contact = [point.x, point.z, point.y];
+    points.push([point.x, point.y, point.z, 14]);
+  }
+}
+// Reserve headroom for the next few frames of flight. Recenter the group
+// along the screen axis without dragging the camera toward the back row.
+function groupAim(points, x, y, h, yaw, climb) {
+  const cs = cos(yaw),
+    sn = sin(yaw);
+  let left = 0,
+    right = 0,
+    top = h,
+    bottom = h;
+  for (const [px, py, pz] of points) {
+    const u = (px - x) * cs + (py - y) * sn;
+    left = min(left, u);
+    right = max(right, u);
+    top = max(top, pz);
+    bottom = min(bottom, pz);
+  }
+  const shift = (left + right) * mix(0.23, 0.44, smooth(135, 278, ((right - left) * H) / W));
+  return [
+    x + cs * shift,
+    y + sn * shift,
+    mix(h, (bottom + top) * 0.5, smooth(109, 231, top - bottom) * 0.86) + clamp(climb * 0.037, -17, 16),
+  ];
+}
+// See the two outside parries and their counters in the same frame. Use
+// the centre fighter's line to carry the shot into the airborne exchange.
+function troupeDirection(g, troupe, s, base) {
+  const push = smooth(0.18, 2.8, troupe.t);
+  const actors = (g.party || g.team).map((q) => q.p);
+  const foes = g.foes.filter((f) => f.hp > 0);
+  s.subjects = foes.map((f) => f.uid);
+  const points = [];
+  for (const f of foes) {
+    const h = f.juggle?.z || 0;
+    points.push([f.x, f.y, h, 17], [f.x, f.y, h + 77 * Clash.scale(f), 17]);
+  }
+  stageGroup(s, actors, points, Infinity, null);
+  const yaw = -2.27 - 0.23 * push;
+  // A high, oblique reverse of the same formation keeps crossed poles apart.
+  // It stays on the same side of the axis when lift takes over.
+  const pitch = g.training.highAngle ? 1.01 - 0.12 * push : 0.51 - 0.14 * push;
+  const [x, y, h] = groupAim(points, 0, -84 + 12 * push, 44, yaw, 0);
+  const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H));
+  const boom = max(
+    358 - 17 * push,
+    safeBoom(points, x, y, h, cos(yaw), sin(yaw), cos(pitch), sin(pitch), focal),
   );
+  return { x, y, h, pitch, boom, weight: 1, orbit: wrap(yaw - base), speed: 11, arc: 1.38 };
+}
+function relayDirection(g, r, opening, opener, s, base) {
+  const uid = (r || opening).uid;
+  const victim = g.foes.find((f) => f.uid === uid);
+  s.subjects = [uid];
+  const f = r || victim || at(opener, opening.dir, opening.radius);
+  const follow = base + s.orbit;
+  const t = r ? max(0, g.time - r.since) : opening.t;
+  const rise = r?.stage === 'rise',
+    air = r?.stage === 'air',
+    smash = r?.stage === 'smash';
+  const land = r?.stage === 'land',
+    fall = r?.stage === 'fall';
+  const id = opening ? opener.pid : rise ? r.by : air ? r.assist : r.finisher;
+  const party = g.party || g.team || [];
+  const ids = r ? [r.by, r.assist, r.finisher] : [opener.pid];
+  // Establish the line only once. The two incoming fighters can arrive
+  // from opposite sides; a new profile for each one would reverse motion.
+  const fresh =
+    s.relayUid !== uid ||
+    (opening ? s.launch != null || t < s.windup : s.launch != null && s.launch !== r.started);
+  if (fresh) {
+    s.relayUid = uid;
+    s.wings = party.filter((q) => q.p.hp > 0 && (g.training?.trio || dist(f, q.p) < 182)).map((q) => q.id);
+  }
+  s.windup = opening?.t;
+  s.launch = r?.started;
+  const actors = party
+    .filter((q) => q.p.hp > 0 && (ids.includes(q.id) || s.wings.includes(q.id)))
+    .map((q) => q.p);
+  const actor = actors.find((p) => p.pid === id);
+  if (fresh) {
+    const dir = (r || opening).dir;
+    const axis = dir + (cos(dir - follow) < 0 ? PI : 0);
+    const lane = openLane(f, actors, actor, axis, follow, 0.63);
+    // A camera already watching the wings has a clear line down the
+    // centre. Stay with that line as they trade places on the launch.
+    s.profile = s.troupe ? follow - 0.16 : follow + clamp(wrap(lane - follow), -1.49, 1.49);
+    s.sideOn = cos(axis - dir) < 0 ? -1 : 1;
+  }
+  const age = r ? max(0, g.time - r.last) : Infinity;
+  const level = r?.z || 0,
+    top = level + (victim ? 82 * Clash.scale(victim) : 84);
+  stageGroup(
+    s,
+    actors,
+    [
+      [f.x, f.y, level, 11],
+      [f.x, f.y, top, 12],
+    ],
+    age,
+    r?.point,
+  );
+  const lift = r ? smooth(0, 0.27, g.time - r.started) : 0;
+  const pass = air ? smooth(0, 0.29, t) : smash || fall || land ? 1 : 0;
+  const press = smash ? smooth(0, 0.34, t) : fall || land ? 1 : 0;
+  const drop = land ? 1 : fall ? smooth(0.02, 0.21, t) : 0;
+  const settle = land ? smooth(0, 0.38, t) : 0;
+  const reaction = 1 - smooth(0.035, 0.18, age);
+  const aim = actor ? (0.39 - 0.12 * lift + 0.11 * pass) * (1 - drop) : 0;
+  let x = mix(f.x, actor?.x ?? f.x, aim),
+    y = mix(f.y, actor?.y ?? f.y, aim);
+  let h = mix(level + 44, (actor?.form.z || 0) + 41, aim);
+  if (reaction && r?.point) {
+    x = mix(x, r.point.x, 0.28 * reaction);
+    y = mix(y, r.point.y, 0.28 * reaction);
+    h = mix(h, r.point.z, 0.19 * reaction);
+  }
+  [x, y, h] = groupAim(s.fitPoints, x, y, h, follow, victim?.juggle?.vz || 0);
+  const yaw =
+    s.profile +
+    s.sideOn * (0.11 - 0.19 * lift - 0.13 * pass + 0.19 * press + 0.21 * drop) +
+    (s.troupe ? 0.48 * settle : 0);
+  const pitch = g.training?.highAngle
+    ? 0.89 - 0.28 * lift - 0.05 * pass + 0.15 * drop - 0.22 * settle
+    : 0.39 - 0.25 * lift + 0.06 * pass + 0.08 * press + 0.34 * drop - 0.17 * settle;
+  const focus = 0.042 * pass * (1 - drop) + 0.024 * reaction;
+  const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H)) * (1 + focus);
+  const weight = opening
+    ? s.troupe
+      ? 1
+      : smooth(0, 0.16, t)
+    : (land ? 1 - smooth(0.31, 0.84, t) : 1) * smooth(390, 306, dist(r, g.p));
+  const boom = max(
+    313 + 23 * lift - 68 * pass + 54 * press + 111 * drop - 24 * settle,
+    safeBoom(s.fitPoints, x, y, h, cos(follow), sin(follow), cos(pitch), sin(pitch), focal),
+  );
+  return {
+    x,
+    y,
+    h,
+    boom,
+    pitch,
+    focus,
+    weight,
+    orbit: wrap(yaw - base),
+    speed: fall ? 28 : 16,
+    arc: opening || rise ? 2.52 : 1.54,
+  };
 }
 // Each row gives game time, orbit on the chosen flank, pitch, distance and
 // aim height. Solo shots use the boss's scale and a height offset. A full
@@ -481,17 +619,20 @@ function boundDirection(g, r, s, base) {
     const lane = openLane(f, players, lead, axis, follow, b ? 1.54 : end ? 0.57 : 1.04);
     // A new strike may change the subject, but it must not whip the lens
     // through the boss. Handoffs are limited to a short arc.
-    const crop = b && !b.partner ? 1.4 : down ? 0.12 : kind === 'chain' ? 0.62 : 0.88;
+    const crop = !s.bound ? 1.4 : down ? 0.12 : kind === 'chain' ? 0.29 : 0.49;
     s.pairAxis = follow + clamp(wrap(lane - follow), -crop, crop);
-    s.pairSide = sin(s.pairAxis - axis) >= 0 ? 1 : -1;
+    if (!s.bound) s.pairSide = sin(s.pairAxis - axis) >= 0 ? 1 : -1;
     s.slate = r.since;
     s.partner = b?.partner;
   }
   const sign = s.pairSide;
-  const points = (s.fitPoints = [
+  const points = [
     [crown[0], crown[2], head, 4],
     [f.x, f.y, lift, 8],
-  ]);
+  ];
+  const hit = r.points?.at(-1);
+  const age = b?.point ? b.impact : hit ? max(0, g.time - hit.t) : Infinity;
+  stageGroup(s, players, points, age, hit);
   let x = f.x,
     y = f.y,
     h = center,
@@ -502,15 +643,14 @@ function boundDirection(g, r, s, base) {
     speed = 19,
     arc = 2.5,
     focus = 0;
-  let actors = players;
   s.silkPoint = null;
   if (b) {
     const stretch = smooth(0, 0.33, t),
       wind = smooth(0.02, 0.42, b.wind || 0);
     const snap = b.point ? smooth(0, 0.157, b.impact || 0) : 0;
     const target = binder || g.p;
-    const ally = other && dist(f, other) < 230 ? other : target;
-    const handover = smooth(0, 0.68, b.wind || 0);
+    const ally = other || target;
+    const handover = 0.42 * smooth(0, 0.38, b.wind || 0) + 0.58 * smooth(0.026, 0.24, b.impact || 0);
     const pull = 0.49 - 0.19 * handover;
     x = mix(f.x, mix(target.x, ally.x, handover), pull);
     y = mix(f.y, mix(target.y, ally.y, handover), pull);
@@ -529,7 +669,6 @@ function boundDirection(g, r, s, base) {
       s.silkPoint = point;
       points.push([gx, gy, gz, 15]);
     }
-    actors = other && dist(f, other) > 230 ? [target] : players;
   } else if (kind === 'break') {
     // Widen as the formation opens, descend to the launcher’s shoulder.
     const pull = smooth(0, 0.7, t);
@@ -539,26 +678,28 @@ function boundDirection(g, r, s, base) {
     h = center - 8 * pull;
   } else if (kind === 'chain') {
     const drive = smooth(0.04, 0.29, t);
-    const release = smooth(0.31, 0.59, t);
+    const release = hit ? smooth(0.075, 0.29, age) : 0;
     const launch = r.index === 0;
-    const climb = launch ? smooth(0.21, 0.52, t) : 0;
-    const side = [1, -1, -1, 1][r.index % 4];
+    const climb = launch && hit ? smooth(0.005, 0.24, age) : 0;
+    const next = player(r.members[(r.index + 1) % r.members.length]);
     yaw += sign * (0.188 - 0.286 * drive + 0.046 * release);
-    pitch = launch ? 0.066 - 0.202 * climb : mix(0.14 + 0.184 * side, 0.043 - 0.072 * side, drive);
+    pitch = launch ? 0.087 - 0.18 * climb : 0.035 + 0.05 * r.index - 0.07 * drive;
     boom = 322 - 61 * drive + 47 * release + climb * 35;
     speed = 23;
-    arc = 2.62;
+    arc = 1.52;
     if (lead) {
       const weight = 0.19 + 0.19 * drive - 0.13 * release;
       x = mix(f.x, lead.x, weight);
       y = mix(f.y, lead.y, weight);
       h = mix(center, lead.form.z + 42, 0.29) + climb * 14;
-      actors = [lead];
-      if (r.index === 3) h = mix(h, 0.5 * (head + min(lead.form.z, lift)), release);
+      if (next && r.index < 3) {
+        x = mix(x, next.x, 0.19 * release);
+        y = mix(y, next.y, 0.19 * release);
+      }
     }
     focus = 0.068 * sin(PI * u);
   } else if (end) {
-    const dive = smooth(0.62, 1.27, t),
+    const dive = hit ? smooth(0.062, 0.36, age) : 0,
       press = smooth(0.27, 0.794, t);
     yaw += sign * (-0.23 + 0.26 * press + 0.17 * dive);
     pitch = 0.166 - 0.256 * press + 0.51 * dive;
@@ -577,10 +718,13 @@ function boundDirection(g, r, s, base) {
     speed = 31;
     weight = 1 - smooth(0.73, 1, u);
   }
-  for (const p of actors) {
-    const z = p.form.z;
-    points.push([p.x, p.y, z, 9], [p.x, p.y, z + 74, 9]);
+  if (hit && s.impact) {
+    x = mix(x, hit.x, 0.24 * s.impact);
+    y = mix(y, hit.y, 0.24 * s.impact);
+    h = mix(h, hit.z, 0.18 * s.impact);
   }
+  const climb = r.flight ? r.flight.speed - r.flight.gravity * (g.time - r.flight.at) : 0;
+  [x, y, h] = groupAim(points, x, y, h, follow, climb);
   const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H)) * (1 + focus);
   boom = max(boom, safeBoom(points, x, y, h, cos(follow), sin(follow), cos(pitch), sin(pitch), focal));
   return { x, y, h, boom, weight, pitch, orbit: wrap(yaw - base), arc, speed, focus };
@@ -600,8 +744,10 @@ function bossDirection(g, shot, s, base) {
     front = dir - PI / 2;
   const party = g.party || g.team || [];
   const actor = party.find((q) => q.id === shot.pid)?.p;
-  const group = party.filter((q) => shot.members?.includes(q.id) && q.p.hp > 0 && dist(q.p, f) < 270);
+  const group = party.filter((q) => shot.members?.includes(q.id) && q.p.hp > 0 && dist(q.p, f) < 385);
   const first = s.slate !== since || s.boss !== kind;
+  const hit = shot.points?.at(-1);
+  const age = hit ? max(0, g.time - hit.t) : Infinity;
   if (first) {
     const delta = wrap(follow - front);
     s.flank = abs(delta) < 0.18 ? (f.arm ? 1 : -1) : Math.sign(delta);
@@ -654,6 +800,10 @@ function bossDirection(g, shot, s, base) {
       s.flank = wrap(s.axis - front) < 0 ? -1 : 1;
     }
     if (kind === 'fall') s.axis = follow;
+    if (kind === 'chain' || kind === 'finish') {
+      const range = kind === 'chain' ? 0.31 : 0.49;
+      s.axis = follow + clamp(wrap(s.axis - follow), -range, range);
+    }
     s.slate = since;
   }
   const sign = s.flank;
@@ -714,15 +864,18 @@ function bossDirection(g, shot, s, base) {
     const a = player(targets[0]?.id) || g.p,
       b = player(targets[1]?.id) || a;
     const when = shot.blast ? 0.67 : (targets.at(-1)?.when ?? 0.42);
-    const toss = smooth(when - 0.105, when + 0.34, t);
-    const link = smooth(0.43, 0.765, t);
+    // Wait for the deflected body to react before following a second kick.
+    const last = shot.points?.find((q) => q.pid === targets.at(-1)?.id);
+    const toss = last ? smooth(0, 0.33, g.time - last.t) : 0;
+    const first = shot.points?.find((q) => q.pid === targets[0]?.id);
+    const link = first && b !== a ? smooth(0.067, 0.326, g.time - first.t) : 0;
     if (shot.blast) {
       const load = smooth(0, 0.44, t);
       yaw += sign * (0.25 * load + 0.22 * toss);
       pitch = 0.37 - 0.27 * load + 0.72 * toss;
       h = mix(h, 65, toss);
       boom = 383 - 76 * load + 354 * toss;
-      actors = party.filter((q) => q.p.hp > 0 && dist(q.p, f) < 392).map((q) => q.p);
+      actors = party.filter((q) => q.p.hp > 0 && targets.some((t) => t.id === q.id)).map((q) => q.p);
     } else {
       yaw += s.nextKick * link;
       pitch = 0.28 - 0.195 * smooth(0.07, 0.4, t) + 0.2 * link + 0.14 * toss;
@@ -731,7 +884,7 @@ function bossDirection(g, shot, s, base) {
       y = mix(y, mix(a.y, b.y, link), lead);
       h = mix(h, mix(a.form.z, b.form.z, link) + 45, f.arm ? 0.25 : 0.41);
       boom = 312 + 46 * link + 96 * toss;
-      actors = [a, b];
+      actors = a === b ? [a] : [a, b];
     }
     // Pass the focus to the local player while their normal airborne
     // camera is tracking the remainder of the ballistic arc.
@@ -779,6 +932,20 @@ function bossDirection(g, shot, s, base) {
     speed = 17;
     actors = group.map((q) => q.p);
     weight = exit(0.73, 1);
+  }
+  if (actors.length && kind !== 'cast') {
+    const points = [
+      [crown[0], crown[2], height, 5],
+      [f.x, f.y, lift, 9],
+    ];
+    if (tip) points.push([tip[0], tip[2], tip[1], 8]);
+    stageGroup(s, actors, points, age, hit);
+    if (hit && s.impact && !shot.blast) {
+      x = mix(x, hit.x, 0.15 * s.impact);
+      y = mix(y, hit.y, 0.15 * s.impact);
+      h = mix(h, hit.z, 0.13 * s.impact);
+    }
+    [x, y, h] = groupAim(points, x, y, h, follow, 0);
   }
   // Fit endpoints, not a single point at the feet. Use the current orbit
   // while turning, so the height solve also works on tall phone screens.
@@ -1077,6 +1244,7 @@ function actionCamera(g, dt) {
   const p = g.p,
     opener = g.training?.trio ? g.team.find((s) => s.p.airAction?.role === 1)?.p || p : p,
     r = !g.won && localRelay(g),
+    troupe = g.training?.troupe && !g.relay && !g.training.troupe.cancelled && g.training.troupe,
     opening =
       !g.won &&
       !r &&
@@ -1099,7 +1267,13 @@ function actionCamera(g, dt) {
     b;
   const silk =
     !shot && !opening && !r && !g.won && !p.acro && a?.kind !== 'ultimate' && silkTarget(g, g.take);
-  if (!a && !r && !opening && !shot && !silk && !g.take) return;
+  const pass = g.cross,
+    age = pass ? g.time - pass.since : Infinity;
+  const pair =
+    age < 1.16 && !g.won && [pass.wing, pass.guard].includes(p.pid)
+      ? (g.party || g.team || []).filter((q) => q.id === pass.guard || q.id === pass.wing).map((q) => q.p)
+      : [];
+  if (!a && !r && !opening && !shot && !silk && !troupe && !g.take && pair.length !== 2) return;
   const s = (g.take ??= {
     round: g.round,
     weight: 0,
@@ -1120,9 +1294,18 @@ function actionCamera(g, dt) {
     speed = 15,
     arc = 3.6,
     focus = 0;
-  if ((s.boss || s.silk) && s.base != null) s.orbit = wrap(s.orbit + s.base - base);
+  if ((s.boss || s.silk || s.principals) && s.base != null) s.orbit = wrap(s.orbit + s.base - base);
   s.base = base;
-  if (shot) {
+  s.fitPoints = s.principals = s.contact = s.subjects = null;
+  if (troupe) s.troupe = true;
+  else if (!opening && !r) s.troupe = false;
+  s.impact = 0;
+  if (!r && !opening) s.relayUid = null;
+  if (troupe) {
+    ({ x, y, h, pitch, boom, weight, orbit, speed, arc } = troupeDirection(g, troupe, s, base));
+    if (!s.weight) Object.assign(s, { x, y, h, pitch, orbit, weight, dist: boom });
+    s.reveal = null;
+  } else if (shot) {
     if (shot.bound && g.boss) {
       ({ x, y, h, pitch, boom, weight, orbit, speed, arc, focus } = boundDirection(g, shot, s, base));
     } else ({ x, y, h, pitch, boom, weight, orbit, speed, arc } = bossDirection(g, shot, s, base));
@@ -1133,58 +1316,40 @@ function actionCamera(g, dt) {
   } else if (silk) {
     ({ x, y, h, boom, pitch, weight, speed, arc, orbit, focus } = silkDirection(g, silk, s, base));
     s.reveal = null;
-  } else if (opening) {
-    const dir = opening.dir,
-      target = at(opener, dir, min(60, opening.radius * 0.5)),
-      front = dir + PI / 2;
-    if (s.windup == null || opening.t < s.windup) s.shoulder = wrap(base - front) > 0 ? 1 : -1;
-    s.windup = opening.t;
-    x = target.x;
-    y = target.y;
-    h = 44;
-    pitch = 0.115;
-    boom = 203;
-    orbit = wrap(front + s.shoulder * 1.09 - base);
-    weight = smooth(0, 0.15, opening.t);
-  } else if (r) {
-    const t = g.time - r.since,
-      rise = r.stage === 'rise',
-      air = r.stage === 'air',
-      fall = r.stage === 'fall',
-      land = r.stage === 'land',
-      id = rise ? r.by : air ? r.assist : r.finisher,
-      actor = g.party?.find((seat) => seat.id === id)?.p,
-      axis = actor && dist(actor, r) > 16 ? angle(actor, r) : r.dir;
-    // Keep the same side of the action axis as the previous beat. Hand over
-    // framing to the next striker, rather than cutting to their point of view.
-    if (s.launch !== r.started || s.striker !== id) {
-      const d = wrap(axis - base - s.orbit * 0.81);
-      s.sideOn = abs(d) > PI / 2 ? -1 : 1;
-      s.profile = axis + (s.sideOn < 0 ? PI : 0);
-      s.launch = r.started;
-      s.striker = id;
-    }
-    const dive = fall || land,
-      drop = land ? 1 : fall ? smooth(0, 0.17, t) : 0,
-      lead = !dive && actor ? 0.38 : 0,
-      level = r.z || 0;
-    weight = (land ? 1 - smooth(0.31, 0.76, t) : 1) * smooth(365, 244, dist(r, p));
-    // A slight three-quarter angle leaves a lane for the waiting teammate.
-    const pan = rise
-      ? s.sideOn * (0.47 - 0.26 * smooth(0.02, 0.23, t))
-      : 0.18 * sin((g.time - r.started) * 3.9 - 0.81) + drop * 0.56;
-    orbit = wrap(s.profile - base + pan);
-    x = mix(r.x, actor?.x ?? r.x, lead);
-    y = mix(r.y, actor?.y ?? r.y, lead);
-    const close = air ? smooth(0, 0.37, t) : 0;
-    h = (dive ? 42 : 57) + level * (rise ? 0.53 : 0.65 + 0.19 * close);
-    if (r.stage === 'smash') h += 36 * smooth(0.12, 0.31, t);
-    pitch = rise ? 0.17 : air ? 0.086 : dive ? mix(0.25, 0.66, drop) : 0.12 + 0.13 * smooth(0.17, 0.49, t);
-    boom = rise ? 227 + 78 * smooth(0, 0.23, t) : air ? 315 - 105 * close : dive ? 352 + drop * 49 : 296;
-    boom = max(boom, relayDistance(g, r, actor, x, y, h, base + s.orbit, pitch));
-    // Anticipate the descent before the debris lifts. Shorter tracking lag on
-    // the descent keeps both the leading edge of the blow and the floor visible.
-    speed = fall ? 32 : 15;
+  } else if (opening || r) {
+    ({ x, y, h, pitch, boom, weight, orbit, speed, arc, focus } = relayDirection(
+      g,
+      r,
+      opening,
+      opener,
+      s,
+      base,
+    ));
+    s.reveal = null;
+  } else if (pair.length === 2 && a?.kind !== 'ultimate') {
+    // Track the flank in a single plane. Let the exchange pull focus to
+    // the real collision point without crossing the guard's line of sight.
+    const foe = g.foes.find((f) => f.uid === pass.uid);
+    const at = foe || pass;
+    const rush = smooth(0.06, 0.56, age),
+      hitAge = pass.hit ? g.time - pass.hit : Infinity;
+    const points = [
+      [at.x, at.y, 0, 15],
+      [at.x, at.y, foe ? 76 * Clash.scale(foe) : 78, 16],
+    ];
+    s.subjects = [pass.uid];
+    stageGroup(s, pair, points, hitAge, pass);
+    orbit = pass.side * (p.pid === pass.wing ? -1 : 1) * (0.38 + 0.38 * rush);
+    const yaw = base + orbit;
+    [x, y, h] = groupAim(points, at.x, at.y, 40, yaw, 0);
+    pitch = 0.5 - 0.25 * rush;
+    boom = max(
+      238 - 38 * rush,
+      safeBoom(points, x, y, h, cos(yaw), sin(yaw), cos(pitch), sin(pitch), H * 0.94),
+    );
+    weight = 0.92 * (1 - smooth(pass.committed ? 0.81 : 0.54, 1.16, age));
+    speed = 14;
+    arc = 2.6;
     s.reveal = null;
   } else if (a) {
     const t = g.time - a.since,
@@ -1215,25 +1380,29 @@ function actionCamera(g, dt) {
   // During hit stop the pose clock is stationary, but the dolly still moves.
   // Rate limits also absorb skipped or late snapshots on LAN.
   s.bound = !!(shot?.bound && g.boss);
-  if (!s.bound) s.fitPoints = null;
   s.boss = shot?.kind || null;
   if (!shot && !silk && !r && !opening && !a && s.silkSerial != null) {
     arc = 2.48;
     speed = 8;
   }
   s.silk = silk?.kind || null;
+  if (s.principals) {
+    // A real contact slows the orbit while the recoil stays readable.
+    arc *= 1 - 0.79 * s.impact;
+    pitch = s.pitch + clamp(pitch - s.pitch, -dt * 4.4, dt * 4.4);
+  }
   const k = 1 - Math.exp(-dt * speed);
   s.weight = mix(s.weight, weight, k);
   s.lens = mix(s.lens || 0, focus, k);
   const target = weight ? s.orbit + wrap(orbit - s.orbit) : 0;
-  const turn = (silk || s.bound) && weight === 1 ? target : weight * clamp(target, -2.31, 2.31);
+  const turn = (silk || s.principals) && weight === 1 ? target : weight * clamp(target, -2.31, 2.31);
   s.orbit += clamp((turn - s.orbit) * k, -dt * arc, dt * arc);
   s.x = mix(s.x, x, k);
   s.y = mix(s.y, y, k);
   s.h = mix(s.h, h, k);
   s.pitch = mix(s.pitch, pitch, k);
   s.dist += clamp((boom - s.dist) * k, -dt * 810, dt * 980);
-  if (shot || silk) s.pitch = max(s.pitch, atan2(17 - s.h, s.dist));
+  if (shot || silk || s.principals) s.pitch = max(s.pitch, atan2(17 - s.h, s.dist));
   if (!shot && !silk && !r && !a && !opening && s.weight < 0.001 && abs(s.orbit) < 0.001) g.take = null;
 }
 function battleYaw(g) {
@@ -1275,7 +1444,11 @@ function frameCamera() {
   const beating = Technique.reaction(g, yaw);
   const focal =
     H * mix(0.84, 0.91 - 0.23 * narrow, v) * (1 - 0.041 * p.form.tuck) * (1 + focus * (take?.lens || 0));
-  const zoom = 1 + (beating?.zoom || 0) * (take?.silk ? 1 - 0.65 * focus : 1) + (1 - v) * (g.silkZoom || 0);
+  const steady = take?.principals ? focus : 0;
+  const zoom =
+    1 +
+    (beating?.zoom || 0) * (take?.silk ? 1 - 0.65 * focus : 1 - 0.78 * steady) +
+    (1 - v) * (g.silkZoom || 0);
   const scale = clamp(W / 1080, 0.91, 1.35) * min(1, H / 816) * zoom;
   const counter = Duel.riposteWeight(p);
   const boom = (229 + 69 * pull + 19 * narrow + lock * 12 + (g.lookAhead || 0) - counter * 19) / zoom;
@@ -1292,15 +1465,22 @@ function frameCamera() {
   let dolly = mix(followDist, ((take?.dist || 0) + 30 * narrow) / zoom, focus);
   if (take?.fitPoints && focus > 0.15) {
     const safe = safeBoom(take.fitPoints, x, y, z, cs, si, co, s, focal);
-    dolly = mix(dolly, max(dolly, safe), smooth(0.15, 0.44, focus));
+    dolly = mix(
+      dolly,
+      max(dolly, safe),
+      take.principals ? smooth(0, 0.83, focus) : smooth(0.15, 0.44, focus),
+    );
   }
   const shake =
-    g.intensity * min(W / 1150, 1) * mix(1, 0.57, v) * (take?.boss || take?.silk ? 1 - 0.5 * focus : 1);
+    g.intensity *
+    min(W / 1150, 1) *
+    mix(1, 0.57, v) *
+    (take?.principals ? 1 - 0.78 * steady : take?.boss || take?.silk ? 1 - 0.5 * focus : 1);
   let cx = W * 0.5 + shake * sin(g.time * 152.4),
     cy = H * (0.5 + 0.033 * shoulder) + shake * cos(g.time * 124);
   if (beating) {
-    cx += beating.x * (1 - v * 0.36);
-    cy += beating.y * (1 - v * 0.36);
+    cx += beating.x * (1 - v * 0.36) * (1 - 0.66 * steady);
+    cy += beating.y * (1 - v * 0.36) * (1 - 0.66 * steady);
   }
   eye = {
     v,

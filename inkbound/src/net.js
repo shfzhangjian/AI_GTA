@@ -19,6 +19,7 @@ const Net = (() => {
     lastSend = 0,
     lastFrameAt = 0;
   let pet = preferences.selected,
+    loadout = Arms.valid(preferences.weapon) ? preferences.weapon : 0,
     realm = preferences.realm || 0,
     trial = 0;
   const tracks = [],
@@ -46,7 +47,7 @@ const Net = (() => {
     if (!linked) {
       return (
         html +
-        '<p>与同一局域网的伙伴一起闯关。每人带一只灵宠，共享笔法和封印进度。</p><div class="lan-help"><b>房主</b><p>在游戏文件夹双击「启动联机.command」。房间页会自动打开，终端窗口保持开启。</p><b>队友</b><p>在同一网络打开房主的邀请链接，选好灵宠即可加入。手机也能参战。</p></div><p>按住 L 托举，队友按 J 踩肩或踏杆。空中接力时，依次按 U 挑飞、追击、重砸。</p><div class="actions">' +
+        '<p>与同一局域网的伙伴一起闯关。每人带一只灵宠，共享武学和封印进度。</p><div class="lan-help"><b>房主</b><p>在游戏文件夹双击「启动联机.command」。房间页会自动打开，终端窗口保持开启。</p><b>队友</b><p>在同一网络打开房主的邀请链接，选好灵宠即可加入。手机也能参战。</p></div><p>按住 L 托举，队友按 J 踩肩或踏杆。空中接力时，依次按 U 挑飞、追击、重砸。</p><div class="actions">' +
         smallBtn('close', '返回') +
         bigBtn('trio', '三人合练') +
         bigBtn('duo', '双人合练') +
@@ -61,6 +62,7 @@ const Net = (() => {
         pets.map((p) => p.name),
         pet,
       );
+    html += '<b>起始兵器</b>' + choices('netarm', ['自动', ...Arms.playable.map((id) => Arms.names[id])], loadout);
     html += '<b>旅程</b>' + choices('netmode', ['自由探索', '首领试炼'], trial);
     html +=
       '<b>起始场景</b>' +
@@ -83,6 +85,7 @@ const Net = (() => {
   }
   function choose(key, i) {
     if (key === 'netpet') pet = i;
+    if (key === 'netarm') loadout = Arms.valid(i) ? i : 0;
     if (key === 'netmode') trial = i;
     if (key === 'netrealm') realm = i;
     renderPanel();
@@ -142,8 +145,10 @@ const Net = (() => {
     const timeout = setTimeout(() => {
       if (!online && socket === ws) ws.close();
     }, 9000);
-    ws.onopen = () =>
-      ws.send(JSON.stringify({ key: 'join', pet, realm, trial: !!trial, weapon: preferences.weapon || 0 }));
+    ws.onopen = () => {
+      const weapon = loadout || undefined;
+      ws.send(JSON.stringify({ key: 'join', pet, realm, trial: !!trial, weapon }));
+    };
     ws.onmessage = (e) => {
       if (ws !== socket) return;
       const data = JSON.parse(e.data);

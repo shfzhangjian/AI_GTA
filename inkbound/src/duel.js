@@ -298,6 +298,7 @@ const Duel = (() => {
     if (precise) {
       if (attacker === g.boss) Crown.pressure(g, attacker, 28);
       b.parries++;
+      if (!shot) Crossing.open(g, p, attacker, pos);
       charge(14);
       g.slow = max(g.slow, 0.24);
       playSound('ping', 0.95, 1.4);
@@ -854,6 +855,7 @@ const Duel = (() => {
       g.hazards = [];
       g.shots = [];
       nextPartner(g);
+      if (t.cross) Crossing.arrange(g);
     }
   }
   return {

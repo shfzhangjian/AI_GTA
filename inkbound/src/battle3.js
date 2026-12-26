@@ -17,31 +17,29 @@ function battleVolume() {
   }
   Garden.scenery(g.land, t);
   Fracture.draw(g);
-  // Keep the actual weapon bind clear of actors crossing the foreground.
-  // Fading is local and depth-tested, so the two principals stay solid.
-  const bound = g.take?.bound && g.boss && (g.boss.bind || g.bossShot?.bound);
-  const featured = bound ? g.boss : g.take?.silk && g.foes.find((o) => o.uid === g.take.silkUid);
-  const contact = (g.take?.silk || bound) && g.take.silkPoint;
-  const important = (id) =>
-    bound &&
-    (g.boss.bind
-      ? id === g.boss.bind.pid || id === g.boss.bind.partner
-      : g.bossShot.kind === 'chain'
-        ? id === g.bossShot.pid
-        : g.bossShot.members.includes(id));
-  const marks = featured
-    ? [
-        screenPoint(p, p.form.z + 44),
-        screenPoint(featured, (featured.toss?.z ?? featured.juggle?.z ?? 0) + 34 * Clash.scale(featured)),
-      ]
-    : [];
-  if (bound) {
-    const f = g.boss;
-    const lift = (Duel.motion(f)?.lift || 0) * Clash.scale(f);
-    marks.length = 0;
-    marks.push(screenPoint(f, lift + 65), screenPoint(f, lift + 130));
-    for (const { id, p } of g.party || g.team || [])
-      if (important(id)) marks.push(screenPoint(p, p.form.z + 39));
+  // Keep the incoming fighter and the outgoing reaction visible together.
+  // Only uninvolved foreground bodies fade as they cross the contact.
+  const stage = g.take?.principals;
+  const featured = (f) =>
+    stage
+      ? g.take.subjects
+        ? g.take.subjects.includes(f.uid)
+        : g.boss === f
+      : g.take?.silk && f.uid === g.take.silkUid;
+  const contact = g.take?.contact || ((g.take?.silk || g.take?.bound) && g.take.silkPoint);
+  const marks = [];
+  if (stage || g.take?.silk) {
+    for (const f of g.foes) {
+      if (!featured(f)) continue;
+      const scale = Clash.scale(f);
+      const lift = (f.toss?.z ?? f.juggle?.z ?? 0) + (Duel.motion(f)?.lift || 0) * scale;
+      marks.push(screenPoint(f, lift + 34 * scale));
+      if (f === g.boss) marks.push(screenPoint(f, lift + 61 * scale));
+    }
+    if (stage) {
+      for (const { id, p } of g.party || g.team || [])
+        if (stage.includes(id)) marks.push(screenPoint(p, p.form.z + 39));
+    } else marks.push(screenPoint(p, p.form.z + 44));
   }
   if (contact) marks.push(project(contact[0], contact[2], contact[1]));
   const clearance = (q, r) => {
@@ -84,7 +82,7 @@ function battleVolume() {
     );
     if (f.toss) ff = Snared.roll(ff, f, martial);
     const cover = v * (1 - smooth(0, 62, abs(q.x - screenPoint(p, 32).x) / q.k)) * smooth(23, 117, -q.d);
-    a.fade = smooth(14, 65, q.den) * (f === featured ? 1 : (1 - 0.75 * cover) * clearance(q, r + 7));
+    a.fade = smooth(14, 65, q.den) * (featured(f) ? 1 : (1 - 0.75 * cover) * clearance(q, r + 7));
     const pose = Rigs.fighter(ff, {
       kind: f.kind,
       arm: f.arm,
@@ -143,9 +141,9 @@ function battleVolume() {
       sin(t * 28) > 0
         ? 0.72
         : 1;
-    if (bound) {
+    if (stage) {
       const loc = screenPoint(p, 38 + form.z);
-      a.fade *= smooth(17, 60, loc.den) * (important(p.pid) ? 1 : clearance(loc, 28));
+      a.fade *= smooth(17, 60, loc.den) * (stage.includes(p.pid) ? 1 : clearance(loc, 28));
     } else if (!me && !(p.acro && p.acro.mate === g.p.pid)) {
       const loc = screenPoint(p, 38 + form.z);
       a.fade *= min(allyVisibility(loc), clearance(loc, 25));
@@ -175,7 +173,7 @@ function battleVolume() {
       tilt: -0.22 * (1 - v),
       close: u > 0.37,
     });
-    if (!g.take?.silk && !bound) a.fade = 1;
+    if (!g.take?.silk && !stage) a.fade = 1;
     if (p.cloak) Cloak.draw(g, p, f, heroRig);
     if (p.silk?.kind === 'seize' || p.silk?.bossBind) knotSparks(p.silk);
     const pet = a.frame(a.I, [b.x, b.z, b.y], PI * 0.5 - b.h, 0, 0, Companions.size(g));

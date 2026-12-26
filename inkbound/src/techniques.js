@@ -166,6 +166,7 @@ const Technique = (() => {
     return create(kind, sign, a, head);
   }
   function commit(p, act, duration) {
+    duration = Armed.timing(act, duration);
     p.tech = act;
     p.lastActionAt = G.time;
     p.aim = act.aim;
@@ -321,6 +322,7 @@ const Technique = (() => {
       flat: flat + (long ? -0.3 * (1 - drive) : -elev + targetTilt + 0.47 * yaw * s),
       trail: u > 0.18 && u < 0.74,
     };
+    Armed.apply(a, pose, u, airHeight);
     if (a.ready && u < hit * 0.58) {
       const t = smooth(0, hit * 0.58, u);
       for (const k of ['wrist', 'hip', 'guard']) pose[k] = blend(a.ready[k], pose[k], t);
@@ -336,7 +338,8 @@ const Technique = (() => {
     if (p.mantle) return Cloak.pose(p);
     if (p.airAction?.repulsed) return Rebuff.pose(p);
     const m = sample(p.tech, part(p), p.form.z);
-    return p.tech?.relayStep
+    if (m?.captured && (G.boss?.bind || G.bossShot?.kind === 'break')) return Crown.interrupted(p, m);
+    return p.tech?.relayStep || m?.captured
       ? Relay.clearance(p, m)
       : Crown.interrupted(p, m) || Crown.stance(p) || Showcase.pose(p) || Tactics.sentry(p);
   }
@@ -355,7 +358,13 @@ const Technique = (() => {
   function weapon(m, airHeight = 0) {
     const basis = frame(I, m.hip, m.twist, m.lean, m.bank);
     const shoulder = pt(basis, [-3.31, 15, 0]);
-    const [elbow, wrist] = bend(shoulder, A(shoulder, m.wrist), [-0.54, -0.8, -1], 12.35, 11.62);
+    const [elbow, wrist] = bend(
+      shoulder,
+      A(shoulder, m.wrist),
+      m.elbows?.[0] || [-0.54, -0.8, -1],
+      12.35,
+      11.62,
+    );
     // Limit downward reach at the floor and keep the counterweight clear.
     const length = Arms.reach(m.weapon || 0, m.ext) - (m.slide || 0),
       butt = Arms.butt[m.weapon || 0] + (m.slide || 0);
@@ -459,7 +468,7 @@ const Technique = (() => {
       start = pt(local, blend(knee, toe, 0.58));
       end = pt(local, point);
     } else {
-      if (a.relayStep) Relay.clearance(p, m, true);
+      if (a.relayStep || m.captured) Relay.clearance(p, m, true, heading);
       const arm = weapon(m, p.form.z);
       start = pt(local, arm.wrist);
       end = pt(local, arm.tip);
@@ -507,7 +516,13 @@ const Technique = (() => {
       const dir = angle(p, f) - (m.low ? a.sign * 0.32 : 0);
       impact(a, f, dir, loc.z, false, loc);
       a.contact = loc;
-      if (!['sweep', 'reverse', 'riposte', 'low'].includes(a.kind)) a.stopped = a.lastSample;
+      if (a.pass) Crossing.hit(g, p, a, f, loc);
+      if (
+        a.pass ||
+        (m.captured && (a.heavy || f.kind === 'boss' || f.kind === 'guard')) ||
+        !['sweep', 'reverse', 'riposte', 'low'].includes(a.kind)
+      )
+        a.stopped = a.lastSample;
       hurtEnemy(
         f,
         heroDamage() *
@@ -603,7 +618,7 @@ const Technique = (() => {
     reverse: '回身斩',
     short: '贴身短打',
     chop: '立劈',
-    drop: '空中落笔',
+    drop: '凌空下击',
   };
   function demo(t, leg, arm = 0) {
     const set = leg

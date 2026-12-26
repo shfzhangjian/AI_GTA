@@ -425,7 +425,7 @@ const arena = $('#arena'),
   battle = $('#battle');
 let speed = 1,
   paused = false,
-  lastScene = ['arm'],
+  lastScene = ['troupe'],
   wasPlaying = false;
 function send(op, arg) {
   return arena.contentWindow?.forgeScene?.(op, arg);
@@ -440,6 +440,7 @@ function reviewRate(rate) {
 }
 function launch(scene, arg) {
   lastScene = [scene, arg];
+  $('#metal').hidden = scene === 'troupe' || scene === 'overhead';
   for (const b of all('[data-scene]')) b.classList.toggle('on', b.dataset.scene === scene);
   $('#bosses').value = scene === 'boss' ? String(arg) : '';
   if (!send(scene, arg)) return false;

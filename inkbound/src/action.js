@@ -753,7 +753,8 @@ function playFrame() {
   }
   frameCamera();
   const contact = Technique.reaction(g, eye.yaw);
-  const bank = g.p.form.bank * eye.v * 0.104 + (contact?.bank || 0) * eye.v;
+  const ensemble = g.take?.principals ? g.take.weight * eye.v : 0;
+  const bank = (g.p.form.bank * 0.104 + (contact?.bank || 0)) * eye.v * (1 - 0.83 * ensemble);
   if (bank) {
     c.save();
     c.translate(W / 2, H / 2);
@@ -788,6 +789,7 @@ function playFrame() {
   c.fillRect(0, 0, W, H);
   if (g.p.dash > 0 || g.slow > 0.1) {
     c.save();
+    c.globalAlpha *= 1 - 0.52 * ensemble;
     c.translate(W / 2, H / 2);
     c.scale(W / 2, H / 2);
     for (let j = 0; j < 82; j++) {
@@ -838,7 +840,7 @@ function cinematicEffects() {
   const g = G,
     b = g.buddy,
     t = g.time,
-    featured = localRelay(g) || localReveal(g);
+    featured = g.take?.principals || localRelay(g) || localReveal(g);
   if (b.power > 0.25) {
     let fade = smooth(0.26, 1, b.power),
       col = pets[g.pet].color,

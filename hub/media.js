@@ -73,6 +73,7 @@ class HubMedia {
 
   focus(game, target = this.stage) {
     this.source = game?.preview
+    if (this.source && game.previewRev) this.source += '?v=' + encodeURIComponent(game.previewRev)
     this.target = target
     this.preview.hidden = !this.source || this.target !== this.stage
     this.schedule()

@@ -104,6 +104,98 @@ const Relay = (() => {
     [2, 3, 1],
   ];
   const roles = (g) => positions[g.training?.slot || 0];
+  // A receiving stance is visual, never a held block or a queued attack. A
+  // real player keeps control of their root, heading and the request window.
+  function station(p, recovering = false) {
+    const g = G,
+      r = g.relay,
+      drill = g.training?.trio;
+    if (
+      (!drill && !r) ||
+      p.hp <= 0 ||
+      p.dash ||
+      p.spin ||
+      p.acro ||
+      p.pendingSmash ||
+      p.salute ||
+      Duel.active(p) ||
+      p.form.age >= 0 ||
+      (!recovering && (p.tech || (p.airAction && !p.airAction.role)))
+    )
+      return null;
+    const order = drill ? roles(g) : [r.by, r.assist, r.finisher];
+    const role = order.indexOf(p.pid);
+    if (role < 0) return null;
+    const w = p.weapon,
+      side = p.pid === 2 ? -1 : 1;
+    const t = r ? g.time - r.started : 0,
+      stage = r ? g.time - r.since : 0;
+    const volley = r ? g.time - r.last : 0;
+    const ready =
+      role === 1
+        ? smooth(0, 0.23, t)
+        : role === 2 && r?.hits >= 2
+          ? smooth(0, 0.34, g.time - (r.passAt ?? r.last))
+          : 0;
+    const away =
+      role === 0
+        ? smooth(0.08, 0.4, t)
+        : role === 1 && r?.hits >= 3
+          ? smooth(0, 0.38, g.time - (r.leaveAt ?? r.last))
+          : 0;
+    const settle = r?.stage === 'land' ? smooth(0.22, 0.8, stage) : 0;
+    const load = ready * (1 - away) * (1 - settle),
+      yieldLane = away * (1 - settle);
+    const ripple = r?.stage === 'land' ? sin(PI * smooth(0, 0.26, stage)) : 0;
+    const breath = sin(g.time * (2.55 + 0.09 * role) + p.pid * 2.24);
+    const react = r ? sin(PI * smooth(0, 0.24, volley)) : 0;
+    const left = w === 1 ? 1 : w === 2 ? -1 : side;
+    const pose = {
+      kind: 'relayReady',
+      leg: false,
+      s: left,
+      weapon: w,
+      ext: Arms.deploy(p),
+      weight: 1,
+      drive: 0,
+      hip: [
+        left * (1.8 + 1.7 * load) - side * yieldLane,
+        23 + role * 1.5 - 6.5 * load - 4 * ripple - 2 * yieldLane + 0.6 * breath,
+        1.8 * load - 3 * yieldLane,
+      ],
+      twist: [-0.21, 0.42, -0.52, 0.58][w] + side * (0.27 * load - 0.46 * yieldLane),
+      lean: 0.11 + 0.27 * load - 0.14 * yieldLane + 0.19 * ripple,
+      bank: side * (0.1 + 0.14 * yieldLane - 0.1 * load),
+      wrist: [
+        -13 - 2 * yieldLane,
+        [2, -2, -1, 6][w] + 3 * yieldLane + 1.6 * react - 3 * load,
+        [14, 16, 16, 10][w] + 1.6 * load,
+      ],
+      guard: [13 - 3 * load, 3 + 2 * load - 7 * yieldLane, 12 - 20 * yieldLane],
+      lat: [-0.52, -0.48, -0.34, -0.97][w] + side * 0.12 * load,
+      up: [0.79, 0.26, 0.56, 1.11][w] + 0.28 * yieldLane + 0.19 * load + 0.04 * breath,
+      flat: -1.02,
+      step: 0,
+      slide: 0,
+      trail: false,
+    };
+    // Transfer the weight to the trailing leg without sliding a planted
+    // heel. Follow the gait phase when the host has requested an actual step.
+    const stride = p.walk || 0,
+      turn = p.heading - (p.strideDir ?? p.aim);
+    pose.feet = [-1, 1].map((k) => {
+      const phase = p.phase + (k === 1 ? 0 : PI),
+        advance = 13.4 * sin(phase);
+      const fixed = [k * (w === 1 ? 15 : 11), 2.75, k * left * (w === 2 ? 12 : 8)];
+      return Ink3.blend(
+        fixed,
+        [k * 6 + sin(turn) * advance, 2.75 + 10 * max(0, cos(phase)) ** 1.65, cos(turn) * advance],
+        stride,
+      );
+    });
+    if (!drill) pose.weight = smooth(0, 0.12, t) * (1 - settle);
+    return recovering ? pose : clearance(p, pose);
+  }
   function rotate() {
     if (!playing() || !G.training?.trio || G.relay || pending(G)) return;
     G.training.slot = ((G.training.slot || 0) + 1) % 3;
@@ -187,7 +279,8 @@ const Relay = (() => {
     a.hit = [0, 0.53, 0.56, 0.51, 0.58][role];
     a.relayStep = role;
     a.uid = f.uid;
-    a.ready = ready;
+    if (ready?.kind === 'relayReady') a.receive = ready;
+    else a.ready = ready;
     a.link = role === 3;
     Technique.commit(p, a, [0, 0.61, 0.65, 0.49, 0.75][role]);
   }
@@ -241,6 +334,60 @@ const Relay = (() => {
         : r.assist === p.pid && r.stage === 'air')
     );
   }
+  // The sweep test starts at 55% of the way to impact. Finish the
+  // preparation by that boundary, preserving its reach, arc and timing.
+  function gather(a, m, u) {
+    const v = u / a.hit;
+    if (v >= 0.55) return;
+    const role = a.relayStep;
+    const k = smooth(0.02, 0.29, v) * (1 - smooth(0.29, 0.55, v));
+    const ready = a.receive || a.ready;
+    if (a.receive) {
+      const entry = smooth(0, 0.5, v);
+      for (const key of ['hip', 'guard', 'wrist']) m[key] = Ink3.blend(ready[key], m[key], entry);
+      for (const key of ['bank', 'twist', 'lean', 'lat', 'up', 'flat', 'step', 'drive'])
+        m[key] = mix(ready[key], m[key], entry);
+      m.weight = mix(ready.weight, 1, entry);
+      if (ready.feet)
+        m.feet = ready.feet.map((q, i) => {
+          const side = i ? 1 : -1;
+          const next = m.feet?.[i] || [side * (12.3 + m.step * 0.35), 2.75, side * 5.4];
+          const foot = Ink3.blend(q, next, entry);
+          if (!m.feet && i === 1) foot[1] += 3.6 * k;
+          return foot;
+        });
+    }
+    // Low sweep to loaded staff, split-leg half turn to crossed spear,
+    // high outside chamber for the baton. The free hand counterbalances.
+    if (role === 1 && a.weapon === 1) {
+      m.hip[1] -= 4.3 * k;
+      m.hip[0] -= 2.5 * k;
+      m.hip[2] -= 2 * k;
+      m.twist -= 0.4 * k;
+      m.lean += 0.18 * k;
+      m.wrist[2] += 4 * k;
+      m.wrist[1] += 4 * k;
+      m.up -= 0.13 * k;
+    } else if ((role === 2 || role === 3) && a.weapon === 2) {
+      const side = role === 2 ? 1 : -1;
+      m.hip[0] += 2.7 * k * side;
+      m.hip[1] -= k * (role === 2 ? 5 : 2);
+      m.twist -= side * 0.45 * k;
+      m.bank += side * 0.27 * k;
+      m.wrist[1] += k * (role === 2 ? 4 : -4);
+      m.wrist[0] -= 3 * k;
+      m.lean += k * (role === 2 ? 0.15 : -0.12);
+    } else if (role === 4 && a.weapon === 3) {
+      m.twist -= 0.51 * k;
+      m.bank += 0.29 * k;
+      m.lean -= 0.21 * k;
+      m.wrist[1] += 4 * k;
+      m.wrist[2] -= 3 * k;
+      m.guard = Ink3.blend(m.guard, [15, -6, -13], k);
+      m.hip[0] -= 2.5 * k;
+      m.hip[1] -= 4.6 * k;
+    }
+  }
   // Correct the late wrist arc against the target's current rib cage. Tip
   // direction is solved in the same grip frame used by the rendered rig.
   function fit(a, m, u, z) {
@@ -279,21 +426,23 @@ const Relay = (() => {
         return Ink3.blend([k * 12.3, 2.55, k * 5.4], airborne, smooth(0, 25, z));
       });
     }
-    if (!w) return m;
+    const route = smooth(0.08, 0.47, u / a.hit);
+    const winding = [m.lat, m.up];
     m.slide = 0;
     if (role === 4) {
       m.lean = mix(m.lean, 0.74, w);
       m.bank = mix(m.bank, -0.21, w);
     }
     if (role === 3) m.wrist[0] = mix(m.wrist[0], -10, w);
-    if (role === 4) m.wrist[0] -= 4 * (1 - w);
+    if (role === 4) m.wrist[0] -= 4 * (1 - w) * route;
     const wrist = Technique.weapon(m, z).wrist;
     const run = max(3, (a.gap || 80) / 1.08 - wrist[2]);
     const yaw = atan2(-wrist[0], run);
     const pitch = atan2((a.level || 34) / 1.08 - wrist[1], hypot(run, wrist[0]));
     const s = role === 3 ? -1 : 1;
-    m.lat = mix(role === 2 ? -1.57 : role === 4 ? -0.34 : -0.87 * s, yaw, w);
-    m.up = mix(role === 2 ? 0.41 : role === 4 ? 1.42 : -0.61, pitch, w);
+    m.lat = mix(winding[0], mix(role === 2 ? -1.57 : role === 4 ? -0.34 : -0.87 * s, yaw, w), route);
+    m.up = mix(winding[1], mix(role === 2 ? 0.41 : role === 4 ? 1.42 : -0.61, pitch, w), route);
+    gather(a, m, u);
     m.trail = u > a.hit * 0.36;
     return m;
   }
@@ -310,7 +459,7 @@ const Relay = (() => {
     m.weight = 1 - end;
     m.trail = v < 0.52;
     m.up = mix(m.up, fin ? -1.18 : role === 2 ? 0.19 : 1.04, k);
-    m.lat = mix(m.lat, fin ? 0.61 : role === 2 ? 1.32 : role === 3 ? -1.08 : 0.95, k);
+    m.lat = mix(m.lat, fin ? 0.61 : role === 2 ? 1.32 : role === 3 ? -0.32 : 0.95, k);
     m.twist += k * (role === 3 ? -0.27 : 0.28);
     m.wrist = Ink3.blend(
       m.wrist,
@@ -327,14 +476,40 @@ const Relay = (() => {
   // Back ends of long weapons must clear the wielder as well. Project the
   // grip out of the closest limb capsule, limiting each correction by arm
   // reach. The pose after a hit also respects the moving hurt surface.
-  function clearance(p, m, trace = false) {
-    if (!m || m.weight < 0.58) return m;
+  function clearance(p, m, trace = false, heading = p.heading) {
+    // While lowering the weapon, interpolate back to the actual receiving
+    // stance instead of dropping through a neutral frame between exchanges.
+    if (!trace && m && p.tech?.brake && !p.tech.siege && m.weight < 1) {
+      const q = station(p, true);
+      if (q) {
+        const fade = 1 - m.weight;
+        for (const key of ['hip', 'guard', 'wrist']) m[key] = Ink3.blend(m[key], q[key], fade);
+        for (const key of ['bank', 'twist', 'lean', 'lat', 'up', 'step', 'drive', 'flat'])
+          m[key] = mix(m[key], q[key], fade);
+        m.feet = q.feet.map((v, i) => Ink3.blend(m.feet?.[i] || [i ? 12 : -12, 2.75, i ? 7 : -7], v, fade));
+        m.weight = mix(1, q.weight, fade);
+      }
+    }
+    if (!m || (!m.captured && m.weight < 0.58)) return m;
     const { I, pt, frame, blend, D, M, A, unit } = Ink3;
     const z = p.form.z,
-      h = PI / 2 - p.heading;
+      h = PI / 2 - heading;
     const base = frame(I, [p.x, z, p.y], h, 0, 0, 1.08);
     const own = Clash.hurtboxes(p, m);
     const bones = [...own];
+    if (m.captured) {
+      const [waist, head] = own;
+      const center = blend(waist[0], head[0], 30.8 / 27);
+      bones.push([center, center, 17.37 + 1.7 * (1 - smooth(0.77, 1, m.weight))]);
+      for (const { p: ally } of G?.team || G?.party || []) {
+        if (ally === p || ally.hp <= 0 || dist(p, ally) > 143) continue;
+        const { x, y, form } = ally;
+        bones.push(
+          [[x, form.z + 13, y], [x, form.z + 46, y], 11.5],
+          [[x, form.z + 55, y], [x, form.z + 62, y], 16],
+        );
+      }
+    }
     if (!trace && G.bossShot?.kind === 'break' && G.bossShot.shared) {
       const f = G.boss;
       if (f) bones.push(...Clash.body(f, p, Duel.motion(f)));
@@ -351,10 +526,40 @@ const Relay = (() => {
       if (f?.juggle) bones.push(...Clash.body(f, p, victim(f)));
       else if (f?.rite && p.tech.siege) bones.push(...Clash.body(f, p, Duel.motion(f)));
     }
-    const rad = [2.9, 3.1, 2.37, 2.12][p.weapon];
-    const factor = smooth(0.58, 0.94, m.weight);
+    const rad = [2.9, 3.1, 2.37, 2.12][p.weapon] + (m.captured ? 0.52 : 0);
+    const factor = m.captured ? 1 : smooth(0.58, 0.94, m.weight);
     const bracing = !trace && G.bossShot?.kind === 'break' && G.bossShot.shared;
-    for (let step = 0; step < (bracing ? 10 : 5); step++) {
+    const exchange = !trace && !bracing && (m.kind === 'relayReady' || (p.tech?.relayStep && !p.tech.siege));
+    if (exchange) {
+      // Carry the butt outside the leading knee during the two aerial
+      // turns. Keep this separate from the authoritative sweep.
+      if (p.weapon !== 3 && p.tech?.relayStep === 2 && !p.tech.stopped) {
+        const t = Technique.part(p);
+        const open = smooth(0, 0.25, t) * (1 - smooth(0.34, 0.45, t));
+        m.wrist = [m.wrist[0] - 8 * open, m.wrist[1], m.wrist[2] - 8 * open];
+        m.lat += 0.9 * open;
+      }
+      if (p.weapon !== 3 && p.tech?.relayStep === 3 && !p.tech.stopped) {
+        const t = Technique.part(p);
+        const guard = smooth(0, 0.18, t) * (1 - smooth(0.27, 0.47, t));
+        m.wrist = blend(m.wrist, [-18, -4, 11], guard);
+      }
+      // Conservative lane bounds don't query another actor's current
+      // weapon pose, so two players receiving together cannot recurse.
+      for (const { p: q } of G.team || G.party || []) {
+        if (q === p || q.hp <= 0 || dist(p, q) > 138) continue;
+        const y = q.form.z;
+        bones.push(
+          [[q.x, y + 11, q.y], [q.x, y + 27, q.y], 23],
+          [[q.x, y + 27, q.y], [q.x, y + 62, q.y], 18],
+        );
+      }
+      if (p.tech?.relayStep > 1 && !p.tech.stopped && Technique.part(p) < p.tech.hit * 0.55) {
+        const f = target(G, p.tech.uid);
+        if (f?.juggle) bones.push(...Clash.body(f, p, victim(f)));
+      }
+    }
+    for (let step = 0; step < (bracing || exchange || m.captured ? 10 : 5); step++) {
       // If a neighbour pins the tip while the butt approaches the
       // wielder, rotate about the grip instead of translating it again.
       if (bracing && step === 6) {
@@ -387,6 +592,7 @@ const Relay = (() => {
         b = pt(base, w.tip),
         c = blend(a, b, -(Arms.butt[p.weapon] + (m.slide || 0)) / w.length);
       let penetration = 0.03,
+        lever = 0,
         normal;
       for (let i = 0; i < bones.length; i++) {
         const [x, y, r] = bones[i];
@@ -394,12 +600,25 @@ const Relay = (() => {
         const margin = (i < own.length ? rad + 0.14 : rad * 0.75) + r - near.gap;
         if (margin <= penetration) continue;
         normal = unit(D(near.x, near.y));
+        lever = near.u * w.length - (1 - near.u) * (Arms.butt[p.weapon] + (m.slide || 0));
         penetration = margin;
       }
       if (!normal) break;
       const [x, y, v] = normal;
       const offset = [x * cos(h) - v * sin(h), y, v * cos(h) + x * sin(h)];
-      const hand = A(m.wrist, M(offset, penetration * factor));
+      let move = penetration * factor;
+      if (exchange || m.captured) {
+        // Split a correction between the arm and a pivot around the grip.
+        // A negative lever reverses the pivot when the butt grazes a knee.
+        const [dx, dy, dz] = offset;
+        const yaw = lever * cos(w.up) * (dx * cos(m.lat) - dz * sin(m.lat));
+        const pitch = lever * (dy * cos(w.up) - sin(w.up) * (dx * sin(m.lat) + dz * cos(m.lat)));
+        const amount = move / (144 + yaw * yaw + pitch * pitch);
+        m.lat += yaw * amount;
+        m.up = w.up + pitch * amount;
+        move = 144 * amount;
+      }
+      const hand = A(m.wrist, M(offset, move));
       m.wrist = M(hand, min(1, 23.86 / max(0.001, hypot(...hand))));
     }
     return m;
@@ -525,10 +744,12 @@ const Relay = (() => {
     charge(5);
     p.inv = max(p.inv, 0.22);
     if (role === 2) {
+      r.passAt = g.time;
       b.secondAt = b.t + 0.128;
       p.form.vz = 114;
       g.slow = max(g.slow, 0.34);
     } else if (role === 3) {
+      r.leaveAt = g.time;
       p.form.vz = 75;
       g.slow = max(g.slow, 0.71);
     } else if (role === 4) {
@@ -712,6 +933,7 @@ const Relay = (() => {
     }
   }
   function coach(g) {
+    if (g.training.troupe && !g.relay) return Troupe.wings(g);
     const f = g.training.foe,
       r = g.relay,
       p = g.team[0].p;
@@ -722,11 +944,32 @@ const Relay = (() => {
       if (q === p) continue;
       seat.silent = 0;
       const side = seat.id === 2 ? -1 : 1;
-      const to = at(f, dir + side * 1.48, seat.id === 2 ? 105 : 124);
+      const slot = roles(g).indexOf(seat.id);
+      const t = r ? g.time - r.started : 0;
+      const enter =
+        slot === 1 ? smooth(0, 0.23, t) : slot === 2 && r?.passAt ? smooth(0, 0.27, g.time - r.passAt) : 0;
+      const exit =
+        slot === 0
+          ? smooth(0.02, 0.5, t)
+          : slot === 1 && r?.leaveAt
+            ? smooth(0, 0.44, g.time - r.leaveAt)
+            : 0;
+      const settle = r?.stage === 'land' ? smooth(0.2, 0.86, g.time - r.since) : 0;
+      const rear = exit * (1 - settle),
+        lead = enter * (1 - exit) * (1 - settle);
+      // The incoming wing turns into the opening as the outgoing fighter
+      // circles out. Only the simulated partners receive locomotion input.
+      const to = at(
+        f,
+        dir + side * (1.48 + 0.28 * rear - 0.16 * lead),
+        (seat.id === 2 ? 105 : 124) + 27 * rear - 16 * lead,
+      );
       const a = angle(q, to);
+      const gap = dist(q, to);
+      const velocity = clamp((gap - 3) * 0.09);
       seat.move =
-        dist(q, to) > 12 && f?.hp > 0 && !q.airAction
-          ? { x: cos(a), y: sin(a), mag: 1 }
+        gap > 3 && f?.hp > 0 && !q.airAction
+          ? { x: cos(a) * velocity, y: sin(a) * velocity, mag: velocity }
           : { x: 0, y: 0, mag: 0 };
       seat.yaw = angle(q, f) + PI / 2;
       seat.lock = f.uid;
@@ -740,6 +983,7 @@ const Relay = (() => {
   }
   return {
     steps,
+    station,
     request,
     rotate,
     valid,

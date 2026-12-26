@@ -2413,3 +2413,13 @@ kbd {
     justify-content: space-between;
   }
 }
+
+@media (max-width: 550px) {
+  #tools .entry i {display:none}
+  #tools .entry {padding:.52em .65em;white-space:nowrap}
+  #tools {gap: .43em}
+}
+@media (max-width: 359px) {
+  #tools .entry {padding:.52em .44em}
+  #tools [data-act='full'] {display:none}
+}

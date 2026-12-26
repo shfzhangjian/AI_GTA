@@ -6,7 +6,7 @@
 <style>/*STYLE*/</style>
 <body>
 <header>
- <div class="brand"><i class="seal"><em></em><em></em><em></em></i><div><b>机关武者</b><small>INKBOUND &nbsp; / &nbsp; MOTION LAB</small></div></div>
+ <div class="brand"><i class="seal"><em></em><em></em><em></em></i><div><b>火柴人演武</b><small>INKBOUND &nbsp; / &nbsp; MOTION LAB</small></div></div>
  <div class="modes" id="modes"><button data-mode="0"><b>A</b><span>原版</span></button><button class="on" data-mode="1"><b>B</b><span>重构</span></button><button data-mode="2"><i data-i="split"></i><span>对比</span></button><button id="battle" title="实战动作实验室"><span>实战</span></button></div>
  <div class="utility"><button id="import" title="用本机视频驱动模型 · 建议横向固定机位，全身朝右"><i data-i="upload"></i><span>导入动作</span></button><input type="file" hidden id="file" accept="video/*">
  <button class="square" id="audio" aria-label="开启声音" title="开启声音"><i data-i="mute"></i></button>
@@ -16,8 +16,9 @@
  <iframe id="arena" allow="autoplay; fullscreen" title="白板幸存者实战演武"></iframe>
  <div class="dock">
  <nav id="drills" aria-label="实战场景">
+ <button data-scene="troupe">三兵合演</button><button data-scene="overhead" title="从斜上方重演三兵合演">俯拍</button>
  <button data-scene="arm">兵器试招</button><button data-scene="pet">灵宠</button>
- <button data-scene="practice">格挡</button><button data-scene="live">自由拆招</button>
+ <button data-scene="practice">格挡</button><button data-scene="live">自由拆招</button><button data-scene="cross" title="等正面队友格挡后按 F 接应">侧翼接应</button>
  <button data-scene="silk-duel">斗篷夺兵</button><button data-scene="duo">借力跃击</button>
  <button data-scene="trio">空中接力</button>
  <select id="bosses" aria-label="选择三人讨伐的首领"><option value="" disabled selected>三人讨伐</option><option value="0">无穷之主</option><option value="1">霜角枪王</option><option value="2">赤焰棍侯</option><option value="3">青羽影使</option></select>

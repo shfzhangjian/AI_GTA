@@ -168,6 +168,8 @@ const Rigs = (() => {
       wh = whirl.weight,
       moveSet = pose.tech || null,
       wt = moveSet?.weight || 0,
+      // Stop feeding idle spin back into an already constrained shaft.
+      handWt = moveSet?.captured ? 1 : wt,
       cut = Quill.cut(moveSet ? 0 : swing);
     const stroke = cut.snap,
       back = cut.wind;
@@ -226,7 +228,7 @@ const Rigs = (() => {
       if (moveSet?.feet) {
         ft = blend(ft, moveSet.feet[k === 1 ? 1 : 0], wt);
         footAngle *= 1 - wt;
-        pole = blend(pole, [k * 0.35, 0.16, 1], wt);
+        pole = blend(pole, moveSet.knees?.[k === 1 ? 1 : 0] || [k * 0.35, 0.16, 1], wt);
       } else if (moveSet?.leg) {
         const step = Technique.legs(moveSet, k, hip, jump);
         ft = blend(ft, step.toe, wt);
@@ -313,7 +315,9 @@ const Rigs = (() => {
       } else {
         hand = A(hand, [k * cast * 2, cast * 15, cast * 16]);
       }
-      if (moveSet) hand = blend(hand, A(localBase, k === -1 ? moveSet.wrist : moveSet.guard), wt);
+      if (hero && k < 0 && pose.arm && !moveSet && !wh && !tuck && !swing && !cast)
+        hand = A(localBase, [-12, -6, 11]);
+      if (moveSet) hand = blend(hand, A(localBase, k === -1 ? moveSet.wrist : moveSet.guard), handWt);
       if (
         hero &&
         k === 1 &&
@@ -330,14 +334,17 @@ const Rigs = (() => {
         const dir = Ink3.unit(D(weapon.tip, weapon.wrist));
         const projection = Ink3.dot(D(localBase, weapon.wrist), dir);
         const offset = pose.arm === 2 ? clamp(projection, -20, -8) : clamp(projection, 9, 18);
-        const point = A(weapon.wrist, M(dir, offset));
+        const point =
+          (moveSet.gripSpan && Armed.support(moveSet, weapon, localBase)) || A(weapon.wrist, M(dir, offset));
         const distance = hypot(...D(point, localBase));
         gripOnPole = distance <= 23.7;
-        hand = blend(hand, point, wt * (1 - smooth(23.5, 30, distance)));
+        hand = blend(hand, point, handWt * (1 - smooth(23.5, 30, distance)));
       }
       if (open < 1) hand = blend([k * 12, 32, 0], hand, open);
       const deltoid = pose.acro?.kind === 'base' && !pose.acro.pole && k === 1;
-      const elbowPole = deltoid ? blend([0.54, -0.8, -1], [1, 0.06, -0.13], wt) : [k * 0.54, -0.8, -1];
+      const elbowPole =
+        moveSet?.elbows?.[k === 1 ? 1 : 0] ||
+        (deltoid ? blend([0.54, -0.8, -1], [1, 0.06, -0.13], wt) : [k * 0.54, -0.8, -1]);
       let [elbow, wrist] = bend(localBase, hand, elbowPole, 12.35, 11.62);
       if (metal) [localBase, elbow] = Forge.shoulder(torso, k, localBase, wrist, elbowPole);
       if (lord && k === -1) palm = wrist;
@@ -374,17 +381,20 @@ const Rigs = (() => {
           0.44 + 0.09 * whirl.roll,
           wh,
         );
-        const palm = frame(
-          f,
-          wrist,
-          mix(mix(-0.32 + 0.1 * stroke, -0.045, wh) * (1 - tuck), moveSet?.lat || 0, wt),
-          mix(
-            mix(0.22 + 0.12 * walk + 0.65 * stroke - 0.63 * jump, -0.05, wh) * (1 - tuck),
-            PI / 2 - (weapon?.up || 0),
-            wt,
-          ),
-          mix(rot, PI * 0.5 - shoulderTilt, tuck) * (1 - wt),
-        );
+        const readyPole = pose.arm && !moveSet && !wh && !tuck && !swing && !cast;
+        const palm = readyPole
+          ? frame(f, wrist, 0.14, PI / 2 - 0.08)
+          : frame(
+              f,
+              wrist,
+              mix(mix(-0.32 + 0.1 * stroke, -0.045, wh) * (1 - tuck), moveSet?.lat || 0, handWt),
+              mix(
+                mix(0.22 + 0.12 * walk + 0.65 * stroke - 0.63 * jump, -0.05, wh) * (1 - tuck),
+                PI / 2 - (weapon?.up || 0),
+                handWt,
+              ),
+              mix(rot, PI * 0.5 - shoulderTilt, tuck) * (1 - handWt),
+            );
         const handle = Quill.mount(palm, whirl, draw * (moveSet?.stash ?? 1), spine, pose.arm, obstacles);
         const pole = pose.arm ? Arms.mount(handle, pose.arm, pose.ext ?? 1, moveSet?.slide || 0) : handle;
         if (drape)

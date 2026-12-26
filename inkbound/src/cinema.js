@@ -1,7 +1,7 @@
 // A moving camera shared by the opening shot, the living title and the turntable.
 let boardPaint,
   titleTime = 0;
-const gallery = { arm: 0, yaw: 0, pitch: 0.12, drag: null, auto: true, act: 0, time: 0, speed: 1 };
+const gallery = { arm: Arms.preferred(), yaw: 0, pitch: 0.12, drag: null, auto: true, act: 0, time: 0, speed: 1 };
 const sequenceCues = [
   [1.15, 'swish'],
   [1.98, 'swish'],
@@ -309,7 +309,8 @@ function film(t, menu = false) {
       t,
       open: wake,
       spin: clamp((t - 7.58) / 1.03),
-      stream: 'film',
+      stream: menu ? 'title' : 'film',
+      arm: Arms.preferred(),
       draw: S(3.78, 4.62),
       jump: soar,
       crouch: knee,
@@ -360,7 +361,7 @@ function film(t, menu = false) {
     if (hero.nib) lensHit(a.scope(hero.nib, view), 0.44 * action, '#ff5d16');
   }
   groundPulse(view, [0, 0, 105], t - 7.41);
-  if (hero?.nib) Quill.ribbon('film', view, t);
+  if (hero?.nib) Quill.ribbon(menu ? 'title' : 'film', view, t, Arms.preferred());
   if (t > 4.62) petals(t, 0.78 * S(4.62, 6.3));
   filmGrain(0.77 * (1 - settle), S(0.27, 1.8) * (1 - settle));
   posterShade(settle);
@@ -368,7 +369,7 @@ function film(t, menu = false) {
 function menuFrame(dt) {
   if (!Ink3.enabled) {
     Garden.sky(0.64 * W, 0.35 * H, 0.25 * H, elapsed);
-    fighter(0.65 * W, 0.72 * H, 5, -1, elapsed, 'hero', { time: elapsed, walk: 0.1 });
+    fighter(0.65 * W, 0.72 * H, 5, -1, elapsed, 'hero', { time: elapsed, walk: 0.1, arm: Arms.preferred() });
     posterShade(1);
     return;
   }

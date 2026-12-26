@@ -22,6 +22,11 @@ const url = process.argv[2] || pathToFileURL('motion-lab/机关武者-动作对�
       timeout: 20000,
     });
     const f = world();
+    await f.waitForFunction(() => G?.training?.company);
+    assert.equal(await f.evaluate(() => Forge.active()), false);
+    await p.click('[data-scene=overhead]');
+    await f.waitForFunction(() => G?.training?.highAngle);
+    await p.click('[data-scene=arm]');
     await f.waitForFunction(() => panel === 'studio' && gallery.time > 0.16);
     const snap = async (name) => p.screenshot({ path: dir + 'forge-' + name + '.jpg', quality: 92 });
     await snap('arm');
@@ -29,7 +34,8 @@ const url = process.argv[2] || pathToFileURL('motion-lab/机关武者-动作对�
       assert.equal(await f.evaluate(() => !!(Ink3.enabled && Ink3.gl.getError() === 0)), true);
       assert.equal(errors.length, 0);
     };
-    for (let i = 0; i < 4; i++) {
+    assert.equal(await f.locator('[data-act=showarm]').count(), 3);
+    for (let i = 0; i < 3; i++) {
       await f.locator('[data-act=showarm]').nth(i).click();
       for (let j = 0; j < 8; j++) {
         await f.evaluate((j) => {
@@ -41,9 +47,9 @@ const url = process.argv[2] || pathToFileURL('motion-lab/机关武者-动作对�
       }
     }
     await p.click('#metal');
-    assert.equal(await f.evaluate(() => Forge.active()), false);
-    await p.click('#metal');
     assert.equal(await f.evaluate(() => Forge.active()), true);
+    await p.click('#metal');
+    assert.equal(await f.evaluate(() => Forge.active()), false);
     for (const key of ['pet', 'practice', 'live', 'silk-duel', 'duo', 'trio', 'paper', 'start', 'intro']) {
       await p.click('[data-scene="' + key + '"]');
       await p.waitForTimeout(195);

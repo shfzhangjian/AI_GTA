@@ -96,21 +96,20 @@ function updateHUD() {
     b = g.boss;
   const gear = $$('#gear button span'),
     cd = g.buddy.rollCD || 0;
-  const hand = p.weapon || 0;
+  const hand = Arms.valid(p.weapon) ? p.weapon : Arms.preferred();
   if (gear[0].dataset.arm !== String(hand)) {
     gear[0].dataset.arm = hand;
     gear[0].parentElement.querySelector('i').innerHTML = Arms.emblem(hand);
-    gear[0].parentElement.title = 'Z 换武器 · F ' + Arms.moves[hand];
     $('[data-act=spin]').title = Arms.spins[hand] + '格挡 R';
   }
   gear[0].textContent =
-    p.nextArm != null && p.nextArm !== hand
+    Arms.valid(p.nextArm) && p.nextArm !== hand
       ? (innerWidth > 470 ? Arms.names[hand] + ' ' : '') + '› ' + Arms.names[p.nextArm]
       : Arms.names[hand];
   const canTake =
     p.silk && !p.silk.bossBind && !p.silk.seek && ['catch', 'kick', 'palm', 'weapon'].includes(p.silk.kind);
   if (canTake) gear[0].textContent = p.silk.queue.includes('seize') ? '夺取中' : '夺兵';
-  gear[0].parentElement.title = canTake ? 'Z 卷走兵器' : 'Z 换武器 · F ' + Arms.moves[hand];
+  gear[0].parentElement.title = canTake ? 'Z 卷走兵器' : 'Z 循环 · 1–3 选兵器 · F ' + Arms.moves[hand];
   gear[0].parentElement.classList.toggle('cue', !!canTake);
   gear[1].textContent = cd > 0.05 ? cd.toFixed(1) + 's' : Stunts.names[g.pet];
   gear[1].parentElement.classList.toggle('cool', cd > 0.05);
@@ -294,7 +293,8 @@ function updateHUD() {
   if (g.training?.trio) {
     const role = ['挑飞', '追击', '重砸'][g.training.slot || 0],
       next = Relay.label(g, p);
-    $('#objective').textContent = '三人合练 · ' + (Relay.steps[g.relay?.stage] || role);
+    $('#objective').textContent =
+      (g.training.company ? '三兵合演 · ' : '三人合练 · ') + (Relay.steps[g.relay?.stage] || role);
     const prompt = touch ? '点' : '按 U ';
     $('#clock').textContent = g.relay
       ? g.relay.hits +
@@ -303,6 +303,10 @@ function updateHUD() {
       : g.training.slot
         ? prompt + '起招 · 等待' + role
         : '靠近敌人' + prompt + '挑飞';
+  }
+  if (g.training?.troupe && !g.training.troupe.cancelled) {
+    $('#objective').textContent = '三兵合演 · ' + (g.training.troupe.t < 1.5 ? '双翼分击' : '中路格反');
+    $('#clock').textContent = touch ? '轻触接管' : '演示中 · 操作即可接管';
   }
   if (p.silk || g.training?.silk) {
     const s = p.silk;
@@ -373,11 +377,24 @@ function updateHUD() {
     dist(p, b) < 166
   )
     $('#clock').textContent = (touch ? '点旋袍' : '按 I') + (b.arm ? '缠住首领兵器' : '锁住首领前臂');
+  if (g.training?.cross) {
+    $('#objective').textContent = '侧翼拆招 · ' + Arms.names[p.weapon];
+    $('#clock').textContent = g.cross?.hit
+      ? '合击命中'
+      : g.cross?.committed
+        ? '接应中'
+        : '等搭档格挡 · 从侧面接招';
+  }
+  if (g.cross && !g.relay && !g.bossShot && !b?.bind && !g.cross.hit && Crossing.offered(g, p)) {
+    $('#clock').textContent = touch ? '侧翼接应 · 轻触出招' : '侧翼接应 · 按 F 合击';
+  }
   const state = [
     !!b?.bind,
     !!g.training?.silk,
     !!p.silk,
     !!g.training?.trio,
+    !!g.training?.company,
+    !!g.training?.highAngle,
     hand,
     !!g.training?.duo,
     !!g.party,
@@ -419,22 +436,30 @@ function updateHUD() {
         : g.training?.trio
           ? touch
             ? '右上角换位 · 按金色提示接招'
-            : '<kbd>T</kbd> 换位　<kbd>U</kbd> 起招或接力　<kbd>L</kbd> 格挡　<kbd>E</kbd> 绝技'
-          : g.training?.duo
+            : g.training.company
+              ? '<kbd>O</kbd> 重演　<kbd>B</kbd> ' +
+                (g.training.highAngle ? '跟拍' : '俯拍') +
+                '　<kbd>T</kbd> 换位　<kbd>U</kbd> 接力　<kbd>1–3</kbd> 换武器'
+              : '<kbd>T</kbd> 换位　<kbd>U</kbd> 起招或接力　<kbd>L</kbd> 格挡　<kbd>E</kbd> 绝技'
+          : g.training?.cross
             ? touch
-              ? '翻身时点跳跃反击 · 长按格挡再跳跃后翻'
-              : '腾空时 <kbd>F</kbd> 下劈　<kbd>K</kbd> 飞踢　<kbd>Esc</kbd> 退出'
-            : g.training?.live
+              ? '轻触战场接应 · 点击兵器换招'
+              : '<kbd>F</kbd> 接应　<kbd>1–3</kbd> 换兵器　<kbd>O</kbd> 重练'
+            : g.training?.duo
               ? touch
-                ? '轻点出招　盾牌弹反　踢击破势'
-                : '<kbd>F</kbd> 出招　<kbd>L</kbd> 拆招　<kbd>K</kbd> 破势'
-              : g.training
+                ? '翻身时点跳跃反击 · 长按格挡再跳跃后翻'
+                : '腾空时 <kbd>F</kbd> 下劈　<kbd>K</kbd> 飞踢　<kbd>Esc</kbd> 退出'
+              : g.training?.live
                 ? touch
-                  ? '金光时按住盾牌，松开反击'
-                  : '金光时按住 <kbd>L</kbd>　挡住后松开反击'
-                : g.waypoint
-                  ? '自动赶路中　移动可取消'
-                  : text.replace('重劈', Arms.moves[hand]);
+                  ? '轻点出招　盾牌弹反　踢击破势'
+                  : '<kbd>F</kbd> 出招　<kbd>L</kbd> 拆招　<kbd>K</kbd> 破势'
+                : g.training
+                  ? touch
+                    ? '金光时按住盾牌，松开反击'
+                    : '金光时按住 <kbd>L</kbd>　挡住后松开反击'
+                  : g.waypoint
+                    ? '自动赶路中　移动可取消'
+                    : text.replace('重劈', Arms.moves[hand]);
   }
 }
 const title = (en, cn) => `<div class="sub">${en}</div><h2 id="sheet-title">${cn}</h2>`;
@@ -480,7 +505,7 @@ function collection() {
     upgrades
       .filter((u) => stat(u.id))
       .map((u) => '<span>' + u.name + ' × ' + stat(u.id) + '</span>')
-      .join('') || '<span>拾取金色墨晶，升级笔法</span>'
+      .join('') || '<span>拾取金色墨晶，升级武学</span>'
   }</div>`;
 }
 function renderPanel() {
@@ -499,9 +524,9 @@ function renderPanel() {
   if (exhibit) {
     layer.innerHTML = `<div id="rotate" aria-label="拖动旋转视角"></div>
     <header class="studio-head"><div><span>MODEL STUDIO</span><h2>立体鉴赏</h2></div><div class="spar-entry"><button data-act="forge" title="按 0 切换造型">${preferences.forge === false ? '换机关甲' : '换墨绘装'}</button><button data-act="silk-duel" title="斗篷缠兵演武 O">缠兵演武</button><button data-act="live">自由拆招</button><button data-act="practice">${icon('shield')}攻防对练</button><button class="round" data-act="close" aria-label="返回">${icon('x')}</button></div></header>
-    ${gallery.solo ? '' : `<div class="rack">${Arms.names.map((name, i) => `<button data-act="showarm" data-id="${i}" class="${gallery.arm === i ? 'on' : ''}">${Arms.emblem(i)}<span>${name}</span></button>`).join('')}</div>`}
+    ${gallery.solo ? '' : `<div class="rack">${Arms.playable.map((i) => `<button data-act="showarm" data-id="${i}" title="按 ${i} 选择${Arms.names[i]}" class="${gallery.arm === i ? 'on' : ''}">${Arms.emblem(i)}<span>${Arms.names[i]}</span></button>`).join('')}</div>`}
     <div class="gallery-controls"><div class="barline">${pets.map((p, i) => '<button data-act="pet" data-id="' + i + '" class="' + (chosen === i ? 'on' : '') + '">' + p.name + '</button>').join('')}</div>
-    <div class="barline">${(gallery.solo ? ['观察', chosen === 2 ? '掠飞' : '奔跑', ['扑击', '蓄雷', '俯冲'][chosen], Stunts.names[chosen]] : ['待机', '疾跑', gallery.arm ? Arms.moves[gallery.arm] : '挥笔', '拉弓', Arms.spins[gallery.arm], '跳跃', '翻滚', '腿法']).map((n, i) => '<button data-act="motion" data-id="' + i + '" class="' + (gallery.act === i ? 'on' : '') + '">' + n + '</button>').join('')}</div>
+    <div class="barline">${(gallery.solo ? ['观察', chosen === 2 ? '掠飞' : '奔跑', ['扑击', '蓄雷', '俯冲'][chosen], Stunts.names[chosen]] : ['待机', '疾跑', Arms.moves[gallery.arm], '拉弓', Arms.spins[gallery.arm], '跳跃', '翻滚', '腿法']).map((n, i) => '<button data-act="motion" data-id="' + i + '" class="' + (gallery.act === i ? 'on' : '') + '">' + n + '</button>').join('')}</div>
     <div class="barline"><button data-act="solo" class="${gallery.solo ? 'on' : ''}">${gallery.solo ? '双人同台' : '灵宠特写'}</button><button data-act="rotate" class="${gallery.auto ? 'on' : ''}">${icon('replay')} 环绕</button><button data-act="slow" class="${gallery.speed === 1 ? '' : 'on'}">慢动作</button></div></div>
     <div class="gallery-hint">拖动旋转视角</div>`;
     attachGallery();
@@ -541,18 +566,18 @@ function renderPanel() {
     html =
       title('Field notes', '玩法指南') +
       `<div class="rulebook">
-      <div><h3>${icon('map')}解开三处封印</h3><p>自由选择 ＋、×、π 的顺序。走进圈内累计 6 秒，击败守卫。三处全亮后击败本境首领，可带着全部笔法进入下一卷。</p></div>
-      <div><h3>${icon('sword')}腾跃与翻滚</h3><p>${touch ? '拖动移动，翻滚躲闪。跳起后轻点下劈。' : 'WASD 移动，空格翻滚，J 跳跃。空中 F 下劈。'}自动变招，${touch ? '点踢击' : '按 K'}前蹬、扫腿或飞踢。按 Z 或点兵器换装，F 使出专属招式。按 H 或按住格挡再跳跃后空翻，翻身中按 F 或再点跳跃可接飞踢、下劈或扫腿。队友按住格挡时靠近按 J 踩肩或踏杆。按 X 让灵宠翻滚出击。${touch ? '点转笔' : '按 R 转笔'}反弹近身飞弹。</p></div>
+      <div><h3>${icon('map')}解开三处封印</h3><p>自由选择 ＋、×、π 的顺序。走进圈内累计 6 秒，击败守卫。三处全亮后击败本境首领，可带着全部武学进入下一卷。</p></div>
+      <div><h3>${icon('sword')}腾跃与翻滚</h3><p>${touch ? '拖动移动，翻滚躲闪。跳起后轻点下劈。' : 'WASD 移动，空格翻滚，J 跳跃。空中 F 下劈。'}自动变招，${touch ? '点踢击' : '按 K'}前蹬、扫腿或飞踢。按 Z 或点兵器切换武器，F 使出专属招式。按 H 或按住格挡再跳跃后空翻，翻身中按 F 或再点跳跃可接飞踢、下劈或扫腿。队友按住格挡时靠近按 J 踩肩或踏杆。按 X 让灵宠翻滚出击。${touch ? '点旋转格挡' : '按 R 旋转兵器'}反弹近身飞弹。</p></div>
       <div><h3>${icon('swap')}旋袍扫击</h3><p>${touch ? '轻点「旋袍」扫击，长按约半秒穿脱斗篷。' : '按 I 旋袍，按 Y 穿脱斗篷。'}对方挥棍或出枪时旋袍，缠住后借力甩出。也可先按住格挡再旋袍。${touch ? '缠住后点盾牌出拳，点踢击出腿，点战场接兵器，再点旋袍甩出。' : '缠住后 L 出拳、K 踢击、F 接兵器，最多三段。再按 I 甩出。'}缠住普通敌人后${touch ? '点兵器' : '按 Z'}夺兵。多人近身缠住首领，队友${touch ? '点「破势」' : '按 U 或 F'}，命中后挑空接力。变身后半血以内可以合力处决。</p></div>
-      <div><h3>${icon('shield')}格挡反击</h3><p>${touch ? '按住盾牌' : '按住 L'}挡正面，临近命中出现金光时按下可精准格挡。挡住后松开反击。背后攻击和地面红圈要躲开。</p></div>
-      <div><h3>${icon('paw')}灵宠与笔法</h3><p>${touch ? '长按地面或敌人指挥灵宠，头像亮起时点按释放绝技。' : '右键指挥灵宠前往或集火，C 召回，E 施放绝技。'}默认自动学习笔法，点书本可切换手选和查看奇遇。</p></div>
-      <div><h3>${icon('cube')}视角与画风</h3><p>${touch ? '点画笔切换手绘白板，重劈能把小怪打出板外。点右上角切换视角，拖动右半屏转向，点准星锁定。' : 'T 切换手绘白板，重劈能把小怪打出板外。V 切换第三人称，拖动转向，Q 锁定敌人。M 地图，Esc 暂停。'}</p></div>
-      <div><h3>${icon('sword')}兵器与特技</h3><p>${touch ? '点兵器、爪印、地图小签' : 'Z 或数字 1–4 换兵器，X 灵宠特技，N 切换场景'}。对手架招时用踢击或重击破势，侧闪后提防追击。</p></div>
-    </div><div class="actions">${bigBtn('close', '知道了')}</div>`;
+      <div><h3>${icon('shield')}格挡反击</h3><p>${touch ? '按住盾牌' : '按住 L'}挡正面，临近命中出现金光时按下可精准格挡。挡住后松开反击。队友精准格挡后，绕到侧方按 F 或点战场接应。</p></div>
+      <div><h3>${icon('paw')}灵宠与武学</h3><p>${touch ? '长按地面或敌人指挥灵宠，头像亮起时点按释放绝技。' : '右键指挥灵宠前往或集火，C 召回，E 施放绝技。'}默认自动学习武学，点书本可切换手选和查看奇遇。</p></div>
+      <div><h3>${icon('cube')}视角与画风</h3><p>${touch ? '点画笔切换手绘白板，重击能把小怪打出板外。点右上角切换视角，拖动右半屏转向，点准星锁定。' : 'T 切换手绘白板，重击能把小怪打出板外。V 切换第三人称，拖动转向，Q 锁定敌人。M 地图，Esc 暂停。'}</p></div>
+      <div><h3>${icon('sword')}兵器与特技</h3><p>${touch ? '点兵器、爪印、地图小签' : '1 齐眉棍、2 红缨枪、3 甩棍，Z 循环换兵器，0 切换造型，X 灵宠特技，N 切换场景'}。对手架招时用踢击或重击破势，侧闪后提防追击。</p></div>
+    </div><div class="actions">${mode === 'menu' ? bigBtn('cross', '侧翼拆招', 'alt') : ''}${bigBtn('close', '知道了')}</div>`;
   } else if (panel === 'book') {
     narrow = true;
     html =
-      title('Field journal', '笔法与奇遇') +
+      title('Field journal', '武学与奇遇') +
       '<div class="plan">' +
       plans
         .map(
@@ -570,12 +595,12 @@ function renderPanel() {
       '<p>' +
       [
         '自动兼顾输出与生存',
-        '自动优先多重笔锋、攻速和伤害',
+        '自动优先多重劲气、攻速和伤害',
         '自动优先强化灵宠、环刃和回复',
         '升级机会保留在书中，随时回来挑选',
       ][g.strategy] +
       '</p>' +
-      (g.credits ? '<div class="actions">' + bigBtn('study', '选择笔法 × ' + g.credits) + '</div>' : '') +
+      (g.credits ? '<div class="actions">' + bigBtn('study', '选择武学 × ' + g.credits) + '</div>' : '') +
       collection() +
       (g.secrets.length
         ? '<div class="curios">' +
@@ -608,7 +633,7 @@ function renderPanel() {
     <p>这次改写会一直持续到本卷结束。</p>
     <div class="actions">${smallBtn('decline', '擦掉算式')}${bigBtn('agree', '改写规则')}</div>`;
   } else if (panel === 'upgrade') {
-    html = title('Level ' + String(g.level).padStart(2, '0'), '选择笔法');
+    html = title('Level ' + String(g.level).padStart(2, '0'), '选择武学');
     html += `<p>剩余 ${g.credits} 次选择，可叠加　·　${pets[g.pet].name} ${g.tier + 1} 阶</p>`;
     html +=
       '<div class="cardline">' +
@@ -617,8 +642,8 @@ function renderPanel() {
           (
             u,
             i,
-          ) => `<button class="card upgrade" data-act="learn" data-id="${i}" style="--accent:${{ 笔法: '#c0311d', 灵契: '#b96c16', 阵法: '#49342c', 身法: '#9c561f', 生机: '#15796f' }[u.tag]}">
-      <strong>0${i + 1}</strong><div class="mark">${u.mark}</div><h3>${u.name}</h3><div class="chip">${u.tag} · ${stat(u.id) ? '升至 ' + (stat(u.id) + 1) + ' 阶' : '新笔法'}</div><p>${u.info}</p>${pairs
+          ) => `<button class="card upgrade" data-act="learn" data-id="${i}" style="--accent:${{ 武学: '#c0311d', 灵契: '#b96c16', 阵法: '#49342c', 身法: '#9c561f', 生机: '#15796f' }[u.tag]}">
+      <strong>0${i + 1}</strong><div class="mark">${u.mark}</div><h3>${u.name}</h3><div class="chip">${u.tag} · ${stat(u.id) ? '升至 ' + (stat(u.id) + 1) + ' 阶' : '新武学'}</div><p>${u.info}</p>${pairs
         .filter((a) => !stat(u.id) && ((a.a === u.id && stat(a.b)) || (a.b === u.id && stat(a.a))))
         .map((a) => '<small style="color:#076c64">合式 · ' + a.name + '<br>' + a.text + '</small>')
         .join('')}</button>`,
@@ -635,7 +660,7 @@ function renderPanel() {
     html =
       title('Sparring', '攻防对练') +
       `<p>格挡 ${b.blocks}　精准 ${b.parries}　反击 ${b.counters}</p>
-      <p>${touch ? '按住盾牌' : '按住 L'}挡正面来招，闪金光时举笔可以弹反。挡住后松开反击。卸下架势能恢复脚下的青色量条。</p>
+      <p>${touch ? '按住盾牌' : '按住 L'}挡正面来招，闪金光时架起兵器可以弹反。挡住后松开反击。卸下架势能恢复脚下的青色量条。</p>
       <div class="actions">${smallBtn('sound', muted ? '开启声音' : '关闭声音', muted ? 'muted' : 'sound')}${smallBtn('full', '全屏', 'full')}</div>
       <div class="actions">${smallBtn('exit-spar', '退出对练', 'x')}${bigBtn('close', '继续对练')}</div>`;
   } else if (panel === 'pause') {
@@ -652,7 +677,7 @@ function renderPanel() {
     closable = false;
     html =
       title('Return', '结束本局？') +
-      `<p>本局笔法会清空，击倒纪录会保留。</p><div class="actions">${smallBtn('pause', '继续留在这里')}${bigBtn('leave', '返回主页')}</div>`;
+      `<p>本局武学会清空，击倒纪录会保留。</p><div class="actions">${smallBtn('pause', '继续留在这里')}${bigBtn('leave', '返回主页')}</div>`;
   } else if (panel === 'map') {
     narrow = true;
     html =
@@ -663,10 +688,10 @@ function renderPanel() {
     closable = false;
     const win = panel === 'win';
     html =
-      title(win ? 'Chapter cleared' : 'Run complete', win ? Realms.bossName(g.boss) + '已破' : '墨尽收笔') +
+      title(win ? 'Chapter cleared' : 'Run complete', win ? Realms.bossName(g.boss) + '已破' : '墨尽收势') +
       results(g) +
       collection();
-    html += `<p>${win ? (g.support ? '搭档将随你挑战下一位首领。' : '下一卷会重绘地图，恢复全部生命，保留已学笔法。') : '最佳击倒 ' + preferences.record + '　·　已通关 ' + preferences.loops + ' 卷'}</p>`;
+    html += `<p>${win ? (g.support ? '搭档将随你挑战下一位首领。' : '下一卷会重绘地图，恢复全部生命，保留已学武学。') : '最佳击倒 ' + preferences.record + '　·　已通关 ' + preferences.loops + ' 卷'}</p>`;
     html += `<div class="actions">${smallBtn('home', '返回主页', 'home')}${bigBtn(win ? 'next' : 'again', win ? (g.support ? '挑战下一位' : '再闯一卷') : '再来一局')}</div>`;
   }
   layer.innerHTML = `<div class="sheet ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true" aria-labelledby="sheet-title">${closable ? '<button class="close" aria-label="关闭" data-act="close">' + icon('x') + '</button>' : ''}${html}</div>`;
@@ -843,6 +868,7 @@ function runAction(key, i) {
     case 'netmode':
     case 'netrealm':
     case 'netpet':
+    case 'netarm':
       Net.choose(key, i);
       break;
     case 'disconnect':
@@ -877,6 +903,12 @@ function runAction(key, i) {
     case 'switch-role':
       Relay.rotate();
       break;
+    case 'cross':
+      Crossing.practice();
+      break;
+    case 'troupe':
+      Troupe.start();
+      break;
     case 'trio':
       Team.practice(true);
       break;
@@ -899,6 +931,7 @@ function runAction(key, i) {
       break;
     }
     case 'forge':
+      if (G?.training?.company) break;
       preferences.forge = preferences.forge === false;
       save();
       if (panel === 'studio') renderPanel();
@@ -906,7 +939,7 @@ function runAction(key, i) {
       break;
     case 'studio':
       chosen = preferences.selected;
-      gallery.arm = preferences.weapon || 0;
+      gallery.arm = Arms.preferred();
       gallery.yaw = 0;
       gallery.time = 0;
       gallery.auto = true;
@@ -917,6 +950,7 @@ function runAction(key, i) {
       openPanel(key);
       break;
     case 'showarm':
+      if (!Arms.valid(i)) break;
       gallery.arm = i;
       preferences.weapon = i;
       save();
@@ -929,7 +963,7 @@ function runAction(key, i) {
       gallery.solo = !gallery.solo;
       gallery.act = 0;
       gallery.time = 0;
-      gallery.arm = preferences.weapon || 0;
+      gallery.arm = Arms.preferred();
       gallery.yaw = 0;
       Quill.tracks.delete('gallery');
       renderPanel();
@@ -1127,12 +1161,15 @@ window.addEventListener('keydown', (e) => {
     if (['Escape', 'Space', 'Enter'].includes(code)) home();
     return;
   }
+  if (code === 'Digit0' && G?.training?.company) return;
   if (code === 'Digit0' && (panel === 'studio' || playing())) return runAction('forge');
   if (panel) {
     if (panel === 'studio' && code === 'KeyO') runAction('silk-duel');
     else if (panel === 'lan' && code === 'Enter') runAction('join');
     else if (panel === 'studio' && code === 'KeyZ' && !gallery.solo)
-      runAction('showarm', (gallery.arm + 1) % 4);
+      runAction('showarm', Arms.cycle(gallery.arm));
+    else if (panel === 'studio' && !gallery.solo && /^Digit[123]$/.test(code))
+      runAction('showarm', Number(code.slice(-1)));
     else if (panel === 'studio' && code === 'KeyK') runAction('motion', 7);
     else if (panel === 'studio' && code === 'KeyR') runAction('motion', 4);
     else if (panel === 'studio' && code === 'KeyJ') runAction('motion', 5);
@@ -1154,18 +1191,26 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (mode === 'menu') {
+    if (code === 'KeyG') runAction('cross');
     if (code === 'KeyO') runAction('silk-duel');
     if (code === 'KeyT') runAction('paper');
     if (code === 'Enter' || code === 'Space') runAction('start');
     return;
   }
   if (!playing()) return;
+  if (G.training?.cross && code === 'KeyO') return Crossing.practice();
+  if (G.training?.company && code === 'KeyO') return Troupe.start(G.training.highAngle);
+  if (G.training?.company && code === 'KeyB') {
+    G.training.highAngle = !G.training.highAngle;
+    updateHUD();
+    return;
+  }
   if (G.training && code === 'Escape') {
     runAction('exit-spar');
     return;
   }
   if (Net.active && ['KeyB', 'KeyT'].includes(code)) {
-    notice(code === 'KeyT' ? '联机按 V 切换俯视和第三人称' : '联机时队伍自动学习笔法', 1.6);
+    notice(code === 'KeyT' ? '联机按 V 切换俯视和第三人称' : '联机时队伍自动学习武学', 1.6);
     return;
   }
   if (G.training && ['KeyB', 'KeyM'].includes(code)) return;
@@ -1173,7 +1218,7 @@ window.addEventListener('keydown', (e) => {
   if (G.training?.duo && code === 'KeyT') return Relay.rotate();
   keys.add(code);
   if (code === 'KeyZ') Arms.equip();
-  if (/^Digit[1234]$/.test(code)) Arms.equip(Number(code.slice(-1)) - 1);
+  if (/^Digit[123]$/.test(code)) Arms.equip(Number(code.slice(-1)));
   if (code === 'KeyN') Realms.change();
   if (code === 'KeyI') Mantle.use();
   if (code === 'KeyY') Mantle.use(true);
@@ -1336,7 +1381,8 @@ if (window.parent !== window)
     if (scene === 'boss') {
       unlock();
       Crown.party(arg);
-    } else if (scene === 'intro') startIntro();
+    } else if (scene === 'overhead') Troupe.start(true);
+    else if (scene === 'intro') startIntro();
     else if (scene === 'pet') {
       runAction('studio');
       runAction('solo');
@@ -1345,7 +1391,20 @@ if (window.parent !== window)
       runAction('studio');
       runAction('motion', 2);
     } else if (scene === 'menu') return true;
-    else if (['live', 'practice', 'silk-duel', 'duo', 'trio', 'start', 'paper', 'studio'].includes(scene))
+    else if (
+      [
+        'live',
+        'practice',
+        'silk-duel',
+        'duo',
+        'troupe',
+        'cross',
+        'trio',
+        'start',
+        'paper',
+        'studio',
+      ].includes(scene)
+    )
       runAction(scene);
     return true;
   };
@@ -1403,6 +1462,8 @@ Promise.all(resources)
     lastFrame = performance.now();
     displayMode();
     Net.init();
+    if (location.hash === '#cross' && !Net.active) Crossing.practice();
+    else if ((location.hash === '#troupe' || window.troupeStart) && !Net.active) Troupe.start();
     requestAnimationFrame(frame);
   })
   .catch((err) => {

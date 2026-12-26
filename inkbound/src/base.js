@@ -38,6 +38,7 @@ let mode = 'intro',
   muted = false,
   unlocked = false;
 const preferences = {
+  forge: false,
   strategy: 0,
   record: 0,
   loops: 0,
@@ -54,6 +55,7 @@ function save() {
     localStorage.setItem('inkboard-v1', JSON.stringify(preferences));
   } catch {}
 }
+preferences.forge = preferences.forge === true;
 muted = preferences.mute;
 const sprites = {};
 const resources = ['whiteboard.jpg', 'companions.webp', 'title.webp'].map((name) => {

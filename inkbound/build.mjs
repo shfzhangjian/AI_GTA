@@ -33,3 +33,9 @@ if (html.includes('assets/')) throw Error('Unpacked assets');
 new Function([...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n'));
 writeFileSync('白板幸存者.html', html);
 console.log('白板幸存者.html', Buffer.byteLength(html));
+
+// The quick launch skips only the title. The ordinary game retains its prologue.
+writeFileSync(
+  '火柴人·三兵合演.html',
+  html.replace('<head>', '<head><script>window.troupeStart=true;</script>'),
+);

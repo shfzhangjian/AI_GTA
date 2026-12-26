@@ -31,32 +31,32 @@ const pets = [
 ];
 const seals = [
   { name: '加法林', icon: '＋', col: '#1a8370', bonus: '生命上限 +25，回复 45 点' },
-  { name: '乘方岭', icon: '×', col: '#c5371c', bonus: '笔锋伤害提升 30%' },
+  { name: '乘方岭', icon: '×', col: '#c5371c', bonus: '劲气伤害提升 30%' },
   { name: '圆周谷', icon: 'π', col: '#8b601f', bonus: '获得一枚环绕墨刃' },
 ];
 const upgrades = [
-  ['force', '浓墨', '力', '笔锋伤害提升 32%', 7, '笔法'],
-  ['rapid', '快写', '÷', '自动挥笔速度提升 25%', 6, '笔法'],
-  ['split', '一分为二', '×', '每轮额外打出一道扇形笔锋', 4, '笔法'],
-  ['pass', '贯穿', '→', '每道笔锋可再穿透 2 个敌人', 4, '笔法'],
-  ['crit', '点睛', '！', '暴击率增加 14%，暴击造成双倍伤害', 5, '笔法'],
+  ['force', '浓墨', '力', '劲气伤害提升 32%', 7, '武学'],
+  ['rapid', '疾攻', '÷', '自动出招速度提升 25%', 6, '武学'],
+  ['split', '一分为二', '×', '每轮额外打出一道扇形劲气', 4, '武学'],
+  ['pass', '贯穿', '→', '每道劲气可再穿透 2 个敌人', 4, '武学'],
+  ['crit', '点睛', '！', '暴击率增加 14%，暴击造成双倍伤害', 5, '武学'],
   ['orbit', '圆周刃', 'π', '增加一枚环绕墨刃，切割近身敌人', 5, '阵法'],
-  ['shock', '等差雷', 'ϟ', '每 4 次挥笔召出一道连锁闪电，升级增加跳跃次数', 4, '阵法'],
+  ['shock', '等差雷', 'ϟ', '每 4 次出招召出一道连锁闪电，升级增加跳跃次数', 4, '阵法'],
   ['bloom', '落墨成花', '✳', '击倒敌人时有 24% 概率引发爆炸', 4, '阵法'],
   ['dash', '折线闪', '∠', '冲刺冷却缩短，沿途伤害提升 70%', 4, '身法'],
   ['speed', '疾书', '↟', '移速提升 13%，吸取范围增加 55', 4, '身法'],
-  ['life', '添一笔', '＋', '生命上限增加 25，立即回复 45 点', 6, '生机'],
+  ['life', '益气', '＋', '生命上限增加 25，立即回复 45 点', 6, '生机'],
   ['guard', '护身符', '◇', '降低受到的伤害，每级减伤 12%', 5, '生机'],
   ['heal', '回春', '√', '每击倒 8 名敌人，回复 5 点生命', 4, '生机'],
   ['paw', '心有灵犀', '心', '灵宠伤害提升 42%，绝技充能加快', 6, '灵契'],
-  ['giant', '泼墨', '∞', '笔锋宽度增加 35%，射程增加 65', 4, '笔法'],
+  ['giant', '泼墨', '∞', '劲气宽度增加 35%，射程增加 65', 4, '武学'],
 ].map(([id, name, mark, info, maxLvl, tag]) => ({ id, name, mark, info, maxLvl, tag }));
 const curios = [
   {
     title: '1 + 1 = 3',
-    name: '多写一笔',
-    text: '多发射一道笔锋，这一卷的生命上限减少 18 点。',
-    gift: '额外笔锋 +1',
+    name: '双发',
+    text: '多发射一道劲气，这一卷的生命上限减少 18 点。',
+    gift: '额外劲气 +1',
     cost: '生命上限 −18',
   },
   {
@@ -76,7 +76,7 @@ const curios = [
 ];
 const pairs = [
   { a: 'orbit', b: 'split', name: '双环', text: '额外获得一枚环绕墨刃' },
-  { a: 'rapid', b: 'shock', name: '迅雷', text: '连锁雷改为每三次挥笔触发' },
+  { a: 'rapid', b: 'shock', name: '迅雷', text: '连锁雷改为每三次出招触发' },
   { a: 'bloom', b: 'giant', name: '墨海', text: '落墨成花的爆炸范围扩大一倍' },
 ];
 const stat = (k) => G.build[k] || 0;
@@ -114,7 +114,7 @@ function newGame(id, paper = false, realm = preferences.realm || 0, trial = fals
       walk: 0,
       face: 1,
       aim: -PI / 2,
-      weapon: preferences.weapon || 0,
+      weapon: Arms.preferred(),
       fire: 0.15,
       attacks: 0,
       inv: 0,
@@ -360,7 +360,8 @@ function nextBoard() {
   if (g.trial) {
     g.lock = g.boss;
     notice(Realms.current().hint, 2.2);
-  } else if (g.paper) notice(touch ? '轻点重劈，把敌人打出白板' : '点敌人或按 F 重劈，把敌人打出白板', 2.9);
+  } else if (g.paper)
+    notice((touch ? '轻点' : '点敌人或按 F ') + Arms.moves[p.weapon] + '，把敌人打出白板', 2.9);
   else notice('第 ' + g.round + ' 卷  ·  任选一处封印，进入阵内', 3.3);
 }
 function spawn(kind, pos, seal = null) {
@@ -647,7 +648,7 @@ function stepCombat(dt) {
         start,
         theta,
         'blade',
-        heroDamage() * Arms.force[p.weapon || 0] * (riposte ? (i === 0 ? act.damage : 0.72) : 1),
+        heroDamage() * Arms.force[p.weapon] * (riposte ? (i === 0 ? act.damage : 0.72) : 1),
         piercing || riposte ? 895 : 670,
         range + 70,
         {
@@ -677,14 +678,14 @@ function stepCombat(dt) {
         true,
       );
     if (g.team && tar) tar = Tactics.target(g, tar, scope);
-    if (tar) {
+    if (tar && !Crossing.offered(g, p)) {
       const a = angle(p, tar);
       p.aim = a;
 
       p.attacks++;
       const n = stat('split') + 1 + Number(g.vows[0]),
         width = 1 + 0.35 * stat('giant');
-      p.fire = (0.47 * Arms.speed[p.weapon || 0]) / (1 + 0.25 * stat('rapid'));
+      p.fire = (0.47 * Arms.speed[p.weapon]) / (1 + 0.25 * stat('rapid'));
       const act = p.spin <= 0 ? Tactics.attack(g, tar, Technique.choose(g, tar)) : null;
       if (act) {
         if (act.leg) p.fire = max(p.fire, 0.41);
@@ -1334,7 +1335,7 @@ function deal(isBonus = false) {
       heal(25);
     }
     G.boost *= 1.045;
-    notice('全笔法精通  ·  生命与伤害提升');
+    notice('全武学精通  ·  生命与伤害提升');
     G.credits = max(0, G.credits - 1);
     G.offer = null;
     return false;

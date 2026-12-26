@@ -781,7 +781,7 @@ const Crown = (() => {
               ...structuredClone(g.p),
               pid: id,
               cloak: id === 3,
-              weapon: (g.p.weapon + id - 1) % 4,
+              weapon: Arms.cycle(g.p.weapon, id - 1),
               ...at(g.p, g.yaw + (id === 2 ? 0 : PI), 90),
             };
       const buddy = id === 1 ? g.buddy : {};

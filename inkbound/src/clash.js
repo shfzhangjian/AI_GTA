@@ -176,7 +176,7 @@ const Clash = (() => {
       }
       const goal = leg?.toe || m?.feet?.[k === 1 ? 1 : 0];
       let pole = [k * 0.39 + sin(shift) * 0.63, 0.065, 0.9];
-      if (m?.feet) pole = blend(pole, [k * 0.35, 0.16, 1], w);
+      if (m?.feet) pole = blend(pole, m.knees?.[k === 1 ? 1 : 0] || [k * 0.35, 0.16, 1], w);
       if (leg) pole = blend(pole, k === m.s ? [k * 0.33, 1, 0.47] : [k * 0.72, 0.07, 1], w);
       const [knee, toe] = bend(base, goal ? blend(foot, goal, w) : foot, pole, 15.9, 15.36);
       const hinge = pt(world, knee);

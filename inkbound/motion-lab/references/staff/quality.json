@@ -1,0 +1,71 @@
+{
+  "fps": 23.976023976023978,
+  "capture": "MediaPipe Pose Landmarker Full float16 v1 + motion-lab/src/mocap.js",
+  "sourceFrames": [
+    45,
+    73
+  ],
+  "hitEstimate": 63,
+  "nFrames": 29,
+  "usable": 29,
+  "pointsPerFrame": 16,
+  "confidence": {
+    "handL": {
+      "mean": 0.701,
+      "minimum": 0.582,
+      "above50": 29
+    },
+    "handR": {
+      "mean": 0.207,
+      "minimum": 0.087,
+      "above50": 0
+    },
+    "footL": {
+      "mean": 0.843,
+      "minimum": 0.575,
+      "above50": 29
+    },
+    "footR": {
+      "mean": 0.722,
+      "minimum": 0.443,
+      "above50": 27
+    }
+  },
+  "adjustedLegSamples": [
+    54,
+    55,
+    56,
+    59
+  ],
+  "footHoldStart": 58,
+  "footHoldMaxMix": 0.87,
+  "rangesYMetres": {
+    "handL": [
+      0.5109,
+      1.3976
+    ],
+    "handR": [
+      0.6438,
+      1.3131
+    ],
+    "pelvis": [
+      0.5834,
+      0.8594
+    ],
+    "footL": [
+      0.0908,
+      0.1483
+    ],
+    "footR": [
+      0.1046,
+      0.1465
+    ]
+  },
+  "peakStepMetres": {
+    "handL": 0.177,
+    "handR": 0.1003,
+    "pelvis": 0.0369,
+    "footL": 0.0727,
+    "footR": 0.09
+  }
+}

@@ -241,6 +241,10 @@ const Tactics = (() => {
     p.aim = p.sector;
   }
   function sentry(p) {
+    if (G?.training?.trio || G?.relay) {
+      const receiving = Relay.station(p);
+      if (receiving) return receiving;
+    }
     if (
       !p.watch ||
       p.hp <= 0 ||
