@@ -1,0 +1,54 @@
+Testing archive
+Archive verified 105 events, 427 entries, 16 GLB models.
+Testing issued
+Verified 105 events, 425 role / vehicle / weapon selections, 413 live firing checks.
+Testing projectiles
+Flight delay, drop, aim spread, moving hits, cover, water, naval/tank splash, kill and event expiry passed.
+Max payload 13508 [ 'sea', 53.23999999999904, 25, 10, 11, 10 ]
+Testing arms
+Verified seven weapons, volleys, reloads, targets, collision, dismount/re-entry and four-player land/sea traffic.
+Testing charge
+shanghai first contact 3.10 shots 6–12s 216
+sihang first contact 3.10 shots 6–12s 197
+xuzhou first contact 3.10 shots 6–12s 215
+Charge formations, collisions, reinforcements and victory passed. Peak packet bytes 37519
+Testing simulation
+Story tests 76 active and idle. Failures []
+Navigation, alternate scenarios, 2–4 player co-op, FPS reload, respawn and PvP replacement passed
+Both free mode upgrades and 29 archive missions passed.
+Testing network
+OK: room capacity, credentials, input routing, state replay, host change, reset, HTTP boundaries
+Testing qa
+Offline UI, geography, timeline, two scenes and camera switching passed
+Testing field
+Reload frame intervals (ms) [ 8, 12, 13, 14, 11, 11 ]
+Music starts [
+   0.07, 26.98,
+  80.98,  0.07,
+  53.97, 80.98,
+   0.07
+] SFX starts [
+      3,     3, 4.985,
+   9.49, 13.98, 13.98,
+  0.028, 0.028,     3,
+      3,     3
+]
+Contextual galleries, pause and restore, cannon splash, ADS, fire, reload and all music transitions passed offline
+Testing deployment
+Cruiser controls passed
+Tank enter and exit passed
+Role, gun, sustained fire, magazine swap and live re-equip passed
+Range, truck and deploy browser checks passed
+Testing timeline
+Map coordinates, title and description passed for 105 events. Drag, clustered map selection passed.
+Collected 1
+Collected 2
+Collected 3
+Three archive stations, debrief and local persistence passed.
+Testing coop
+Opened the bundled game in two independent headless browsers on loopback.
+Joined one room, verified two distinct players and one shared host.
+Co-op battle started. Both HUDs show two players on the same side.
+Observed guest input on host and both movements in guest state. Host dz=-0.67, guest dx=0.36.
+Host pause propagated. Host ended the session, both menus returned. Received 37 state frames. PASS.
+All suites passed.

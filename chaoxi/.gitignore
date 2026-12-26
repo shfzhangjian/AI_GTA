@@ -1,0 +1,8 @@
+node_modules/
+.reel/
+.sound/
+.fig-work/
+*.blend1
+潮汐-*.mp4
+潮汐-*.zip
+!test/verification.log

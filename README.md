@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`chaoxi/`](./chaoxi/) | **潮汐 · 山河纪事**　1894 至 1945 年的 105 个事件。指挥舰队、登上战车、跟队冲锋或收集受降档案。网页单人，下载版支持 2–4 人局域网联机。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [在线试玩](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) |
 | [`changthang-drive/`](./changthang-drive/) | **羌塘无人区 · Changthang Drive**　从风马旗下出发，沿湖岸车辙穿越约 2.4 公里的砂石路。入弯前松开油门，穿过北岸垭口的经幡。支持车内外视角，需电脑键鼠。 | Three.js + WebGL 2 | [立即试玩](https://shfzhangjian.github.io/AI_GTA/changthang-drive/) · [驾驶实录](./hub/previews/changthang-drive.mp4) · [操作与源码](./changthang-drive/) |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
 | [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　三章 21 个战区，四岛登陆后进军长浦，步兵可进房、破墙、登顶。另有机场空降守塔。炮火能摧毁建筑，残骸与路障可提供掩护。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | **[《东陆洋纪事》完整版 · 34:18](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html)** · [预告片 · 03:00](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html?film=trailer) · [第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=film1) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=film1) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#airport) · [四岛战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=film1) · [3 分钟巷战实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
@@ -182,6 +183,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ## 本地运行
 
 ```bash
+# 潮汐 · 山河纪事，单机打开 chaoxi/index.html。局域网房主需 Node.js 18 或更高版本
+(cd chaoxi && node server.cjs --lan)
+
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
 
@@ -408,6 +412,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 潮汐 · 山河纪事
+
+[从时间轴开始](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [直接试玩淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [观看 30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [下载离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) · [操作、史料及源码说明](./chaoxi/README.md)
+
+[![潮汐 · 淞沪街头跟队冲锋实机画面](./hub/art/chaoxi.webp)](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge)
+
+从 1894 年黄海海战到 1945 年各地受降，拖动时间轴，在地图上选取 76 个战斗任务或 29 个纪事事件。战前可在图鉴选择角色和装备。故事模式保留历史背景与结局，集团冲锋、守塔和自由对战属于游戏推演。
+
+首次体验推荐用电脑打开「淞沪冲锋」，点「开始任务」，按 C 看队伍推进，按住 Q 瞄准，左键开火，R 换弹。V 切换指挥视角，驾驶战车或军舰时按 F 在驾驶与炮位间切换。
 
 ## 钢铁前线 · IRON FRONT
 

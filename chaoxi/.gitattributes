@@ -1,0 +1,7 @@
+*.cmd text eol=crlf
+*.mp4 binary
+*.glb binary
+*.blend binary
+*.mp3 binary
+*.zip binary
+index.html -text

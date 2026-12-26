@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>潮汐 · 山河纪事 1894 — 1945</title><style>/*css*/</style></head>
+<body>
+<main id="home">
+ <div id="art"></div><div class="shade"></div>
+ <header>
+  <button class="brand" data-act="home">潮汐<i>山河纪事</i></button>
+  <nav>
+   <button data-act="home" class="active">战役时间轴</button>
+   <button data-act="atlas">战史地图</button>
+   <button data-act="models">模型图鉴</button>
+   <button data-act="book">家族手记</button>
+   <button data-act="net">多人联机</button>
+  </nav>
+  <div class="tools"><button aria-label="音乐与音效" id="sound" data-act="sound"></button><button aria-label="操作说明" data-act="help" data-icon="help"></button><button aria-label="全屏" data-act="full" data-icon="full"></button></div>
+ </header>
+ <div id="stage">
+  <aside id="library"><div class="lookup"><input id="search" placeholder="搜索战役、地名或年份" aria-label="搜索战役、地名或年份"><button data-act="clear" data-icon="x" aria-label="清空"></button></div><div id="filters"></div><div id="list"></div></aside>
+  <section id="brief"></section>
+  <section id="geo">
+    <div class="geohead"><span><span data-icon="compass"></span> 事件地图</span><button data-act="atlas" id="expand" title="展开地图"></button></div>
+    <div id="mapwrap"><canvas id="map" aria-label="东亚战区自然地理图"></canvas><div id="pin"></div><span id="label"></span><div id="hint"></div></div>
+    <div class="geofoot"><span id="coord"></span><span id="mapnote">区域示意</span></div>
+  </section>
+ </div>
+ <footer>
+  <div class="chrono"><button data-act="prev" id="prev" title="上一事件 ←" data-icon="left"></button><span id="number"></span><button data-act="next" id="next" title="下一事件 →" data-icon="right"></button><span class="rule"></span><button data-act="atlas" id="all"></button></div>
+  <div id="track"><div id="line"></div><div id="ticks"></div><div id="head"></div><div id="chapters"></div></div>
+ </footer>
+</main>
+<section id="battle" hidden>
+ <canvas id="render"></canvas><canvas id="marks"></canvas>
+ <section id="hud">
+  <div id="hudTitle"></div>
+  <div id="progress"></div>
+  <div class="controls"><button data-act="view" id="view"></button><button data-act="pause" data-icon="pause" aria-label="暂停与退出"></button></div>
+  <div id="cross" hidden></div><div id="direction"></div>
+  <div id="issued"></div><div id="bearing"></div><div id="health"></div><div id="actions"></div><div id="tip"></div>
+ </section>
+ <section id="cinema" hidden></section>
+</section>
+<div id="back" hidden><section id="dialog" role="dialog" aria-modal="true"></section></div>
+<div id="toast" hidden></div>
+<script>/*game*/</script>
+</body></html>
