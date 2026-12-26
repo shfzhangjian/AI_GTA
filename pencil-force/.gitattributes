@@ -1,0 +1,7 @@
+*.woff2 binary
+*.webp binary
+*.jpg binary
+*.zip binary
+# Generated shader sources preserve upstream whitespace and are reviewed in _source.
+assets/*.js linguist-generated=true -diff
+assets/*.css linguist-generated=true

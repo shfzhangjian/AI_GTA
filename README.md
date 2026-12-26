@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`pencil-force/`](./pencil-force/) | **彩铅陆空战 · PENCIL FORCE**　从同一个基地驾驶阿帕齐、M4 主战坦克、歼-20、歼-35 和歼-10C。三套驾驶模型，21 项任务，支持键鼠与触屏。 | Three.js + WebGL 2 + Canvas 2D + Web Audio | [选择装备](https://shfzhangjian.github.io/AI_GTA/pencil-force/) · [60 秒有声集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-force.mp4) · [任务手册](./pencil-force/) · [离线版](https://shfzhangjian.github.io/AI_GTA/pencil-force/PencilForce.zip) · [源码](./pencil-force/_source/) |
 | [`mech-tactics/`](./mech-tactics/) | **机变前线 · SHIFT FRONT**　指挥六台可变形机甲，在 13 × 9 格海岛战场迎战电脑。飞隼越过掩体，震岳钻地下潜，砾盾切换重坦守住信标。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/mech-tactics/) · [机库变形](https://shfzhangjian.github.io/AI_GTA/mech-tactics/?hangar=mantis) · [15 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/mech-tactics.mp4) · [离线下载](https://shfzhangjian.github.io/AI_GTA/mech-tactics/ShiftFront.zip) |
 | [`pencil-sky/`](./pencil-sky/) | **彩铅空战 · PENCIL SKY**　驾驶三款彩铅战机，在方格纸上低空穿环、拦截轰炸机、迎战王牌。七项任务支持键鼠和触屏。 | Three.js + WebGL 2 + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [峡谷穿环](https://shfzhangjian.github.io/AI_GTA/pencil-sky/?mission=canyon) · [60 秒有声集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d) · [离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [源码](./pencil-sky/_source/) |
 | [`meridian/`](./meridian/) | **经纬纪元 · MERIDIAN 三军版**　经营城市、研发卫星，在山地、平原与海湾指挥三军作战。195 个国家、1,345 座城市，中美俄共 18 款装备。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/meridian/) · [重庆演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=chongqing) · [旧金山海战](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=bay) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/meridian/media/gameplay.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/meridian/Meridian-Forces-Windows-x64.zip) · [源码](./meridian/_source/) |
@@ -113,6 +114,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- pencil-force → [操控与模拟](./pencil-force/SIM.md) · [陆空任务](./pencil-force/_source/src/sim.js) · [直升机与坦克](./pencil-force/_source/src/vehicles.js) · [固定翼战机](./pencil-force/_source/src/jet/jets.js) · [浏览器测试](./pencil-force/_source/tests/browser.mjs)
 - mech-tactics → [战术手册](./mech-tactics/README.md) · [战棋规则与电脑对手](./mech-tactics/_source/src/rules.js) · [镜头操作](./mech-tactics/_source/src/navigation.js) · [血条定位](./mech-tactics/_source/src/nameplates.js) · [Blender 模型与动画](./mech-tactics/_source/blender/)
 - pencil-sky → [飞行手册](./pencil-sky/README.md) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d) · [飞行模型](./pencil-sky/_source/src/airframe.js) · [武器系统](./pencil-sky/_source/src/combat.js) · [任务与评分](./pencil-sky/_source/src/sim.js) · [手绘战机](./pencil-sky/_source/src/jets.js)
 - tide-volley → [操作与截图](./tide-volley/README.md) · [28 组搭档](./tide-volley/art/partners.md) · [球路与计分](./tide-volley/src/match.js) · [Blender 双人动画](./tide-volley/art/Partners.blend)
@@ -204,6 +206,8 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - yushan-lake-pixel → [项目说明](./yushan-lake-pixel/README.md) · [配套博文](./yushan-lake-pixel/exports/博文-把雨山湖的夜色做成像素游戏.txt)
 
 ## 本地运行
+
+彩铅陆空战可以[本地试玩](http://127.0.0.1:8080/pencil-force/)，也可以解压[离线包](https://shfzhangjian.github.io/AI_GTA/pencil-force/PencilForce.zip)，直接打开 `PENCIL FORCE.html`。开发与测试见[项目说明](./pencil-force/README.md#本地开发)。
 
 机变前线可以直接打开 `mech-tactics/index.html`，也可以[本地试玩](http://127.0.0.1:8080/mech-tactics/)或解压[离线包](https://shfzhangjian.github.io/AI_GTA/mech-tactics/ShiftFront.zip)后打开 `ShiftFront.html`。浏览器需支持 WebGL 2。[构建与测试](./mech-tactics/README.md#工程与重建)
 
@@ -465,6 +469,19 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 彩铅陆空战 · PENCIL FORCE
+
+[进入基地](https://shfzhangjian.github.io/AI_GTA/pencil-force/) · [观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-force.mp4) · [离线版](https://shfzhangjian.github.io/AI_GTA/pencil-force/PencilForce.zip) · [任务与操控](./pencil-force/SIM.md) · [完整源码](./pencil-force/_source/)
+
+从方格纸上的基地出发。先让阿帕齐离地悬停，再开 M4 驶入峡谷，或换到歼-20 的座舱，在日落海面与僚机并肩作战。顶部选装备，左侧选任务，右侧选配置与难度。三套任务各七关，最高分和星级保存在本机。
+
+| 直升机 | 坦克 | 固定翼战机 |
+| --- | --- | --- |
+| [阿帕齐 · 初次悬停](https://shfzhangjian.github.io/AI_GTA/pencil-force/?unit=apache&mission=training) | [M4 · 峡谷突破](https://shfzhangjian.github.io/AI_GTA/pencil-force/?unit=m4&mission=canyon) | [歼-20 · 二对二](https://shfzhangjian.github.io/AI_GTA/pencil-force/?unit=j20&mission=sunset) · [歼-35 · 雪峰拦截](https://shfzhangjian.github.io/AI_GTA/pencil-force/?unit=j35&mission=snow) · [歼-10C · 王牌决斗](https://shfzhangjian.github.io/AI_GTA/pencil-force/?unit=j10&mission=duel) |
+| [阿帕齐实录 · 60 秒](https://shfzhangjian.github.io/AI_GTA/pencil-force/previews/apache.mp4) | [M4 实录 · 60 秒](https://shfzhangjian.github.io/AI_GTA/pencil-force/previews/m4.mp4) | [中国战机实录 · 60 秒](https://shfzhangjian.github.io/AI_GTA/pencil-force/previews/jets.mp4) |
+
+[![阿帕齐与战机掠过公路上的 M4，点击观看陆空战集锦](./hub/art/pencil-force.webp)](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-force.mp4)
 
 ## 机变前线 · SHIFT FRONT
 

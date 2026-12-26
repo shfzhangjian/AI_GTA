@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.html.zip
+/PENCIL FORCE.html
+*.log
+.DS_Store

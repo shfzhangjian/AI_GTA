@@ -1,0 +1,20 @@
+{
+  "name": "pencil-force",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5271",
+    "test": "node --test tests/sim.mjs tests/jets.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "build": "vite build && node standalone.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1",
+    "vite": "6.4.1"
+  }
+}
