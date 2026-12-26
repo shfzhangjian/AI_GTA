@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1116">
+<link rel="icon" href="data:,">
+<title>羌塘无人区 · CHANGTHANG</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="ui">
+  <div class="shade hud" aria-hidden="true"></div>
+
+  <header class="brand hud">
+    <svg class="logo" viewBox="0 0 48 40" aria-hidden="true">
+      <path d="M2 29 14 15.5l4 4L27 5l9.5 14 3-3L46 29"/>
+      <path d="m21.5 14 3.500 3 2.500-3.500 3 3 2.500-2.500" class="fine"/>
+      <path d="M6 34c8-3.500 14 2 22-1s11-2 15 1" class="fine"/>
+      <path d="M14 38.500c6-2 11 1.500 21-.8" class="faint"/>
+    </svg>
+    <div class="name">
+      <h1>羌塘无人区</h1>
+      <p>CHANGTHANG · TIBET</p>
+    </div>
+    <i class="rule"></i>
+    <div class="altitude" title="海拔">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 16 5.500-8 3 4 2-2.500L18 16M14 8V2.500m-2.200 2.200L14 2.500l2.200 2.200"/></svg>
+      <b id="altitude">4718</b><small>m</small>
+    </div>
+  </header>
+
+  <nav class="tools hud" aria-label="游戏控制">
+    <button type="button" class="tool" id="btn-camera" data-action="camera" aria-label="切换视角">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 8.500a2 2 0 0 1 2-2h2l1.600-2.200h5.800l1.600 2.200h2a2 2 0 0 1 2 2v8.800a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.800" r="3.400"/></svg>
+      <span class="tip">视角<kbd>C</kbd></span>
+    </button>
+    <button type="button" class="tool" id="btn-sound" data-action="sound" aria-label="静音" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4Z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5"/></svg>
+      <span class="tip">音效<kbd>M</kbd></span>
+    </button>
+    <button type="button" class="tool" data-action="pause" aria-label="暂停">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.500v11M15 6.500v11"/></svg>
+      <span class="tip">暂停<kbd>P</kbd></span>
+    </button>
+  </nav>
+
+  <button type="button" class="notice hud" id="notice" data-action="reset" hidden>
+    <i></i><span id="notice-text">偏离路线</span><em class="for-keys"><kbd>R</kbd>回正</em><em class="for-touch">轻触回正</em>
+  </button>
+
+  <section class="gauge hud" aria-label="车速表">
+    <svg viewBox="-100 -100 200 200" aria-hidden="true">
+      <g id="dial"></g>
+      <line id="needle" x1="66" y1="0" x2="91" y2="0"/>
+    </svg>
+    <div class="readout">
+      <b id="speed">0</b>
+      <small>km/h</small>
+    </div>
+    <span class="gear" id="gear">N</span>
+  </section>
+
+  <section class="route hud" aria-label="路线导航">
+    <div class="turn" id="turn" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20v-7a4 4 0 0 1 4-4h7m-4-4.500L18.500 9 14 13.500"/></svg>
+      <span id="turn-text"></span>
+    </div>
+    <div class="goal">
+      <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path class="diamond" d="M12 1.500 22.500 12 12 22.500 1.500 12Z"/><path class="pass" d="m6.500 14.500 3.800-5 1.700 2.800 1.700-2.800 3.800 5"/></svg>
+      <h2>北岸垭口</h2>
+      <p><b id="remain">2.40</b><small>km</small></p>
+    </div>
+    <div class="track" id="track" role="progressbar" aria-label="路线进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span class="fill" id="fill"></span>
+      <i class="node" style="left:0"></i>
+      <i class="node" style="left:50%"></i>
+      <i class="node" style="left:100%"></i>
+      <span class="car" id="car"></span>
+    </div>
+  </section>
+
+  <div class="keys hud" id="keys" aria-label="按键提示">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>驾驶</span>
+    <span><kbd class="wide">空格</kbd>手刹</span>
+    <span><kbd>C</kbd>视角</span>
+    <span><kbd>R</kbd>回正</span>
+  </div>
+
+  <div class="touch" id="touch" aria-label="触屏驾驶">
+    <div class="steer">
+      <button type="button" data-hold="left" aria-label="左转"><svg viewBox="0 0 24 24"><path d="m14.500 5.500-7 6.500 7 6.500"/></svg></button>
+      <button type="button" data-hold="right" aria-label="右转"><svg viewBox="0 0 24 24"><path d="m9.500 5.500 7 6.500-7 6.500"/></svg></button>
+    </div>
+    <div class="pedals">
+      <button type="button" class="hand" data-hold="hand" aria-label="手刹">手刹</button>
+      <button type="button" class="back" data-hold="back" aria-label="刹车与倒车"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg><span>刹/倒</span></button>
+      <button type="button" class="gas" data-hold="gas" aria-label="油门"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg><span>油门</span></button>
+    </div>
+  </div>
+
+  <button type="button" class="restore" id="restore" data-action="hud" hidden>显示界面</button>
+
+  <div class="overlay pause" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" tabindex="-1" hidden>
+    <div class="sheet">
+      <h2 id="pause-title">已暂停</h2>
+      <button type="button" class="primary" data-action="pause">继续行驶</button>
+      <div class="options">
+        <button type="button" data-action="restart">重新开始</button>
+        <button type="button" data-action="reset">回正车辆</button>
+        <button type="button" data-action="fullscreen" class="fs">全屏</button>
+        <button type="button" data-ui="help" id="help-toggle" aria-expanded="false" aria-controls="help">帮助</button>
+      </div>
+      <div class="help" id="help" hidden>
+        <dl class="for-keys">
+          <div><dt><kbd>W</kbd><kbd>S</kbd></dt><dd>油门 / 刹车倒车</dd></div>
+          <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd>转向（方向键同效）</dd></div>
+          <div><dt><kbd>空格</kbd></dt><dd>手刹</dd></div>
+          <div><dt><kbd>R</kbd></dt><dd>回正车辆</dd></div>
+          <div><dt><kbd>C</kbd></dt><dd>车内 / 车外</dd></div>
+          <div><dt><kbd>M</kbd></dt><dd>静音</dd></div>
+          <div><dt><kbd>P</kbd><kbd>Esc</kbd></dt><dd>暂停 / 继续</dd></div>
+          <div><dt><kbd>F</kbd></dt><dd>全屏</dd></div>
+          <div><dt><kbd>H</kbd></dt><dd>隐藏 / 显示界面</dd></div>
+          <div><dt>拖动画面</dt><dd>环视</dd></div>
+          <div><dt>滚轮</dt><dd>变焦</dd></div>
+        </dl>
+        <dl class="for-touch">
+          <div><dt>左下</dt><dd>转向</dd></div>
+          <div><dt>右下</dt><dd>油门、刹车倒车与手刹</dd></div>
+          <div><dt>拖动画面</dt><dd>环视</dd></div>
+        </dl>
+        <button type="button" class="link" data-action="hud">隐藏 / 显示界面</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay finish" id="finish" role="dialog" aria-modal="true" aria-labelledby="finish-title" tabindex="-1" hidden>
+    <div class="sheet">
+      <p class="eyebrow">已抵达 · 海拔 <span id="finish-alt">4718</span> m</p>
+      <h2 id="finish-title">北岸垭口</h2>
+      <dl class="stats">
+        <div><dt>用时</dt><dd id="finish-time">00:00.0</dd></div>
+        <div><dt>均速</dt><dd><span id="finish-speed">0</span><small>km/h</small></dd></div>
+      </dl>
+      <button type="button" class="primary" data-action="restart">再走一程</button>
+    </div>
+  </div>
+</div>
+
+<div class="loader" id="loader" role="status">
+  <svg viewBox="0 0 48 40" aria-hidden="true">
+    <path pathLength="1" d="M2 29 14 15.500l4 4L27 5l9.500 14 3-3L46 29"/>
+    <path pathLength="1" d="M6 34c8-3.500 14 2 22-1s11-2 15 1"/>
+  </svg>
+  <h2 id="loader-title">羌塘无人区</h2>
+  <p id="loader-text">正在铺开高原</p>
+  <i class="bar"></i>
+  <button type="button" class="primary" id="reload" hidden>重新载入</button>
+</div>
+
+<script>/*BUNDLE*/</script>
+</body>
+</html>

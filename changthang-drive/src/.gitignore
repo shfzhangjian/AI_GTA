@@ -1,0 +1,13 @@
+node_modules/
+.tools/
+/deploy/
+/羌塘无人区.html
+.env
+.env.*
+.DS_Store
+*.tmp
+/cockpit.jpg
+/lakeside.jpg
+/midway.jpg
+/finish.jpg
+/debug.jpg
