@@ -4,6 +4,7 @@ import {contains} from './cutgeometry.js'
 import {Matrix4,Vector3} from 'three'
 import {intact} from './twinAxle.js'
 import {wireState} from './wiring.js'
+import {controlVolumes,stub,limit} from './steering.js'
 export const boreRadius=.097, pitch=.78
 export const circle=(xy,r,n=48)=>Array.from({length:n},(_,i)=>{
  const a=2*Math.PI*i/n
@@ -77,7 +78,7 @@ const rimRadius=w=>w.outer??w.radius
 // The motor-side washer needs room for the gear. The other wheel sits
 // snug against its own panel. Older documents shared one wheel design.
 export const wheelAt=(h,side)=>side===1?h.wheel:h.independent||h.twin?h.back:h.wheel
-export const wheelZ=(h,side)=>!h.twin?side*offset:side===1?.58:-h.twin.depth-.18
+export const wheelZ=(h,side)=>h.kingpin?(side===1?0:-h.twin.depth)+side*(h.kingpin+stub):!h.twin?side*offset:side===1?.58:-h.twin.depth-.18
 export function axleEnds(p,h){
  const extra=h.gear&&gearDepth(p)>innerZ?.108:0
  return [wheelZ(h,-1)-.165,wheelZ(h,1)+.165+extra]
@@ -100,7 +101,7 @@ export function volumes(p){
   for(let face of [-1,1]){
    const w=wheelAt(h,face)
    out.push({kind:'cap',xy:h.xy,radius:.14,z:(face===1?b:a)-face*.05,half:.052})
-   if(w)out.push({kind:'wheel',xy:h.xy,radius:rimRadius(w),z:wheelZ(h,face),half:.064})
+   if(w)out.push({kind:'wheel',xy:h.xy,radius:rimRadius(w)+(h.kingpin ? .134 : 0),z:wheelZ(h,face),half:h.kingpin ? .112+rimRadius(w)*Math.sin(limit) : .064})
   }
   if(h.gear){
     out.push({kind:'gear',drivenBy:p.id,xy:h.xy,radius:.45,z:station.z+station.axis*.052,half:.052})
@@ -124,7 +125,7 @@ export function volumes(p){
      out.push({kind:k,xy,radius:.051,z:face*(depth+.40)/2,half:(depth-.40)/2})
    }
  }
- return out
+ return out.concat(controlVolumes(p))
 }
 export function mountShaft(p,h){
  if(!h)return '先打孔，再点孔位穿轴'

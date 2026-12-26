@@ -1,3 +1,4 @@
+import {advanceArc} from './steering.js'
 // Conservative 16-sided horizontal proxies. Build local support polygons once,
 // never traverse the detailed model on a pointer move.
 const axes=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)])
@@ -162,5 +163,26 @@ export class RoomMotion{
    o.x=p.x;o.z=p.z
    if(child){child.x=o.x;child.z=o.z}
    return near(o,tx,tz)<1e-5
+ }
+ // No table snapping or sliding during a drive. Check every chord with
+ // a swept profile enlarged for the maximum angular motion on that chord.
+ drive(o,dist,curvature,rearX,rearZ){
+   if(o.on)return 0
+   const radius=this.profile(o).radius*o.s,lever=Math.hypot(rearX,rearZ)
+   const total=Math.abs(dist)*(1+Math.abs(curvature)*(radius+lever))
+   const count=Math.max(1,Math.ceil(total/.017))
+   let applied=0
+   for(let i=0;i<count;i++){
+     const step=dist/count,pose=advanceArc(o,step,curvature,rearX,rearZ)
+     const {a,obs,bounds}=this.space(o)
+     const dx=pose.x-o.x,dz=pose.z-o.z
+     const pad=radius*Math.abs(curvature*step)+Math.abs(step*step*curvature)*(1+lever*Math.abs(curvature))/8
+     if(pose.x<bounds[0]+pad||pose.x>bounds[1]-pad||pose.z<bounds[2]+pad||pose.z>bounds[3]-pad)break
+     const grown={...a,ranges:a.ranges.map(([lo,hi])=>[lo-pad,hi+pad])}
+     if(obs.some(b=>inside(grown,b,o.x,o.z)||sweep(grown,b,o.x,o.z,dx,dz)))break
+     if(!this.space({...o,...pose}).clear(pose.x,pose.z))break
+     Object.assign(o,pose);applied+=step
+   }
+   return applied
  }
 }

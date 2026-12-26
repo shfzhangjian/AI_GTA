@@ -1,0 +1,70 @@
+.rig .benchEnd.rcEntry{display:flex;align-items:center;gap:.35em}
+.rig .rcEntry button.action{font-size:.922em;flex:1;padding:0 .14em}
+.rig .rcEntry button:first-child{background:#167a72;color:#fff;box-shadow:inset 0 -.17em #10574f}
+#rcAnchors{position:absolute;inset:0;pointer-events:none}
+#rcAnchors button{position:absolute;transform:translate(-50%,-50%);background:#1363a5;color:white;border:2px solid #fff9dd;border-radius:1.4em;box-shadow:0 .2em .5em #331e1560;padding:.45em .73em;font-size:.89em;white-space:nowrap;touch-action:manipulation}
+#rcAnchors button.green{background:#006d61}
+#rcAnchors button.orange{background:#b44113}
+#rcAnchors button.picked{outline:3px solid #ffde35}
+#rcAnchors button:is(.up,.down):before{position:absolute;content:"";height:14px;border-left:2px solid #fff6c9;left:50%;bottom:100%}
+#rcAnchors button.up:before{top:100%;bottom:auto}
+#rcAnchors button:hover{outline:3px solid #fff4a1}
+.rcbench{display:grid;gap:.65em}
+.rcbench .pair{margin:0;gap:.4em}
+.rcbench button{font-size:.9em;white-space:nowrap;padding:.45em .28em}
+.rcbench .xhint{min-height:3.1em;margin:.05em 0}
+.rcbench .action{height:2.72em;font-size:1em}
+.rcsteps{display:grid;gap:.4em;grid-template-columns:repeat(2,1fr);padding:.75em .6em;background:#efdfbf80;border-radius:.95em}
+.rcsteps span{display:flex;gap:.38em;align-items:center;font-size:.86em;font-weight:700;color:#977858}
+.rcsteps b{display:grid;place-items:center;background:#fff6e2;border-radius:50%;width:1.65em;aspect-ratio:1}
+.rcsteps span.live{color:#b74619}
+.rcsteps span.done{color:#167162}
+.rcsteps .live b{background:#e35b25;color:white}
+.rcsteps .done b{background:#13766c;color:white}
+#extra[data-pilot] :is(#xdock,#xright,#rudder){display:none!important}
+#game #extra[data-pilot] #xleft{left:50%;top:11.6%;font-size:.9em}
+#game #extra[data-pilot] #xleft .themes{padding:.26em .44em}
+#pilot{position:absolute;left:50%;bottom:max(2.4vh,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:10.1em 13.2em 10.1em;align-items:center;gap:.72em;background:linear-gradient(#295356,#16383d);border-radius:2.75em;padding:.86em 1.1em;color:#fff9e1;box-shadow:inset 0 .16em #568187,0 .32em #102529,0 .66em 1.25em #53210060;pointer-events:auto;touch-action:none;user-select:none;white-space:nowrap}
+#pilot button{display:flex;justify-content:center;align-items:center;touch-action:none;border-radius:1.2em;gap:.2em;background:#fff4d6;color:#482d20;height:3.46em;box-shadow:inset 0 -.19em #cbac7d,0 .13em #081c23;font-weight:bold}
+#pilot .pad{display:grid;gap:.42em;grid-template-columns:1fr 1fr;padding:.55em;border-radius:2.3em;background:#102f33;box-shadow:0 .08em #658184}
+#pilot .pad button{display:flex;flex-direction:column}
+#pilot .pad button b{font-size:1.1em;line-height:1.1}
+#pilot .pad button em{font-style:normal;font-size:.75em}
+#pilot .pad.gas button:last-child{background:#ffb343;box-shadow:inset 0 -.19em #be7736,0 .13em #081c23}
+#pilot .pad button.pressed{background:#46e1bf;color:#133f34;box-shadow:inset 0 .18em .2em #173b3d77;transform:translateY(.12em)}
+#pilot .display{display:grid;gap:.45em}
+#pilot .display div{display:flex;gap:.4em}
+#pilot .display button{flex:1;height:2.1em;font-size:.84em}
+#pilot button.brake{background:#fc704d;color:white;box-shadow:inset 0 -.17em #b53f23}
+#pilot output{text-align:center;color:#b6f8ce;font-weight:800;font-size:.9em;line-height:1.8;background:#09292b;border-radius:.66em;box-shadow:inset 0 .11em .25em #0a1e23}
+#pilot output.blocked{color:#ffbf63}
+#rcHeading{position:absolute;left:0;top:0;width:1.45em;height:1.45em;color:#05786a;filter:drop-shadow(0 .1em .14em #4b210b66);pointer-events:none}
+#rcHeading.blocked{color:#ef431b}
+#game #extra[data-pilot] [data-x=follow]{margin-left:.22em;color:#fff;background:#0e5860}
+#pilot .pad button:disabled{opacity:.55}
+@media(max-aspect-ratio:103/100){
+ .rig:has(.rcEntry) .counter{grid-column:span 2;order:4}
+ .rig .benchEnd.rcEntry{grid-column:span 2;gap:.5em}
+ .rig .rcEntry button.action{margin:0;height:2.14em;font-size:.91em}
+ .rig:has(.rcEntry){gap:.28em}
+ .rig:has(.rcEntry) .tools button{height:1.95em}
+ .rcbench{grid-template-columns:repeat(2,minmax(0,1fr));gap:.39em}
+ .rcsteps,.rcbench .xhint{grid-column:span 2}
+ .rcsteps{grid-template-columns:repeat(5,auto);gap:.4em;padding:.46em .35em}
+ .rcsteps span{font-size:.75em;flex-direction:column}
+ .rcbench .xhint{min-height:2.35em;font-size:.83em}
+ .rcbench .pair button,.rcbench .light.wide,.rcbench .action{height:2.46em;font-size:.82em;gap:.19em;margin:0}
+ .rcbench .pair:nth-child(3){grid-column:span 2}
+ #game #extra[data-pilot] #xleft{top:10em}
+ #game #extra[data-pilot] #xleft .themes{font-size:.94em}
+ #rcHeading{font-size:.9em}
+ #pilot{font-size:min(2.65vw,1em);grid-template-columns:10em 12.25em 10em;gap:.64em}
+ #pilot .pad button{height:5em}
+ #pilot .display button{height:3em}
+ #pilot .pad button em{font-size:1em}
+ #pilot .pad button b{font-size:1.29em}
+ #pilot output{font-size:1.04em}
+}
+@media(min-aspect-ratio:104/100) and (max-height:560px){
+ #pilot{font-size:1.18em}
+}

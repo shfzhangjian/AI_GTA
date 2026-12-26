@@ -251,6 +251,7 @@ export class Workshop{
  }
  render(){
   this.orient()
+  if(this.tool===8&&this.car.rig.remote.active)this.car.rig.remote.project()
   let low=0
   if(this.doc.parts.length)low=new T.Box3().setFromObject(this.model).min.z
   this.shadow.position.z=low-.135
@@ -561,7 +562,10 @@ export class Workshop{
       if(this.tool===8){
         this.car.enter()
         const rig=this.car.rig
-        if(rig.active&&rig.owner?.bores?.some(h=>h.shaft))rig.choose(rig.next())
+        if(rig.active&&rig.owner?.bores?.some(h=>h.shaft)){
+          if(rig.remote.active)rig.remote.reset()
+          else rig.choose(rig.next())
+        }
         else if(rig.active)rig.close()
         else this.car.fit()
       }

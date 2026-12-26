@@ -10,6 +10,9 @@ import {actuate} from './vehicles.js'
 import {fitted,turnFittings} from './mechanism.js'
 import {driveInfo,carPose,spinCar,switchCar} from './powertrain.js'
 import {footprint,RoomMotion,rug} from './roommotion.js'
+import {Pilot} from './pilot.js'
+import {remoteReady} from './rcKit.js'
+import {harnessClear} from './feedthrough.js'
 const names=['奶油手作间','星月阁楼','薄荷花房']
 const base='boxkit.room.2.'
 const grounds=['#f5d0a1','#48496c','#bcdcca']
@@ -24,7 +27,14 @@ const images={},models={},roomShells=[]
 const drives=new WeakMap()
 function driveOf(entry){
  if(entry?.kind!=='craft')return null
- if(!drives.has(entry))drives.set(entry,driveInfo(entry.doc))
+ if(!drives.has(entry)){
+   const info=driveInfo(entry.doc)
+   if(info.p?.rc){
+     info.radio=info.ready&&remoteReady(info.p)&&harnessClear(entry.doc,info.p)
+     if(!info.radio){info.ready=false;info.reason='请先在「遥控改装」接好舵机和电调'}
+   }
+   drives.set(entry,info)
+ }
  const info=drives.get(entry)
  return info.has?info:null
 }
@@ -44,7 +54,7 @@ function toyModel(o,album){
  return trimModel(assemble(cfg).root,1.91)
 }
 const profiles={}
-function modelKey(o,t){return o.kind+o.idx+(o.kind==='d'?'_'+t:'')}
+function modelKey(o,t){return o.transient?'trial':o.kind+o.idx+(o.kind==='d'?'_'+t:'')}
 function cached(o,t,album){
  const k=modelKey(o,t)
  if(!models[k])models[k]=o.kind==='d'?makeDecor(o.idx,t):toyModel(o,album)
@@ -64,6 +74,26 @@ function profileOf(o,t,album){
        points.push([v.x,v.z]);height=Math.max(height,v.y)
      }
    })
+   if(o.kind==='a'&&driveOf(album[album.length-1-o.idx])?.radio){
+     // Enclose the full steering sweep, even when stopped at lock.
+     obj.traverse(j=>{
+       if(j.userData.yaw!==1)return
+       const pivot=j.getWorldPosition(new T.Vector3())
+       let radius=0
+       j.traverse(m=>{
+         if(!m.isMesh)return
+         const a=m.geometry.attributes.position
+         for(let i=0;i<a.count;i++){
+           v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld)
+           radius=Math.max(radius,Math.hypot(v.x-pivot.x,v.z-pivot.z))
+         }
+       })
+       for(let i=0;i<24;i++){
+         const a=i*Math.PI/12,k=radius/Math.cos(Math.PI/24)+.006
+         points.push([pivot.x+k*Math.cos(a),pivot.z+k*Math.sin(a)])
+       }
+     })
+   }
    profiles[k]={...footprint(points),height}
  }
  return profiles[k]
@@ -85,10 +115,11 @@ export class Rooms{
    this.tab=0;this.viewReset()
    const rudder=document.createElement('div');rudder.id='rudder';ctx.ui.appendChild(rudder)
    this.motor=0
+   this.pilot=new Pilot(this)
  }
- get history(){return this.histories[this.theme]}
+ get history(){return this.trialHistory||this.histories[this.theme]}
  get sel(){return this.objects.find(o=>o.id===this.seat)}
- get album(){return this.ctx.album}
+ get album(){return this.demo?[this.demo,...this.ctx.album]:this.ctx.album}
  drive(o){return o?.kind==='a'?driveOf(this.album[this.album.length-1-o.idx]):null}
  powered(o){
    const info=this.drive(o)
@@ -120,7 +151,10 @@ export class Rooms{
      const dist=(o.x-ox)*Math.sin(o.r)+(o.z-oz)*Math.cos(o.r)
      const node=this.items.children.find(c=>c.userData.key===o.id)
      o.travel=(o.travel||0)+dist/(o.s*node.children[0].scale.x)
-     if(type==='car')spinCar(node,o.travel)
+     if(type==='car'){
+       if(o.frontTravel)for(const s of [1,-1])o.frontTravel[s]+=dist/(o.s*node.children[0].scale.x)
+       spinCar(node,o.travel,o.frontTravel)
+     }
      else actuate(node,type,o.travel,0)
    }
    this.sync();return arrived
@@ -140,11 +174,28 @@ export class Rooms{
  }
  title(o){return o.kind==='d'?decorNames[o.idx]:o.kind==='t'?toyNames[o.idx]:(this.album[this.album.length-1-o.idx]?.name||'我的作品')}
  enter(item){
+   if(item?.testDrive){
+     this.demo={kind:'craft',name:'遥控试驾',doc:item.testDrive}
+     this.priorTheme=this.theme;this.trialHistory=new History()
+     this.switch(this.theme);this.add('a',this.ctx.album.length,true)
+     if(this.sel)this.pilot.open()
+     else this.ctx.toast('房间太满，请换个房间或移开一些物件')
+     return
+   }
    this.switch(this.theme)
-   if(item!==undefined){this.tab=2;this.add('a',item);this.refresh()}
+   if(item!==undefined){
+     this.tab=2;this.add('a',item);this.refresh()
+     if(this.drive(this.sel)?.radio)this.pilot.open()
+   }
  }
- leave(){this.cancel();this.save()}
- cancel(){this.stopMotor();if(this.drag?.start){this.objects=this.drag.start;this.rebuild()}this.drag=null}
+ leave(){
+   this.pilot.exit(true);this.cancel();this.save()
+   if(this.demo){
+     this.theme=this.priorTheme;this.demo=null;this.trialHistory=null
+     delete profiles.trial;delete models.trial
+   }
+ }
+ cancel(){this.pilot.stop();this.stopMotor();if(this.drag?.start){this.objects=this.drag.start;this.rebuild()}this.drag=null}
  switch(t){
    $('toast').classList.remove('show')
    this.theme=t;this.seat=null
@@ -160,11 +211,12 @@ export class Rooms{
    $('game').dataset.room=t
    this.objects=read(base+t,null)||seed(t)
    this.objects=this.objects.filter(o=>o.kind!=='a'||this.album[this.album.length-1-o.idx])
-   this.arrange();this.viewReset();this.rebuild();this.refresh();write(base+'active',t)
+   this.arrange();this.viewReset();this.rebuild();this.refresh();if(!this.demo)write(base+'active',t)
  }
- save(){if(!write(base+this.theme,this.objects))this.ctx.toast('本地空间不足，房间未保存')}
+ save(){if(!this.demo&&!write(base+this.theme,this.objects))this.ctx.toast('本地空间不足，房间未保存')}
  viewReset(){this.angle=.302;this.pitch=.34;this.zoom=1}
  layout(){
+   if(this.pilot.active)return this.pilot.layout()
    let w=innerWidth,h=innerHeight,m=portrait()
    const edge=$('xleft').getBoundingClientRect().bottom+4,start=$('xdock').getBoundingClientRect().top-7
    const b=m?{x:2,y:edge,w:w-4,h:Math.max(96,start-edge)}:{x:w*.011,y:edge,w:$('xright').getBoundingClientRect().left-w*.021,h:Math.max(150,start-edge)}
@@ -173,7 +225,7 @@ export class Rooms{
    this.orient();this.dirty=true
  }
  orient(){
-  const aim=new T.Vector3(0,2.563,0)
+  const aim=this.pilot?.active&&this.pilot.follow?this.pilot.target():new T.Vector3(0,2.563,0)
   this.cam.position.setFromSphericalCoords(23,Math.PI/2-this.pitch,this.angle).add(aim)
   this.cam.lookAt(aim);this.cam.updateMatrixWorld()
  }
@@ -198,6 +250,8 @@ export class Rooms{
    let controls=''
    if(car&&!car.ready){
      controls='<span role="status" style="display:block;width:max-content;max-width:min(25em,82vw);padding:.48em .74em;font-size:.91em;line-height:1.45">'+esc(car.reason||'请先在自由创作中完成小车装配')+'</span>'
+   }else if(car?.radio){
+     controls=btn('power','',off?'通电':'断电',off?'ignite':'')+btn('pilot','drive','遥控驾驶','ignite')
    }else if(type){
      if(car)controls+=btn('power','',off?'通电':'断电',off?'ignite':'',off?'打开电源':'关闭电源')
      const reversed=car?.direction===-1
@@ -221,7 +275,7 @@ export class Rooms{
     let type=this.motorType(o)
     if(type==='car'){
       switchCar(node,this.powered(o))
-      if(this.drive(o).ready)spinCar(node,o.travel||0)
+      if(this.drive(o).ready)spinCar(node,o.travel||0,o.frontTravel)
     }else if(type==='gear')turnFittings(node,o.travel||0)
     else if(type)actuate(node,type,o.travel||0,0)
     const size=new T.Box3().setFromObject(art,true).getSize(new T.Vector3())
@@ -244,7 +298,7 @@ export class Rooms{
    this.indicator();this.dirty=true
  }
  indicator(){
-   let n=this.active;this.ring.visible=!!n
+   let n=this.active;this.ring.visible=!!n&&!this.pilot.active
    if(n){
     const [w,h,d]=n.userData.size,s=this.sel.s
     this.ring.position.copy(n.position);this.ring.position.y+=rug(this.sel)?.061:.025
@@ -253,6 +307,14 @@ export class Rooms{
  }
  render(){renderer.render(this.scene,this.cam);this.dirty=false}
  tick(){
+   if(this.pilot.active){
+     this.pilot.tick()
+     if(this.dirty){
+       if(this.pilot.active)this.pilot.showHeading()
+       this.render()
+     }
+     return
+   }
    if(this.motor&&this.sel){
      const now=performance.now(),dt=clamp((now-this.lastTime)/1000,0,.08),o=this.sel,type=this.motorType(o)
      this.lastTime=now
@@ -273,9 +335,11 @@ export class Rooms{
  }
  add(kind,idx,power){
    const o={id:1+Math.max(0,...this.objects.map(o=>o.id)),kind,idx,x:0,z:1.07,s:1,r:0}
+   if(this.demo&&kind==='a'&&idx===this.ctx.album.length)o.transient=true
    if(this.motorType(o)>=8){o.s=.68;o.r=-1.23}
    if(this.drive(o)?.ready){
      o.s=.58;o.r=-Math.PI/2
+     if(this.drive(o).radio)o.s=.43
      if(power!==undefined)o.power=power
    }
    const spots=rug(o)?[[0,.52]]:[[.02,1.92],[-1.36,1.98],[1.7,1.79],[-.14,-1.01],[3.39,1.84],[-3.33,1.79],[-1.61,-.67],[1.8,-.58],[3.72,-.69],[-3.46,-.84]]
@@ -283,7 +347,7 @@ export class Rooms{
    // Aim a new homemade car across the free strip at the front of the room.
    if(this.drive(o)?.ready){
      const {clear}=world.space(o)
-     const dir=this.drive(o).direction===-1?-1:1
+     const dir=this.drive(o).direction===-1&&!this.drive(o).radio?-1:1
      const lane=[[3.86,2.54],[3.66,2.33],[2.8,2.53],[1.92,2.53],[1.3,2.48]]
        .map(([x,z])=>[x*dir,z])
        .find(([x,z])=>clear(x,z)&&clear(x-.4*dir,z)&&clear(x-.8*dir,z))
@@ -297,6 +361,8 @@ export class Rooms{
    this.ctx.toast('已摆放「'+this.title(o)+'」')
  }
  action(k,n){
+   if(this.pilot.active)return this.pilot.action(k,n)
+   if(k==='pilot')return this.pilot.open()
    const prior=this.motor
    if(!['left','right'].includes(k))this.stopMotor()
    if(k==='power'){
@@ -356,6 +422,9 @@ export class Rooms{
  }
  onFloor(e){return ray(e,this.cam).ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())}
  down(e){
+  if(this.pilot.active){
+   this.drag={angle:this.angle,pitch:this.pitch,x:e.clientX,y:e.clientY};return
+  }
   this.stopMotor()
   this.items.updateMatrixWorld(true)
   let hit=ray(e,this.cam).intersectObjects(this.items.children,true)[0]?.object
@@ -385,5 +454,5 @@ export class Rooms{
    this.drag=null
  }
  wheel(e){this.zoom=clamp(this.zoom*Math.exp(-e.deltaY*.001),.72,1.62);this.layout()}
- help(){return [['room','换房间','三间房保留各自的布置。点选家具或摆件，再拖动位置。'],['heart','摆入玩具','「玩具」里有图纸作品和自由创作。小摆件能放在茶几上，地毯可替换。'],['drive','小车试跑','选中装好的自制车，通电后点前进或后退。行驶时能转弯，遇到障碍自动停车。'],['spin','调整位置','点选后用底部按钮旋转、缩放、复制或收起。拖动空白处换视角。'],['camera','保存布置','布置会在当前浏览器自动保存。拍照可导出干净的房间图片。']]}
+   help(){return [['room','换房间','三间房保留各自的布置。点选家具或摆件，再拖动位置。'],['heart','摆入玩具','「玩具」里有图纸作品和自由创作。小摆件能放在茶几上，地毯可替换。'],['drive','遥控驾驶','自由创作中给纸车装好遥控套件，选车、通电，用方向键或双指同时按住转向和油门。空格刹车，遇阻后松开再倒车。'],['spin','调整位置','点选后用底部按钮旋转、缩放、复制或收起。拖动空白处换视角。'],['camera','保存布置','布置会在当前浏览器自动保存。拍照可导出干净的房间图片。']]}
 }

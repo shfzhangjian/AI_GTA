@@ -2,6 +2,7 @@ import * as T from 'three'
 import {driveInfo,axles,partKeys,deviceAt,gearStation,innerZ,wheelAt,wheelZ,axleEnds} from './chassis.js'
 import {addWires} from './wiring.js'
 import {powerProp,shaftProp} from './powerprops.js'
+import {steerAxle,addControls} from './rcModel.js'
 export {driveInfo}
 
 function mount(parent,p,obj,kind,xy,z=0){
@@ -19,6 +20,7 @@ export function attachCar(mesh,p,small,paperPart,doc){
  if(!power&&!shafts.length&&!p.devices)return
  for(const h of shafts){
    const hub=mount(mesh,p,new T.Group(),'shaft',h.xy)
+   if(p.rc?.rod&&h.kingpin){steerAxle(hub,p,h,paperPart,small);continue}
    const [a,b]=axleEnds(p,h)
    const pin=shaftProp(b-a)
    pin.position.z=(b+a)/2
@@ -91,15 +93,16 @@ export function attachCar(mesh,p,small,paperPart,doc){
      }
    }
  }
+ if(p.rc)addControls(mesh,p)
  if(power&&!power.mounts)addWires(mesh,p)
 }
 export function switchCar(root,on){
  root.traverse(o=>{if('carSwitch' in o.userData)o.visible=o.userData.carSwitch===!!on})
 }
-export function spinCar(root,travel){
+export function spinCar(root,travel,front){
  root.traverse(o=>{
    const r=o.userData.roll
-   if(r)o.rotation.z=r.base+travel*r.rate
+   if(r)o.rotation.z=r.base+(front?.[o.userData.rcWheel]??travel)*r.rate
  })
 }
 // Project the assembled chassis into the room's forward (+Z) frame. Scraps

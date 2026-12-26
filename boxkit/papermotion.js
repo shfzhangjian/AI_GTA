@@ -59,7 +59,7 @@ function collider(p,only=null){
    cylinder({xy:g.xy,radius:attachmentRadius[g.kind],z:g.face*(halfThickness+.108),half:.108})
  }
  if(only!=='gears')for(const v of volumes(p))cylinder(v)
- if(!only)for(const {path} of p.power?.routes||[]){
+ if(!only)for(const {path} of [...(p.power?.routes||[]),...(p.rc?.lines||[])]){
    // Give loose sheets and moving parts a continuous solid to hit, including
    // the bend at each eyelet. Each short prism follows the actual cable.
    const r=.0235,ring=[[-r,-r],[r,-r],[r,r],[-r,r]]

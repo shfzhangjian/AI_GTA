@@ -542,14 +542,24 @@ async function boot(){
  await W.assets();W.layout();go(0);W.draw()
  // A shared demo link must never replace the visitor's normal workshop draft.
  const demo=new URLSearchParams(location.search).get('demo')
- if(demo==='car'||demo==='build'){
+ if(['car','build','steering','rc'].includes(demo)){
    plus.enter(1)
    const workshop=plus.current
    workshop.demo=true
    workshop.action('tool','8')
-   workshop.action('carstart',demo==='car'?'1':'2')
+   workshop.action('carstart',demo==='build'?'2':'1')
+   if(demo==='rc'||demo==='steering'){
+     if(demo==='rc'){
+       const {equipRemote}=await import('./rcKit.js')
+       const msg=equipRemote(workshop.doc,workshop.car.body)
+       if(msg)throw Error(msg)
+       workshop.rebuild()
+     }
+     workshop.action('rcopen')
+   }
    workshop.history=new workshop.history.constructor()
    workshop.refresh()
+   if(demo==='rc')workshop.action('rcroom')
  }
  stageGood=true;$('loader').remove();document.body.dataset.ready='y';requestAnimationFrame(loop)
 }

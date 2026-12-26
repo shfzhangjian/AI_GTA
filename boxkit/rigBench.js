@@ -9,6 +9,7 @@ import {fitMount,fitGear,unmount,removeGear,motorSeat} from './mounts.js'
 import {plugs,plugMarks} from './harness.js'
 import {busy,pierce,closePort,linkCable,unlinkCable,outerFace,onPort,wiringClear} from './feedthrough.js'
 import {drillProp} from './powerprops.js'
+import {RCBench} from './rcBench.js'
 
 const tools=[
  ['motor','马达','motor'],['gear','传动齿轮','gear'],['battery','电池','battery'],
@@ -47,6 +48,7 @@ export class RigBench{
  constructor(car){
    this.car=car;this.w=car.w;this.active=false
    this.hidden=new Map();this.basis=new T.Quaternion()
+   this.remote=new RCBench(this)
  }
  get owner(){return this.car.body}
  get lead(){return this.car.lead}
@@ -67,6 +69,7 @@ export class RigBench{
    this.choose(task||this.next());this.draw()
  }
  close(){
+   if(this.remote.active)this.remote.close()
    this.active=false;this.restore();this.car.cancelLead();$('rigbar')?.remove()
    this.car.task=this.car.next();this.car.fit()
  }
@@ -146,6 +149,7 @@ export class RigBench{
    return (first?.label||tip.id)+' → '+(next?t.label:'另一端子')+'。'+(next&&this.side!==this.sideOf(t)?'点空线孔穿到另一面。':'点目标端子接好导线。')
  }
  refresh(){
+   if(this.remote.active)return this.remote.refresh()
    const w=this.w,p=this.owner,s=wireState(p),info=driveInfo(w.doc)
    let bar=$('rigbar')
    if(!bar){bar=document.createElement('div');bar.id='rigbar';bar.className='themes';$('extra').append(bar)}
@@ -161,12 +165,18 @@ export class RigBench{
    }).join('')
    const sides=[-1,1].map(v=>btn('rigside:'+v,'',v<0?'车内 · 剖视':'车外','light '+(this.side===v?'chosen':''))).join('')
    const counter='<div class="counter"><span>'+this.ports.length+' 个线孔 · '+s.wires.length+' / 3 导线</span><span class="'+(info.on?'lit':'')+'">'+(info.on?'已通电':s.ready?'开关断开':'断路')+'</span></div>'
-   $('xright').innerHTML=card(glyph('wire')+'内装布线','<div class="bench rig"><div class="pair sides">'+sides+'</div><p class="xhint">'+this.hint(s)+'</p><div class="tools">'+grid+'</div>'+counter+'<div class="benchEnd">'+btn('savefree','heart','收藏作品','action')+'</div></div>')
+   $('xright').innerHTML=card(glyph('wire')+'内装布线','<div class="bench rig"><div class="pair sides">'+sides+'</div><p class="xhint">'+this.hint(s)+'</p><div class="tools">'+grid+'</div>'+counter+'<div class="benchEnd rcEntry">'+btn('rcopen','','遥控改装','action')+btn('savefree','','收藏作品','action')+'</div></div>')
    $('xdock').innerHTML=w.history.controls()+'<i></i>'+btn(this.lead?'cancelwire':'rigback',this.lead?'wire':'car',this.lead?'取消穿线':'返回造车','benchSide')+'<i></i>'+btn('minus','minus','','','缩小视图')+btn('fit','view','','','对准折面')+btn('plus','plus','','','放大视图')
    w.layout()
  }
  action(k,n){
    const w=this.w
+   if(this.remote.active){
+     if(this.remote.action(k,n))return true
+     if(k!=='tool')return false
+   }
+   if(k==='rcopen'){this.remote.open();return true}
+   if(k==='bench'&&this.owner.rc&&!['power','try'].includes(n)){w.ctx.toast('改动底盘前，请在遥控改装里卸下套件');return true}
    if(k==='rigback'){this.close();this.draw();return true}
    if(k==='surface'||k==='rigside'||k==='fit'){
      if(k==='surface')this.pid=+n
@@ -222,6 +232,7 @@ export class RigBench{
    return spots.filter(xy=>contains(q.r,xy)&&!q.ports?.some(h=>distance(h.xy,xy)<.26)).map(xy=>({xy,z:this.face*.064}))
  }
  marks(){
+   if(this.remote.active)return this.remote.marks()
    const w=this.w,p=this.owner,q=this.panel
    w.orient();this.cutaway();this.targets=[];this.guide=null
    const g=layer(w.marks,q),z=this.face*.059
@@ -320,6 +331,8 @@ export class RigBench{
    return '点电器、导线、齿轮或空线孔。拆轮轴请返回造车'
  }
  down(e){
+   if(this.remote.active)return this.remote.down(e)
+   if(this.owner.rc&&!['power','try'].includes(this.task))return this.w.ctx.toast('改动底盘前，请先卸下遥控套件')
    const w=this.w,p=this.owner,q=this.panel,t=this.task,f=this.face
    const item=this.at(e)
    if(t==='wire')return this.wireTap(e,item)

@@ -8,6 +8,7 @@ import {ids,copy,group,shift,addSheet,blank,flex} from './craftdata.js'
 import {named,scoreBody,faceToFront,insertThrough} from './van.js'
 import {motorSeat,fitMount,fitGear} from './mounts.js'
 import {contains} from './cutgeometry.js'
+import {equipRemote,remoteReady,takeOff} from './rcKit.js'
 
 test('complete example uses real cutouts, interior mounts and one switch outside',()=>{
  const d=cabinVan(),p=named(d,'near'),q=named(d,'roof')
@@ -104,4 +105,8 @@ for(const depth of [.86,1.2])test('hand folded sheet has a usable motor snap and
  assert.equal(linkCable(d,p,'S2','M+',[via[1]]),'')
  assert.equal(linkCable(d,p,'M-','B-'),'')
  assert.ok(driveInfo(d).ready&&wiringClear(d))
+ assert.equal(equipRemote(d,p),'')
+ assert.ok(remoteReady(p)&&wiringClear(d))
+ assert.ok(!takeOff(p,'rx',d)&&wiringClear(d))
+ assert.ok(!takeOff(p,'all',d)&&wiringClear(d))
 })

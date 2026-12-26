@@ -239,7 +239,7 @@ export class CarBench{
    if(k==='carload'){
      const complete=+n===1
      const own=!complete&&w.part&&!w.part.van?'<p class="txt">或沿用选中纸板的图案，压两条折痕做车身。</p><div class="pair">'+btn('score:0.86','','折窄车身','light')+btn('score:1.2','','折宽车身','light')+'</div>':''
-     const empty=complete?btn('carstart:2','wire','空车架 · 自己装电路','light wide'):''
+     const empty=complete?btn('carstart:3','drive','遥控车 · 装转向机构','light wide')+btn('carstart:2','wire','空车架 · 自己装电路','light wide'):''
      w.ctx.dialog(complete?'小熊快递车':'折出立体车身','<p class="txt">'+(complete?'打开剖视查看车内传动和走线，或从装好车轮的空车架开始。':'先点四片外板把车身折起来，再在两侧对孔穿轴。')+'载入会替换草稿，可以撤销。</p>'+btn('carstart:'+n,'car',complete?'载入内装示范车':'铺开纸样','action')+empty+own+btn('dismiss','','继续原作','minor'))
      return true
    }
@@ -253,11 +253,12 @@ export class CarBench{
    if(k==='carstart'){
      w.ctx.close();this.disc=null
      w.modify(()=>{
-       w.doc=+n?cabinVan(w.kind,+n===1):vanNet(w.kind)
+       w.doc=+n?cabinVan(w.kind,+n!==2):vanNet(w.kind)
        w.selected=named(w.doc,'near').id
        this.enter()
      })
      if(+n)this.rig.open()
+     if(+n===3)this.rig.remote.open()
      play('turn')
      return true
    }
@@ -460,6 +461,7 @@ export class CarBench{
  down(e,paper){
    if(this.rig.active)return this.rig.down(e)
    const w=this.w,t=this.task,toast=s=>w.ctx.toast(s)
+   if(this.body?.rc&&['drill','shaft','wheel','remove','fold'].includes(t))return toast('请先在「遥控改装」中卸下转向套件')
    if(['gear','motor','battery','switch','wire'].includes(t)&&axles(this.body).length)return this.rig.open(t)
    if(t==='fold')return this.foldOne(paper)
    if(t==='wire')return this.wireTap(e)
@@ -555,6 +557,7 @@ export class CarBench{
  }
  detach(p,h,hit,side){
    const w=this.w,key=hit?.kind
+   if(this.body?.rc)return '请先卸下转向套件'
    const owner=ids(w.doc,hit?.owner)||p
    if(owner.power?.mounts){
      if(key==='wire')return unlinkCable(owner,hit.index)

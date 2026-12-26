@@ -42,7 +42,7 @@ export function harnessClear(doc,owner){
      if(!r.path.some(t=>c.distanceTo(new T.Vector3(...t))<.002))return false
    }
  }
- return cablesClear(doc,owner,routes.map(r=>r.path))
+ return cablesClear(doc,owner,[...routes,...(owner.rc?.lines||[])].map(r=>r.path))
 }
 export const wiringClear=doc=>doc.parts.every(p=>!p.power?.routes?.length||harnessClear(doc,p))
 export function pierce(doc,owner,p,xy){

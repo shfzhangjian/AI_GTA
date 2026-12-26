@@ -2,19 +2,21 @@
 
 把一张包装纸板做成能开的小车，也可以给小羊画上新花纹，把亲手做的玩具摆进自己的房间。适合鼠标和触屏操作，支持 WebGL 2 的浏览器可以直接游玩。
 
-**[打开玩具屋](https://shfzhangjian.github.io/AI_GTA/boxkit/)**　·　[30 秒造车实录](https://shfzhangjian.github.io/AI_GTA/boxkit/media/gameplay.mp4)　·　[下载离线版](https://shfzhangjian.github.io/AI_GTA/boxkit/BoxKit.zip)
+**[直接遥控驾驶](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=rc)**　·　[亲手装转向](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=steering)　·　[打开玩具屋](https://shfzhangjian.github.io/AI_GTA/boxkit/)　·　[30 秒造车实录](https://shfzhangjian.github.io/AI_GTA/boxkit/media/gameplay.mp4)　·　[下载离线版](https://shfzhangjian.github.io/AI_GTA/boxkit/BoxKit.zip)
 
-[![小熊快递车和外置开关](media/van.webp)](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=car)
+[![舵机带动横拉杆和两个前轮](media/steering.webp)](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=steering)
 
 ## 从哪里开始
 
 | 想做什么 | 进入后先做这一步 |
 | --- | --- |
+| [房间遥控驾驶](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=rc) | 按住前进和右转，绕开茶几。点「跟车」拉近镜头，试试倒车入位。 |
+| [自己装转向机构](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=steering) | 从已装好动力电路的小车开始，点蓝色安装位装舵机。 |
 | [按图纸做玩具](https://shfzhangjian.github.io/AI_GTA/boxkit/) | 选纸盒动物或车辆，挑一种包装，沿线裁剪。也可以切换到「自由创作」从空白纸板开始。 |
 | [试开示范车](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=car) | 先看车内的电池和传动齿轮，点「通电 → 试跑 → 前进」。 |
 | [自己装电路](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=build) | 从带四个纸轮的空车架开始。点侧板的圆标装马达，点轴心扣上齿轮，再装电池和外置开关。 |
 
-两个造车试玩链接使用临时工作台。刷新会重置试玩进度，原有的自由创作草稿会保留。想留下试玩中的作品，先点「收藏作品」。草稿、作品柜和房间保存在当前浏览器中。
+造车试玩链接使用临时工作台。刷新会重置试玩进度，原有的自由创作草稿会保留。想留下试玩中的作品，先点「收藏作品」。草稿、作品柜和房间保存在当前浏览器中。
 
 离线游玩时，解压后双击「纸盒玩具屋.html」。模型、声音和代码已嵌入网页，无需联网。在线版与本地文件的存档各自独立。
 
@@ -89,6 +91,23 @@
 - 车轴穿过两侧板后会固定车身。要裁剪、重新折叠或分开固定的纸板，先用「拆件」取下两端的纸轮和轴上的传动齿轮，再点轴头抽出车轴。两根轴都拆完才能调整两侧板。
 - **旧作品**仍可打开。旧版单板车同轴两端共用的轮样会保留，拆下其中一片后可单独改装。旧版已接好电路的车按上表恢复三根线，可以逐根拆换。
 
+### 遥控改装
+
+打开「自由创作 → 造车 → 示范车 → 遥控车 · 装转向机构」。自己折的车也可以在「内装布线」里点「遥控改装」。这套机构采用后轮驱动、前轮转向。让两根穿过侧板的轴等高，四只轮子都着地，把马达装在内壁，传动齿轮装到后轴，接好原有的电池、开关和马达。
+
+1. 点前轴旁的蓝色标记固定舵机。翻到底盘后，各点一次两个前轮转向节，将横拉杆的两端扣上。
+2. 在动力侧内壁点击推荐位，或另选一块空地安装接收器。配套的电子调速器（电调）装在马达旁。组件挡住旧电线时，系统会保留端子和线孔，尝试绕开障碍。
+3. 依次点绿色的「舵机」和「CH1」，再点橙色的「电调」和「CH2」。两个通道可以分先后接线，也能从接收器一端开始。点已打勾的通道可拔线。
+4. 点「左转」或「右转」观察舵臂推动拉杆、两只前轮转向。要换接收器位置，选「拆接收器」。要改车轴和原有动力电路，先「卸下套件」。
+
+#### 在房间里开车
+
+[![遥控驾驶与房间全景](media/remote.webp)](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=rc)
+
+- 点「通电 · 房间试驾」临时进入当前房间。点「返回」回到改装台。想保留这辆车和停车位置，用「收藏作品 → 收入作品柜 → 摆进我的房间」，之后选中地上的车，点「遥控驾驶」。电源关闭时先点「通电」。
+- 按住 W / S 前进或后退，A / D 左右打轮，也可使用方向键。空格刹车，Esc 退出遥控。手机用左手按转向，右手按前进或后退。松开油门停车，松开转向回正。点「跟车」拉近镜头，点「全景」看整个房间。
+- 箭头指向车头。打方向时前轮先偏转，行驶时车身沿弧线转动，倒车时车头转向相反。靠近家具或墙壁时会预留前轮摆动的空间，遇阻自动刹车。松开方向和油门，再反向驶离。
+
 ## 我的房间
 
 ![在房间里摆放手工作品](media/room.webp)
@@ -123,6 +142,7 @@ python offline.py
 
 - [game.js](game.js) 和 [world.js](world.js) 管理游戏与渲染。[workshop.js](workshop.js) 管理工作台，[cutgeometry.js](cutgeometry.js) 和 [craftdata.js](craftdata.js) 处理裁剪和折面。
 - [carbench.js](carbench.js) 负责车身、轮轴和试跑入口。[rigBench.js](rigBench.js) 与 [mounts.js](mounts.js) 处理剖视和组件安装。[feedthrough.js](feedthrough.js)、[cableRoute.js](cableRoute.js) 和 [harness.js](harness.js) 处理开孔、路径避障和导线渲染。
+- [rcKit.js](rcKit.js) 与 [rcBench.js](rcBench.js) 负责遥控组件和接线。[rcModel.js](rcModel.js) 与 [steering.js](steering.js) 计算转向机构的姿态。[pilot.js](pilot.js) 和 [roommotion.js](roommotion.js) 负责遥控输入、弧线运动及沿途避障。用 `python playtest_rc.py` 检查装配、接线、双指驾驶和存档。
 - [model.py](model.py) 与 [studio.py](studio.py) 是 Blender 建模和展示场景脚本。需要重建时，在工程副本里用 Blender 5.3 依次运行两个脚本。游戏直接使用随附的 [toys.glb](toys.glb)，日常构建无需安装 Blender。
 - 浏览器测试使用 Python、Playwright 与 Chrome。设置 `CHROME_PATH` 指向浏览器可执行文件，或安装 Playwright Chromium。用 `python preview_game.py 1440 900 playtest_cabin.py` 检查从空车架到试跑的完整流程，`python preview_game.py 390 844 playtest_car_small.py` 检查竖屏。
 - `python record_van.py` 使用真实界面的点击和拖动检查从纸样到试跑的过程。加 `--record` 可更新 `media/gameplay.mp4`，需要 NumPy 和 FFmpeg。实录共 30 秒，1920 × 1080，24 帧/秒。

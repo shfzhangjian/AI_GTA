@@ -116,7 +116,7 @@ function jack(parent,e,connected,owner){
 
 // Routed corners are already filleted and collision checked. Preserve every
 // routed point as a tube ring, including short segments inside a drilled hole.
-class Route extends T.Curve{
+export class Route extends T.Curve{
  constructor(points){
    super()
    this.points=points
