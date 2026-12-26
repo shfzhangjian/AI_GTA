@@ -23,6 +23,9 @@ const Companions = (() => {
     sniff: 0,
     wave: 0,
     paws: null,
+    recoil: 0,
+    brace: 0,
+    fold: null,
   });
   function reset(g) {
     const seed = (g.seed ^ (g.round * 38136)) >>> 0;
@@ -63,71 +66,68 @@ const Companions = (() => {
       footfalls: 0,
     });
   }
-  // Diagonal pairs step in alternation. During stance the paw keeps a world
-  // coordinate. A step starts only when the planted paw is left behind.
+  // Plant in world space. The sole keeps both its position and its heading
+  // through stance. A turning shoulder can start a swing before the body moves.
   function paws(g, b, dt) {
-    const s = size(g),
-      p = b.pose,
-      rx = sin(b.h),
-      ry = -cos(b.h),
-      fx = cos(b.h),
-      fy = sin(b.h);
-    const speed = hypot(b.vx, b.vy);
-    const front = g.pet === 1 ? 10 : 8.6,
-      rear = g.pet === 1 ? -10.6 : -9;
-    const pace = clamp(42 / (speed + 12), 0.125, 0.44);
+    const s = size(g), p = b.pose, fox = g.pet === 1;
+    const speed = hypot(b.vx, b.vy), pace = clamp(42 / (speed + 12), 0.12, 0.44);
     b.stride += dt * mix(0.09, 1 / pace, smooth(1, 43, speed));
     p.phase = b.stride * TAU;
-    p.paws = [];
-    for (let j of [1, -1])
-      for (let k of [-1, 1]) {
-        const idx = p.paws.length;
-        let x = k * 5.83 * s,
-          z = (j > 0 ? front : rear) * s;
-        let wx = b.x + x * rx + z * fx,
-          wy = b.y + x * ry + z * fy;
-        let foot = (b.latches[idx] ??= { x: wx, y: wy, yUp: 0, u: 1 });
-        const behind = hypot(wx - foot.x, wy - foot.y);
-        const group = (b.stride + (j * k === 1 ? 0.5 : 0)) % 1;
-        foot.stance = (foot.stance || 0) + dt;
-        if (p.flight > 0.14) {
-          foot.x = wx;
-          foot.y = wy;
-          foot.u = 1;
-          foot.yUp = 0;
-        } else if (
-          foot.u >= 1 &&
-          behind > 1.7 &&
-          foot.stance >= min(0.39 * pace, 0.079) &&
-          ((group < 0.34 && speed > 9) || behind > 9.4 || (behind > 2.9 && group < 0.5))
-        ) {
-          foot.u = 0;
-          foot.ox = foot.x;
-          foot.oy = foot.y;
-          foot.duration = clamp(pace * 0.44, 0.058, 0.18);
-          let lead = foot.duration + min(0.264 * pace, 8.6 / max(1, speed));
-          foot.tx = wx + b.vx * lead;
-          foot.ty = wy + b.vy * lead;
-        }
-        if (foot.u < 1) {
-          foot.u = min(1, foot.u + dt / foot.duration);
-          const u = smooth(0, 1, foot.u);
-          foot.x = mix(foot.ox, foot.tx, u);
-          foot.y = mix(foot.oy, foot.ty, u);
-          foot.yUp = sin(PI * foot.u) * (2.2 + 3.9 * p.walk);
-          if (foot.u === 1) {
-            b.footfalls++;
-            foot.stance = 0;
-          }
-        }
-        const dx = (foot.x - b.x) / s,
-          dy = (foot.y - b.y) / s;
-        p.paws.push([
-          clamp(dx * rx + dy * ry, k * 5.8 - 4.6, k * 5.8 + 4.6),
-          2.65 + foot.yUp,
-          clamp(dx * fx + dy * fy, z / s - 10, z / s + 10),
-        ]);
+    let idx = 0;
+    for (const j of [1, -1]) for (const k of [-1, 1]) {
+      const x = k * 6.12 * s, z = j * (j > 0 ? (fox ? 10 : 8.6) : (fox ? 10.6 : 9)) * s;
+      const wx = b.x + x * sin(b.h) + z * cos(b.h), wy = b.y - x * cos(b.h) + z * sin(b.h);
+      const foot = b.latches[idx++] ??= { x: wx, y: wy, h: b.h, yUp: 0, u: 1, stance: 0 };
+      const lag = hypot(wx - foot.x, wy - foot.y);
+      const dx = (foot.x - b.x) / s, dy = (foot.y - b.y) / s;
+      const cross = (dx * sin(b.h) - dy * cos(b.h)) * k;
+      const along = (dx * cos(b.h) + dy * sin(b.h)) * j;
+      const beyond = cross < 2.95 || cross > 11.4 || along < 2.7 || along > 21.8;
+      const group = (b.stride + (j * k === 1 ? 0.5 : 0)) % 1;
+      foot.stance += dt;
+      if (p.flight > 0.14) {
+        Object.assign(foot, { x: wx, y: wy, h: b.h, u: 1, yUp: 0, stance: 0 });
+        continue;
       }
+      if (foot.u === 1 && lag > 1.7 &&
+          (beyond || lag > 10.8 || (foot.stance >= min(0.39 * pace, 0.079, 12 / (speed + 1)) &&
+          (lag > 7.5 || (group < 0.34 && speed > 9) || (lag > 2.9 && group < 0.5))))) {
+        foot.u = 0;
+        foot.ox = foot.x; foot.oy = foot.y; foot.oh = foot.h;
+        foot.duration = clamp(pace * 0.44, 0.051, 0.18);
+      }
+      if (foot.u < 1) {
+        foot.u = min(1, foot.u + dt / foot.duration);
+        const u = smooth(0, 1, foot.u), lead = min(0.24 * pace, 6.4 * s / max(1, speed));
+        // Recompute the touchdown prediction throughout a turn. A stale
+        // velocity at liftoff previously placed a paw across the opposite leg.
+        const left = (1 - foot.u) * foot.duration;
+        const forward = (b.vx * cos(b.h) + b.vy * sin(b.h)) * lead;
+        const side = clamp((b.vx * sin(b.h) - b.vy * cos(b.h)) * lead, -2.4*s, 2.4*s);
+        foot.x = mix(foot.ox, wx + b.vx * left + forward * cos(b.h) + side * sin(b.h), u);
+        foot.y = mix(foot.oy, wy + b.vy * left + forward * sin(b.h) - side * cos(b.h), u);
+        foot.h = foot.oh + wrap(b.h - foot.oh) * u;
+        foot.yUp = sin(PI * foot.u) * (2.1 + 3.5 * p.walk);
+        if (foot.u === 1) {
+          b.footfalls++;
+          foot.stance = foot.yUp = 0;
+        }
+      }
+    }
+    localPaws(b, s);
+  }
+  function localPaws(b, s) {
+    const u = sin(b.h), v = cos(b.h);
+    // A snapshot may reach the client before the interpolated body catches
+    // up. Preserve the host-space contacts independently of that visual lag.
+    b.pose.plant = [b.x, b.y];
+    b.pose.paws = b.latches.map((foot, j) => {
+      const x = (foot.x - b.x) / s, z = (foot.y - b.y) / s, k = j % 2 ? 1 : -1;
+      const side = clamp((x * u - z * v) * k, 2.95, 11.4);
+      const along = clamp(x * v + z * u, j < 2 ? 2.7 : -21.8, j < 2 ? 21.8 : -2.7);
+      return [side*k, 2.65 + foot.yUp, along, clamp(wrap(b.h - foot.h), -.55, .55),
+        sin(TAU * foot.u) * min(.41, .095 * foot.yUp)];
+    });
   }
   function release(g, b, target) {
     if (!alive(target) || dist(b, target) > 627) return;
@@ -408,11 +408,13 @@ const Companions = (() => {
       feet(g, b, dt);
     }
     o.lift = clamp(b.vz / 260, -1, 1);
+    o.brace = approach(o.brace, firing ? max(active, ready) : 0, 26, dt);
     if (mark && !l.sent && dtHit >= 0.02 + 0.014 * id && dist(b, f) < 369) {
       l.sent = true;
       const a = at(b, b.h, [23, 26, 22][id] * size(g));
       const from = [a.x, b.z + size(g) * [25, 26, 23][id], a.y];
       // Synchronize all visuals from this one compact, host-owned arc.
+      o.recoil = 1;
       l.bolt = { from, at: g.time, span: [0.166, 0.09, 0.149][id], u: 0, tip: from, side };
     }
     if (l.bolt) trace(g, b, r, l);
@@ -460,6 +462,7 @@ const Companions = (() => {
       return;
     }
     v.stop = g.time;
+    b.pose.recoil = max(b.pose.recoil, 0.43);
     v.tip = [contact.x, contact.z, contact.y];
     b.assists++;
     // The human chain owns the phase transition and the execution. Companions
@@ -518,7 +521,7 @@ const Companions = (() => {
   // Reconcile the whole formation once the host has advanced every fighter.
   // A pet has a longitudinal capsule through its haunches and skull. Solve
   // clearance against the actual pole (including butt), not just its wielder.
-  function separate(g, r) {
+  function separate(g, r, dt) {
     const { I, pt, frame, blend } = Ink3;
     const f = g.boss,
       m = Duel.motion(f);
@@ -587,6 +590,25 @@ const Companions = (() => {
         b.vx -= into * x;
         b.vy -= into * y;
       }
+      if (b.pose.paws && b.latches.length === 4) localPaws(b, k);
+      // Sweep only appendages. This clearance pass never moves a body or a
+      // projectile. The host transmits the three fold weights with the pose.
+      const local = frame(I, [b.x, b.z, b.y], PI/2 - b.h, 0, 0, k);
+      const wings = id === 2, span = wings ? 43 : id === 1 ? 25 : 15;
+      const origin = pt(local, [0, 17, -8]);
+      const probes = [[-span, 18, wings ? -14 : -36], [span, 18, wings ? -14 : -36], [0, 23, -45]];
+      const fold = b.pose.fold ??= [0,0,0];
+      for (let j = 0; j < probes.length; j++) {
+        const end = pt(local, probes[j]);
+        let gap = 80;
+        for (const [a, c, width] of bodies) gap = min(gap, Clash.nearest(origin, end, a, c).gap - width);
+        for (const seat of g.team) if (seat.buddy !== b) {
+          const buddy = seat.buddy, mid = [buddy.x, buddy.z + 20*k, buddy.y];
+          gap = min(gap, Clash.nearest(origin, end, mid, mid).gap - 19*k);
+        }
+        const target = 1 - smooth(7*k, 27*k, gap);
+        fold[j] = approach(fold[j], target, target > fold[j] ? 36 : 8, dt);
+      }
       bodies.push([lo, hi, radius]);
     }
   }
@@ -594,6 +616,8 @@ const Companions = (() => {
     const r = g.bossShot,
       b = g.buddy,
       p = g.p;
+    b.pose.recoil *= Math.exp(-13 * dt);
+    if (!alive(g.boss) || !g.team || dist(b, g.boss) > 510) b.pose.fold = null;
     if (r?.shared && g.boss && p.airAction?.siege && r.members.includes(p.pid) && !b.roll) {
       b.rollCD = max(0, b.rollCD - dt);
       assist(g, b, dt, r);
@@ -605,7 +629,7 @@ const Companions = (() => {
       }
       roam(g, dt);
     }
-    if (alive(g.boss) && g.team && g.team.findLast((s) => s.p.hp > 0)?.p === p) separate(g, r);
+    if (alive(g.boss) && g.team && g.team.findLast((s) => s.p.hp > 0)?.p === p) separate(g, r, dt);
   }
 
   function roam(g, dt) {
@@ -613,6 +637,7 @@ const Companions = (() => {
       o = b.pose,
       id = g.pet,
       t = g.time;
+    o.brace = approach(o.brace, 0, 12, dt);
     if (Stunts.step(g, b, dt)) return;
     b.fire -= dt;
     b.power = max(0, b.power - dt);
@@ -643,6 +668,7 @@ const Companions = (() => {
         b.vy = sin(h) * l;
         b.vz = 218;
       }
+      if (alive(a.target) && dist(b, a.target) <= 627) o.recoil = 1;
       release(g, b, a.target);
     }
     if (a && u > 0.405) b.cast = null;
@@ -773,6 +799,8 @@ const Companions = (() => {
       v.strike = thrust;
       v.reach = thrust;
       v.land = stop;
+      v.recoil = smooth(.622,.675,clock) * (1 - smooth(.675, .92, clock));
+      v.brace = max(antic, thrust);
       v.sit = 0;
       v.lift = (1 - 2 * q) * sin(PI * q);
       const air = bound || id === 0;

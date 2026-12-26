@@ -498,7 +498,7 @@ function renderPanel() {
     closable = true;
   if (exhibit) {
     layer.innerHTML = `<div id="rotate" aria-label="拖动旋转视角"></div>
-    <header class="studio-head"><div><span>MODEL STUDIO</span><h2>立体鉴赏</h2></div><div class="spar-entry"><button data-act="silk-duel" title="斗篷缠兵演武 O">缠兵演武</button><button data-act="live">自由拆招</button><button data-act="practice">${icon('shield')}攻防对练</button><button class="round" data-act="close" aria-label="返回">${icon('x')}</button></div></header>
+    <header class="studio-head"><div><span>MODEL STUDIO</span><h2>立体鉴赏</h2></div><div class="spar-entry"><button data-act="forge" title="按 0 切换造型">${preferences.forge === false ? '换机关甲' : '换墨绘装'}</button><button data-act="silk-duel" title="斗篷缠兵演武 O">缠兵演武</button><button data-act="live">自由拆招</button><button data-act="practice">${icon('shield')}攻防对练</button><button class="round" data-act="close" aria-label="返回">${icon('x')}</button></div></header>
     ${gallery.solo ? '' : `<div class="rack">${Arms.names.map((name, i) => `<button data-act="showarm" data-id="${i}" class="${gallery.arm === i ? 'on' : ''}">${Arms.emblem(i)}<span>${name}</span></button>`).join('')}</div>`}
     <div class="gallery-controls"><div class="barline">${pets.map((p, i) => '<button data-act="pet" data-id="' + i + '" class="' + (chosen === i ? 'on' : '') + '">' + p.name + '</button>').join('')}</div>
     <div class="barline">${(gallery.solo ? ['观察', chosen === 2 ? '掠飞' : '奔跑', ['扑击', '蓄雷', '俯冲'][chosen], Stunts.names[chosen]] : ['待机', '疾跑', gallery.arm ? Arms.moves[gallery.arm] : '挥笔', '拉弓', Arms.spins[gallery.arm], '跳跃', '翻滚', '腿法']).map((n, i) => '<button data-act="motion" data-id="' + i + '" class="' + (gallery.act === i ? 'on' : '') + '">' + n + '</button>').join('')}</div>
@@ -898,6 +898,12 @@ function runAction(key, i) {
       if (!duo) runAction('studio');
       break;
     }
+    case 'forge':
+      preferences.forge = preferences.forge === false;
+      save();
+      if (panel === 'studio') renderPanel();
+      else if (G) notice(preferences.forge ? '机关武者' : '墨绘武者', 1.1);
+      break;
     case 'studio':
       chosen = preferences.selected;
       gallery.arm = preferences.weapon || 0;
@@ -1121,6 +1127,7 @@ window.addEventListener('keydown', (e) => {
     if (['Escape', 'Space', 'Enter'].includes(code)) home();
     return;
   }
+  if (code === 'Digit0' && (panel === 'studio' || playing())) return runAction('forge');
   if (panel) {
     if (panel === 'studio' && code === 'KeyO') runAction('silk-duel');
     else if (panel === 'lan' && code === 'Enter') runAction('join');
@@ -1296,8 +1303,64 @@ document.addEventListener('visibilitychange', () => {
 });
 let lastFrame = 0,
   paintHud = 0;
+// Exposed to the local motion lab only. A step advances the actual simulation.
+const labPlayback = { rate: 1, steps: 0 };
+if (window.parent !== window)
+  window.forgeScene = (scene, arg) => {
+    if (!ready) return false;
+    if (scene === 'rate') {
+      labPlayback.rate = arg;
+      labPlayback.steps = 0;
+      return true;
+    }
+    if (scene === 'step') {
+      labPlayback.rate = 0;
+      labPlayback.steps++;
+      return true;
+    }
+    if (scene === 'forge') {
+      runAction('forge');
+      return true;
+    }
+    if (scene === 'sound') {
+      runAction('sound');
+      return true;
+    }
+    if (scene === 'resume') {
+      unlock();
+      updateAudio();
+      return true;
+    }
+    home();
+    keys.clear();
+    if (scene === 'boss') {
+      unlock();
+      Crown.party(arg);
+    } else if (scene === 'intro') startIntro();
+    else if (scene === 'pet') {
+      runAction('studio');
+      runAction('solo');
+      runAction('motion', 3);
+    } else if (scene === 'arm') {
+      runAction('studio');
+      runAction('motion', 2);
+    } else if (scene === 'menu') return true;
+    else if (['live', 'practice', 'silk-duel', 'duo', 'trio', 'start', 'paper', 'studio'].includes(scene))
+      runAction(scene);
+    return true;
+  };
 function frame(now) {
-  const dt = clamp((now - lastFrame) / 1000, 0, 0.065);
+  let dt = clamp((now - lastFrame) / 1000, 0, 0.065);
+  if (!Net.active) {
+    if (labPlayback.steps > 0) {
+      dt = 1 / 60;
+      labPlayback.steps--;
+    } else if (labPlayback.rate === 0) {
+      lastFrame = now;
+      requestAnimationFrame(frame);
+      return;
+    } else dt *= labPlayback.rate;
+  }
   lastFrame = now;
   if (!document.hidden) {
     elapsed += dt;

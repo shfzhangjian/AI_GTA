@@ -129,7 +129,29 @@ const Ensemble = (() => {
     m.feet = legs.map((q, i) => {
       const k = i ? 1 : -1;
       const fixed = [k * (12 + 3 * lift * (w === 1)), 2.78, k * mix(6, foot[1], lift)];
-      return Ink3.blend(fixed, q, smooth(1, 39, z));
+      // Each weapon has a different load-transfer time. Step off the
+      // rear boot before driving the front one. In flight the legs oppose
+      // the torso torque, then fold inward to prepare for contact.
+      const front = q[2] > 0;
+      const wind = sin(PI * lift),
+        plant = sin(PI * drive);
+      const air = smooth(1, 39, z);
+      const start = r.feet?.[i] || [k * 12, 2.64, k * 6];
+      const ground = Ink3.blend(start, fixed, lift);
+      ground[1] += front ? wind * 3.1 : plant * 2.6;
+      ground[2] += (front ? 1 : -1) * (drive - wind) * [2, 4.1, 5.8, 2.3][w];
+      const arc = sin(PI * smooth(0.1, 1, t));
+      const recoil = fin ? 1.3 : 1;
+      const airborne = [
+        q[0] + k * arc * 1.9,
+        q[1] + (front ? 5.4 : 2.7) * arc * recoil,
+        q[2] + (front ? -1 : 1) * arc * [5, 7, 3, 8][w],
+      ];
+      const target = Ink3.blend(ground, airborne, air);
+      // An unsecured target can turn inside the final arc. Plant before
+      // contact so the rear knee cannot lever the short weapon into its head.
+      if (fin && !a.bound) return Ink3.blend(target, Ink3.blend(fixed, q, air), smooth(0.1, 0.55, t));
+      return target;
     });
     return m;
   }

@@ -1,0 +1,49 @@
+{
+  "fps": 120,
+  "framesPerTake": 769,
+  "avatar": {
+    "bones": 49,
+    "triangles": 76916,
+    "batches": 87,
+    "drawings": 715,
+    "dualUV": true
+  },
+  "A": {
+    "maxBoneLengthErrorM": 3.3306690738754696e-16,
+    "peakDeflectionDeg": 11.96,
+    "rightSupportDriftCm": 6.9,
+    "hits": [
+      {
+        "timeSec": 2.0833,
+        "type": "punch",
+        "impactHeightM": 1.176,
+        "estimatedImpulseNs": 11.69
+      },
+      {
+        "timeSec": 3.65,
+        "type": "kick",
+        "impactHeightM": 1,
+        "estimatedImpulseNs": 15.3
+      }
+    ]
+  },
+  "B": {
+    "maxBoneLengthErrorM": 3.885780586188048e-16,
+    "peakDeflectionDeg": 15.32,
+    "rightSupportDriftCm": 0,
+    "hits": [
+      {
+        "timeSec": 2.0917,
+        "type": "punch",
+        "impactHeightM": 1.524,
+        "estimatedImpulseNs": 16.4
+      },
+      {
+        "timeSec": 3.7583,
+        "type": "kick",
+        "impactHeightM": 1.225,
+        "estimatedImpulseNs": 25.77
+      }
+    ]
+  }
+}

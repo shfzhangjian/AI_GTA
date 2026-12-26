@@ -210,7 +210,7 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     shape([20, -3, 27, 0, 20, 3], scarlet);
     c.restore();
   } else if (hero) {
-    const spin = Quill.poseSpin(opts.spin || 0, form),
+    const spin = Quill.poseSpin(opts.spin || 0, form, opts.arm),
       s = sin(PI * slash),
       ax = mix(lean + 8 + s * 9 - 15 * tuck, lean + (act?.wrist[2] || 0), wt),
       ay = mix(bodyY - 3 - 7 * s - 14 * spin.weight, bodyY - 14 - (act?.wrist[1] || 0), wt);
@@ -266,7 +266,7 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       );
       c.save();
       c.rotate(-spin.theta);
-      c.translate(-12 * spin.weight - (act?.slide || 0), 0);
+      c.translate(-spin.shift * spin.weight - (act?.slide || 0), 0);
       if (act?.stash != null) c.scale(act.stash, act.stash);
       if (opts.arm) Arms.flat(opts.arm, opts.ext ?? 1, opts.time);
       else if (opts.marker) {

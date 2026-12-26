@@ -7,6 +7,16 @@ const Cloak = (() => {
   const silk = 0x1e2237,
     lining = 0x451e36,
     goldThread = 0xffc65f;
+  const armored = () => typeof Forge !== 'undefined' && Forge.active();
+  const hatSeat = (head, tuck) =>
+    frame(
+      head,
+      [0, armored() ? 5.8 : 8.44, -0.8],
+      0,
+      -0.13,
+      0.038,
+      (armored() ? 0.735 : 1) * (1 - 0.13 * tuck),
+    );
   const power = (t) => smooth(0.015, 0.203, t) * (1 - smooth(0.626, 0.815, t));
   function pose(p) {
     const a = p.mantle;
@@ -166,16 +176,26 @@ const Cloak = (() => {
         : 0;
     const side = s.side < 0 ? -1 : 1,
       pull = clamp(s.tension);
-    const axis = unit(s.axis),
-      scale = f ? Clash.scale(f) : 1;
+    const axis = unit(s.axis);
+    // On disarm the empty enemy hand is no longer the mandrel. The
+    // ribbon must wind around the live, floor-corrected shaft, at its
+    // changing scale, until the new owner has taken the grip.
+    const item = s.releasedPole && s.motion?.transfer;
+    const pole =
+      item &&
+      rig.drape?.find(
+        ([a, b]) => hypot(...D(a, b)) > 32 && Clash.nearest(s.anchor, s.anchor, a, b).gap < 0.1,
+      );
+    const scale = item ? item.scale * 1.08 : f ? Clash.scale(f) : 1;
+    const arm = item ? item.id : f?.arm;
     // Leave the gold binding outside the raised end caps and spearhead.
     const grip = s.grip ?? 0.5;
     const gauge =
-      f?.arm === 2
+      arm === 2
         ? mix(2.31, 3.85, smooth(0.67, 0.8, grip))
-        : f?.arm === 1
+        : arm === 1
           ? mix(2.81, 3.15, smooth(0.27, 0.39, abs(grip - 0.5)))
-          : f?.arm === 3
+          : arm === 3
             ? mix(2.86, 1.98, smooth(0.44, 0.75, grip))
             : 2.65;
     const radius = max(1.96, (s.bossBind && !f?.arm ? 6.3 : gauge) * scale + 0.49);
@@ -214,6 +234,7 @@ const Cloak = (() => {
       turns,
       shoulder,
       right,
+      pole,
       anchor: s.anchor,
       spring,
       handoff: transfer,
@@ -264,14 +285,15 @@ const Cloak = (() => {
       segments = 14,
       count = 4;
     const tips = [];
-    const blockers = bodies.slice();
+    const blockers = b.pole ? bodies.filter(([a]) => a !== b.pole[0]) : bodies.slice();
     if (b.f?.hp > 0) blockers.push(...Clash.body(b.f, p, Duel.motion(b.f)));
     for (let i = 0; i <= count; i++) {
       const v = i / count;
       tips.push(blend(knot(b, 0, v), apron(b, v), b.spread));
     }
-    const range =
-      b.f && typeof Snared !== 'undefined'
+    const range = b.pole
+      ? b.pole.slice(0, 2)
+      : b.f && typeof Snared !== 'undefined'
         ? Snared.shaft(b.f)
         : [A(b.anchor, M(b.axis, -72)), A(b.anchor, M(b.axis, 72))];
     const shaft = [...range, b.radius + 0.25];
@@ -403,12 +425,27 @@ const Cloak = (() => {
     const spine = rig.spine,
       back = M(unit(spine[2]), -1);
     const flank = unit(spine[0]);
+    const iron = armored(),
+      sc = hypot(...spine[1]);
     const bodies = (rig.drape || []).map(([a, b, r]) => [a, b, r + 0.81]);
-    bodies.push([spine[3], rig.neck, 7.4], [rig.face, rig.face, 16.32]);
-    // A tilted straw brim sweeps a wider path than the face on a roll.
-    if (tuck > 0.02) {
-      const brim = frame(rig.head, [0, 8.44, -0.8], 0, -0.13, 0.038, 1 - 0.13 * tuck);
-      bodies.push([pt(brim, [-16, 0, -7]), pt(brim, [16, 0, -7]), 4.5]);
+    bodies.push([spine[3], rig.neck, iron ? 7.78 : 7.4], [rig.face, rig.face, iron ? sc * 10.02 : 16.32]);
+    if (iron) {
+      // Keep the clasp and collar above the rear plates. Shoulder bosses
+      // rotate with their upper arm, including inverted roll poses.
+      for (const side of [-1, 1]) {
+        const upper = side < 0 ? rig.drape?.[4] : rig.drape?.at(-2);
+        const shoulder = upper?.[0] || pt(spine, [side * 6.53, 15.25, 0]);
+        const end = upper ? blend(shoulder, upper[1], 0.31) : pt(spine, [side * 6, 14, 0]);
+        bodies.push([shoulder, end, 5.44 * sc]);
+      }
+      bodies.push([pt(spine, [-3.3, 10, 0]), pt(spine, [3.3, 10, 0]), 6.48 * sc]);
+    }
+    // A tilted brim sweeps a wider path than the face on a roll.
+    if (tuck > 0.02 || iron) {
+      const brim = hatSeat(rig.head, tuck);
+      const size = hypot(...brim[1]);
+      bodies.push([pt(brim, [-16, 0, -7]), pt(brim, [16, 0, -7]), 4.23 * size]);
+      if (iron) bodies.push([pt(brim, [-10, 0, -15]), pt(brim, [10, 0, -15]), 4.8 * size]);
     }
     const previous = !reset && old?.grip;
     const transfer = handoff(p, previous);
@@ -440,7 +477,8 @@ const Cloak = (() => {
         const wave =
           sin(now - v * 5.8 + u * 2.7) + (0.24 + 0.24 * wind) * sin(1.99 * now - 9.6 * v - u * 2.53);
         const pleat = cos(PI * 3 * u + 0.63 * wave);
-        const seam = pt(spine, [u * 9.2, 15.7 - 1.4 * u * u, -7.14 + 1.96 * u * u]);
+        const collar = iron ? -8.42 + 1.09 * u * u : -7.14 + 1.96 * u * u;
+        const seam = pt(spine, [u * 9.2, 15.7 - 1.4 * u * u, collar]);
         let q;
         if (spin) {
           // Bow the silk away from the body. The hem itself is pinned to
@@ -455,7 +493,7 @@ const Cloak = (() => {
           q = pt(spine, [
             span * u + gust,
             15.7 - 1.4 * u * u - drop + v * v * (1.86 * wave + pleat) + flare,
-            -7.14 + 1.96 * u * u - trail + 2.8 * pleat * v,
+            collar - trail + 2.8 * pleat * v,
           ]);
           // Compress the panels along the floor in a roll. In a jump the
           // lower mesh lags behind the change in vertical velocity.
@@ -514,7 +552,15 @@ const Cloak = (() => {
             const minBack = 7.4 + min(6, 12 * v) - 5 * u * u;
             if (offset < minBack) q = A(q, M(back, (minBack - offset) * (1 - 0.8 * tuck)));
           }
+          const free = q.slice();
           for (let pass = 0; pass < (tuck > 0.01 || grip ? 4 : 2); pass++) clear(q, bodies, back);
+          // A collision removes only the normal component of the incoming
+          // velocity. Preserve tangential slip over metal on the next frame.
+          const correction = D(q, free);
+          if (dot(correction, correction) > 0.0001) {
+            const n = unit(correction);
+            vel = D(vel, M(n, min(0, dot(vel, n))));
+          }
         }
         q[1] = max(0.72, q[1]);
         row.push(q);
@@ -530,7 +576,8 @@ const Cloak = (() => {
   }
 
   function hat(rigHead, edge, tuck) {
-    const head = frame(rigHead, [0, 8.44, -0.8], 0, -0.13, 0.038, 1 - 0.13 * tuck);
+    const head = hatSeat(rigHead, tuck),
+      iron = armored();
     // Bamboo traveller's hat with a lacquered brim and bound crown.
     stick(head, [0, -0.68, 0], [0, 0.04, 0], 19.95, silk, 5, 0.14);
     stick(head, [0, -0.18, 0], [0, 0.27, 0], 20.08, goldThread, 1, 0.045);
@@ -539,7 +586,16 @@ const Cloak = (() => {
       const a = (i * TAU) / 16,
         b = ((i + 1) * TAU) / 16;
       const rib = pt(head, [20 * cos(a), 0, 20 * sin(a)]);
-      panel(crown, rib, pt(head, [20 * cos(b), 0, 20 * sin(b)]), i % 2 ? 0x432b27 : 0x523329);
+      panel(
+        crown,
+        rib,
+        pt(head, [20 * cos(b), 0, 20 * sin(b)]),
+        iron ? (i % 2 ? 0x192333 : 0x333d4b) : i % 2 ? 0x432b27 : 0x523329,
+      );
+      if (iron && i % 2 === 0) {
+        const fastener = pt(head, [18.1 * cos(a), 1.04, 18.1 * sin(a)]);
+        ball(I, fastener, [0.56, 0.56, 0.56], goldThread, 1, 0.038);
+      }
       thread(crown, rib, 0.19, 0xc38a50);
     }
     stick(head, [0, 6.48, 0], [0, 7.46, 0], 8.16, edge, 5, 0.1);
@@ -547,6 +603,13 @@ const Cloak = (() => {
   }
   function costume(rig, color) {
     for (const k of [-1, 1]) {
+      if (armored()) {
+        const clasp = frame(rig.spine, [k * 7.2, 15.5, -7.45], k * -0.13, 0.25);
+        ball(clasp, [0, 0, 0], [2.95, 2.82, 1.7], silk, 1, 0.1);
+        ball(clasp, [0, 0, -1.12], [2.45, 2.45, 0.9], goldThread, 1, 0.06);
+        ball(clasp, [0, 0, -1.95], [1.33, 1.33, 0.3], color, 2, 0.05);
+        continue;
+      }
       ball(rig.spine, [k * 6.87, 15.6, -3.82], [3.7, 2.77, 3.74], silk, 5, 0.15);
       ball(rig.spine, [k * 7.31, 15.97, -6.42], [1.46, 1.46, 1.07], goldThread, 1, 0.085);
     }
@@ -626,5 +689,5 @@ const Cloak = (() => {
       Ink3.fade = trail;
     }
   }
-  return { pose, hem, draw, hat };
+  return { pose, hem, draw, hat, sheet };
 })();

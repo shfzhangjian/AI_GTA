@@ -9,6 +9,7 @@ function battleVolume() {
     v = e.v,
     b = g.buddy,
     view = e.view;
+  if (typeof ForgeFX !== 'undefined') ForgeFX.frame(g);
   a.begin(view, t, 1 - v);
   if (e.horizon > -H * 0.4) {
     Garden.hills(view, t);
@@ -111,7 +112,7 @@ function battleVolume() {
           1 - smooth(0, 0.126, f.toss.t) + smooth(f.toss.flight + 0.18, f.toss.flight + 0.32, f.toss.t);
       const ring = wheel(f, pose.spine, t, pose.head);
       a.fade = opacity;
-      if (f.kind === 'boss' && (f.rite || f.enraged)) Regalia.effects(f, ff, pose, ring, t);
+      if (f.kind === 'boss') Regalia.effects(f, ff, pose, ring, t);
     }
     a.fade = 1;
   }
@@ -150,6 +151,7 @@ function battleVolume() {
       a.fade *= min(allyVisibility(loc), clearance(loc, 25));
     }
     const heroRig = Rigs.fighter(f, {
+      entity: p,
       cloak: p.cloak,
       t,
       phase: p.phase,

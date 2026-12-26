@@ -82,7 +82,7 @@ const Arms = (() => {
   }
   const tassels = new Map();
   function tassel(f, t, key) {
-    const { dot, unit, M, D, blend } = Ink3;
+    const { dot, unit, M, D, A } = Ink3;
     const origin = pt(f, [0, 61, 0]),
       scale = hypot(...f[1]) || 1;
     let old = tassels.get(key),
@@ -90,9 +90,20 @@ const Arms = (() => {
     const reset = dt < 0 || dt > 0.18 || !old || hypot(...D(origin, old.origin)) > 140 * scale;
     if (reset || dt > 0.0001) {
       const v = reset ? [0, 0, 0] : M(D(origin, old.origin), 1 / (dt * scale));
-      const wanted = unit([-v[0], -275 - v[1], -v[2]]);
-      const pull = reset ? wanted : blend(old.pull, wanted, 1 - Math.exp(-17 * dt));
-      old = { origin, pull, t };
+      // Each spear carries its own plume. Velocity creates drag during
+      // thrust; the end keeps travelling when the head is abruptly checked.
+      const acceleration = reset ? [0, 0, 0] : M(D(v, old.v), 1 / dt);
+      const wanted = unit(D([0, -318, 0], A(v, M(acceleration, 0.028))));
+      const pull = reset ? wanted : old.pull.slice(),
+        rate = reset ? [0, 0, 0] : old.rate.slice();
+      const n = Math.ceil(dt * 180);
+      for (let i = 0; i < n; i++)
+        for (let axis = 0; axis < 3; axis++) {
+          const h = dt / n;
+          rate[axis] += h * (505 * (wanted[axis] - pull[axis]) - 28 * rate[axis]);
+          pull[axis] += h * rate[axis];
+        }
+      old = { origin, pull, rate, v, t };
       if (tassels.size > 110) tassels.clear();
       tassels.set(key, old);
     }
@@ -131,6 +142,7 @@ const Arms = (() => {
       rod(58, 65, 2.85, ink);
       rod(60, 64, 3.1, gold);
       const drag = tassel(f, t, clothKey);
+      const localUp = f.slice(0, 3).map((a) => a[1] / Ink3.dot(a, a));
       for (let i = 0; i < 8; i++) {
         const ang = (i * TAU) / 8,
           dx = cos(ang),
@@ -144,7 +156,18 @@ const Arms = (() => {
             -1 + 0.87 * w * drag[1],
             dz * splay + w * drag[2] * 2 + 0.22 * sin(8 * t + i + j * 0.36),
           ]);
-          const b = Ink3.A(a, Ink3.M(dir, 4 + 0.35 * sin(ang)));
+          let b = Ink3.A(a, Ink3.M(dir, 4 + 0.35 * sin(ang)));
+          // Do not let the red cords tunnel through the spear when they
+          // swing back, or fall below the floor on a low lunge.
+          for (let pass = 0; pass < 2; pass++) {
+            const radial = b[0] * dx + b[2] * dz;
+            if (radial < 3.43) {
+              b[0] += dx * (3.43 - radial);
+              b[2] += dz * (3.43 - radial);
+            }
+            const floor = 1.82 - pt(f, b)[1];
+            if (floor > 0) b = Ink3.A(b, Ink3.M(localUp, floor));
+          }
           stick(f, a, b, 1.94 - 0.222 * j, i % 2 ? red : 0xff3930, 5, 0.04);
           a = b;
         }
@@ -158,6 +181,41 @@ const Arms = (() => {
       rod(14 + ext * 13, L, 1.28, silver);
       ball(f, [0, L, 0], [1.98, 1.75, 1.98], gold, 1, 0.15);
       ball(f, [0, -8, 0], [2.91, 2.3, 2.91], ink);
+    }
+    if (typeof Forge !== 'undefined' && Forge.active()) {
+      // Recessed alloy ribs, not floating trails. Lobes terminate inside
+      // the cap, ferrule or sliding sleeve so the contact lengths stay fixed.
+      const blue = 0x57dfff,
+        ember = 0xff632b,
+        gunmetal = 0x3b424c;
+      if (id === 1) {
+        for (const side of [-1, 1]) {
+          const end = side === 1 ? L : -butt[id],
+            sleeve = frame(f, [0, end, 0], 0, 0, side === 1 ? PI : 0);
+          for (let i = 0; i < 4; i++) {
+            const seat = frame(sleeve, [0, 0, 0], i * PI * 0.5);
+            solid(seat, 'box', [0, 6.4, 2.8], [0.72, 3.55, 0.29], gunmetal, 1, 0.046);
+            solid(seat, 'box', [0, 6.4, 3.09], [0.27, 2.83, 0.11], 0xffbb48, 2, 0);
+          }
+        }
+      } else if (id === 2) {
+        for (const side of [-1, 1]) {
+          const face = frame(f, [0, 0, 0], side > 0 ? 0 : PI);
+          stick(face, [0, 65, 1.31], [0, 79, 0.61], 0.46, ember, 2, 0);
+          stick(face, [0, 41, 1.82], [0, 55, 1.82], 0.37, gold, 1, 0.035);
+        }
+        rod(54, 58, 2.51, gunmetal);
+        rod(56, 57, 2.53, ember, 2);
+      } else {
+        rod(9, 11, 2.72, gunmetal);
+        rod(9.45, 10.46, 2.81, blue, 2);
+        if (ext > 0.09) {
+          const lock = 14 + ext * 13;
+          rod(lock - 1, lock, 2.12, ink);
+          rod(lock - 0.75, lock - 0.28, 2.2, blue, 2);
+          rod(L - min(3, ext * 9), L, 1.43, blue, 2);
+        }
+      }
     }
     return key ? Quill.advance(f, t, key, show, spin, L) : pt(f, [0, L, 0]);
   }

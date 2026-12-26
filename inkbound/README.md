@@ -4,12 +4,31 @@
 
 白板上的火柴人醒了。选一只灵宠，带上毛笔、齐眉棍、红缨枪或甩棍，去枫庭、雪关、灯市和竹海破除封印。按 **T** 回到手绘白板，试着把对手踢出边框。
 
-[![白板幸存者实机角色，点击播放 45 秒夺兵合击](../hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
+[![白板幸存者实机角色，点击播放 45 秒机关武者实战](../hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
 
 - **网页单机**　用支持 WebGL 2 的浏览器打开[游戏](https://shfzhangjian.github.io/AI_GTA/inkbound/)，键鼠和触屏均可游玩。
 - **离线单机**　解压下载包，双击 `白板幸存者.html`，无需安装依赖。
 - **局域网合作**　最多四人，房主用 Node.js 18 或更高版本运行 `node lan.cjs`。同一网络下的队友通过邀请链接加入。详见[开房步骤](#局域网合作)。
 - **开发**　`index.html` 是网页入口。在本目录运行 `node build.mjs` 生成单文件。游戏包含白板照片、题字、角色插画、配乐和音效。
+
+## 机关武者实战实验室
+
+[直接进入实战](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/#battle) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
+
+先点「兵器试招」，按 **Z** 换兵器，重复点同一个攻击或腿法按钮看下一招。「灵宠」能切到墨团、青岚和金翎的近景。下栏可重开当前场景、以四分之一速播放、暂停或逐帧推进。每次逐帧推进 1/60 秒，游戏内的顿帧和慢镜仍然生效。按 **0** 或点「换装」可比较机关甲和墨绘装。回到 A、B 或「对比」会结束当前演武。
+
+| 场景 | 先试这一招 |
+| --- | --- |
+| 格挡、自由拆招 | 按 **L** 接招，按 **H** 后空翻，避开追击后接 **K** |
+| 斗篷夺兵 | 对手跨步时按 **I**，缠实后按 **Z**，也可在夺兵前插入寸拳或蹬踢 |
+| 借力跃击 | 等搭档架好兵器或蹲身，按 **J** 踏杆或踩肩起跳 |
+| 空中接力 | 靠近目标按 **U** 挑飞，收势后用 **T** 换到追击或重砸位 |
+| 三人讨伐 | 选择首领，近身按 **I** 牵制。搭档趁机破防，再衔接空中追击与合力重砸 |
+| 白板、冒险、序章 | 进入手绘战场、自由探索或从原照开场重新观看 |
+
+实战使用同一个战斗引擎。机关武者按照原型的骨骼分组绘制硬表面部件，自由手使用指节屈伸，握兵时切换到围绕杆身求解的手型。支撑脚在承重阶段短暂锁定，转身和离地时释放。四种兵器分别控制起手、旋转、握点和制动。空中接力时后腿跟随转髋，处决时根据持械和落地顺序收腿。三只灵宠在协攻时收翼或收尾，四位首领各有面甲、法轮背架和受击动作。
+
+碰撞使用骨骼胶囊体、兵器扫掠和布料采样。检查覆盖主要肢体、武器、斗篷绕杆、头胸和落地位置。高速转向、多人挤压或网络插值时，衣褶、羽尖、红缨等细部仍可能发生局部穿插。
 
 ## 夺兵与凌空合击
 
@@ -302,45 +321,43 @@
 - `node making/lan.cjs` 启动只监听本机的测试房间，用四个独立 Chrome 上下文检查联机、换武器、格挡、地图、切场景和重入。其中一端使用手机视口和模拟触控。另用四个模拟席位检查救援、通关、团灭和重置。实测未跨物理设备。见[主机画面](making/checks/lanFour.png)和[手机视口](making/checks/lanPhone.png)。
 - `node making/team-run.cjs` 用四名自动操作的队员从每个场景各自开始冒险，测试共同解封、击败首领和进入下一卷。
 
-## 夺兵合击实机短片
+## 机关武者实机短片
 
-[45 秒夺兵合击](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [成片抽帧](making/checks/knot-sheet.png) · [逐段剪辑点](making/knot-edit.json) · [雪关实战记录](making/knot-1.json)
+[45 秒成片](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [抽帧预览](making/checks/forge-sheet.png) · [剪辑点](making/forge-edit.json) · [音效事件](making/forge-cues.json) · [竹海记录](making/forge-3.json)
 
-| 时间 | 内容 |
+| 时间 | 实战片段 |
 | --- | --- |
-| 0–11.80 秒 | 从原照苏醒的完整开场，354 帧 |
-| 11.80–21.13 秒 | 枫庭寸拳夺棍，雪关蹬踢夺枪，竹海夺甩棍 |
-| 21.13–25.73 秒 | 枫庭双人锁臂、破势、挑空 |
-| 25.73–31.13 秒 | 灯市四人缠棍、合力砸地 |
-| 31.13–34.87 秒 | 竹海绕侧破防与空中接力 |
-| 34.87–45.00 秒 | 雪关三人缠枪到合力处决，连续 304 帧 |
+| 0–11.80 秒 | 保留原照开场，白板上的火柴人苏醒，354 帧 |
+| 11.80–21.13 秒 | 枫庭寸拳夺棍、雪关蹬踢夺枪、竹海夺甩棍 |
+| 21.13–25.73 秒 | 枫庭双人缠臂破势、挑空 |
+| 25.73–30.27 秒 | 雪关三人破防，接力追击霜角枪王 |
+| 30.27–35.00 秒 | 灯市四人轮番压制赤焰棍侯 |
+| 35.00–45.00 秒 | 竹海三人锁兵、挑飞青羽影使、接力与合力砸地，连续 300 帧 |
 
-单人段由 Chrome 运行离线版，按键脚本连续夺取三种武器。多人段由脚本控制 2 至 4 个席位，局域网主机按每秒 60 步演算四场完整战斗。客户端通过原有消息处理和渲染流程回放每秒 30 份快照。录像隐藏了部分操作按钮，命中、伤害、运镜和破坏由游戏产生。剪辑用游戏内原录音对齐 135 个音效事件。成片共 1350 帧，1920 × 1080，30 fps，H.264 和 48 kHz 双声道 AAC，无独立字幕轨。
+Chrome 运行单文件游戏，按键脚本完成三次夺兵。多人战斗由脚本控制 2 至 4 个席位，局域网主机每秒演算 60 步，客户端每秒回放 30 份快照。隐藏部分操作按钮，保留游戏的运镜、命中和破坏表现。270 个音效事件中有 133 个来自实验室的脚步、关节、破风和打击录音。成片 1920 × 1080，30 fps，共 1,350 帧，H.264 和 48 kHz 双声道 AAC。
 
-在游戏目录下运行以下命令复现。需要 Node.js、Playwright、桌面 Chrome 和 FFmpeg。快照、临时帧和混音会在本地生成。
+### 复测和录制
+
+在游戏目录运行。浏览器脚本需要 Playwright 和本地 Chrome，合成需要 FFmpeg。离线实验室的打包步骤见 [motion-lab](motion-lab/README.md)。
 
 ```sh
 node build.mjs
-node making/knot-run.cjs 0123 722 1 --save
-node making/knot-film.cjs
-node making/knot-sound.cjs knot .94
-ffmpeg -n -framerate 30 -start_number 0 -i 'making/knot-film/frame_%04d.jpg' \
-  -i making/knot-mix.wav -map 0:v -map 1:a \
+node making/forge-wrap.cjs
+node making/forge-pet.cjs
+node making/forge-boss.cjs
+node making/crown-contact.cjs
+node making/crown-contact.cjs --stun
+node making/sky-check.cjs
+node making/knot-lan.cjs
+node making/forge-run.cjs 0123 722 1 --save
+node making/bind-lens.cjs making/forge-{0,1,2,3}.snap
+node making/forge-film.cjs
+node making/forge-sound.cjs forge .94
+ffmpeg -n -framerate 30 -start_number 0 -i 'making/forge-film/frame_%04d.jpg' \
+  -i making/forge-mix.wav -map 0:v -map 1:a \
   -vf 'scale=1920:1080:in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setsar=1' \
   -c:v libx264 -preset fast -crf 18 -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-  -c:a aac -b:a 256k -movflags +faststart knot.mp4
+  -c:a aac -b:a 256k -movflags +faststart forge.mp4
 ```
 
-### 复测夺兵与合击
-
-```sh
-node making/seize-check.cjs
-node making/seize-input.cjs
-node making/sky-check.cjs
-node making/knot-practice.cjs
-node making/knot-lan.cjs
-node making/bind-lens.cjs making/knot-{0,1,2,3}.snap
-PHONE=1 node making/bind-lens.cjs making/knot-{0,1,2,3}.snap
-```
-
-`sky-check.cjs` 检查 96 场组队配合的缠绕、破防、接力、坠地和 4 次无人接应时的脱离。穿插统计针对兵器杆轴与头胸碰撞体，不涵盖全部四肢、衣褶、红缨或每个联机插值姿态。`knot-lan.cjs` 使用两个浏览器连接本机临时房间，分别发出牵制和破势指令。
+96 场从缠兵起手的测试共 672 次命中，另有 48 场普通处决和 48 场破防重砸，采样范围内未发现杆轴穿越头胸。双客户端联机测试比对了从起势到落地的 261 份快照。测试为可复现的指定场景，无法覆盖所有操作组合。

@@ -281,6 +281,7 @@ function playSound(name, vol = 1, rate = 1) {
   const now = performance.now();
   if (now - (lastSound[name] || -500) < (name === 'hit' ? 75 : 44)) return;
   lastSound[name] = now;
+  if (typeof ForgeFX !== 'undefined') ForgeFX.strike(name, vol, rate);
   const [start, len, gain] = cues[name];
   if (fxBuffer) {
     const b = ac.createBufferSource(),
@@ -349,6 +350,7 @@ function updateAudio() {
   });
   if (silence || document.hidden) {
     score.pause();
+    if (typeof ForgeFX !== 'undefined') ForgeFX.stop();
     if (ac?.state === 'running') ac.suspend().catch(() => {});
     return;
   }

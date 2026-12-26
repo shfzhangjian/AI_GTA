@@ -3,18 +3,24 @@ const Stunts = (() => {
   function pose(o, u, id) {
     const q = smooth(0.095, 0.86, u),
       w = smooth(0.02, 0.21, u) * (1 - smooth(0.74, 0.96, u));
-    o.curl = w;
-    o.turn = TAU * q;
+    // Keep the combat trajectory on q. Gather the paws before the
+    // somersault, release them before impact and counterbank out of it.
+    const gather = smooth(.045, .229, u) * (1 - smooth(.681, .938, u));
+    const angle = smooth(.088, .868, u);
+    o.curl = gather;
+    o.turn = TAU * angle - .12 * sin(TAU * angle);
     o.walk = 0;
     o.sit = 0;
     o.flight = w;
     o.load = smooth(0, 0.075, u) * (1 - smooth(0.075, 0.19, u));
-    o.land = sin(PI * clamp((u - 0.81) / 0.19));
+    o.land = sin(PI * clamp((u - 0.828) / 0.172));
     o.lift = 1 - 2 * u;
-    o.reach = 0;
+    o.reach = smooth(.63, .82, u) * (1 - smooth(.82, .99, u)) * (id === 0 ? .63 : .25);
     o.strike = id === 2 ? 0.88 * w : 0;
-    o.pitch = -0.4 * w;
-    o.bank = (id === 1 ? 0.68 : 0.19) * sin(q * TAU);
+    o.pitch = (id === 2 ? -.31 : .34) * gather - .14 * o.reach;
+    o.bank = (id === 1 ? .71 : .19) * sin(angle * TAU) - (id === 2 ? .31 * o.reach : 0);
+    o.swish = sin((angle - .14) * TAU) * gather;
+    o.sniff = o.wave = 0;
     return (id === 2 ? 34 : 0) + (id === 0 ? 16 : 31) * 4 * q * (1 - q);
   }
   function trigger(auto = false) {
@@ -66,6 +72,7 @@ const Stunts = (() => {
       for (const f of g.foes) {
         if (!alive(f) || r.hits.includes(f.uid) || dist(b, f) > f.r + 30) continue;
         r.hits.push(f.uid);
+        o.recoil = 1;
         hurtEnemy(f, petDamage() * 2.16, 197, b, false, 1320);
         charge(5);
         punch(2.1);

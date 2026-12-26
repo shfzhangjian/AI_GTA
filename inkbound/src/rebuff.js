@@ -86,6 +86,10 @@ const Rebuff = (() => {
     p.pendingSmash = p.salute = p.mantle = null;
     p.fire = 0.17;
     p.walk = 0;
+    // Store the lever arm of the strike before replacing the grounded rig.
+    // The same shoulder yields on every client even if the camera turns.
+    const lateral = (hit.x - p.x) * sin(a) - (hit.y - p.y) * cos(a);
+    const lever = clamp((hit.z - p.form.z - 25) / 28, -1, 1);
     p.airAction = {
       repulsed: true,
       dir: a,
@@ -96,7 +100,9 @@ const Rebuff = (() => {
       start: p.heading,
       blast: r.blast,
       travel: 0,
-      side: p.pid % 2 ? -1 : 1,
+      side: abs(lateral) > 1.5 ? Math.sign(lateral) : p.pid % 2 ? -1 : 1,
+      lever,
+      impulse: clamp(q.range / q.flight / 510, 0.32, 1),
     };
     p.form = Martial.fresh();
     p.form.z = p.airAction.z0;
@@ -201,19 +207,54 @@ const Rebuff = (() => {
       land = clamp((b.t - b.flight) / 0.224);
     const m = Duel.stance(k * (1 - smooth(0.44, 1, land)), 0, G.time, 0, p.weapon);
     m.kind = 'stagger';
-    m.hip = [0, 25 - 10 * sin(PI * land), -5 * rebound];
-    m.twist = 0.4 * b.side * rebound;
-    m.bank = -0.28 * b.side * rebound;
-    m.lean = -0.75 * rebound + 0.68 * sin(PI * land);
-    m.wrist = [-14, 5 + 8 * rebound, 10];
-    m.guard = [13, 8 * rebound, 5];
-    m.lat = -0.49;
-    m.up = 1.19;
-    m.feet = [
-      [-12, 2.75 + 10 * rebound, 11 + 8 * rebound],
-      [9, 2.75 + 18 * rebound, -7 + 14 * rebound],
+    // Shoulder, hips, then legs: use the actual flight time rather than
+    // looping a tumble, so a short kick has a visibly faster recovery.
+    const load = b.impulse ?? 0.68,
+      lever = b.lever ?? 0;
+    const jolt = sin(PI * smooth(0, 0.46, t)) * load;
+    const trailing = sin(PI * smooth(0.14, 1, t));
+    const toe = sin(PI * smooth(0.72, 1, t));
+    const seat = sin(PI * smooth(0, 0.92, land));
+    const counter = sin(PI * smooth(0.27, 1, land));
+    const bend = seat * (0.77 + 0.29 * load);
+    m.hip = [
+      b.side * (1.8 * jolt - 2.52 * bend),
+      25 - 9.7 * bend + 2.4 * trailing,
+      -5 * rebound + 2.35 * bend,
     ];
-    return m;
+    m.twist = b.side * (0.41 * rebound + 0.14 * jolt - 0.18 * counter);
+    m.bank = b.side * (-0.24 * rebound - 0.14 * jolt + 0.14 * seat);
+    m.lean = -0.64 * rebound - (0.19 + 0.14 * lever) * jolt + 0.65 * bend - 0.12 * counter;
+    m.wrist = [-15 - 2.6 * jolt, 4 + 9 * trailing - 3 * seat, 9 + 3.2 * bend];
+    m.guard = [12 + 3 * jolt, 9 * trailing - 4 * bend, 5 + 6 * bend];
+    m.lat = -0.39 - 0.25 * trailing;
+    m.up = 1.24 + 0.23 * jolt - 0.28 * counter;
+    m.feet = [-1, 1].map((s) => {
+      const late = s === b.side;
+      return [
+        s * (10 + 1.92 * bend),
+        2.78 + (late ? 18 : 9) * trailing + (late ? 7 : 0) * toe,
+        late ? -9 + 19 * trailing - 4 * toe : 11 + 7 * rebound + 2 * seat,
+      ];
+    });
+    // Bake the grip before testing its sweep. A low pose weight would
+    // otherwise bypass clearance in the first and last few frames.
+    const w = m.weight;
+    if (w < 1) {
+      m.hip = Ink3.blend([0, 29.6, 0], m.hip, w);
+      m.twist = mix(-0.11, m.twist, w);
+      m.lean = mix(0.046, m.lean, w);
+      m.bank *= w;
+      m.wrist = Ink3.blend([-10, -11, 8], m.wrist, w);
+      m.guard = Ink3.blend([7.5, -17.25, 6], m.guard, w);
+      m.up = mix(1.35, m.up, w);
+      m.lat = mix(-0.32, m.lat, w);
+      m.feet = m.feet.map((q, i) => Ink3.blend([i ? 12.3 : -12.3, 2.65, i ? 5.4 : -5.4], q, w));
+      m.weight = 1;
+    }
+    const f = G.boss;
+    if (f && dist(f, p) < 144) return Silk.clearPole(p, m, Clash.body(f, p, Duel.motion(f)));
+    return Relay.clearance(p, m);
   }
   return { consider, step, fly, pose };
 })();

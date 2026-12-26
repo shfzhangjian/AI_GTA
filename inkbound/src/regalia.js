@@ -344,7 +344,7 @@ const Regalia = (() => {
       ];
       m.lean = 0.46 - 0.1 * snap - 0.74 * sinking + 0.24 * shock - 0.38 * pulse + 0.69 * drop - 0.17 * bounce;
       m.twist = -0.13 + side * 0.19 * snap - 0.18 * pulse + 0.27 * drop;
-      if (row.kind === 'finish' && !row.finishing) {
+      if (row.kind === 'finish' && !row.finishing && !row.bound) {
         const stand = smooth(1.06, 1.31, t);
         m.hip[1] += stand * 7.6;
         m.lean += stand * 0.285;
@@ -435,7 +435,64 @@ const Regalia = (() => {
       }
     } else return null;
     if (row.bound) skyPose(f, m, row, t, id);
+    react(f, m, row, t, id);
     return m;
+  }
+  // The contact point is in world coordinates. Resolve it once against the
+  // facing of this cue, so players on opposite flanks produce opposite torque.
+  // The planted foot stays down while the unweighted leg takes a catch step.
+  function react(f, m, row, t, id) {
+    const mode = row.kind;
+    if (mode === 'chain' && row.points?.length) {
+      const hit = row.points[0],
+        age = G.time - hit.t;
+      const side = clamp(
+        ((hit.x - f.x) * sin(row.dir) - (hit.y - f.y) * cos(row.dir)) / (12 * Clash.scale(f)),
+        -1,
+        1,
+      );
+      const load = bell(age, 0.008, 0.226),
+        lag = bell(age, 0.048, 0.31);
+      const torque = side * [0.85, 1, 0.72, 1.16][id];
+      const free = side > 0 ? 0 : 1;
+      m.hip[0] -= torque * 1.7 * load;
+      m.hip[1] -= (1.25 + 0.38 * (hit.arm === 1)) * lag;
+      m.bank += torque * 0.1 * load;
+      m.twist -= torque * 0.116 * lag;
+      m.lean -= 0.086 * load - 0.052 * lag;
+      m.wrist[0] -= 2.15 * lag;
+      m.feet[free][1] += lag * (row.bound ? 5 : 3);
+      m.feet[free][2] -= lag * 5;
+      if (f.arm) m.pitch += 0.067 * lag;
+    }
+    const at = { enter: 1.03, morph: 1.02, cast: 0.83, fall: 0.42, repulse: 0.67 }[mode];
+    if (!at || !m.feet) return;
+    const delay = [0.021, 0, 0.035, 0.008][id];
+    const force = mode === 'fall' ? 1 : mode === 'repulse' ? 0.83 : mode === 'cast' ? 0.44 : 0.76;
+    const load = bell(t, at, at + 0.225) * force;
+    const settle = bell(t, at + 0.109, at + 0.346) * force;
+    const slow = bell(t, at + delay, at + 0.288 + delay) * force;
+    const free = [0, 0, 1, 1][id],
+      side = free * 2 - 1;
+    const shift = load - 0.27 * settle;
+    if (mode !== 'fall') {
+      m.hip[1] -= 2.38 * shift;
+      m.hip[0] -= side * 1.31 * load;
+      m.lean += 0.087 * shift;
+      m.bank -= side * 0.066 * slow;
+      m.wrist[1] -= 2.7 * slow;
+      m.wrist[2] += 1.41 * settle;
+    } else {
+      // Catch the rebound with the inside knee. Avoid lifting the planted
+      // spear by flexing the trailing leg instead of translating the root.
+      m.hip[0] -= side * 1.24 * shift;
+      m.hip[1] -= 1.1 * shift;
+      m.twist += side * 0.072 * slow;
+      m.bank -= side * 0.045 * slow;
+      m.wrist[0] -= 1.46 * settle;
+    }
+    m.feet[free][1] += (id === 2 ? 2.6 : 4.2) * slow;
+    m.feet[free][2] -= side * 3.42 * slow;
   }
   function skyPose(f, m, row, t, id) {
     if (row.kind === 'break' && row.prior) {
@@ -453,7 +510,9 @@ const Regalia = (() => {
     m.lift = height / Clash.scale(f);
     const air = smooth(0, 58, height),
       drop = row.kind === 'fall' ? smooth(0, 0.35, t) : 0;
-    const v = clamp((row.flight.speed - (G.time - row.flight.at) * row.flight.gravity) / 250, -1, 1);
+    const dt = G.time - row.flight.at;
+    const velocity = row.flight.speed - dt * row.flight.gravity;
+    const v = clamp(mix(row.flight.incoming ?? velocity, velocity, smooth(0, 0.106, dt)) / 250, -1, 1);
     const pull = air * (1 - drop);
     const side = [1, -1, 1, -1][id];
     m.hip[1] += 6.3 * pull;
@@ -502,7 +561,7 @@ const Regalia = (() => {
   function power(f, t) {
     return f.rite?.kind === 'morph' ? smooth(0.54, 1.043, t - f.rite.since) : f.enraged ? 1 : 0;
   }
-  function armor(pose, p, t, colors) {
+  function inkArmor(pose, p, t, colors) {
     const [tint, light, enamel, metal] = colors;
     const { head, spine } = pose;
     const gold = 0xffb451;
@@ -529,6 +588,238 @@ const Regalia = (() => {
     sliver(helm, [0, -3, 1], [0, 15, 1], 2.81, enamel, 1.63, 'blade', 1);
     sliver(helm, [0, -2, 2.94], [0, 14, 3.3], 1.33, tint);
     solid(helm, 'box', [0, 2, 3.8], [1.78, 1.78, 0.7], light, 2, 0.08, [0, 0, t * 1.81], 0);
+  }
+  // A capped bearing with a recessed luminous race. All axles point along
+  // local Y, including the wheel behind the shoulders.
+  function bearing(base, radius, depth, shell, trim, light, spin) {
+    emit('shaft', base, [radius, depth, radius], shell, 1, 0.09, 0);
+    const rim = frame(base, [0, depth, 0], spin);
+    emit('halo', rim, [radius * 0.86, radius * 0.88, radius * 0.86], trim, 1, 0.05, 0);
+    emit('shaft', rim, [radius * 0.57, 0.22, radius * 0.57], 0x111322, 1, 0.05, 0);
+    solid(rim, 'box', [0, 0.32, 0], [radius * 0.36, 0.18, radius * 0.36], light, 2, 0.02, null, 0);
+  }
+  const trimMetal = [0xffc470, 0xc7e5f5, 0xff9b44, 0xd5e9bb];
+  // Segment the mask around the eye slits. The moving jaw yields after the
+  // chest absorbs a blow. The two temple rotors drive separate brow plates.
+  function faceplate(head, k, id, colors, p, lag, t) {
+    const [tint, light, enamel, metal] = colors,
+      trim = trimMetal[id];
+    const eye = frame(head, [k * 6.12, 0, 11.21], k * 0.5, 0, k * (0.21 + lag * 0.036));
+    const brow = frame(eye, [0, 3.52, 1.1], 0, -0.14);
+    solid(brow, 'box', [0, 0, -0.54], [5.54, 1.06, 1.15], metal, 1, 0.15);
+    solid(brow, 'box', [0, 0.58, 0.61], [5.46, 0.24, 0.16], trim, 1, 0.03);
+    sliver(brow, [-4.3 * k, -0.78, 0.72], [5.12 * k, -0.46, 0.72], 0.32, tint, 0.26);
+    // A separate brow silhouette keeps each school legible even without
+    // a weapon on screen. Anchor each crest between temple and crown.
+    const ridge = frame(head, [0, 6.4, 11.85], 0, -0.5);
+    if (id === 0) {
+      sliver(ridge, [0, 0, 1], [k * 9.81, 5.76, -1.91], 1.34, trim, 0.74, 'blade', 1);
+    } else if (id === 1) {
+      sliver(ridge, [k * 1.61, -1.64, 0.38], [k * 9.4, 13, -1.56], 2.48, metal, 1.24, 'blade', 1);
+      sliver(ridge, [k * 1.61, -1.64, 1.38], [k * 9.4, 13, -1.16], 1.47, tint, 0.83);
+      sliver(ridge, [k * 7.16, -0.6, -1.5], [k * 14.31, 8.71, -3.29], 1.63, trim, 0.9, 'blade', 1);
+    } else if (id === 2) {
+      for (let j = 0; j < 3; j++) {
+        const tooth = frame(
+          head,
+          [k * (2.57 + 3.05 * j), 9.33 - j * 0.68, 8.93 - 1.28 * j],
+          k * 0.27,
+          -0.57,
+          k * -0.19,
+        );
+        solid(tooth, 'box', [0, 0, 0], [1.67, 3.73, 1.41], metal, 1, 0.08);
+        solid(tooth, 'box', [0, -0.14, 1.48], [0.98, 2.21, 0.21], enamel, 1, 0.03);
+        solid(tooth, 'box', [0, -0.75, 1.72], [0.51, 1.13, 0.18], tint, 2, 0, null, 0);
+      }
+    } else {
+      const wing = frame(head, [k * 2, 4.3, 12.19], k * 0.62, -0.18, k * (0.33 + 0.12 * p));
+      for (let i = 0; i < 2; i++) {
+        const tip = [k * (18.51 - i * 4), 2.57 + i * 6.32, -4.78 - i * 2.62];
+        sliver(wing, [0, i * 1.46, 0], tip, 2.6, enamel, 1.4, 'blade', 1);
+        sliver(wing, [k * 1.89, i * 1.46, 1.31], A(tip, [0, 0, 0.6]), 1.32, tint, 0.68);
+      }
+    }
+    const chin = frame(head, [k * 5.35, -5.76 - 0.64 * lag, 10.81], k * 0.39, 0.45, -k * 0.09);
+    solid(chin, 'box', [0, 0, 0], [4.16, 2.01, 1.07], metal, 1, 0.13);
+    sliver(chin, [-4.14 * k, -1, 1.2], [4.67 * k, 1.54, 1.1], 1.32, enamel, 0.67, 'blade', 1);
+    for (let i = 0; i < 3; i++)
+      solid(
+        chin,
+        'box',
+        [(i * 0.98 - 2.7) * k, -0.53 + i * 0.36, 1.43],
+        [0.21, 0.52, 0.14],
+        i === 2 ? light : tint,
+        2,
+        0,
+        null,
+        0,
+      );
+    const hub = frame(head, [k * 12.1, 0.72, -0.1], 0, 0, (-k * PI) / 2);
+    bearing(hub, 4.02 + 0.35 * p, 2.26, metal, trim, tint, k * (0.68 + t * 0.37));
+    const hinge = frame(head, [k * 12.51, 2.1, -0.5], k * 0.17, -0.38, k * (0.1 - 0.25 * p + 0.06 * lag));
+    const top = [
+      [4.1, 10, -0.5],
+      [6.4, 16, 1],
+      [6, 9, -6],
+      [5.8, 5, -10],
+    ][id];
+    const tip = [k * top[0], top[1] * (1 + 0.18 * p), top[2]];
+    sliver(hinge, [0, 0, 0], tip, 1.84, metal, 2.37, 'blade', 1);
+    sliver(hinge, [0, 0.85, 2], A(tip, [0, 0.02, 0.97]), 0.69, trim, 0.58, 'blade', 1);
+    sliver(hinge, [0, 2, 2.16], A(tip, [0, -0.62, 1.1]), 0.34, tint);
+  }
+  // Distinct shoulder tools share the same socket: stepped lamellae, spear
+  // fins, a vented turbine and a folding fan. No input to the IK chains.
+  function pauldron(spine, k, id, colors, p, load, lag, t) {
+    const [tint, light, enamel, metal] = colors,
+      trim = trimMetal[id];
+    const shoulder = frame(spine, [k * 9.02, 15.42, 1.93], k * 0.31, -load * 0.07, k * (0.12 + load * 0.09));
+    const mount = frame(shoulder, [0, 0, 3.07], 0, PI / 2);
+    bearing(mount, id === 2 ? 4.42 : 3.32, 1.37, metal, trim, light, k * (t * 0.81 + load * 0.42));
+    const hinge = frame(
+      shoulder,
+      [k * 1.6, 1.8, -1.04],
+      k * 0.12,
+      0.035,
+      -k * (0.11 + 0.18 * lag - 0.29 * p),
+    );
+    if (id === 0) {
+      for (let i = 0; i < 3; i++) {
+        const plate = frame(
+          hinge,
+          [k * (2.2 + i * 1.29), 2.7 - i * 2.28, -0.06 - i * 0.9],
+          k * 0.05,
+          i * 0.14,
+          -k * i * 0.09,
+        );
+        solid(plate, 'box', [0, 0, 0], [4.73 - i * 0.5, 1.11, 4.2], i === 1 ? enamel : metal, 1, 0.14);
+        solid(plate, 'box', [0, -0.52, 0], [4.91 - i * 0.5, 0.29, 4.38], trim, 1, 0.04);
+        solid(plate, 'box', [k * 2, 0.32, 4.29], [1.5, 0.2, 0.17], tint, 2, 0.03, null, 0);
+      }
+    } else if (id === 1) {
+      for (let i = 0; i < 3; i++) {
+        const start = [1.2 * k, 1, i * 3.2 - 2.9];
+        const tip = [k * (8.2 + i * 2.5), 6.4 + i * 2.33 + 4.7 * p, -4 + i * 2.51];
+        sliver(hinge, start, tip, 2.33, metal, 1.36, 'blade', 1);
+        sliver(hinge, A(start, [0, 0, 1.16]), A(tip, [0, 0, 0.26]), 1.2, trim, 0.61, 'blade', 1);
+        sliver(hinge, A(start, [k * 1.27, 0, 1.52]), A(tip, [0, -0.3, 0.6]), 0.46, tint);
+      }
+    } else if (id === 2) {
+      const vent = frame(hinge, [k * 3, 0.1, 0], 0, 0.12, -k * 0.13);
+      solid(vent, 'box', [0, 0, 0], [4.37, 3.74, 4.85], enamel, 1, 0.16);
+      solid(vent, 'box', [0, 0.15, 0], [4.54, 3.1, 5.01], metal, 1, 0.12);
+      for (let i = -1; i <= 1; i++) {
+        const lid = frame(vent, [0.86 * k, 1.87 * i, 5], 0, 0.2 + 0.61 * p + 0.27 * lag);
+        solid(lid, 'box', [0, 0, 0], [2.77, 0.46, 0.27], tint, 2, 0, null, 0);
+        solid(lid, 'box', [0, 0.61, 0.23], [2.93, 0.27, 0.61], trim, 1, 0.05);
+      }
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const feather = frame(
+          hinge,
+          [1.3 * k, 0, -i * 1.28],
+          k * (0.17 + 0.05 * i),
+          0,
+          k * (0.32 - i * 0.19 + lag * 0.14),
+        );
+        const tip = [k * (12.3 + 1.17 * i + 3.13 * p), 7.4 - i * 1.32, -4];
+        sliver(feather, [0, 0, 0], tip, 2.36, metal, 1.24, 'blade', 1);
+        sliver(feather, [1.71 * k, 0, 1.08], A(tip, [0, 0, 0.61]), 1.34, enamel, 0.82, 'blade', 1);
+        sliver(feather, [1.4 * k, 0.25, 1.83], A(tip, [0, -0.15, 0.73]), 0.41, tint);
+      }
+    }
+  }
+  function armor(f, rig, p, t, colors, age) {
+    const [tint, light, enamel, metal] = colors;
+    const id = f.variant || 0,
+      trim = trimMetal[id];
+    const { head, spine } = rig;
+    const mode = f.rite?.kind;
+    const cue = { enter: 1.03, morph: 1.02, cast: 0.83, fall: 0.42, break: 0, repulse: 0.67 }[mode];
+    const dt = min(t - (f.flinchAt ?? -8), age >= cue ? age - cue : 8);
+    const load = bell(dt, 0, 0.209),
+      lag = bell(dt, 0.049, 0.352);
+    for (const k of [-1, 1]) {
+      faceplate(head, k, id, colors, p, lag, t);
+      pauldron(spine, k, id, colors, p, load, lag, t);
+      const ribs = frame(spine, [k * 4.66, 10.7, 3.15], k * 0.38, 0, -k * (0.037 + 0.08 * load));
+      for (let i = 0; i < 3; i++) {
+        const plate = frame(ribs, [0, 3.76 - i * 2.9, -i * 0.05], 0, -0.03, k * (0.19 + i * 0.11));
+        solid(plate, 'box', [0, 0, 0], [3.5 - i * 0.39, 1.45, 1.26], i === 0 ? enamel : metal, 1, 0.12);
+        solid(
+          plate,
+          'box',
+          [0, -0.97, 1.23],
+          [3.39 - i * 0.39, 0.24, 0.19],
+          i === 1 ? tint : trim,
+          i === 1 ? 2 : 1,
+          0.02,
+          null,
+          0,
+        );
+      }
+      sliver(spine, [k * 5.14, 2.6, 3.93], [k * 7.75, 10.08, 2.09], 1.04, trim, 1.06, 'rod', 1);
+      sliver(spine, [k * 3.38, 2.01, 5.45], [k * 5.68, 6.19, 3.86], 0.72, tint, 0.64, 'rod');
+    }
+    const core = frame(spine, [0, 10.95, 4.94 - 0.52 * load], 0, PI / 2);
+    bearing(core, 4.48, 1.43, metal, trim, load > 0.55 ? 0xffffff : light, t * (0.76 + p * 2));
+    // Open four iris blades over the sternum. At full charge the aperture
+    // exposes the inner light and the blades nest behind the breastplate.
+    for (let i = 0; i < 4; i++) {
+      const jaw = frame(core, [0, 1.69, 0], (i * PI) / 2 + 0.45 * p);
+      solid(jaw, 'box', [0.24, 0, 2.51 + p * 0.73 - 0.29 * lag], [1.58, 0.29, 0.5], enamel, 1, 0.07);
+      solid(jaw, 'box', [0, 0.32, 2.38 + p * 0.73 - 0.29 * lag], [1.42, 0.13, 0.15], tint, 2, 0, null, 0);
+    }
+    if (p > 0.008) {
+      const helm = frame(head, [0, 8.88, 10.42], 0, -0.42, 0, p);
+      sliver(helm, [0, -3, 1], [0, 15, 1], 2.81, enamel, 1.63, 'blade', 1);
+      sliver(helm, [0, -2, 2.94], [0, 14, 3.3], 1.33, tint);
+      solid(helm, 'box', [0, 2, 3.8], [1.78, 1.78, 0.7], light, 2, 0.08, [0, 0, t * 1.81], 0);
+    }
+  }
+  // Use wheelFrame's floor-safe bearing plane. Counter-rotate the housing to
+  // keep the two telescoping links bolted to the armour as the disc spins.
+  function transmission(f, rig, ring, t, p, colors) {
+    const [tint, light, enamel, metal] = colors,
+      id = f.variant || 0;
+    const stator = frame(ring, Ink3.zero, -0.37 * t);
+    const s = hypot(...stator[1]);
+    const collapse = 1 - opacity(f, t);
+    const shock = bell(t - (f.flinchAt ?? -2), 0, 0.29);
+    for (const k of [-1, 1]) {
+      const a = pt(rig.spine, [5.2 * k, 13.64, -4.15]);
+      const b = pt(stator, [6.43 * k, 2.6, 0]);
+      const end = blend(a, b, 1 - collapse * 0.68);
+      // Rod and sleeve share an axis, overlap by a constant fraction and
+      // slide with the true distance between spine and rising hub.
+      sliver(I, a, blend(a, end, 0.61), 1.63 * s, metal, 1.63 * s, 'shaft', 1);
+      sliver(I, blend(a, end, 0.51), end, 0.99 * s, trimMetal[id], 0.99 * s, 'shaft', 1);
+      sliver(I, blend(a, end, 0.52), blend(a, end, 0.59), 1.8 * s, tint, 1.8 * s, 'shaft');
+    }
+    if (collapse > 0.998) return;
+    const axle = frame(stator, [0, -4.1, 0]);
+    bearing(axle, 6.82, 7.24, enamel, trimMetal[id], light, t);
+    // Exposed rear clutch: the boss turns away often on a second kick.
+    const clutch = frame(stator, [0, -4, 0], 0, PI);
+    bearing(clutch, 6.26, 1.03, metal, trimMetal[id], tint, -t * 0.96);
+    for (let i = 0; i < 6; i++) {
+      const pawl = frame(clutch, [0, 1.1, 0], (i * TAU) / 6 - t * 0.96);
+      solid(pawl, 'box', [0, 0, 4.14], [0.71, 0.43, 0.72], trimMetal[id], 1, 0.04, null, 0);
+    }
+    const n = [8, 6, 5, 9][id];
+    const rotor = frame(ring, Ink3.zero, [0.29, -0.93, 0.78, -1.31][id] * t + shock * 0.12);
+    for (let i = 0; i < n; i++) {
+      const seat = frame(rotor, Ink3.zero, (i * TAU) / n);
+      const gap = 3.34 * p + 3.17 * shock;
+      const sweep = [4, -3, 6, -9][id];
+      const start = [0, 0, 5],
+        end = [sweep, 0, 32.8];
+      sliver(seat, start, end, 1.23, metal, 0.98, 'rod', 1);
+      sliver(seat, [0, 1.04, 6.1], [sweep * 0.87, 0.91, 28.5], 0.41, trimMetal[id], 0.45, 'blade', 1);
+      const piston = frame(seat, [0.66 * sweep, 0, 21.5 + gap], 0.033 * sweep);
+      solid(piston, 'box', Ink3.zero, [1.85, 1.54, 3.57], enamel, 1, 0.12);
+      solid(piston, 'box', [0, 0, 1.26], [2.03, 1.68, 0.45], tint, 2, 0.01, null, 0);
+    }
   }
   // Open a second layer of tapered vanes behind the hub. Bias long points
   // toward the sky so they clear the floor even in a kneeling stance.
@@ -1045,7 +1336,13 @@ const Regalia = (() => {
       age = row ? t - row.since : 0;
     const p = power(f, t),
       colors = palettes[f.variant || 0];
-    if (p > 0.006) armor(rig, p, t, colors);
+    if (typeof Forge !== 'undefined' && Forge.active()) {
+      armor(f, rig, p, t, colors, age);
+      const saved = Ink3.fade;
+      Ink3.fade = saved * opacity(f, t);
+      transmission(f, rig, ring, t, p, colors);
+      Ink3.fade = saved;
+    } else if (p > 0.006) inkArmor(rig, p, t, colors);
     if (!row && !p) return;
     const alpha = Ink3.fade;
     Ink3.fade = alpha * (mode === 'fall' && (!row.bound || row.finishing) ? 1 - smooth(0.39, 0.82, age) : 1);

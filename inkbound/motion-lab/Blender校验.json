@@ -1,0 +1,14 @@
+{
+  "bones": 49,
+  "parts": 78,
+  "frames": 385,
+  "contacts": [
+    126,
+    226
+  ],
+  "vertices": 40952,
+  "triangles": 76916,
+  "max_joint_error_m": 9.122626701005677e-07,
+  "max_part_error_m": 1.0447828854893508e-06,
+  "max_axis_error": 2.6232075437864143e-06
+}

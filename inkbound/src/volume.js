@@ -74,6 +74,7 @@ const Ink3 = (() => {
     layout(location=5) in vec3 o;
     layout(location=6) in vec4 pigment;
     layout(location=7) in vec4 style;
+    layout(location=8) in vec4 coat;
     uniform vec4 lens; // focal length, distance to target, perspective weight, fog
     uniform vec4 screen;
     uniform mat3 view;
@@ -100,6 +101,11 @@ const Ink3 = (() => {
       vec3 N=normalize(mat3(cross(y,z),cross(z,x),cross(x,y))*n0);
       altitude=lens.w>.831?a.y:100.;worldNormal=N; normal=normalize(view*N);
       local=p; col=pigment; attr=style;
+      if(style.y<-.5){
+        col.rgb=coat.rgb;
+        if(coat.r>.55&&coat.g<.4&&coat.b<.34)col.rgb=pigment.rgb*(coat.r*1.14);
+        attr.y=coat.a>.9?2.:coat.a>.55?1.:0.;
+      }
       if(pass==2){
         if(style.w<.5 || o.y>370.) {gl_Position=vec4(2.,2.,2.,1.);return;}
         a.xz+=a.y*vec2(.54,.29);a.y=0.;
@@ -224,13 +230,20 @@ const Ink3 = (() => {
         data = d;
         indices = idx;
       }
+      register(name, data, indices, profile);
+    }
+    function register(name, data, indices, profile, armor = false) {
       let vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
       for (let i = 0; i < 2; i++) {
         gl.enableVertexAttribArray(i);
-        gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12);
+        gl.vertexAttribPointer(i, 3, gl.FLOAT, false, armor ? 40 : 24, i * 12);
+      }
+      if (armor) {
+        gl.enableVertexAttribArray(8);
+        gl.vertexAttribPointer(8, 4, gl.FLOAT, false, 40, 24);
       }
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
@@ -252,6 +265,23 @@ const Ink3 = (() => {
         buf: new Float32Array(1024 * 20),
       };
     }
+    if (typeof ForgeParts !== 'undefined') {
+      const bytes = (str) => Uint8Array.from(atob(str), (ch) => ch.charCodeAt(0)).buffer;
+      for (const [name, [count, verts, indices, profile]] of Object.entries(ForgeParts)) {
+        const src = new DataView(bytes(verts)),
+          data = new Float32Array(10 * count);
+        for (let i = 0; i < count; i++) {
+          const v = 14 * i,
+            a = 10 * i;
+          for (let j = 0; j < 3; j++) {
+            data[a + j] = src.getInt16(v + 2 * j, true);
+            data[a + 3 + j] = src.getInt8(v + 6 + j) / 127;
+          }
+          for (let j = 0; j < 4; j++) data[a + 6 + j] = src.getUint8(v + 9 + j) / 255;
+        }
+        register('forge' + name, data, new Uint16Array(bytes(indices)), profile, true);
+      }
+    }
     const ball = (n) => Array.from({ length: n + 1 }, (_, i) => [-cos((PI * i) / n), sin((PI * i) / n)]);
     const tuft = [[0, 0]];
     for (let k = 0; k <= 28; k++) {
@@ -264,7 +294,17 @@ const Ink3 = (() => {
     lathe('pearl', ball(6), 10);
     // A unit triangular prism. Fracture maps its top three corners to the
     // surface of each displaced paving stone with an affine instance frame.
-    lathe('slab', [[-1, 0], [-1, 1], [0, 1], [0, 0]], 3, true);
+    lathe(
+      'slab',
+      [
+        [-1, 0],
+        [-1, 1],
+        [0, 1],
+        [0, 0],
+      ],
+      3,
+      true,
+    );
     lathe(
       'shaft',
       [

@@ -731,7 +731,7 @@ function doDash() {
   p.dash = Martial.rollLength;
   if (p.tech) Technique.clear(p);
   if (p.spin > 0) {
-    p.form.caught = Quill.spinCurve(Quill.spinOf(p));
+    p.form.caught = Quill.spinCurve(Quill.spinOf(p), p.weapon);
     p.spin = 0;
   }
   p.inv = max(0.38, p.inv);

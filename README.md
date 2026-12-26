@@ -12,7 +12,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | --- | --- | --- | --- |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
 | [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　三章 21 个战区，四岛登陆后进军长浦，步兵可进房、破墙、登顶。另有机场空降守塔。炮火能摧毁建筑，残骸与路障可提供掩护。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | [第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=71) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#airport) · [四岛战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=71) · [3 分钟巷战实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet) · [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
-| [`inkbound/`](./inkbound/) | **白板幸存者 · INKBOUND**　火柴人从白板走进四境。用斗篷夺下敌兵的武器，或缠住首领，与队友破防、挑空、合力处决。三只灵宠、四种兵器，下载版支持四人局域网合作。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
+| [`inkbound/`](./inkbound/) | **白板幸存者 · INKBOUND**　从白板走进四境。机关武者挥笔转枪，斗篷夺兵，灵宠协攻，最多四人联手挑飞首领、空中接力和合力处决。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [动作实验室](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/#battle) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
 | [`market-dash/`](./market-dash/) | **超市大作战 · MARKET DASH**　1–4 人超市派对。房主布置卖场、下达任务，好友扫码进房，分头采购、改价、收银。小心小票上多出来的苹果！ | Blender + Three.js + WebGL 2 + Node.js + WebSocket | [网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) |
 | [`poffy/`](./poffy/) | **团子消消乐 · POFFY**　四种消除玩法，沿藤蔓从森林攀到星空。救出冰封和藤锁中的动物，组合萌宠大招挑战守卫。支持键盘、鼠标与触屏。 | JavaScript + Canvas 2D + CSS 3D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/poffy/) · [实机视频](https://shfzhangjian.github.io/AI_GTA/poffy/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/poffy/Poffy.zip) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/poffy) |
 | [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
@@ -99,7 +99,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
 - vanguard → [项目说明](./vanguard/README.md) · [中文手册](./vanguard/source/README.md) · [模拟与渲染](./vanguard/source/src/) · [网页联机](./vanguard/source/src/web-room.js) · [房间规则](./vanguard/source/src/room.js) · [局域网服务](./vanguard/source/server.mjs)
-- inkbound → [操作与开房](./inkbound/README.md) · [夺兵](./inkbound/src/seize.js) · [合作破势](./inkbound/src/boss-bind.js) · [联机主机](./inkbound/lan.cjs) · [实机录制](./inkbound/making/knot-film.cjs)
+- inkbound → [操作与开房](./inkbound/README.md) · [夺兵](./inkbound/src/seize.js) · [合作破势](./inkbound/src/boss-bind.js) · [联机主机](./inkbound/lan.cjs) · [实机录制](./inkbound/making/forge-film.cjs)
 - market-dash → [玩法与开房](./market-dash/README.md) · [房间服务](./market-dash/source/src/host.js) · [Blender 模型](./market-dash/source/art/) · [实机录制](./market-dash/source/capture/README.md)
 - poffy → [玩法与操作](./poffy/README.md) · [消除规则](./poffy/src/game.js) · [萌宠进化](./poffy/src/evolution.js) · [游戏封面](./poffy/media/cover.webp)
 - vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
@@ -446,11 +446,11 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 ## 白板幸存者 · INKBOUND
 
-[在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) · [操作与源码](./inkbound/README.md)
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [动作实验室](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/#battle) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) · [操作与源码](./inkbound/README.md)
 
-主菜单按 **O** 进入缠兵演武，按 **I** 卷住兵器，再按 **Z** 夺下来。首领试炼勾选「三人讨伐」，靠近按 **I** 缠住首领，搭档会从侧面破防。局域网中由队友按 **U** 或 **F** 接手。首领变身后半血以内，接上空中连击和合力处决。按 **V** 切换俯视和第三人称，按 **T** 回到手绘白板。
+在动作实验室可按四分之一速或逐帧查看脚步、缠绕和接力，按 **0** 切换机关甲和墨绘装。主菜单按 **O** 进入缠兵演武，按 **I** 卷住兵器，再按 **Z** 夺下来。首领试炼勾选「三人讨伐」，靠近按 **I** 缠住首领，搭档会从侧面破防。局域网中由队友按 **U** 或 **F** 接手。首领变身后半血以内，接上空中连击和合力处决。按 **V** 切换俯视和第三人称，按 **T** 回到手绘白板。
 
-[![白板幸存者，点击观看 45 秒夺兵合击实机剪辑](./hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
+[![白板幸存者，点击观看 45 秒机关武者实机剪辑](./hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
 
 ## 超市大作战 · MARKET DASH
 

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle r='16' cx='20' cy='18' fill='%23fff7e6' stroke='%23171410' stroke-width='4'/%3E%3Cpath stroke='%23171410' stroke-width='3' d='M9 15l8 6m6 0 8-6'/%3E%3Cpath fill='%23e62b17' d='M2 27l28 3 9-5-5 12-28 1z'/%3E%3C/svg%3E">
+<title>白板幸存者 · 机关武者 / 动作实验室</title>
+<style>/*STYLE*/</style>
+<body>
+<header>
+ <div class="brand"><i class="seal"><em></em><em></em><em></em></i><div><b>机关武者</b><small>INKBOUND &nbsp; / &nbsp; MOTION LAB</small></div></div>
+ <div class="modes" id="modes"><button data-mode="0"><b>A</b><span>原版</span></button><button class="on" data-mode="1"><b>B</b><span>重构</span></button><button data-mode="2"><i data-i="split"></i><span>对比</span></button><button id="battle" title="实战动作实验室"><span>实战</span></button></div>
+ <div class="utility"><button id="import" title="用本机视频驱动模型 · 建议横向固定机位，全身朝右"><i data-i="upload"></i><span>导入动作</span></button><input type="file" hidden id="file" accept="video/*">
+ <button class="square" id="audio" aria-label="开启声音" title="开启声音"><i data-i="mute"></i></button>
+ <button class="square" id="fullscreen" title="全屏" aria-label="全屏"><i data-i="expand"></i></button></div>
+</header>
+<section id="warroom" aria-label="实战动作实验室" hidden>
+ <iframe id="arena" allow="autoplay; fullscreen" title="白板幸存者实战演武"></iframe>
+ <div class="dock">
+ <nav id="drills" aria-label="实战场景">
+ <button data-scene="arm">兵器试招</button><button data-scene="pet">灵宠</button>
+ <button data-scene="practice">格挡</button><button data-scene="live">自由拆招</button>
+ <button data-scene="silk-duel">斗篷夺兵</button><button data-scene="duo">借力跃击</button>
+ <button data-scene="trio">空中接力</button>
+ <select id="bosses" aria-label="选择三人讨伐的首领"><option value="" disabled selected>三人讨伐</option><option value="0">无穷之主</option><option value="1">霜角枪王</option><option value="2">赤焰棍侯</option><option value="3">青羽影使</option></select>
+ <button data-scene="paper">白板</button><button data-scene="start">冒险</button><button data-scene="intro">序章</button>
+ </nav>
+ <div id="review"><button id="repeat" title="重新开始本场">重开</button><button id="metal" title="切换机关武者与墨绘武者">换装</button><button data-rate=".25">¼×</button><button data-rate="1" class="on">1×</button><button id="freeze">暂停</button><button id="single" title="单步推进 1/60 秒">逐帧</button></div>
+ </div>
+</section>
+<main>
+ <canvas id="scene" aria-label="可旋转的三维训练场，拖动环视，滚轮缩放"></canvas>
+ <div class="vignette"></div>
+ <div class="half" id="left"><div class="tag"><b>A</b><span>原版动作</span></div><div class="stats"></div></div>
+ <div class="half b" id="right"><div class="tag"><b>B</b><span>动力学重构</span></div><div class="stats"></div></div>
+ <div class="hitlabel" id="hitlabel"></div>
+ <div class="toast" id="toast" role="status"></div>
+ <div class="tools">
+  <button id="bones" aria-label="骨架与重心" title="显示骨架、重心投影、击打轨迹"><i data-i="bone"></i><span>骨架</span></button>
+  <button id="fx" class="on" aria-pressed="true" title="击中时的浮尘、火星与震动"><i data-i="spark"></i><span>特效</span></button>
+  <button id="analysis" title="显示接触时刻、支撑脚漂移和受力读数"><i data-i="scope"></i><span>测量</span></button>
+ </div>
+ <div id="angles"><button class="on" data-camera="film"><i data-i="camera"></i><span>跟拍</span></button><button data-camera="side"><i data-i="frame"></i><span>侧视</span></button><button data-camera="turn" title="隐藏靶子，环绕武者"><i data-i="orbit"></i><span>环视</span></button><button id="reset" title="重置镜头" aria-label="重置镜头"><i data-i="reset"></i></button></div>
+ <div id="badge"><span></span>拖动环视 &nbsp;·&nbsp; 滚轮缩放</div>
+ <div id="info" hidden></div>
+</main>
+<footer>
+ <div class="controls">
+  <div class="playgroup"><button id="prev" title="上一帧 ←" aria-label="上一帧"><i data-i="prev"></i></button>
+   <button id="play" title="暂停 / 播放 · 空格" aria-label="暂停 / 播放"><i data-i="pause"></i></button>
+   <button id="next" title="下一帧 →" aria-label="下一帧"><i data-i="next"></i></button></div>
+  <div class="clips"><button class="on" data-clip="all">整套连招</button><button data-clip="walk">步法</button><button data-clip="punch">冲拳</button><button data-clip="kick">前蹬</button><button hidden data-clip="video">我的动作</button></div>
+  <div class="time"><b id="current">0.00</b><em>/</em><span id="end">6.40 s</span></div>
+  <div class="speeds"><button data-speed=".25">¼×</button><button data-speed=".5">½×</button><button class="on" data-speed="1">1×</button></div>
+  <button id="loop" title="循环播放" aria-label="循环播放" class="on"><i data-i="loop"></i></button>
+ </div>
+ <div class="scrub"><div class="track"></div><div id="fill"></div><div id="marks"></div><input id="seek" aria-label="播放进度" type="range" min="0" max="1" step=".0001" value=".15"><div id="pin"></div></div>
+</footer>
+<dialog id="guide"><button class="close" aria-label="关闭">×</button><h2>用视频驱动武者</h2><p>选一段单人全身视频，建议使用固定机位，人物侧身面向画面右侧。头和双脚尽量不要出画。</p><p>仅在此设备处理前 6 秒。推荐 H.264 MP4。单机位的遮挡和深度会影响还原，A 显示原始重定向，B 加入支撑脚锁定。</p><button id="pick">选择本机视频</button></dialog>
+<script type="application/octet-stream" id="gameFile">/*GAME*/</script>
+<script>/*BUNDLE*/</script>
+</body></html>

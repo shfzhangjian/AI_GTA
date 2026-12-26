@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "inkbound-motion-lab",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tools/measure.mjs && node tools/contacts.mjs && node tools/clearance.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0",
+    "esbuild": "0.25.12"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

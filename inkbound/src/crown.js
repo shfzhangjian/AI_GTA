@@ -177,7 +177,10 @@ const Crown = (() => {
     const duration = last ? r.duration - (g.time - r.since) + times.finish : 0.6;
     const goal = last ? 74 : [62, 80, 66][r.index] + [8, 0, -5, 12][r.variant];
     const gravity = last ? 142 : 725;
-    r.flight = { at: g.time, z, gravity, speed: (goal - z) / duration + 0.5 * gravity * duration };
+    // The centre of mass changes velocity at contact. The joints catch
+    // up a little later, starting from the old velocity on the very same frame.
+    const incoming = r.flight ? r.flight.speed - r.flight.gravity * (g.time - r.flight.at) : 0;
+    r.flight = { at: g.time, z, gravity, incoming, speed: (goal - z) / duration + 0.5 * gravity * duration };
     if (!r.index) {
       g.slow = max(g.slow, 0.32);
       wave(f, 118, gold, 0.27);
@@ -394,8 +397,12 @@ const Crown = (() => {
     });
     if (r.bound) {
       const z = altitude(r, g.time);
-      const gravity = 690;
-      down.flight = { at: g.time, z, gravity, speed: -z / 0.42 + 0.21 * gravity };
+      // Finish the current arc without a second upward hitch. Solve the
+      // downward acceleration from the remaining height and the slam cue.
+      const incoming = r.flight ? r.flight.speed - r.flight.gravity * (g.time - r.flight.at) : 0;
+      const speed = clamp(incoming, -z / 0.42, 0);
+      const gravity = (2 * (z + 0.42 * speed)) / (0.42 * 0.42);
+      down.flight = { at: g.time, z, incoming, gravity, speed };
     }
     if (r.finishing) f.hp = 1;
     g.slow = max(g.slow, 0.46);
@@ -434,6 +441,22 @@ const Crown = (() => {
     } else m.wrist[2] -= 6.7 * clear;
     if (m.feet)
       m.feet = m.feet.map((q, i) => Ink3.blend([i ? 11 : -11, 2.64, i ? 7 : -8], q, smooth(0, 32, z)));
+    if (a.bound) {
+      // Decelerate the grip before the elbow and counter-rotate the pelvis.
+      // A heavy staff takes longer to settle than the telescoping baton.
+      const stress = sin(PI * smooth(0.15, [0.73, 0.96, 0.84, 0.58][a.weapon], v));
+      const footfall = smooth(0.58, 0.81, v) * (1 - smooth(0.81, 1, v)) * (1 - smooth(0, 30, z));
+      const torque = stress * a.sign * [0.07, 0.14, 0.056, 0.095][a.weapon];
+      m.hip[1] -= footfall * (a.closer ? 4.6 : 3.4);
+      m.lean += 0.16 * footfall - 0.055 * stress;
+      m.twist -= torque;
+      m.bank += torque * 0.48;
+      if (m.feet) {
+        const trailing = a.sign > 0 ? 0 : 1;
+        m.feet[trailing][1] += 3.8 * stress + 2.8 * footfall;
+        m.feet[trailing][2] -= 4.7 * stress;
+      }
+    }
     return m;
   }
   // When a break interrupts a cut, bake the current idle/attack blend

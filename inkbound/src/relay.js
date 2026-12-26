@@ -249,6 +249,36 @@ const Relay = (() => {
     const w = smooth(a.hit * 0.47, a.hit * 0.97, u);
     if (role === 2) m.wrist[2] += 14 * (1 - w) * smooth(0, 0.16, u);
     if (role === 3 && !a.ready) m.wrist[2] += 12 * (1 - w);
+    // Switch leading legs through a bent-knee gather. Link from the
+    // preceding contact instead of snapping into a split at altitude.
+    if (role > 1 && z > 0) {
+      const gather = smooth(0, 0.48 * a.hit, u);
+      const arc = smooth(4, 74, z);
+      const sweep = smooth(0.12, 0.91, u / a.hit);
+      const carry = role === 3 && a.ready?.feet;
+      const positions = [
+        [
+          [-10, 14, -20],
+          [8, 21, 17],
+        ],
+        [
+          [-11, 19, 10],
+          [10, 13, -20],
+        ],
+        [
+          [-10, 11, -22],
+          [9, 14, 12],
+        ],
+      ][role - 2];
+      m.feet = positions.map((q, i) => {
+        const k = i ? 1 : -1;
+        const start = carry?.[i] || [k * 10, k > 0 ? 16 : 9, k > 0 ? 9 : -20];
+        const tuck = [k * (role === 4 ? 7.6 : 9), 14 + arc * 5 + i * 2, k * 5 - 2];
+        const extend = [q[0], q[1] + (role === 4 ? 3 : 0) * (1 - w), q[2]];
+        const airborne = Ink3.blend(Ink3.blend(start, tuck, gather), extend, sweep);
+        return Ink3.blend([k * 12.3, 2.55, k * 5.4], airborne, smooth(0, 25, z));
+      });
+    }
     if (!w) return m;
     m.slide = 0;
     if (role === 4) {
@@ -265,24 +295,6 @@ const Relay = (() => {
     m.lat = mix(role === 2 ? -1.57 : role === 4 ? -0.34 : -0.87 * s, yaw, w);
     m.up = mix(role === 2 ? 0.41 : role === 4 ? 1.42 : -0.61, pitch, w);
     m.trail = u > a.hit * 0.36;
-    if (role > 1 && z > 24) {
-      const v = smooth(24, 79, z);
-      m.feet =
-        role === 2
-          ? [
-              [-10, 10 + 4 * v, -20],
-              [8, 14 + 7 * v, 17],
-            ]
-          : role === 3
-            ? [
-                [-11, 13 + 6 * v, 10],
-                [10, 7 + 6 * v, -20],
-              ]
-            : [
-                [-10, 5 + 6 * v, -22],
-                [9, 8 + 6 * v, 12],
-              ];
-    }
     return m;
   }
   // A short contact hold gives way to rotation around the grip. A rising
