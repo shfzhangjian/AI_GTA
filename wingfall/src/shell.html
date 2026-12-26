@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WINGFALL 翼落 | 极限翼装飞行</title>
+<meta name="description" content="从运输机跳出，沿雪峰和林海滑翔，切换头盔视角俯冲北京、上海和巴黎。三套翼装，19 道航标。">
+<meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/hub/art/wingfall.webp">
+<meta name="theme-color" content="#08111b">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#08111b;color:#fafafa;overflow:hidden;font-family:"Bahnschrift","Microsoft YaHei UI","Microsoft Yahei",sans-serif;user-select:none;touch-action:none;--hot:#ff582e;--accent:var(--hot)}
+button{background:none;color:inherit;font:inherit;cursor:pointer;border:0;outline-offset:4px;padding:0}
+button:hover{filter:brightness(1.18)}button:active{translate:0 1px}
+canvas,.cover,#boot{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{cursor:grab}
+#hud:active{cursor:grabbing}
+#boot{background:#0c151e;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;z-index:15}
+[hidden]{display:none!important}
+#boot strong{font:bold italic 55px 'Arial Black',sans-serif;letter-spacing:-4px}
+#boot i{width:210px;height:2px;background:linear-gradient(90deg,transparent 0%,var(--hot),transparent 52%);background-size:200% 100%;animation:load 1.4s infinite}
+@keyframes load{to{background-position:-200% 0}}
+#loading{font-size:13px;color:#aabecf;letter-spacing:3px}
+#home,#end,#break,#mobile{display:none}
+[data-mode=hangar] #home,[data-mode=done] #end,[data-mode=crash] #end,[data-mode=pause] #break{display:flex}
+#home{font-size:min(1.32vw,2.03vh);padding:2.65em 4.25em;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,rgba(4,11,20,.95) 0%,rgba(6,14,24,.78) 24%,rgba(4,12,21,.15) 51%,transparent 70%),linear-gradient(0deg,#010810bd,transparent 25%,transparent 84%,#05101b6b)}
+header,footer,.row,.tools,.brand,.suits{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+.brand{font-size:.82em;letter-spacing:.22em;gap:.92em;font-weight:650}
+.brand svg{width:3em;fill:var(--hot)}
+.tools{gap:.58em}
+.tools button{font-size:.8em;height:2.7em;min-width:2.7em;border:1px solid #fff4;background:#06101a55;display:grid;place-items:center;transition:.25s}
+.tools button:hover,.ghost:hover{background:#fff2}
+.tools button:first-child{padding:0 1em}
+.tools svg{stroke:currentColor;fill:none;stroke-width:1.8;width:1.38em}
+#mute.off svg{opacity:.4}
+#mute.off{background:linear-gradient(45deg,transparent 46%,white 47% 50%,transparent 51%)}
+#home main{max-width:26em}
+.kicker{display:flex;align-items:center;gap:.75em;color:#f4f5f5;font:bold .78em Consolas,monospace;letter-spacing:.18em}
+.kicker i{display:block;width:2.5em;height:.22em;background:var(--hot)}
+h1{margin:.115em 0 .005em -.025em;font:normal 6.87em/.99 Impact,'Arial Black',sans-serif;font-stretch:condensed;letter-spacing:-.022em;transform:skewX(-10deg);width:max-content}
+h1 span{color:#ff5a30}
+.sub{display:flex;align-items:center;gap:1em;letter-spacing:.34em;font-size:1.16em;font-weight:700;margin:.38em 0 2.26em}
+.sub span{color:#acbcc9;font-size:.67em;letter-spacing:.24em;border-left:1px solid #b1bbc166;padding-left:1.35em}
+.row{justify-content:space-between}
+.row strong{font-size:.85em;letter-spacing:.15em}
+.row button{font-size:.8em;color:#ced8e2}
+.row button b{color:#b5ffde;margin-left:.25em}
+.suits{gap:.5em;margin:.8em 0 1.05em}
+.suit{position:relative;display:flex;align-items:center;gap:.46em;width:8.32em;text-align:left;height:4.28em;padding:.6em .65em;background:linear-gradient(110deg,#36465599,#192b3891);border:1px solid #b0c3d142;transition:background .2s}
+.suit:hover{background:#455669aa}
+.suit svg{width:2.76em}
+.suit b{font-size:.98em;white-space:nowrap}
+.suit small{display:block;font-size:.68em;margin-top:.1em;color:#d7e0e5;letter-spacing:.1em}
+.suit.selected{border-color:var(--accent);box-shadow:inset 0 -2px var(--accent);background:color-mix(in srgb,var(--accent) 18%,#132333aa)}
+#stats{display:flex;font-size:.75em;gap:2.47em;color:#beccda}
+#stats b{color:white;font:500 1.67em 'Bahnschrift',sans-serif}
+#stats small,#numbers small{display:block;font-size:.94em;letter-spacing:.08em;color:#bac7d1;margin-bottom:.24em}
+.main{background:var(--hot);color:white;font-weight:bold;display:flex;gap:1em;justify-content:center;align-items:center;min-width:10em;padding:1em 1.7em;letter-spacing:.13em;transition:filter .18s;clip-path:polygon(0 0,100% 0,100% 72%,95% 100%,0 100%)}
+#jump{margin-top:1.7em;width:100%;font-size:1.1em;padding:.88em 1.48em;justify-content:space-between}
+kbd{font:600 .75em Consolas,monospace;letter-spacing:.12em;border:1px solid #fffb;padding:.14em .44em;border-radius:3px;color:white}
+#jump span{display:flex;gap:1em;align-items:center}
+#jump svg{width:1.35em;fill:none;stroke:white;stroke-width:2.2}
+#segments{display:flex;gap:.64em;margin-top:.62em}
+#segments button{font-size:.83em;flex:1;background:#0b1a2887;border:1px solid #c4d9ef59;display:flex;align-items:center;justify-content:center;gap:1.3em;padding:.7em .3em;letter-spacing:.09em}
+#segments button:hover{background:#425670a8;border-color:#fff9}
+#segments kbd{font-size:.94em;border-color:#93a9bf}
+footer{color:#c8d3dc;font-size:.78em;letter-spacing:.06em}
+footer kbd{margin-right:.45em}footer b{color:white}footer i{display:inline-block;background:#ffffff47;height:.9em;width:1px;margin:0 1.35em;vertical-align:middle}
+#mission{text-align:right;position:absolute;right:4.25em;bottom:6.45em;text-shadow:0 2px 10px #001321}
+#mission small{font:600 .73em Consolas,monospace;letter-spacing:.16em}
+#mission small:before{content:"";display:inline-block;width:.57em;height:.57em;margin-right:.7em;background:#83ffbd;border-radius:100%;box-shadow:0 0 11px #2dffba}
+#mission strong{display:block;font:400 2.18em Impact,sans-serif;letter-spacing:.022em;margin:.1em 0 .17em}
+#mission strong span{font:600 .39em Bahnschrift,sans-serif}
+#mission p{font-size:.82em;margin:0}
+.panel{background:#020913b5;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;z-index:5;font-size:clamp(13px,min(1.26vw,2.2vh),23px)}
+.dialog{min-width:min(33em,91vw);max-width:94vw;border-top:3px solid var(--hot);background:linear-gradient(120deg,#192938,#0d1a25);box-shadow:0 20px 100px #0004;padding:2.4em}
+.dialog h2{margin:0;font-size:2.1em;letter-spacing:.05em}
+.dialog p{color:#d1dde8;line-height:1.8;margin:.95em 0 1.6em}
+.dialog .row{gap:1em}
+.ghost{border:1px solid #ffffff50;padding:1em 1.3em}
+#numbers{display:flex;gap:1.8em;margin-bottom:2em}
+#numbers strong{font-size:1.37em}
+#help{z-index:9}#help .dialog{width:37em}
+#help article{display:grid;grid-template-columns:1fr 1fr;gap:1.25em;border-block:1px solid #fff2;padding:1.4em 0;margin-top:1.3em}
+#help article span{display:flex;justify-content:space-between;gap:1em;font-size:.9em}
+#help article kbd{font-size:.95em}
+#close{font-size:1.55em}
+#route{position:absolute;right:4.25em;top:20%;padding:1.38em 1.42em 1.54em;width:18.96em;background:linear-gradient(120deg,#0a1620e6,#080e18c9);backdrop-filter:blur(13px);border-top:2px solid var(--hot)}
+#route small{font:600 .64em Consolas,monospace;letter-spacing:.15em;color:#b5c4ce}
+#route p{font-size:.76em;color:#c0ccd8;margin:.72em 0 1.52em;letter-spacing:.03em}
+.choose{display:flex;gap:.28em;margin-top:.8em}
+.choose button{flex:1;font-weight:650;background:#9ac7ea14;color:#dce5ed;padding:.67em 0;border:1px solid #b4c1cc36;letter-spacing:.1em;font-size:.88em}
+.choose button:hover{background:#8a9eae5c}
+.choose button[aria-pressed=true]{background:#ff5a32;color:white;border-color:#ff5a32}
+.sky button[aria-pressed=true]{background:#f1f6fe;color:#101d2a;border-color:white}
+@media(orientation:portrait){
+#route{position:static;width:26em;align-self:flex-start;padding:1.1em;margin-bottom:1.1em}
+#route p,#route .row{display:none}.choose{margin:.15em 0}.choose+.sky{margin-top:.6em}
+#home{font-size:min(2.95vw,1.87vh);padding:2em 2.4em;background:linear-gradient(0deg,#050d19ef 20%,#021122a6 44%,transparent 70%,#07131c78)}
+#home main{margin-top:auto;margin-bottom:2em}#mission,footer span:first-child{display:none}
+footer{justify-content:flex-start}#home h1{font-size:6.1em}
+.dialog{padding:1.35em}.dialog .row{flex-wrap:wrap}#numbers{gap:1.2em}
+}
+@media(pointer:coarse){[data-mode=flying] #mobile{position:fixed;right:2%;top:20%;display:grid;gap:8px}#mobile button{background:#04131c99;color:white;padding:9px 13px;border:1px solid #fff7}}
+#briefing{display:none;align-items:flex-end;padding:clamp(22px,7vw,110px);background:linear-gradient(0deg,#040e1aed,transparent 78%)}
+[data-mode=briefing] #briefing{display:flex}
+#briefing section{width:min(360px,100%)}
+#briefing h2{font-size:clamp(31px,5vw,54px);line-height:1.06;margin:12px 0;color:#fff}
+#briefing small{letter-spacing:.19em;color:#fca777;font-weight:bold}
+#briefing p{margin:0 0 21px;font-size:14px;color:#d8e8f3}
+#briefing .main{width:100%;height:50px;margin:0;font-size:16px}
+#demoBack{margin-top:14px;padding:6px 0;color:#fff;font-size:14px}
+#loading{max-width:85vw;text-align:center;line-height:1.6}
+</style>
+</head>
+<body data-mode="hangar">
+<canvas id="view"></canvas><canvas id="hud"></canvas>
+<div class="cover" id="home">
+<header>
+<div class="brand"><svg viewBox="0 0 58 35"><path d="M0 2h13l16 16L45 2h13L29 32zM20 2h18l-9 9z"/></svg>WINGFALL　/　空降行动</div>
+<nav class="tools">
+<button id="quality" title="切换画质">高清</button>
+<button id="mute" aria-label="声音" title="声音 M"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="full" aria-label="全屏" title="全屏 F"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+<button id="info" aria-label="飞行手册" title="飞行手册 H"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9c0-4 6-4 6 0 0 2-3 2-3 5m0 2v2"/></svg></button>
+</nav></header>
+<main>
+<div class="kicker"><i></i> 05　/　AFTERGLOW </div>
+<h1>WING<span>FALL</span></h1>
+<div class="sub">翼落<span>极限翼装飞行</span></div>
+<div class="row"><strong>选择翼装</strong><button id="assist" title="G 切换航线辅助">航线辅助 <b>开</b></button></div>
+<div class="suits">SUITBUTTONS</div>
+<div id="stats"></div>
+<button class="main" id="jump"><span>助跑跳机 <kbd>SPACE</kbd></span><svg viewBox="0 0 30 20"><path d="M0 10h27m-9-8 9 8-9 8"/></svg></button>
+<div id="segments"><button id="narrows" title="从 1.83 公里开始头盔视角练习"><kbd>5</kbd>岩缝穿林</button><button id="avenue" title="从 4.96 公里开始头盔视角练习"><kbd>6</kbd>闹市俯冲</button></div>
+</main>
+<aside id="route">
+<div class="row"><strong>城市航段</strong><small>05　/　CITY RUN</small></div>
+<div class="choose"><button data-district="beijing">北京</button><button data-district="shanghai">上海</button><button data-district="paris">巴黎</button></div>
+<p id="destination"></p>
+<div class="row"><strong>进城时段</strong></div>
+<div class="choose sky"><button data-sky="day">晴昼</button><button data-sky="dusk">黄昏</button><button data-sky="rain">雨夜</button></div>
+</aside>
+<aside id="mission"><small>WF-07　 /　准备就绪</small><strong>2,430 <span>M</span></strong><p>雪岭穿城　·　6.47 km　·　19 道航标</p></aside>
+<footer><span><kbd>A</kbd><kbd>D</kbd>换装<i></i><kbd>C</kbd>飞行中切换视角<i></i><kbd>H</kbd>飞行手册</span><span>个人最佳　<b id="best">—</b>　PTS</span></footer>
+</div>
+<div class="cover panel" id="help" hidden><section class="dialog">
+<div class="row"><h2>飞行手册</h2><button id="close">×</button></div>
+<article>
+<span>左转 / 右转 <kbd>A D</kbd></span><span>俯冲 / 拉起 <kbd>W S</kbd></span>
+<span>跳机 / 开伞 <kbd>SPACE</kbd></span><span>切换辅助 <kbd>G</kbd></span>
+<span>切换视角 <kbd>C / 1–4</kbd></span><span>环绕 / 缩放 <kbd>拖动 / 滚轮</kbd></span>
+<span>显隐仪表 <kbd>V</kbd></span><span>重新跳机 <kbd>R</kbd></span>
+<span>暂停 / 继续 <kbd>ESC</kbd></span><span>声音 / 全屏 <kbd>M F</kbd></span>
+<span>头盔低头 <kbd>按住 X</kbd></span><span>看左右翼 <kbd>头盔中拖动</kbd></span><span>左 / 右横滚 <kbd>Q E</kbd></span><span>帮助 <kbd>H</kbd></span></article>
+<p>进城前会逐渐切换到所选的时段。北京和上海需从高架桥下方穿过，巴黎航段飞越铁塔广场和凯旋门。头盔视角下按住 X、Shift 或在屏幕右侧向下拖动可低头，放开回正。</p>
+<p>机舱中按 5 或 6 可跳到岩缝或闹市练习，练习分数不计入个人最佳。北京和上海开启辅助时，会在主街自动俯冲并拉起。开启辅助后，松开方向键会自动修正航线，抵达海岸后自动开伞。手动模式请在海岸提示出现时按空格开伞。触屏可在画面上滑动转向、俯冲或拉起。</p>
+</section></div>
+<div class="cover panel" id="break"><section class="dialog"><h2>已暂停</h2><p>按 Esc 继续飞行，按 H 查看飞行手册。</p><div class="row"><button class="main" id="resume">继续飞行</button><button class="ghost" id="restart">重新跳机</button><button class="ghost" id="back">返回机舱</button></div></section></div>
+<div class="cover panel" id="end"><section class="dialog"><h2 id="outcome"></h2><p id="why"></p><div id="numbers"></div><div class="row"><button class="main" id="replay">再次跳机</button><button class="ghost" id="again">返回机舱换装</button></div></section></div>
+<div id="mobile"><button id="hold">暂停</button><button id="look">视角</button><button id="pull">开伞</button></div>
+<div class="cover" id="briefing"><section>
+<small>WINGFALL　/　头盔视角</small>
+<h2 id="demoTitle"></h2><p id="demoRoute"></p>
+<button class="main" id="demoGo">开始俯冲 <span>→</span></button>
+<button id="demoBack">← 返回机舱换装</button>
+</section></div>
+<div id="boot"><strong>WINGFALL</strong><i></i><div id="loading">正在装载飞行装备</div></div>
+<script>window.ASSETS=ASSET_JSON;</script>
+<script>BUNDLE_JS</script></body>
+</html>

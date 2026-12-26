@@ -1,0 +1,10 @@
+/Wingfall.html
+/source/*.blend1
+/source/takeoff.blend
+/source/china.blend
+/source/avenue.blend
+/work/*
+!/work/*.mjs
+!/work/music-*.wav
+/video/Wingfall*.mp4
+/video/Wingfall.jpg

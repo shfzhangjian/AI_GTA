@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.blend binary
+*.hdr binary
+*.glb binary
+*.bin binary
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+*.jpg binary
+*.zip binary
+index.html -diff linguist-generated

@@ -1,0 +1,20 @@
+{
+  "name": "wingfall",
+  "version": "1.0.0",
+  "description": "Wingfall · Offline WebGL wingsuit game",
+  "private": true,
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "node build.mjs",
+    "reel": "node video/reel.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}

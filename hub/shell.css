@@ -360,6 +360,11 @@ dialog a:hover {background:#c6e7ff33}
   header {gap:3.2vw}
   .views {gap:3vw}
 }
+@media(max-width:460px) {
+  .actions:has(#screenings a:nth-child(3)) {gap:1.3vw}
+  .actions:has(#screenings a:nth-child(3)) #start svg {display:none}
+  #screenings:has(a:nth-child(3)) .action {min-width:clamp(38px,12vw,52px);padding-inline:4px}
+}
 @media(max-height:510px) and (orientation:landscape) {
   #preview {width:36px;height:36px;padding:0;bottom:7%}
   #preview span {display:none}

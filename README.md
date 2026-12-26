@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`wingfall/`](./wingfall/) | **翼落 · WINGFALL**　从机舱跃入云海，贴岩穿林，再沿北京、上海或巴黎的街道低空滑翔。三套翼装，四种视角，19 道航标。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/wingfall/) · [北京黄昏](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=beijing) · [上海雨夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=shanghai) · [60 秒实机](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wingfall/Wingfall.zip) |
 | [`fire-mission/`](./fire-mission/) | **火线支援 · FIRE MISSION**　七场单人战役。指挥志愿军迫击炮班掩护担架队，或在现代战场切换榴弹炮、火箭炮和无人机视角。支持发射与毁伤回放。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/fire-mission/) · [长津湖 · 志愿军视角](https://shfzhangjian.github.io/AI_GTA/fire-mission/#chosin) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/fire-mission.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/fire-mission/FireMission-Windows.zip) · [操作与源码](./fire-mission/) |
 | [`frostlight/`](./frostlight/) | **极光湾 · 冰雪大世界**　从冰宫广场出发，滑过 521 米冰道，在极光下完成两圈滑冰挑战。八个项目，支持 1–4 人同屏和下载版四人局域网比赛。 | Three.js + WebGL 2 + Blender + MediaPipe + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostlight/) · [35 秒实录](https://shfzhangjian.github.io/AI_GTA/frostlight/media/gameplay.mp4) · [下载离线与联机版](https://shfzhangjian.github.io/AI_GTA/frostlight/Frostlight.zip) · [玩法与源码](./frostlight/README.md) |
 | [`sky-raid/`](./sky-raid/) | **空袭先锋 · SKY RAID**　贴着海岸飞入港区，炸开油罐连锁摧毁雷达。换乘武装直升机或喷气机，掩护车队冲过雪原。网页单人，局域网最多四人。 | JavaScript + Canvas 2D + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/sky-raid.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid/SkyRaid-Windows.zip) · [源码](./sky-raid/) |
@@ -109,6 +110,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 - tide-volley → [操作与截图](./tide-volley/README.md) · [28 组搭档](./tide-volley/art/partners.md) · [球路与计分](./tide-volley/src/match.js) · [Blender 双人动画](./tide-volley/art/Partners.blend)
 - fire-mission → [操作与截图](./fire-mission/README.md) · [任务与回放](./fire-mission/src/game.js) · [战役与史料](./fire-mission/战役与史料.md) · [Blender 工程](./fire-mission/art/) · [武器照片参考](./fire-mission/art/REFERENCES.md)
+- wingfall → [操作与试飞](./wingfall/README.md) · [飞行模型](./wingfall/src/flight.mjs) · [角色动作](./wingfall/src/aero.js) · [Blender 建模](./wingfall/source/) · [实机剪辑](./wingfall/video/reel.mjs)
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
 - frostlight → [游玩与联机](./frostlight/README.md) · [项目规则](./frostlight/src/sports.js) · [动作和碰撞](./frostlight/art/pose.md) · [房间服务](./frostlight/server/rooms.cjs)
 - soft-sweep → [玩法与操作](./soft-sweep/README.md) · [胎压与拉伸](./soft-sweep/src/tyre-dynamics.js) · [查漏泡沫](./soft-sweep/src/tyre-soap.js) · [补胎实录](./soft-sweep/gameplay.mp4)
@@ -202,6 +204,9 @@ python -m http.server 8080 --bind 127.0.0.1
 ```
 
 ```bash
+# 翼落，浏览器访问 http://127.0.0.1:8075/ 。也可以解压 wingfall/Wingfall.zip 直接游玩
+(cd wingfall && python -m http.server 8075 --bind 127.0.0.1)
+
 # 潮汐 · 山河纪事，单机打开 chaoxi/index.html。局域网房主需 Node.js 18 或更高版本
 (cd chaoxi && node server.cjs --lan)
 
@@ -457,6 +462,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 从长津湖开始，听前沿连队的呼叫，指挥志愿军第九兵团迫击炮班支援步兵、掩护担架队通过公路。左上角可切换七场单人战役，现代关卡另有无人机侦察和干扰。
 
 第一通呼叫已标好位置，按空格开火，按 R 从炮位或落点回看这一发。之后点击电台里的金色目标，选择高爆弹或烟幕弹。按 M 展开地图，H 查看操作。推荐使用电脑键鼠和支持 WebGL 2 的浏览器。
+
+## 翼落 · WINGFALL
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/wingfall/) · [北京黄昏](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=beijing) · [上海雨夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=shanghai) · [60 秒实机](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wingfall/Wingfall.zip) · [操作与源码](./wingfall/README.md)
+
+从运输机尾舱助跑跳出，翻身展翼，贴着山壁和冷杉林滑翔。穿过铁路桥和隧道，再从高楼间切入车流上方。飞离海岸后开伞，瞄准小岛上的橙白色着陆靶。
+
+想先试低空穿越，选「北京黄昏」或「上海雨夜」，点击「开始俯冲」直接进入头盔视角。想飞完整航线，选「在线试玩」，在机舱里换好翼装后按空格。用 **WASD** 俯冲、拉起和压翼，按 **1–4** 换视角，按住 **X** 低头看翼。推荐在支持 WebGL 2 的电脑上游玩。
+
+[![翼落 · 展翼飞过雪峰与云海](./hub/art/wingfall.webp)](https://shfzhangjian.github.io/AI_GTA/wingfall/)
 
 ## 潮汐 · 山河纪事
 
