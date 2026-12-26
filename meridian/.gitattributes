@@ -1,0 +1,9 @@
+*.bin binary
+*.glb binary
+*.blend binary
+*.tif binary
+*.webp binary
+*.mp4 binary
+*.mp3 binary
+*.zip binary
+*.cmd text eol=crlf

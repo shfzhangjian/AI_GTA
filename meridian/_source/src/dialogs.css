@@ -1,0 +1,101 @@
+#modal:empty{display:none}
+#modal{display:grid;place-items:center;background:#020713ad;backdrop-filter:blur(7px);z-index:5}
+.dialog{width:min(700px,94vw);max-height:88dvh;position:relative;display:flex;flex-direction:column;animation:appear .22s ease-out}
+@keyframes appear{from{opacity:.1;transform:translateY(10px)}}
+.dialog.wide{width:min(850px,94vw)}
+.dialog.narrow{width:min(450px,94vw)}
+.dialog .cap{flex-shrink:0;height:63px;padding:0 23px}
+.dialog .cap>span{font-size:18px}
+.inside{padding:23px;overflow:auto}
+.dialog.narrow .hero{height:170px}
+.dialog .gold{min-height:40px;padding:9px 20px!important}
+.dialog .intro,.dialog .hint{background:#7798aa12;padding:12px 15px;color:#abc4d8;line-height:1.7;font-size:13px;border-left:2px solid #7392aa77}
+.dialog .intro b{font-size:17px;color:var(--gold);padding:0 4px}
+.inside .search{display:flex;align-items:center;gap:10px;background:#050f1b99;padding:0 13px;margin-bottom:16px;border:1px solid var(--line);color:#829aad}
+#game input{min-width:0;width:100%;height:41px;color:var(--text)}
+.directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:56vh;overflow:auto}
+#game .directory button{padding:12px 10px;background:#8fa8c00a;justify-content:start;text-align:left;gap:9px;border:1px solid #abc1db10}
+.directory button span{flex:1;display:block}
+.directory button small{display:block;color:var(--dim);margin-top:4px}
+#game .directory button:hover,#game .directory button.on,#game .armtabs .on{border-color:#ac925c88;color:var(--gold);background:#e6bb7414}
+.actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:22px;flex-wrap:wrap}
+.actions>span{margin-right:auto;color:var(--dim)}
+.research,.warGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+#game button.tech{display:grid;grid-template-columns:auto 1fr;background:linear-gradient(115deg,#253b53a8,#10203168);border:1px solid var(--line);border-radius:3px;padding:16px;align-items:start;text-align:left;column-gap:16px}
+#game button.tech:hover{border-color:var(--amber)}
+.tech strong{font-size:16px}
+.tech>svg{color:#9cc6de}
+.tech p{font-size:13px;margin:5px 0}
+.tech span{display:flex;gap:8px;grid-column:2;font-size:13px;color:var(--gold);align-items:center}
+.tech.locked span,.tech.locked strong,.tech.locked>svg{color:#7f95a9}
+.tech.studied span,.tech.studied>svg{color:var(--mint)}
+.armtabs{display:flex;gap:10px}
+#game .armtabs button{flex:1;min-height:39px;border:1px solid var(--line)}
+.arm{display:grid;grid-template-columns:minmax(0,1.65fr) 1fr;gap:23px;margin-top:17px}
+.rack{position:relative;background:radial-gradient(ellipse at center,#334f6b80,transparent),linear-gradient(90deg,#8dabc10f 1px,transparent 1px),linear-gradient(0deg,#8dabc10f 1px,transparent 1px),#0c1927;background-size:100% 100%,31px 31px,31px 31px,cover;border:1px solid var(--line)}
+#model{width:100%;height:260px}
+.rack small{position:absolute;left:12px;bottom:9px;pointer-events:none}
+.armData h2{margin:6px 0 13px;font-size:21px}
+.armData p{margin:3px 0;padding:4px 0;border-bottom:1px solid var(--line)}
+.armData b{float:right;color:var(--text)}
+.refs{display:flex;gap:18px;margin-top:12px}
+.refs a{font-size:12px;display:flex;align-items:center;gap:6px}
+.price,.prices{gap:6px;color:var(--gold);font-family:Consolas,monospace}
+.diplomacy{max-height:52vh;overflow:auto}
+.diplomacy>div,.mission,.logEntry{display:flex;align-items:center;gap:14px;min-height:58px;border-bottom:1px solid var(--line)}
+.diplomacy>div :last-child{margin-left:auto}
+.diplomacy .flag{margin-right:5px}
+.diplomacy button:first-child{max-width:47%;text-align:left}
+.intro+.search{margin-top:14px}
+#game .miniGold{font-size:13px;height:30px;padding:0 13px}
+.warGrid article{display:flex;align-items:flex-start;flex-direction:column;padding:20px;background:linear-gradient(115deg,#1a3048,#0f1e30);border:1px solid var(--line)}
+.warGrid h2{font-size:18px;margin-bottom:0}
+.warGrid article>svg{color:var(--gold)}
+.warGrid article p{flex:1}
+.mission{padding:14px 0}
+.mission>div{flex:1}
+.mission>svg,.mission b{color:var(--gold)}
+.mission progress{display:block;width:100%;height:5px;margin:10px 0 0;accent-color:var(--amber)}
+.logEntry small{min-width:100px;color:var(--gold)}
+.prefs{display:grid;gap:12px}
+.prefs p{margin-top:0;display:flex;gap:12px}
+#game .prefs .outline{justify-content:flex-start;gap:14px;min-height:45px}
+.manual h3{color:var(--gold);font-size:15px;letter-spacing:1px}
+.manual h3:first-child{margin-top:0}
+.townHead{gap:12px;padding:18px;border-bottom:1px solid var(--line)}
+.townHead b{font-size:20px}
+.townHead small{margin-left:auto;white-space:nowrap}
+.develop{padding:0 18px}
+.project{padding:11px 0;border-top:1px solid var(--line)}
+.project>div{gap:10px}
+.project>div:first-child svg,.project em{color:var(--gold)}
+.project em,.project button{margin-left:auto}
+#game .project p{margin:3px 0;font-size:12px;line-height:1.5}
+.project .prices{font-size:13px;min-height:30px}
+.orbitInfo,.scanArea{margin:0 19px;border-bottom:1px solid var(--line);padding:11px 0 19px}
+.orbitInfo{display:grid;justify-items:center;gap:11px;padding:28px 0;background:radial-gradient(#437da738,transparent 72%)}
+.orbitInfo svg{color:var(--gold)}
+.orbitInfo strong,.scanArea strong{font-size:18px}
+.scanArea p{display:flex;align-items:center;margin:5px 0 11px}
+.scanArea button{width:100%}
+#game button.leaderName{font-size:14px;text-align:left;max-width:100%;flex-shrink:1}
+#game .leaderName small{white-space:nowrap;margin:0}
+.policies{display:grid;gap:7px}
+#game .policies button{padding:12px 15px;gap:17px;text-align:left;justify-content:flex-start;border:1px solid var(--line)}
+.policies small{display:block;margin-top:4px}
+#game .policies .current,#game .policies button:hover{border-color:var(--amber);color:var(--gold);background:#d5a66515}
+.policies svg:last-child{margin-left:auto}
+.inside figure{margin:12px 0 22px}
+.inside figure img{width:100%;max-height:49vh;object-fit:contain;background:#060c13}
+.inside figcaption,.photoBar{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:12px;color:var(--dim)}
+.inside figcaption{margin-top:7px}
+.inside figcaption a{white-space:nowrap}
+
+.mapBrief{padding:14px 17px;background:linear-gradient(105deg,#203a52,#0f2135);border-left:2px solid #cca467}
+.mapBrief>div,.mixControl{display:flex;gap:14px;align-items:center}
+.mapBrief strong{font-size:20px;letter-spacing:2px}
+.mapBrief p{font-size:13px;margin:7px 0 0}
+.mapBrief .modes{margin:14px 0 10px}
+.mapBrief .modes button{flex:1}
+#game .mixControl input{height:24px;width:auto;flex:1;accent-color:#e4bc78}
+.mixControl span{min-width:39px;color:#f0cb86;text-align:right}

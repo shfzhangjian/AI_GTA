@@ -1,0 +1,20 @@
+{
+  "name": "meridian",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node tools/test.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5179",
+    "build": "vite build"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "flag-icons": "^7.5.0",
+    "i18n-iso-countries": "^7.14.0",
+    "lucide": "^0.468.0",
+    "playwright-core": "^1.56.1",
+    "three": "^0.181.2",
+    "vite": "^7.2.4"
+  }
+}

@@ -1,0 +1,135 @@
+/* Live 3D dossier. Scope component styles to this dialog. */
+#game .dialog.armory{
+ width:min(1010px,95vw);max-height:94dvh;overflow:hidden;
+ background:linear-gradient(140deg,#14263a,#0c1826 58%,#0c1724);
+}
+#game .armory>.cap{height:52px}
+#game .armory .inside{padding:0 22px 16px}
+.arm-national,.arm-national>div,.arm-national small,.arm-branches,.arm-branches>div,.arm-caption,.arm-caption>div,.arm-controls,.arm-controls>div,.arm-controls small,.arm-reference h3,.arm-reference a,.arm-pair,.arm-media b,.arm-count,.arm-buy,.arm-bottom{
+ display:flex;align-items:center
+}
+.arm-national,.arm-caption,.arm-controls,.arm-pair,.arm-bottom{justify-content:space-between}
+.arm-national{margin:0 0 13px;border-bottom:1px solid var(--line)}
+.arm-national>div{gap:6px}
+.arm-national .flag{width:25px}
+#game .arm-national button{border-bottom:2px solid transparent;color:#b2c5d7;gap:10px;height:49px;letter-spacing:1.5px;padding:0 17px;font-weight:600}
+#game .arm-national button[aria-pressed=true]{border-color:var(--gold);background:linear-gradient(0deg,#e3ba7324,transparent);color:var(--gold)}
+#game .arm-national button:hover,#game .arm-branches button:hover,#game .arm-lab button:hover{color:#ffe6b4}
+.arm-national i,.arm-count i{width:1px;height:13px;background:#869ab65c;margin:0 12px}
+.arm-branches{margin-bottom:15px;gap:16px}
+.arm-branches>div{gap:3px;flex:1;border-right:1px solid var(--line);padding-right:14px}
+.arm-branches>div:last-child{padding-right:0;border-right:none}
+#game .arm-branches b{color:#8fa8bd;font-size:12px;letter-spacing:.5px;margin:0 6px 0 1px;font-weight:400}
+#game .arm-branches button{font-size:13px;flex:1;min-height:32px;border:1px solid transparent;background:#56749214;color:#c1d3e2;letter-spacing:.5px;border-radius:2px}
+#game .arm-branches button[aria-pressed=true]{color:#f5ce89;background:#e2ae5424;border-color:#dfbb7873}
+.arm-panels{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(277px,1fr);grid-template-rows:auto auto;gap:10px 18px}
+.arm-lab{position:relative;isolation:isolate;display:flex;flex-direction:column;background:radial-gradient(ellipse at 52% 62%,#4561805e,transparent 72%),linear-gradient(90deg,#98bfd60c 1px,transparent 1px),linear-gradient(#98bfd60c 1px,transparent 1px),#091623;background-size:cover,30px 30px,30px 30px,cover;box-shadow:inset 0 0 45px #070e19ba;border:1px solid #91adcc38}
+.arm-lab:before{position:absolute;content:"";pointer-events:none;inset:12px;z-index:-1;border:solid transparent 1px;
+ background:linear-gradient(#7995ad6b,#7995ad6b) left top/12px 1px,linear-gradient(#7995ad6b,#7995ad6b) left top/1px 12px,linear-gradient(#7995ad6b,#7995ad6b) right top/12px 1px,linear-gradient(#7995ad6b,#7995ad6b) right top/1px 12px,linear-gradient(#7995ad6b,#7995ad6b) left bottom/12px 1px,linear-gradient(#7995ad6b,#7995ad6b) left bottom/1px 12px,linear-gradient(#7995ad6b,#7995ad6b) right bottom/12px 1px,linear-gradient(#7995ad6b,#7995ad6b) right bottom/1px 12px;background-repeat:no-repeat}
+#game .armory #model{width:100%;height:clamp(234px,35vh,390px);position:relative;flex:1 1 auto;min-height:160px}
+#game .armory #model canvas{position:absolute;inset:0}
+.armory #model:before{content:"";position:absolute;left:18%;right:18%;top:79%;height:14%;pointer-events:none;opacity:.65;background:radial-gradient(ellipse,#0009,transparent 69%);filter:blur(7px)}
+.armory #model[data-status=loading]:after,.armory #model[data-status=failed]:after{position:absolute;z-index:1;inset:0;display:grid;place-items:center;color:#b0c5d6;letter-spacing:2px;font-size:13px;pointer-events:none}
+.armory #model[data-status=loading]:after{content:"载入模型…"}
+.armory #model[data-status=failed]:after{content:"模型载入失败，请重新选择"}
+.arm-caption{padding:22px 22px 2px;gap:10px}
+.arm-caption>div:first-child{gap:12px;flex-wrap:wrap;row-gap:3px}
+.arm-caption h2{font:600 23px/1.12 Bahnschrift,"Microsoft YaHei UI",sans-serif;letter-spacing:.7px;color:#f0d7a2;margin:0}
+.arm-caption span{font-size:13px;color:#adc2d5;overflow-wrap:anywhere}
+.arm-views{gap:5px}
+#game .arm-views button,#game .arm-controls button{width:28px;height:28px;background:#2f445c42;border-radius:2px;border:1px solid #92aec72b;color:#c1d3e2}
+.arm-controls{padding:2px 22px 20px}
+.arm-controls>div{gap:7px}
+.arm-controls small{gap:6px}
+#game .arm-controls button{width:auto;padding:0 11px;font-size:12px;gap:6px}
+#game .arm-controls [aria-pressed=true]{background:#72d5c11e;color:var(--mint);border-color:#73c9b958}
+.arm-reference{min-width:0;grid-column:2;grid-row:1/3;display:flex;flex-direction:column;padding:0 4px}
+.arm-reference h3{font-size:15px;color:#ecdbb9;letter-spacing:1px;gap:8px;margin:0;padding:10px 0 9px;border-bottom:1px solid #a9c1cf3b}
+.arm-reference h3:nth-of-type(2){margin-top:15px}
+#game .arm-reference h3 small,.arm-reference h3 a{margin-left:auto;gap:4px;font-weight:400;font-size:12px;letter-spacing:0}
+.arm-pair{padding:6px 0;flex:auto;gap:6px;border-bottom:1px solid #91acc413;line-height:1.45;font-size:13px}
+.arm-pair span{color:#9eb3c6}
+.arm-pair b{text-align:right;overflow-wrap:anywhere}
+.arm-pair:nth-last-child(-n+5) b{color:#a2dcd9}
+#game .arm-media{grid-column:1;padding:8px 12px 8px 8px;gap:14px;min-width:0;border:1px solid var(--line);background:#7695b211;text-align:left;justify-content:start}
+#game .arm-media:hover{border-color:#c48c4e77;background:#b3945a15}
+.arm-media b{color:#eed19a;gap:5px;font-size:13px;letter-spacing:1px}
+.arm-media img{width:100px;height:65px;flex-shrink:0;object-fit:cover;border:1px solid #91acc43b}
+.arm-media small{display:block;line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
+.arm-bottom{padding-top:14px;margin-top:13px;border-top:1px solid var(--line);gap:9px}
+.arm-count{gap:7px;font-size:13px;color:#9ab1c5}
+.arm-count b,.arm-count strong{font-size:15px;color:#e3eff8}
+.arm-buy{gap:18px}
+#game .arm-buy .gold{min-width:152px}
+#game .arm-photo .inside{padding-top:16px}
+.arm-photo .photoBar small{text-align:right}
+.arm-photo .inside figcaption{line-height:1.55}
+.arm-photo figcaption a{display:flex;align-items:center;gap:4px}
+@media(min-width:761px) and (max-height:790px){
+ #game .armory>.cap{height:44px}
+ #game .arm-national button{height:43px}
+ #game .arm-national{margin-bottom:10px}
+ .arm-branches{margin-bottom:11px}
+ #game .armory #model{height:clamp(172px,35vh,267px)}
+ .arm-reference h3{padding:7px 0 8px}
+ .arm-reference h3:nth-of-type(2){margin-top:9px}
+ .arm-pair{padding:5px 0}
+ .arm-caption{padding-top:17px}
+ .arm-controls{padding-bottom:16px}
+ .arm-bottom{margin-top:10px;padding-top:10px}
+ .arm-media img{height:58px}
+}
+@media(min-width:761px) and (max-width:950px){
+ .arm-panels{grid-template-columns:minmax(0,1.9fr) minmax(227px,1fr);column-gap:13px}
+ .arm-branches{gap:8px}
+ .arm-branches>div{padding-right:8px}
+ .arm-media img{width:84px}
+ .arm-caption>div:first-child{align-items:start;flex-direction:column}
+ #game .arm-controls button{padding:0 8px}
+ #game .arm-controls small{font-size:11px}
+}
+@media(max-width:760px){
+ #game .dialog.armory{width:96vw;max-height:95dvh}
+ #game .armory>.cap{height:42px}
+ #game .armory .inside{padding:0 11px}
+ #game .arm-national{display:block;position:relative;margin-bottom:8px}
+ #game .arm-national>div{gap:2px}
+ #game .arm-national button{height:38px;flex:1;font-size:13px;padding:0 2px;gap:6px}
+ .arm-national .flag{width:20px}
+ #game .arm-national>small{display:none}
+ #game .arm-national>small.standard{display:flex;justify-content:center;padding:5px 0;font-size:11px}
+ .arm-branches{gap:5px;margin-bottom:9px;align-items:stretch}
+ .arm-branches>div{flex-direction:column;padding:0 4px 0 0;gap:3px}
+ #game .arm-branches b{margin:0 0 2px;text-align:center;font-size:11px}
+ #game .arm-branches button{font-size:12px;min-height:29px;width:100%}
+ .arm-panels{display:flex;flex-direction:column;gap:9px}
+ #game .armory #model{height:clamp(148px,24vh,246px);min-height:145px}
+ .arm-caption{padding:13px 12px 0}
+ .arm-caption>div:first-child{align-items:start;flex-direction:column}
+ .arm-caption h2{font-size:19px}
+ .arm-caption span{font-size:11px}
+ .arm-views{gap:3px}
+ .arm-controls{padding:0 12px 11px;justify-content:space-between}
+ .arm-lab:before{inset:6px}
+ #game .arm-controls button{font-size:11px;padding:0 8px}
+ #game .arm-controls small{font-size:0;gap:0}
+ #game .arm-controls small:after{content:'拖动旋转';font-size:11px;margin-left:4px}
+ .arm-reference{order:3}
+ .arm-reference h3{margin:0;font-size:14px}
+ .arm-reference h3:nth-of-type(2){margin-top:8px}
+ .arm-pair{padding:5px 0}
+ #game .arm-media{order:2;gap:9px;padding:7px}
+ .arm-media img{width:80px;height:60px}
+ .arm-bottom{position:sticky;bottom:0;background:#0e1b2bf7;flex-wrap:wrap;padding:10px 1px 11px;gap:8px;z-index:2}
+ .arm-count{font-size:12px;flex:1 1 100%}
+ .arm-count i{flex:1;height:0;margin:0}
+ .arm-count b,.arm-count strong{font-size:13px}
+ .arm-buy{width:100%;justify-content:space-between;gap:6px}
+ #game .arm-bottom .price{font-size:12px;gap:4px}
+ #game .arm-bottom .outline,#game .arm-buy .gold{min-width:104px;font-size:13px;min-height:33px}
+}
+@media(max-width:360px){
+ #game .armory .inside{padding:0 8px}
+ #game .arm-controls small:after{content:'旋转'}
+ #game .arm-controls button{padding:0 6px}
+}

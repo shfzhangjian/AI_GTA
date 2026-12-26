@@ -1,0 +1,9 @@
+/node_modules/
+/runtime/
+/dist/
+/cache/
+/qa/
+*.blend[0-9]*
+*.zip
+*.mp4
+.env*

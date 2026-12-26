@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`meridian/`](./meridian/) | **经纬纪元 · MERIDIAN 三军版**　经营城市、研发卫星，在山地、平原与海湾指挥三军作战。195 个国家、1,345 座城市，中美俄共 18 款装备。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/meridian/) · [重庆演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=chongqing) · [旧金山海战](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=bay) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/meridian/media/gameplay.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/meridian/Meridian-Forces-Windows-x64.zip) · [源码](./meridian/_source/) |
 | [`sky-raid-3d/`](./sky-raid-3d/) | **坦克大战 3D · STEEL GUARD**　驾驶轻坦、主战坦克或双炮重坦，打穿砖墙、引爆油桶，在六张战场上守住金星基地。支持 2–4 人局域网合作。 | Three.js + WebGPU / WebGL 2 + Web Audio + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/?tank) · [实机预览](https://shfzhangjian.github.io/AI_GTA/hub/previews/steel-guard.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/SkyRaid3D-Windows.zip) · [源码](./sky-raid-3d/) |
 | [`sky-raid-3d/`](./sky-raid-3d/) | **空袭先锋 3D · SKY RAID 3D**　驾驶固定翼、武装直升机和喷气机，掠过港湾、油田和雪原，摧毁雷达，护送车队突围。支持 2–4 人局域网合作。 | Three.js + WebGPU / WebGL 2 + Web Audio + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/) · [实机预览](https://shfzhangjian.github.io/AI_GTA/hub/previews/sky-raid-3d.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/SkyRaid3D-Windows.zip) · [源码](./sky-raid-3d/) |
 | [`wingfall/`](./wingfall/) | **翼落 · WINGFALL VI**　从机舱跃入云海，沿重庆单轨穿桥、贴着维港水面飞行，或在深圳雨夜掠过车顶。六座城市，三套翼装，四种视角。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/wingfall/) · [重庆黄昏](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=chongqing) · [香港晴夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=hongkong) · [深圳雨夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=shenzhen) · [60 秒实机](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wingfall/Wingfall.zip) |
@@ -199,6 +200,8 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - yushan-lake-pixel → [项目说明](./yushan-lake-pixel/README.md) · [配套博文](./yushan-lake-pixel/exports/博文-把雨山湖的夜色做成像素游戏.txt)
 
 ## 本地运行
+
+经纬纪元可在仓库根目录运行下方静态服务后访问 [本地试玩](http://127.0.0.1:8080/meridian/)。修改源码时在 `meridian/_source` 目录依次运行 `npm ci` 和 `npm run dev`。
 
 ```bash
 # 火线支援，在仓库根目录启动静态服务，访问 http://127.0.0.1:8080/fire-mission/#chosin 进入长津湖
@@ -454,6 +457,20 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 经纬纪元 · MERIDIAN 三军版
+
+[从战略地图开局](https://shfzhangjian.github.io/AI_GTA/meridian/) · [30 秒实机视频，含配乐与战斗音效](https://shfzhangjian.github.io/AI_GTA/meridian/media/gameplay.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/meridian/Meridian-Forces-Windows-x64.zip) · [玩法、源码与 Blender 工程](./meridian/)
+
+从一座首都开始建设工业园、科研学院和金融中心，与其他国家签约贸易，再把卫星送入低轨。也可以直接参加三场演习，演习使用独立编队，不改变已有战役存档。
+
+- [重庆 · 陆空演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=chongqing)　指挥 99A 和步兵战车过桥，调动武装直升机掩护。
+- [旧金山 · 海空演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=bay)　沿海湾调动驱逐舰、潜艇和航空编队。
+- [莫斯科 · 陆空演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=moscow)　率领 T-90M 和 BMP-3 争夺指挥部。
+
+点“进攻”或按 F 开战，左键框选、右键下令、滚轮缩放。军备中心可对照实拍旋转 18 款模型，观察履带、炮塔和旋翼。地形根据公开高程与水系生成，建筑与道路按玩法布置，战斗数值为游戏设定。
+
+[![经纬纪元实机封面，点击观看 30 秒试玩](./hub/art/meridian.webp)](https://shfzhangjian.github.io/AI_GTA/meridian/media/gameplay.mp4)
 
 ## 火线支援 · FIRE MISSION
 
