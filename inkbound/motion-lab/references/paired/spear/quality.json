@@ -1,0 +1,25 @@
+{
+  "units": "m (estimated, after correction)",
+  "frameIntervalSeconds": 0.04,
+  "eventsToleranceFrames": 1,
+  "actors": [
+    {
+      "actor": 0,
+      "frames": 20,
+      "xyzPoints": 320,
+      "allFinite": true,
+      "minY": 0,
+      "maxPelvisStep": 0.10318,
+      "maxWristStep": 0.2685
+    },
+    {
+      "actor": 1,
+      "frames": 20,
+      "xyzPoints": 320,
+      "allFinite": true,
+      "minY": 0,
+      "maxPelvisStep": 0.09172,
+      "maxWristStep": 0.21456
+    }
+  ]
+}
