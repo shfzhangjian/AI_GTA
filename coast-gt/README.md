@@ -1,6 +1,8 @@
 # 极岸 GT v2.4
 
-[在线单人试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [AI_GTA 作品索引](../README.md)
+[在线单人试玩](https://shfzhangjian.github.io/AI_GTA/coast-gt/dist/) · [30 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/coast-gt/media/gameplay.mp4) · [AI_GTA 作品索引](../README.md)
+
+实录采用游戏内 AI 驾驶，剪辑海岸超车、跨桥追逐、隧道穿行和城区弯道等片段。画面叠加比赛数据，保留游戏原声（1080p，30 帧/秒）。
 
 ![极岸 GT 游戏封面](assets/cover.jpg)
 
