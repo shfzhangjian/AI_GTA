@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+.sound/
+work/
+preview.html
+*.blend1
+art/woodland-*.blend
+/森林发条救援.html
+/森林发条救援.blend
+/实机截图.jpg

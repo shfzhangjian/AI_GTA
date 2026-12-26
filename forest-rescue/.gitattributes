@@ -1,0 +1,8 @@
+*.glb binary
+*.blend binary
+*.mp3 binary
+*.zip binary
+*.jpg binary
+*.png binary
+*.webp binary
+index.html linguist-generated=true

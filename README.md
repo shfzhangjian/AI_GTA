@@ -15,6 +15,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
 | [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　三章 21 个战区，四岛登陆后进军长浦，步兵可进房、破墙、登顶。另有机场空降守塔。炮火能摧毁建筑，残骸与路障可提供掩护。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | **[《东陆洋纪事》完整版 · 34:18](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html)** · [预告片 · 03:00](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html?film=trailer) · [第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=film1) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=film1) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#airport) · [四岛战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=film1) · [3 分钟巷战实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
 | [`inkbound/`](./inkbound/) | **白板幸存者 · 火柴人双人拆招**　两人同镜采样，连挡、变招、闪身、反击。支持侧翼接应、空中接力和最多四人合击。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [双人拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#pairs) · [攻防双轨](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/pairs/) · [3v3 合演](https://shfzhangjian.github.io/AI_GTA/inkbound/#troupe) · [侧翼拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#cross) · [真人动作采样](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/takes/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
+| [`forest-rescue/`](./forest-rescue/) | **森林发条救援 · FOREST RESCUE**　驾驶迷你发条救护车，把小兔、小狐狸和小熊送到红顶医院。三段林间小路，草地消耗动力，雨天弯道打滑，载重影响爬坡。 | Blender Cycles + Three.js + WebGL 2 + Canvas 2D | [在线试玩](https://shfzhangjian.github.io/AI_GTA/forest-rescue/) · [12 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/forest-rescue.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/forest-rescue/ForestRescue.zip) · [玩法与源码](./forest-rescue/README.md) |
 | [`market-dash/`](./market-dash/) | **超市大作战 · MARKET DASH**　1–4 人超市派对。房主布置卖场、下达任务，好友扫码进房，分头采购、改价、收银。小心小票上多出来的苹果！ | Blender + Three.js + WebGL 2 + Node.js + WebSocket | [网页试玩](https://shfzhangjian.github.io/AI_GTA/market-dash/) · [45 秒联机实录](https://shfzhangjian.github.io/AI_GTA/market-dash/guide.html) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/market-dash/MarketDash-LAN.zip) |
 | [`poffy/`](./poffy/) | **团子消消乐 · POFFY**　四种消除玩法，沿藤蔓从森林攀到星空。救出冰封和藤锁中的动物，组合萌宠大招挑战守卫。支持键盘、鼠标与触屏。 | JavaScript + Canvas 2D + CSS 3D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/poffy/) · [实机视频](https://shfzhangjian.github.io/AI_GTA/poffy/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/poffy/Poffy.zip) · [源码](https://github.com/shfzhangjian/AI_GTA/tree/main/poffy) |
 | [`vector-rush/`](./vector-rush/) | **裂空竞速 · VECTOR RUSH**　驾驶 8 款悬浮飞船穿越峡谷、雪山和小行星带。途中更换机械附件，在 2D 俯视和 3 种 3D 视角之间切换。支持手机触控，下载版支持 8 人局域网竞速。 | Three.js + Canvas 2D + Web Audio + Blender + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/vector-rush/) · [12 秒实录](https://shfzhangjian.github.io/AI_GTA/vector-rush/previews/gameplay.mp4) · [操作与截图](./vector-rush/README.md) |
@@ -102,6 +103,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
 - vanguard → [项目说明](./vanguard/README.md) · [中文手册](./vanguard/source/README.md) · [模拟与渲染](./vanguard/source/src/) · [网页联机](./vanguard/source/src/web-room.js) · [房间规则](./vanguard/source/src/room.js) · [局域网服务](./vanguard/source/server.mjs)
 - inkbound → [操作与开房](./inkbound/README.md) · [对练取材与验证](./inkbound/making/PAIRS.md) · [双方姿态与碰撞](./inkbound/src/pair-rig.js) · [侧翼接应](./inkbound/src/crossing.js) · [合作破势](./inkbound/src/boss-bind.js) · [联机主机](./inkbound/lan.cjs)
+- forest-rescue → [操作与关卡](./forest-rescue/README.md) · [车辆模拟与寻路](./forest-rescue/src/drive.js) · [三关地图](./forest-rescue/src/levels.json) · [首关 Blender 场景](./forest-rescue/art/ForestRescue.blend) · [动物与救护车模型](./forest-rescue/art/actors.glb)
 - market-dash → [玩法与开房](./market-dash/README.md) · [房间服务](./market-dash/source/src/host.js) · [Blender 模型](./market-dash/source/art/) · [实机录制](./market-dash/source/capture/README.md)
 - poffy → [玩法与操作](./poffy/README.md) · [消除规则](./poffy/src/game.js) · [萌宠进化](./poffy/src/evolution.js) · [游戏封面](./poffy/media/cover.webp)
 - vector-rush → [操作与截图](./vector-rush/README.md) · [赛道与技能](./vector-rush/public/sim.mjs) · [局域网服务](./vector-rush/server.mjs) · [Blender 模型](./vector-rush/models/) · [下载联机版](https://github.com/shfzhangjian/AI_GTA/releases/download/vector-rush-v1.0.0/VectorRush-Windows.zip)
@@ -194,6 +196,10 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 # 白板幸存者，单机双击 inkbound/白板幸存者.html。局域网房主使用 Node.js 18 或更高版本
 (cd inkbound && node lan.cjs)
+
+# 森林发条救援，在仓库根目录运行后访问 http://127.0.0.1:8080/forest-rescue/
+# 也可以直接解压 forest-rescue/ForestRescue.zip，双击其中的 HTML 文件
+python3 -m http.server 8080 --bind 127.0.0.1
 
 # 超市大作战，使用 Node.js 22。房主访问 http://127.0.0.1:5417/#host，同一 Wi-Fi 下的手机扫码进房
 (cd market-dash/source && npm ci && npm start)
@@ -474,6 +480,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 在持械敌人身边收招后按 **O**，按住 **L** 连挡，第二次格挡后按 **F** 变招，等对手侧闪回击，挡住后再按 **F** 还击。移动可脱离。[攻防双轨](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/pairs/)可逐帧比较两人脚步、重心和手腕。三组实拍分别是木杆对练、红缨枪对徒手和伸缩棍对护臂。游戏补上双方持械的握点和接触判定，详见[制作说明](./inkbound/making/PAIRS.md)。
 
 [![白板幸存者，点击观看 45 秒火柴人双人拆招实机剪辑](./hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
+
+## 森林发条救援 · FOREST RESCUE
+
+[苔藓小径 · 接小兔](https://shfzhangjian.github.io/AI_GTA/forest-rescue/) · [雨滴溪湾 · 接小狐狸](https://shfzhangjian.github.io/AI_GTA/forest-rescue/?level=2) · [琥珀山坡 · 接小熊](https://shfzhangjian.github.io/AI_GTA/forest-rescue/?level=3) · [12 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/forest-rescue.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/forest-rescue/ForestRescue.zip) · [玩法与源码](./forest-rescue/README.md)
+
+小兔在树桩边等你。沿小路开到爱心旁，等它从车顶探出头，再过木桥去红顶医院。第二关下起了雨，进水洼前要放慢车速。第三关的小熊最重，过桥后可以走北边的陡坡，也可以绕到南边的缓坡。
+
+用 **WASD 或方向键** 驾驶，按住 **空格** 上发条，按住 **Shift** 慢行。手机上拖动驾驶，按住左下角的金钥匙上发条。点按爱心或医院标记也能沿路前往。没有倒计时，尽量让小乘客坐得安稳。
+
+[![森林发条救援实机画面，点击驾驶发条救护车去接小兔](./forest-rescue/media/gameplay.jpg)](https://shfzhangjian.github.io/AI_GTA/forest-rescue/)
 
 ## 超市大作战 · MARKET DASH
 

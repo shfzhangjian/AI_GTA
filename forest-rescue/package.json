@@ -1,0 +1,22 @@
+{
+  "name": "forest-rescue",
+  "version": "1.0.0",
+  "description": "Woodland Wind-up • 森林发条救援",
+  "scripts": {
+    "test": "node checks/drive.mjs && node build.mjs --preview && node checks/controls.mjs && node checks/play.mjs",
+    "build": "node build.mjs",
+    "check": "node checks/drive.mjs",
+    "models": "node art/actors.mjs",
+    "release": "npm run build && node checks/release.mjs",
+    "pack:offline": "npm run build && python3 art/pack.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "playwright": "^1.66.1"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "private": true
+}
