@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`frostlight/`](./frostlight/) | **极光湾 · 冰雪大世界**　从冰宫广场出发，滑过 521 米冰道，在极光下完成两圈滑冰挑战。八个项目，支持 1–4 人同屏和下载版四人局域网比赛。 | Three.js + WebGL 2 + Blender + MediaPipe + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostlight/) · [35 秒实录](https://shfzhangjian.github.io/AI_GTA/frostlight/media/gameplay.mp4) · [下载离线与联机版](https://shfzhangjian.github.io/AI_GTA/frostlight/Frostlight.zip) · [玩法与源码](./frostlight/README.md) |
 | [`sky-raid/`](./sky-raid/) | **空袭先锋 · SKY RAID**　贴着海岸飞入港区，炸开油罐连锁摧毁雷达。换乘武装直升机或喷气机，掩护车队冲过雪原。网页单人，局域网最多四人。 | JavaScript + Canvas 2D + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/sky-raid.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid/SkyRaid-Windows.zip) · [源码](./sky-raid/) |
 | [`chaoxi/`](./chaoxi/) | **潮汐 · 山河纪事**　1894 至 1945 年的 105 个事件。指挥舰队、登上战车、跟队冲锋或收集受降档案。网页单人，下载版支持 2–4 人局域网联机。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [在线试玩](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) |
 | [`boxkit/`](./boxkit/) | **纸盒玩具屋 · BoxKit**　用包装纸板做小动物和机械玩具。亲手折车身、剪车轮、打孔穿轴，在车内装马达和电池，接好外置开关后上路试跑。 | Three.js + WebGL 2 + Blender + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/boxkit/) · [试开示范车](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=car) · [自己装电路](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=build) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/boxkit/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/boxkit/BoxKit.zip) |
@@ -104,6 +105,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
+- frostlight → [游玩与联机](./frostlight/README.md) · [项目规则](./frostlight/src/sports.js) · [动作和碰撞](./frostlight/art/pose.md) · [房间服务](./frostlight/server/rooms.cjs)
 - bubble-press → [玩法与操作](./bubble-press/README.md) · [压力与回弹](./bubble-press/src/game.js) · [形状和色差关卡](./bubble-press/src/modes.js) · [实机录制](./bubble-press/qa/record.cjs)
 - vanguard → [项目说明](./vanguard/README.md) · [中文手册](./vanguard/source/README.md) · [模拟与渲染](./vanguard/source/src/) · [网页联机](./vanguard/source/src/web-room.js) · [房间规则](./vanguard/source/src/room.js) · [局域网服务](./vanguard/source/server.mjs)
 - inkbound → [操作与开房](./inkbound/README.md) · [对练取材与验证](./inkbound/making/PAIRS.md) · [双方姿态与碰撞](./inkbound/src/pair-rig.js) · [侧翼接应](./inkbound/src/crossing.js) · [合作破势](./inkbound/src/boss-bind.js) · [联机主机](./inkbound/lan.cjs)
@@ -194,6 +196,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
+
+# 极光湾 · 冰雪大世界，构建网页试玩和可双击打开的离线版
+(cd frostlight && npm ci && npm run build)
 
 # 捏泡泡，可直接双击 bubble-press/index.html。修改源码后用 Node.js 20 或更高版本重新构建
 (cd bubble-press && node build.mjs)
@@ -445,6 +450,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 按 **M** 选择六张地图、四档尺寸和初始资金，也可以自己摆放基地与矿区。iPad 支持双指缩放。网页可直接挑战电脑，下载版可在局域网内双人对抗，也可以共用一座基地合作对战电脑。
 
 [![松林隘口的指挥视角，点击试玩钢铁前线](./iron-front/media/command.jpg)](https://shfzhangjian.github.io/AI_GTA/iron-front/)
+
+## 极光湾 · 冰雪大世界
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/frostlight/) · [35 秒实录](https://shfzhangjian.github.io/AI_GTA/frostlight/media/gameplay.mp4) · [下载离线与联机版](https://shfzhangjian.github.io/AI_GTA/frostlight/Frostlight.zip) · [玩法与源码](./frostlight/README.md)
+
+按 **M** 打开地图，从八个项目里任选一项。可以坐雪圈穿过山林里的金色拱门，在雪道上腾空越过旗门，或者坐上雪花摩天轮俯瞰冰宫。每完成一项就盖一枚印章，找齐广场和园区里的六片金雪花还能点亮烟花秀。
+
+网页版可用键盘或手柄，选 2–4 人即可同屏游玩。想用四台电脑比赛，房主在 Windows 解压下载包，安装 Node.js 20 或更新版本，运行 `局域网启动.cmd` 后创建房间。朋友在同一局域网打开邀请链接即可加入。
+
+[![极光湾冰场上的选手与冰宫](./hub/art/frostlight.webp)](https://shfzhangjian.github.io/AI_GTA/frostlight/)
 
 ## 捏泡泡 · BUBBLE PRESS
 

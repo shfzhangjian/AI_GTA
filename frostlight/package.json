@@ -1,0 +1,22 @@
+{
+  "name": "frostlight-park",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --open /dev.html",
+    "build": "node build.mjs",
+    "qa": "node qa/check.mjs",
+    "qa:motion": "node qa/pose-natural.mjs && node qa/pose-four.mjs && node qa/contacts.mjs && node qa/sports-contact.mjs && node qa/close-check.mjs",
+    "qa:impacts": "node qa/pose-falls.mjs && node qa/sports-impact.mjs && node qa/impact-check.mjs",
+    "qa:lan": "node qa/server-test.mjs && node qa/contest.mjs && node qa/pose-natural.mjs && node qa/lan-all.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.180.0",
+    "vite": "^7.3.8",
+    "ws": "^8.23.4"
+  }
+}
