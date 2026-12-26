@@ -1,0 +1,26 @@
+const paths={
+box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5v4',
+heart:'M12 21C-5 11 5-2 12 6c7-8 17 5 0 15Z',
+cut:'M8 8l13 12M8 16L21 4M9 6a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M9 18a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+fold:'M2 20L8 3l14 7-20 10Zm0 0L18 9M8 3l3 11 10 6-1-8',
+join:'M3 5h6c-2-5 8-5 6 0h5v6c-6-3-6 7 0 5v5h-6c2-6-7-6-5 0H3v-6c6 1 6-6 0-5z',
+paint:'M3 21c4-2 0-6 6-7l2 2c0 5-4 5-8 5zm6-8 9-10q4-3 3 2L12 16ZM15 7l3 3',
+arrow:'M3 12h17m-7-7 7 7-7 7',
+back:'M20 12H4m7-7-7 7 7 7',
+sound:'M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8M19 5q6 7 0 14',
+mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.2',
+check:'M4 12l5 5L20 6',
+shelf:'M3 4h18v16H3zM4 12h16M7 8v4m4-5v5m4-4 2 4M8 16h8',
+list:'M6 4h14v18H6zM3 7h5m-5 5h5m-5 5h5m3-9h5m-5 5h5m-5 4h4',
+star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+spin:'M6 7C0 9 0 16 12 16s12-8 4-9m-1 6-4 3 4 4M9 8l3-2-3-3',
+close:'M5 5l14 14M5 19 19 5',
+reset:'M3 11a9 9 0 1 1 3 8M3 4v7h7',
+save:'M4 16v5h16v-5M12 3v13m-5-5 5 5 5-5',
+undo:'M3 9l5-5M3 9l5 5M3 9h11q7 0 7 6t-7 5H9',
+pen:'M3 21l5-1L21 7q1-1-4-5L4 15ZM4 15l4 5m6-15 5 5',
+smile:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 14q5 6 10 0M8 9v1m8-1v1',
+}
+export const ico=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" class="ic" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.35"><path d="'+paths[name]+'"/></svg>'
+export const logo='<svg viewBox="0 0 92 83" class="brandpic" fill="none" stroke="#733c23" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 35 44 20 80 31 80 64 47 78 12 66Z" fill="#e0903d"/><path fill="#ffbd4d" d="M19 40Q13 35 21 7L37 15Q45 12 54 14L68 5Q75 23 71 36Q70 48 47 50Q23 47 19 40Z"/><path d="M21 15l7 5-7 2m45-9-6 6 7 1" fill="#e7724b" stroke="none"/><path d="M33 27v4m23-5v4" stroke-width="5.3"/><path d="M40 33q3 4 5 0 3 4 6 0"/><path d="M24 34h4m33-1h4" stroke="#fe8763" stroke-width="4"/><path fill="#efa548" d="m10 35 37 11 33-15v33L46 78 12 66Z"/><path fill="#ffda89" d="m47 46-8 12L3 47l7-12zm0 0 33-15 9 10-33 17z"/><path d="M47 48v29M20 60l10 3M71 60v-6m-3 3 3-3 3 1"/><path d="M80 4v17m-8-8h16" stroke="#fffae7" stroke-width="5"/><path d="m80 4 2 7 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffb313" stroke="#ffb313" stroke-width="1.6"/></svg>'

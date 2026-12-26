@@ -1,0 +1,1 @@
+{"name":"boxkit","version":"1.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"clipper-lib":"^6.4.2","three":"0.180.0"},"devDependencies":{"esbuild":"0.25.10"}}
