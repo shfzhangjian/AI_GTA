@@ -1,0 +1,11 @@
+*.blend binary
+*.glb binary
+*.hdr binary
+*.webp binary
+*.mp3 binary
+*.zip binary
+*.jpg binary
+*.png binary
+*.cmd text eol=crlf
+assets/*.js linguist-generated=true -whitespace
+assets/*.css linguist-generated=true

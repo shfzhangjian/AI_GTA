@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "Type20: ~88.32% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Type20: 134 n-gons"
+  ],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "Type20": {
+      "verts": 3544,
+      "faces": 2914,
+      "tris": 6788,
+      "ngons": 134,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 109,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 82.28,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 88.32,
+      "uv_coverage_pct": 13.2
+    }
+  }
+}

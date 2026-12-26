@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#121717">
+  <link rel="icon" href="./assets/emblem-BXR72Ov8.svg">
+  <meta name="description" content="接听前线呼叫，指挥炮班支援友军。七场单人战役，含志愿军视角的长津湖。">
+  <title>火线支援 · FIRE MISSION</title>
+  <script type="module" crossorigin src="./assets/index-DAxc9b7-.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-q3lgPOCw.css">
+</head>
+<body>
+<canvas id="scene"></canvas><div id="shade"></div>
+<div id="interface">
+  <header>
+    <div class="identity"><img src="data:image/svg+xml,%3csvg%20viewBox='0%200%2060%2060'%20xmlns='http://www.w3.org/2000/svg'%20fill='%23f3b653'%3e%3cpath%20fill-rule='evenodd'%20d='m30%202%2024%209v23L30%2056%206%2034V11zm0%204-20%208v18l20%2019%2020-19V14z'/%3e%3cpath%20d='M30%2010c-4%204-5%207-5%2012v9h10v-9c0-5-1-8-5-12m-5%2023h10v4H25zM13%2017l9%205v5l-9-5zm34%200-9%205v5l9-5zM13%2025l9%205v5l-9-5zm34%200-9%205v5l9-5zM25%2040h10l-5%205z'/%3e%3c/svg%3e"><div>火线支援<small>FIRE MISSION</small></div></div>
+    <button id="campaign" title="切换战役"><i data-i="Map"></i><span id="chapter"></span><i data-i="ChevronDown"></i></button>
+    <div id="compass"><canvas width="900" height="100"></canvas><strong>000°</strong></div>
+    <div class="tools">
+      <span id="clock"><i data-i="Timer"></i><span>00:00</span></span>
+      <button id="audio" title="音量"><i data-i="Volume2"></i></button>
+      <button id="help" title="操作指南  H"><i data-i="CircleHelp"></i></button>
+      <button id="full" title="全屏"><i data-i="Maximize"></i></button>
+      <button id="pause" title="暂停  Esc"><i data-i="Pause"></i></button>
+    </div>
+    <div id="volumePanel" hidden class="panel"><i data-i="Volume2"></i><input id="vol" type="range" min="0" max="100"><span></span></div>
+  </header>
+  <section id="radio" class="panel">
+    <div class="radioTitle"><i data-i="Radio"></i>前线电台<span id="channel">CH 01</span><div id="waves"></div></div>
+    <div class="radioMain">
+      <div class="flex"><b id="call"></b><span id="priority">紧急</span><div class="grow"></div><button id="repeat" title="重听呼叫"><i data-i="Volume2"></i></button></div>
+      <p id="line"></p>
+      <button id="target" title="锁定呼叫位置"><i data-i="Scan"></i><span></span><i data-i="LocateFixed"></i></button>
+    </div>
+    <div class="talk"><button id="mic" title="仅本地临时录音"><i data-i="Mic"></i><span>按住通话</span><kbd>V</kbd></button><button id="recording" title="回听最近一次通话"><i data-i="Headphones"></i></button></div>
+  </section>
+  <div id="goal"><span id="phase"></span><div id="progress"></div></div>
+  <aside id="views" class="panel">
+    <button data-cam="0"><i data-i="Aperture"></i><span>炮兵阵地</span><kbd>1</kbd></button>
+    <button data-cam="1"><i data-i="Drone"></i><span>无人侦察</span><kbd>2</kbd></button>
+    <button data-cam="2"><i data-i="Binoculars"></i><span>前沿观察</span><kbd>3</kbd></button>
+    <button id="replay" class="inactive"><i data-i="History"></i><span>毁伤回放</span><kbd>R</kbd></button>
+  </aside>
+  <div id="recon" hidden><div class="scanTitle"><i data-i="Drone"></i>无人机侦察　/　实时图传</div><div id="contacts"></div></div>
+  <div id="marker"><b></b><div class="diamond"></div><span></span></div>
+  <div id="reticle"></div>
+  <div id="alert" hidden></div><div id="notice" hidden></div>
+  <div id="mapBox" class="panel">
+    <div class="mapTitle"><i data-i="MapPinned"></i>战术地图<span></span><button id="expand" title="展开地图 M"><i data-i="Expand"></i></button></div>
+    <canvas width="800" height="720" id="map"></canvas>
+    <div class="legend"><b>◆</b>目标<i>▲</i>友军<span>■</span>阵地</div>
+  </div>
+  <section id="station" class="panel">
+    <div class="flex"><i data-i="ShieldCheck"></i><b>阵地状态</b><div class="grow"></div><span id="safe"></span></div>
+    <div id="hp"><small>耐久</small><div class="bar"><div></div></div><span></span></div>
+    <div id="risk"><small>暴露</small><div class="bar"><div></div></div><span></span></div>
+    <div class="defenses">
+      <button id="hide"><i data-i="EyeOff"></i><span>隐蔽</span></button>
+      <button id="move"><i data-i="MoveRight"></i><span>转移</span></button>
+      <button id="jam"><i data-i="Radar"></i><span>反无人机</span></button>
+    </div>
+  </section>
+  <footer class="panel">
+    <div class="status"><span class="ready"></span><b id="state"></b><span class="divider"></span><span id="position"></span><span class="grow"></span><span id="faction"></span></div>
+    <div class="controls">
+      <div id="weapons"></div>
+      <div class="selects">
+        <button id="ammo"><i data-i="Shell"></i><span>榴弹</span><i data-i="ChevronsUpDown"></i></button>
+        <button id="burst"><i data-i="Layers"></i><span>单发</span><i data-i="ChevronsUpDown"></i></button>
+      </div>
+      <button id="fire"><i data-i="Crosshair"></i><strong>开 火</strong><kbd>SPACE</kbd></button>
+    </div>
+  </footer>
+  <div id="film" class="panel" hidden>
+    <div class="flex"><i data-i="Video"></i><b></b><div class="grow"></div><span></span></div>
+    <div class="timeline"><div></div></div>
+    <div class="flex"><button id="filmPause">暂停</button><button id="speed">1.0×</button><button id="cut">自动运镜</button><div class="grow"></div><button id="skip">跳过</button></div>
+  </div>
+</div>
+<dialog id="modal"></dialog>
+<div id="loading"><img src="data:image/svg+xml,%3csvg%20viewBox='0%200%2060%2060'%20xmlns='http://www.w3.org/2000/svg'%20fill='%23f3b653'%3e%3cpath%20fill-rule='evenodd'%20d='m30%202%2024%209v23L30%2056%206%2034V11zm0%204-20%208v18l20%2019%2020-19V14z'/%3e%3cpath%20d='M30%2010c-4%204-5%207-5%2012v9h10v-9c0-5-1-8-5-12m-5%2023h10v4H25zM13%2017l9%205v5l-9-5zm34%200-9%205v5l9-5zM13%2025l9%205v5l-9-5zm34%200-9%205v5l9-5zM25%2040h10l-5%205z'/%3e%3c/svg%3e"><strong>火线支援</strong><small>FIRE MISSION</small><div></div><span>正在载入战场</span></div>
+</body></html>

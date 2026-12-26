@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+qa/*.jpg
+qa/*.png
+*.blend[0-9]*
+__pycache__/

@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`fire-mission/`](./fire-mission/) | **火线支援 · FIRE MISSION**　七场单人战役。指挥志愿军迫击炮班掩护担架队，或在现代战场切换榴弹炮、火箭炮和无人机视角。支持发射与毁伤回放。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/fire-mission/) · [长津湖 · 志愿军视角](https://shfzhangjian.github.io/AI_GTA/fire-mission/#chosin) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/fire-mission.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/fire-mission/FireMission-Windows.zip) · [操作与源码](./fire-mission/) |
 | [`frostlight/`](./frostlight/) | **极光湾 · 冰雪大世界**　从冰宫广场出发，滑过 521 米冰道，在极光下完成两圈滑冰挑战。八个项目，支持 1–4 人同屏和下载版四人局域网比赛。 | Three.js + WebGL 2 + Blender + MediaPipe + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/frostlight/) · [35 秒实录](https://shfzhangjian.github.io/AI_GTA/frostlight/media/gameplay.mp4) · [下载离线与联机版](https://shfzhangjian.github.io/AI_GTA/frostlight/Frostlight.zip) · [玩法与源码](./frostlight/README.md) |
 | [`sky-raid/`](./sky-raid/) | **空袭先锋 · SKY RAID**　贴着海岸飞入港区，炸开油罐连锁摧毁雷达。换乘武装直升机或喷气机，掩护车队冲过雪原。网页单人，局域网最多四人。 | JavaScript + Canvas 2D + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/sky-raid.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid/SkyRaid-Windows.zip) · [源码](./sky-raid/) |
 | [`chaoxi/`](./chaoxi/) | **潮汐 · 山河纪事**　1894 至 1945 年的 105 个事件。指挥舰队、登上战车、跟队冲锋或收集受降档案。网页单人，下载版支持 2–4 人局域网联机。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [在线试玩](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) |
@@ -106,6 +107,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - tide-volley → [操作与截图](./tide-volley/README.md) · [28 组搭档](./tide-volley/art/partners.md) · [球路与计分](./tide-volley/src/match.js) · [Blender 双人动画](./tide-volley/art/Partners.blend)
+- fire-mission → [操作与截图](./fire-mission/README.md) · [任务与回放](./fire-mission/src/game.js) · [战役与史料](./fire-mission/战役与史料.md) · [Blender 工程](./fire-mission/art/) · [武器照片参考](./fire-mission/art/REFERENCES.md)
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
 - frostlight → [游玩与联机](./frostlight/README.md) · [项目规则](./frostlight/src/sports.js) · [动作和碰撞](./frostlight/art/pose.md) · [房间服务](./frostlight/server/rooms.cjs)
 - bubble-press → [玩法与操作](./bubble-press/README.md) · [压力与回弹](./bubble-press/src/game.js) · [形状和色差关卡](./bubble-press/src/modes.js) · [实机录制](./bubble-press/qa/record.cjs)
@@ -191,6 +193,11 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - yushan-lake-pixel → [项目说明](./yushan-lake-pixel/README.md) · [配套博文](./yushan-lake-pixel/exports/博文-把雨山湖的夜色做成像素游戏.txt)
 
 ## 本地运行
+
+```bash
+# 火线支援，在仓库根目录启动静态服务，访问 http://127.0.0.1:8080/fire-mission/#chosin 进入长津湖
+python -m http.server 8080 --bind 127.0.0.1
+```
 
 ```bash
 # 潮汐 · 山河纪事，单机打开 chaoxi/index.html。局域网房主需 Node.js 18 或更高版本
@@ -435,6 +442,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 火线支援 · FIRE MISSION
+
+[在线试玩](https://shfzhangjian.github.io/AI_GTA/fire-mission/) · [长津湖 · 志愿军视角](https://shfzhangjian.github.io/AI_GTA/fire-mission/#chosin) · [观看 30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/fire-mission.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/fire-mission/FireMission-Windows.zip) · [玩法与源码](./fire-mission/)
+
+[![志愿军迫击炮班在长津湖接收前线呼叫](./fire-mission/chosin.webp)](https://shfzhangjian.github.io/AI_GTA/fire-mission/#chosin)
+
+从长津湖开始，听前沿连队的呼叫，指挥志愿军第九兵团迫击炮班支援步兵、掩护担架队通过公路。左上角可切换七场单人战役，现代关卡另有无人机侦察和干扰。
+
+第一通呼叫已标好位置，按空格开火，按 R 从炮位或落点回看这一发。之后点击电台里的金色目标，选择高爆弹或烟幕弹。按 M 展开地图，H 查看操作。推荐使用电脑键鼠和支持 WebGL 2 的浏览器。
 
 ## 潮汐 · 山河纪事
 

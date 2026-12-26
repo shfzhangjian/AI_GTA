@@ -1,0 +1,25 @@
+{
+  "name": "firewatch",
+  "version": "1.0.0",
+  "description": "火线支援 3D 战场支援游戏",
+  "scripts": {
+    "test": "node qa/mission.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pages": "node pack/pages.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "lucide": "^1.96.0",
+    "vite": "^7.3.8"
+  },
+  "private": true
+}

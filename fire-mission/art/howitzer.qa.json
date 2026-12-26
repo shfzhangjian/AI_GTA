@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "Carriage: ~99.61% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Carriage: duplicate verts=32 loose verts=0",
+    "Carriage: 516 n-gons",
+    "Recoil: ~88.13% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Recoil: 50 n-gons",
+    "hidden back-to-back faces: Recoil (75 pairs) - delete to save tris",
+    "hidden back-to-back faces: Carriage (46 pairs) - delete to save tris"
+  ],
+  "ground_z": -0.0042,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [
+    {
+      "where": "Recoil",
+      "tri_pairs": 75
+    },
+    {
+      "where": "Carriage",
+      "tri_pairs": 46
+    }
+  ],
+  "enclosed": [],
+  "objects": {
+    "Carriage": {
+      "verts": 8996,
+      "faces": 6634,
+      "tris": 16336,
+      "ngons": 516,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 32,
+      "islands": 420,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 79.44,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 99.61,
+      "uv_coverage_pct": 99.6
+    },
+    "Recoil": {
+      "verts": 1728,
+      "faces": 1410,
+      "tris": 3356,
+      "ngons": 50,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 28,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 95.19,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 88.13,
+      "uv_coverage_pct": 35.5
+    }
+  }
+}

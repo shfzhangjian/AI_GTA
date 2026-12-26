@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "Truck: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Truck: 336 n-gons",
+    "Rack: ~97.63% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "Rack: 228 n-gons",
+    "hidden back-to-back faces: Truck (27 pairs) - delete to save tris"
+  ],
+  "ground_z": -0.0049,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [
+    {
+      "where": "Truck",
+      "tri_pairs": 27
+    }
+  ],
+  "enclosed": [],
+  "objects": {
+    "Truck": {
+      "verts": 9804,
+      "faces": 7978,
+      "tris": 17392,
+      "ngons": 336,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 568,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 92.18,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 100.0,
+      "uv_coverage_pct": 100.0
+    },
+    "Rack": {
+      "verts": 5760,
+      "faces": 4852,
+      "tris": 11000,
+      "ngons": 228,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 130,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 99.83,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 97.63,
+      "uv_coverage_pct": 70.9
+    }
+  }
+}
