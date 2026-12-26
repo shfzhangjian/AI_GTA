@@ -211,7 +211,192 @@
     {body:127, grit:1.27, damping:1.2, air:3590}, // all terrain
     {body:206, grit: .92, damping:.68, air:5180}  // winter
   ];
-  function tyreSound(c,type,variant,clips) {
+  // The head excites the steel pliers, the shaft excites the rubber. Keep
+  // these separate: even a loose steel pin can click sharply in the jaws.
+  const fasteners={
+    smooth:{steel:1040,decay:.013,body:1,   tap:.43},
+    screw: {steel:1270,decay:.018,body:1.09,tap:.49},
+    bolt:  {steel: 628,decay:.023,body:1.37,tap:.71},
+    pin:   {steel:1890,decay:.011,body:.73, tap:.28},
+    rust:  {steel: 760,decay:.008,body:1.13,tap:.48}
+  };
+
+  // Input geometry is in mm. Remember the previous contact, rather than
+  // integrating speed: a pause or a second grip must not invent thread hits.
+  function nailState(audio,e,type,index,t,strength) {
+    const {kind}=e,model=fasteners[kind];
+    const length=Math.max(1,+e.length||25),diameter=Math.max(.5,+e.diameter||3);
+    const depth=Math.max(.01,+e.depth||length);
+    const progress=unit(e.progress??(1-e.embed/depth));
+    const embed=Number.isFinite(e.embed)?Math.max(0,e.embed):depth*(1-progress);
+    const force=unit(e.force??strength),angle=+e.angle||0;
+    const old=audio.nail;
+    const prev=type!=='grip'&&old?.kind===kind&&old.index===index&&t-old.t<.24?old:null;
+    const dt=prev?Math.min(.084,Math.max(.008,t-prev.t)):.053;
+    const dx=prev?prev.embed-embed:0;
+    const speed=Number.isFinite(e.speed)?Math.abs(e.speed):Math.abs(dx)/dt;
+    const slip=unit(Math.sqrt((speed+.38*Math.abs(dx)/dt)/(speed+23)));
+    const tilt=unit(Math.abs(Math.sin(angle))*1.7);
+    const swing=prev?unit(Math.abs(angle-prev.angle)*5):0;
+    const rock=type==='rock'?unit(.38+.45*tilt+.55*swing):.68*swing;
+    const drop=prev?unit((prev.force-force)*2.4):0;
+    const reach=unit(1-embed/length),hold=unit(embed/depth);
+    const width=unit((diameter-1)/6);
+    const rate=model.steel*(1.08-.21*width)*(.95+.21*hold-.08*reach)*rand(.97,1.03);
+    const drag=(.61+.47*force+.23*tilt)*(.62+.38*hold);
+    const moving=type==='rock'||type==='strain';
+    const traction=kind==='bolt'?.86:kind==='rust'?.83:kind==='pin'?1.28:1.06;
+    let gain=moving?(.93*slip+.46*rock)*drag*traction:.95+.11*force;
+    if(moving&&speed<.07&&Math.abs(dx)<.003&&rock<.01)gain=0;
+    if(type==='pop')gain*=.89+.23*slip;
+    const pitch=Math.max(.45,+e.pitch||diameter*(kind==='bolt'?.28:.5));
+    audio.nail=type==='pop'?null:{t,index,kind,embed,force,angle};
+    return {kind,model,rate,width,pitch,progress,hold,tilt,reach,rock,length,
+      embed,dx,dt,drop,force,slip,gain:Math.min(1.32,gain)};
+  }
+
+  // Locate ridges in shaft coordinates, measured from the buried tip.
+  // Interpolate crossings between reports to preserve pitch at any frame rate.
+  function ridgePass(n,start,end,step,play) {
+    if(!n.dx)return;
+    const a=(n.embed+n.dx-start)/step,b=(n.embed-start)/step;
+    const count=Math.abs(Math.floor(a)-Math.floor(b));
+    const weight=1/Math.sqrt(Math.max(1,count*.34));
+    for(let i=0;i<Math.min(9,count);i++){
+      const mark=a>b?Math.floor(a)-i:Math.floor(a)+1+i;
+      if(mark>=0&&start+mark*step<=end)
+        play(.002+n.dt*unit((mark-a)/(b-a)),weight*rand(.79,1.05));
+    }
+  }
+
+  function nailContact(type,n,cavity,grit,damping,air,ring,burst,take) {
+    const {kind,model,rate,hold,progress,rock,tilt,force,slip,width}=n;
+    const bolt=kind==='bolt',screw=kind==='screw',pin=kind==='pin',rust=kind==='rust';
+    const rubber=cavity*(1.11-.22*width-.11*force);
+    const steel=(at,amp,detune=1)=>{
+      const f=rate*detune;
+      ring(at,f,amp,model.decay);
+      ring(at+.0007,Math.min(3700,f*2.31),amp*.31,model.decay*.44);
+    };
+    if(type==='grip'){
+      const jaw=.013+.023*width+rand(.001,.007);
+      take('caps',0,.058,bolt?.61:pin?1.21:.90,model.tap,.006);
+      burst(0,.018,530,4270,.39,.085,.77);
+      steel(.001,pin?.17:.24);
+      ring(.002,rubber*1.76,.25*model.body,.021*damping,.17);
+      burst(jaw,.026,240,2860,.34+.21*width,.08);
+      steel(jaw,.14+width*.08,.81);
+      ring(jaw,rubber,.31*model.body,.021*damping,.14);
+      if(screw||bolt)take('keys',jaw,.069,bolt?.38:.71,.51);
+      if(bolt){
+        ring(jaw+.027,cavity*.91,.32,.032*damping,.21);
+        steel(jaw+.026,.19,.69);
+        take('caps',jaw+.023,.077,.55,.59,.185);
+      }
+      if(screw)steel(jaw+.009,.097,1.22);
+      if(pin)steel(.037,.114,.69);
+      if(rust){
+        take('tube',.008,.105,.42,.82);
+        for(let j=0;j<4;j++)burst(rand(.012,.074),.017,400,2660,.43,.11);
+      }
+      return;
+    }
+    if(type==='pop'){
+      // Unloading the tread, a short breath at the orifice, then the
+      // exposed shaft settling against the pliers, in that order.
+      const landing=.016+width*.027+rand(0,.008);
+      burst(0,.032,130,3140,.37+.19*force,.08);
+      ring(.001,rubber,.49*model.body,.033*damping,pin?.29:.44);
+      ring(.003,rubber*2.22,.21*model.body,.014,.29);
+      take('caps',.005,.084,bolt?.42:pin?.97:.61,model.tap*1.33,.184);
+      burst(.006,.154+.08*width,535,air,.18+.18*width+.08*slip,.067,.88);
+      steel(landing,pin?.137:.12+.09*width);
+      if(pin){
+        burst(.013,.063,1130,3540,.24);
+        steel(landing+.022,.105,.71);
+      }
+      if(kind==='smooth'){
+        ring(.002,rubber*2.12,.28,.019,-.33);
+        burst(.029,.074,390,2070,.36,.18);
+      }
+      if(screw||bolt){
+        take('keys',.013,.066,bolt?.38:.68,.48);
+        steel(landing+.023,.129,bolt?.63:1.18);
+      }
+      if(bolt){
+        ring(landing+.013,cavity*1.19,.41,.032*damping,.17);
+        take('caps',landing,.068,.66,.49,.008);
+      }
+      if(rust){
+        take('tube',.012,.147,.43,.63);
+        for(let i=0;i<6;i++)burst(rand(.009,.118),.014,440,3210,rand(.22,.49));
+      }
+      return;
+    }
+
+    // A short overlapping strip, rebuilt from the actual change in travel.
+    // The grain is finite, including when the pointer goes away mid-pull.
+    const span=Math.min(.142,.069+n.dt*.89);
+    const drag=.73+.33*hold+.23*tilt;
+    const squeeze=.84+.34*force;
+    burst(0,span,94,bolt?810:pin?1850:1180,.39*grit*drag,.25,.58);
+    if(rock>.03){
+      ring(.003,rubber,.26*rock*model.body,.024*damping,.21);
+      take('squeegee',.003,span,.31+.13*slip,.57*rock);
+      burst(.019,.048,170,1430,.34*rock,.23);
+    }
+    if(screw||bolt){
+      take('cloth',0,span,(bolt?.22:.31)+.18*slip,.54*squeeze);
+      if(bolt){
+        ring(.006,rubber*1.26,.18*squeeze,.024*damping,.23);
+        take('textile',.008,span,.30,.45);
+      }
+      // These are the threaded section and tip lengths in fasteners.js.
+      const start=(bolt?.45:4.6)*.58+n.pitch*.45;
+      ridgePass(n,start,n.length-(bolt?.73:3.42),n.pitch,(t,k)=>{
+        const weight=squeeze*k;
+        burst(t,bolt?.027:.015,bolt?190:660,bolt?1790:3380,.61*weight,.084,.83);
+        ring(t,rubber*(bolt?1.71:3.47),.28*weight,.011*damping,-.22);
+        steel(t+.002,(bolt?.22:.16)*weight,rand(.93,1.06));
+        take('keys',t,.026,bolt?.33:.57,.52*weight);
+      });
+    }else if(rust){
+      // Oxide flakes release in irregular groups, especially when the
+      // pliers suddenly unload. The dry crackle sits over a dull scrape.
+      take('tube',0,span,.29+.19*slip,.69*drag);
+      take('textile',.002,span,.32+.14*slip,.57*squeeze);
+      const count=Math.min(11,1+Math.floor(Math.abs(n.dx)*2.4+n.drop*5+rock*3));
+      for(let i=0;i<count;i++){
+        const t=rand(.002,.011+n.dt);
+        const k=rand(.36,.95)*(.89+n.drop*.26);
+        burst(t,rand(.009,.024),380,rand(1600,3920),k,.11,.81);
+        ring(t,rubber*rand(2.1,4.7),.27*k,.008,-.19);
+      }
+    }else if(pin){
+      take('keys',.002,span,.42+.16*slip,.41);
+      burst(.002,span,760,2820,.23+.10*tilt,.37,.53);
+      // A short band of fine knurling immediately below the head.
+      const step=5.6/12,first=n.length-6.48+.14;
+      ridgePass(n,first,first+step*11.1,step,(t,k)=>{
+        burst(t,.012,680,3180,.46*k,.08,.78);
+        ring(t,rate*.65,.21*k,.006,-.19);
+        steel(t,.122*k,1.06);
+      });
+      if(tilt+rock>.22){
+        ring(rand(.004,.028),rate*.64,.105*squeeze,.013,-.26);
+        burst(.018,.027,670,2930,.42,.24);
+      }
+    }else{
+      // Polished smooth shafts slide with very little metallic rattle.
+      take('squeegee',0,span,.22+.16*slip,.47*drag);
+      take('cloth',.002,span,.21+.12*slip,.82);
+      burst(.001,span,210,710+slip*375,.36,.27,.48);
+      ring(rand(.003,.032),rubber*(1.96+.51*progress),.17*squeeze,.018,-.22);
+      if(progress>.7)ring(.015,rubber*(2.1+n.reach),.16*slip,.015,-.28);
+    }
+  }
+
+  function tyreSound(c,type,variant,clips,nail) {
     const sr=c.sampleRate,duration=tyreDurations[type],n=Math.ceil(sr*duration);
     const out=c.createBuffer(1,n,sr),data=out.getChannelData(0);
     const {body,grit,damping,air}=tyres[variant];
@@ -251,11 +436,13 @@
       for(let i=0;i<count&&i+start<n;i++){
         const p=source+i*rate,j=Math.floor(p),f=p-j;
         if(j+1>=x.length)break;
-        const u=i/count,window=Math.min(1,u*(type==='strain'||type==='press'?3.4:13),(1-u)*2.7);
+        const u=i/count,window=Math.min(1,u*(type==='strain'||type==='press'||(nail&&type==='rock')?3.4:13),(1-u)*2.7);
         data[start+i]+=window*gain*(x[j]*(1-f)+x[j+1]*f);
       }
     }
-    if(type==='grip'){
+    if(nail){
+      nailContact(type,nail,cavity,grit,damping,air,ring,burst,take);
+    }else if(type==='grip'){
       take('caps',0,.058,.93,.53,.006);
       take('keys',.015,.076,.73,.34);
       burst(0,.029,520,5080,.44,.07);
@@ -386,7 +573,8 @@
   // to a gain parameter, so slowing the wheel spaces out the blocks without
   // stretching the rubber noise into the subsonic range.
   function treadEnvelope(c,index) {
-    const n=16384,buffer=c.createBuffer(1,n,c.sampleRate),x=buffer.getChannelData(0);
+    const n=16384,buffer=c.createBuffer(2,n,c.sampleRate);
+    const x=buffer.getChannelData(0),wall=buffer.getChannelData(1);
     const count=[52,34,44][index]; // tyre-model.js
     const weight=Array.from({length:count},()=>rand(.62,1.21));
     const shoulder=Array.from({length:count},()=>rand(.39,.61));
@@ -396,6 +584,10 @@
       const first=lug(u*(index===1?10:7)),next=lug(((u+shoulder[k])%1)*8);
       const contact=index===2?.22*lug((3*u%1)*6):0;
       x[i]=.49+weight[k]*((index===1?1.17:.59)*first+.32*next+contact);
+      // A soft sidewall folds and recovers over a much broader contact
+      // patch than one tread block. Both contours share the wheel angle.
+      const turn=i/n;
+      wall[i]=.52+1.23*lug(turn*19)+.74*lug(((turn+.61)%1)*14);
     }
     return buffer;
   }
@@ -469,7 +661,13 @@
       tread.channelCount=1;
       tread.gain.value=0;
       this.wheel=loop(audio.contacts['tread:'+index] ||= treadEnvelope(c,index));
-      this.wheel.connect(tread.gain);
+      const footprint=c.createChannelSplitter(2),sidewall=c.createGain();
+      sidewall.gain.value=0;
+      this.wheel.connect(footprint);
+      footprint.connect(tread.gain,0);
+      footprint.connect(sidewall.gain,1);
+      sidewall.connect(this.roll);
+      this.flex=band(rubber,138,.91,sidewall);
       tread.connect(this.roll);
       this.patch={filter:tread,layers:this.layers};
       this.hub=band(rubber,164,1.52,tread);
@@ -513,12 +711,16 @@
       // the sidewall thrum. A damp tread loses its sharper leading edge.
       set(this.wheel.playbackRate,this.wheel.buffer.duration*omega/tau,.019);
       set(this.centre.pan,pan*.2);
-      set(this.muffle.frequency,930+1050*speed+(this.index===2?320:0));
+      const flat=unit((.60-pressure)/.46);
+      const sag=flat*flat*(3-2*flat);
+      set(this.muffle.frequency,(930+1050*speed+(this.index===2?320:0))*(1-.61*sag));
+      set(this.flex.freq,tyre.body*(.65+.24*speed-.14*sag));
+      set(this.flex.gain,.69*sag);
       set(this.hub.freq,tyre.body*(.59+.31*p+.23*speed));
       set(this.hub.gain,.46+.16*(1-p)+.09*tyre.grit);
       set(this.grip.freq,tyre.body*2.5+speed*(this.index===2?820:425));
-      set(this.grip.gain,(.108+.083*tyre.grit)*(1-.39*wet));
-      if(speed>0)a.texture(this.patch,'textile',.17+.08*tyre.grit,.38+.39*speed);
+      set(this.grip.gain,(.108+.083*tyre.grit)*(1-.39*wet)*(1-.59*sag));
+      if(speed>0)a.texture(this.patch,'textile',(.17+.08*tyre.grit)*(1-.47*sag),.38+.39*speed-.11*sag);
       set(this.roll.gain,speed*(.92+.31*speed),speed>.01?.023:.032);
       this.ready=true;
       // If the page stops sending frames, fade before retiring the sources.
@@ -1007,6 +1209,7 @@
       const pause=!(pressure||flow||pan||index||omega||wet)||document.hidden||this.away;
       if(pause||!this.volume){
         this.fadeRepair();
+        this.nail=null;
         this.tyreBed?.stop();
         this.tyreBed=null;
         this.lastLoop=undefined;
@@ -1031,27 +1234,34 @@
       this.tyreBed.drive(pressure,flow,side(pan),omega,unit(wet));
     }
 
-    tyre(type,strength=.5,pan=0,variant=0) {
+    tyre(type,strength=.5,pan=0,variant=0,extra) {
       const c=this.ctx;
       if(!c||this.away||!Object.hasOwn(tyreDurations,type)||document.hidden)return;
       const time=c.currentTime,voices=this.repairVoices ||= new Set();
       if(type==='leak'&&time-this.lastLoop<.35)return;
       if(type==='sealed')this.fadeRepair(['leak','press','plug']);
-      if(type==='pop')this.fadeRepair(['strain','rock']);
+      if(type==='pop'||(type==='grip'&&extra))this.fadeRepair(['strain','rock']);
       if(type==='cut')this.fadeRepair(['slice']);
       const continuous=['leak','strain','press','spray','slice','rock','pump'].includes(type);
       const bus=continuous?'tools':'details';
       const power=Math.sqrt(unit(strength));
       if(!this.volume||!this.balance[bus]||power<.012||voices.size>=12)return;
       variant=variant===1||variant===2?variant:0;
-      const key='tyre:'+variant+':'+type+':'+Math.floor(Math.random()*4);
+      const nail=extra&&Object.hasOwn(fasteners,extra.kind)&&['grip','strain','rock','pop'].includes(type)
+        ?nailState(this,extra,type,variant,time,strength):null;
+      if(nail&&nail.gain<.01)return;
       const src=c.createBufferSource(),amp=c.createGain(),pos=c.createStereoPanner();
-      src.buffer=this.contacts[key] ||= tyreSound(c,type,variant,this.clips);
-      src.playbackRate.value=type==='leak'?rand(.972,1.03):
+      if(nail){
+        src.buffer=tyreSound(c,type,variant,this.clips,nail);
+      }else{
+        const key='tyre:'+variant+':'+type+':'+Math.floor(Math.random()*4);
+        src.buffer=this.contacts[key] ||= tyreSound(c,type,variant,this.clips);
+      }
+      src.playbackRate.value=nail?1:type==='leak'?rand(.972,1.03):
         type==='bubble'?rand(.71,1.39)*(1.22-.39*power):rand(.94,1.06)*(1.08-.14*power);
       const gain={grip:.48,strain:.57,pop:.70,leak:.55,plug:.55,press:.53,sealed:.67,
         spray:.43,bubble:.43,rock:.48,slice:.48,cut:.57,check:.64,pump:.44};
-      amp.gain.value=gain[type]*power;
+      amp.gain.value=gain[type]*power*(nail?.gain??1);
       pos.pan.value=.84*side(pan);
       src.connect(amp).connect(pos).connect(this.buses[bus]);
       const voice={src,type,level:amp.gain};

@@ -259,12 +259,96 @@ function upload(mesh){
   }
 }
 
+// Intersect a vertical ray with a finite cylinder. Intersecting both the
+// radial and axial intervals also catches the exposed edge of a tilted cap.
+function cylinderTop(x,z,centre,axis,r,h){
+  const dx=x-centre.x,dz=z-centre.z;
+  if(Math.abs(dx)>r+h||Math.abs(dz)>r+h)return -Infinity;
+  const a=axis.x*axis.x+axis.z*axis.z,d=dx*axis.x+dz*axis.z;
+  let lo=-Infinity,hi=Infinity;
+  if(a<1e-8){
+    if(dx*dx+dz*dz>r*r)return -Infinity;
+  }else{
+    const disc=a*r*r-(dx*axis.z-dz*axis.x)**2;
+    if(disc<0)return -Infinity;
+    const l=Math.sqrt(disc);
+    lo=(d*axis.y-l)/a;hi=(d*axis.y+l)/a;
+  }
+  if(Math.abs(axis.y)<1e-6){
+    if(Math.abs(d)>h)return -Infinity;
+  }else{
+    const v=-d/axis.y,w=h/Math.abs(axis.y);
+    lo=Math.max(lo,v-w);hi=Math.min(hi,v+w);
+  }
+  return hi<lo?-Infinity:centre.y+hi;
+}
+
+// The cap moves sideways as an angled fastener is pulled. Keep its contact
+// frame separate from the puncture, which is fixed in the rubber's UVs.
+function obstacles(s){
+  const all=s.sites.map((q,i)=>({q,i,axis:new T.Vector3(),centre:new T.Vector3(),
+    stem:new T.Vector3(),u:new T.Vector3(),v:new T.Vector3(),local:new T.Matrix4()}));
+  const active=[],base=new T.Vector3(),unroll=new T.Matrix4(),top=new T.Vector3();
+  const R=s.radius;
+  function update(){
+    const roll=s.roll||0,axle=s.axle??R,c=Math.cos(roll),b=Math.sin(roll);
+    unroll.set(c,-b,0,axle*b,b,c,0,R-axle*c,0,0,1,0,0,0,0,1);
+    active.length=0;
+    for(const h of all){
+      const {q,centre,axis,u,v}=h;
+      h.present=!q.pulled||q.trimmed;
+      if(!h.present)continue;
+      const a=q.theta+roll,sa=Math.sin(a),ca=Math.cos(a),beta=q.beta||0;
+      base.set(q.x,q.y??axle+(s.crown(q.z)-(s.loss||0))*ca,q.z);
+      if(q.lift||q.shear){
+        const lift=q.lift||0,radial=lift*Math.cos(beta),shear=q.shear||0;
+        base.x+=sa*radial+ca*shear;base.y+=ca*radial-sa*shear;
+        base.z+=lift*Math.sin(beta);
+      }
+      const spec=q.spec;
+      h.radius=q.trimmed?2.6:spec?.headRadius??4.13;
+      h.half=q.trimmed?.29:(spec?.headHeight??2.1)*.5;
+      if(q.head&&!q.trimmed)centre.copy(q.head);
+      else{
+        axis.set(sa*Math.cos(beta),ca*Math.cos(beta),Math.sin(beta));
+        const reach=spec?spec.length-spec.depth+h.half:3.6;
+        centre.copy(base).addScaledVector(axis,q.trimmed?.29:reach);
+      }
+      const length=axis.subVectors(centre,base).length();
+      if(length<.001){h.present=false;continue}
+      axis.multiplyScalar(1/length);
+      h.stemHalf=q.trimmed?0:Math.max(0,(length-h.half)*.5);
+      h.stem.copy(base).addScaledVector(axis,h.stemHalf);
+      h.gauge=(spec?.diameter??2.38)*.5;
+      u.set(ca,-sa,0);u.addScaledVector(axis,-u.dot(axis)).normalize();
+      v.crossVectors(u,axis);
+      top.copy(centre).addScaledVector(axis,h.half);
+      h.local.makeBasis(u,axis,v).setPosition(top).premultiply(unroll);
+      if(ca>0)active.push(h);
+    }
+  }
+  const result={all,update,hit:null,cap:false,
+    height(x,z,y){
+      this.hit=null;
+      for(const h of active){
+        const cap=cylinderTop(x,z,h.centre,h.axis,h.radius,h.half);
+        if(cap>y){this.hit=h;this.cap=true;y=cap}
+        if(!h.stemHalf)continue;
+        const stem=cylinderTop(x,z,h.stem,h.axis,h.gauge,h.stemHalf);
+        if(stem>y){this.hit=h;this.cap=false;y=stem}
+      }
+      return y;
+    }
+  };
+  return result;
+}
+
 export function createSoap(s,models,col){
   const R=s.radius,sites=s.sites,layer=coating(s,R);
   const tool=atomizer(s.root,col),{beads,air}=bubbles(s.rubber);
   const splash=[],froth=sites.map(()=>[]);
   const target=new T.Vector3(),n=new T.Vector3(),right=new T.Vector3(),down=new T.Vector3();
-  const side=new T.Vector3();
+  const side=new T.Vector3(),offset=new T.Vector3(),solids=obstacles(s);
   let time=0,hidden=false,mask=0,randomState=937619,lastBubble=0,lastSpray=0,on=false;
   const rnd=()=>((randomState=Math.imul(1664525,randomState)+1013904223|0)>>>0)/4294967296;
   // Preserve the seal state at emission, so mist already airborne before a
@@ -281,53 +365,68 @@ export function createSoap(s,models,col){
     }
   }
   const mist=new Spray(s.root);
-  const fixture={width:2*R,depth:124,height:2*R+6,id:'rubber',cell:()=>0,soil:{water:[.78]},
+  // Mist sweeps in world coordinates. Leave enough space for the exposed
+  // shank at full extension, even above the unloaded wheel's bounding box.
+  const fixture={width:2*R+100,depth:158,height:2*R+64,id:'rubber',cell:()=>0,soil:{water:[.78]},
     floorAt(x,z){
-      if(Math.abs(z)>62||Math.abs(x)>=R)return 0;
-      const c=s.crown(z);
-      if(Math.abs(x)>=c)return 0;
+      const raw=s.crown(z),c=raw-(s.loss||0);
+      if(Math.abs(z)>62||Math.abs(x)>=c)return solids.height(x,z,0);
       const angle=Math.asin(x/c);
-      let y=R+Math.sqrt(c*c-x*x);
+      let y=(s.axle??R)+Math.sqrt(c*c-x*x);
       const theta=wrap(angle-(s.roll||0));
-      const tread=s.radialAt?.(theta,z)??c;
-      y-=Math.max(0,c-tread)/Math.max(.38,Math.cos(angle));
-      for(let i=0;i<sites.length;i++){
-        const q=sites[i];
-        if(q.pulled||q.visibleToUser===false||Math.abs(z-q.z)>4.65)continue;
-        if((x-q.x)**2+(z-q.z)**2<17.4)y+=4.65;
-      }
-      return y;
+      const tread=s.radialAt?.(theta,z)??raw;
+      y-=Math.max(0,raw-tread)/Math.max(.38,Math.cos(angle));
+      return solids.height(x,z,y);
     }};
-  function sprinkle(theta,z,r,foam=0){
+  function sprinkle(theta,z,r,foam=0,cap=null,u=0,v=0){
     if(splash.length>=CAP){
       const j=rnd()*CAP|0;
       if(splash[j].r>r)return;
       splash[j]=splash[splash.length-1];splash.pop();
     }
-    splash.push({theta,z,r,foam,v:0,u:0,t:0,life:2.1+rnd()*3.43,seed:rnd()});
+    splash.push({theta,z,r,foam,v:0,u:0,t:0,life:2.1+rnd()*3.43,seed:rnd(),cap,cx:u,cz:v});
   }
   tool.impact=(_,p,x,z,r,jet,speed)=>{
     const particle=mist.contact;
-    const theta=wrap(Math.asin(clamp(x/s.crown(z),-1,1))-(s.roll||0));
     if(r<.035)return;
+    // Re-sample the exact contact because Mist has probed neighbouring
+    // heights for its splash normal since finding the first intersection.
+    const y=fixture.floorAt(x,z),h=solids.hit;
+    if(y<=0)return;
+    let theta,cap=null,u=0,v=0;
+    if(h){
+      const q=h.q;
+      offset.set(x,y,z).sub(h.centre);
+      u=offset.dot(h.u);v=offset.dot(h.v);
+      if(solids.cap&&offset.dot(h.axis)>=h.half-.03)cap=h;
+      // Runoff follows the fastener down to its insertion point. Do not
+      // project the cap vertically onto a different tread block.
+      theta=wrap(q.theta+u/(s.crown(q.lz??q.z)-(s.loss||0)));
+      z=(q.lz??q.z)+v*Math.cos(q.beta||0);
+    }else{
+      const c=s.crown(z)-(s.loss||0);
+      theta=wrap(Math.asin(clamp(x/c,-1,1))-(s.roll||0));
+    }
     const dose=clamp(r*r*speed*.013);
     layer.paint(theta,z,.72+8*r,dose,dose*(.41+.44*rnd()));
-    if(r>.105&&rnd()<.28)sprinkle(theta,z,.088+2.36*r,rnd()*.53);
+    if(r>.105&&rnd()<.28)sprinkle(theta,z,.088+2.36*r,rnd()*.53,cap,u,v);
     for(let i=0;i<sites.length;i++){
-      const q=sites[i];
-      if(Math.abs(z-q.z)>7)continue;
-      const dist2=(R*wrap(theta-q.theta))**2+(z-q.z)**2;
+      const q=sites[i],lz=q.lz??q.z;
+      if(Math.abs(z-lz)>7||h&&h.q!==q)continue;
+      const dist2=((s.crown(lz)-(s.loss||0))*wrap(theta-q.theta))**2+(z-lz)**2;
       if(dist2>44)continue;
       const wet=dose*clamp(1-dist2/44);
       q.soap=clamp(q.soap+.38*wet*(1-.81*q.soap));
-      if(!particle.secondary&&!particle.haze&&dist2<22.2&&speed>165&&
-         q.visibleToUser!==false&&(!q.trimmed||(particle.mask&(1<<i))))q.sprayHit=true;
+      const direct=q.trimmed?h?.q===q&&(particle.mask&(1<<i)):!!h||dist2<22.2;
+      if(!particle.secondary&&!particle.haze&&direct&&speed>165&&q.visibleToUser!==false)q.sprayHit=true;
     }
   };
   function position(p,active,scale){
-    const z=clamp(p.tz??p.z??0,-60.8,60.8),c=s.crown(z),x=clamp(p.tx??p.x??0,-c+.16,c-.16);
+    const z=clamp(p.tz??p.z??0,-60.8,60.8),c=s.crown(z)-(s.loss||0),x=clamp(p.tx??p.x??0,-c+.16,c-.16);
     const t=Math.asin(x/c),sin=Math.sin(t),cos=Math.cos(t);
-    target.set(x,R+c*cos,z);
+    target.set(x,(s.axle??R)+c*cos,z);
+    const top=fixture.floorAt(x,z);
+    if(solids.hit)target.y=top;
     normal.set(sin,cos,.00168*z+.3*(z/63)**7).normalize();
     if(p.camera){
       right.setFromMatrixColumn(p.camera.matrixWorld,0);
@@ -350,29 +449,56 @@ export function createSoap(s,models,col){
     return {tool:'spray',x,z,active,range:scale*.50};
   }
   function rain(dt){
-    const roll=s.roll||0,omega=s.omega||0;
+    const roll=s.roll||0,omega=s.omega||0,c=Math.cos(roll),b=Math.sin(roll);
     beads.count=0;
     for(let i=splash.length-1;i>=0;i--){
       const a=splash[i];
       a.t+=dt;
-      if(a.t>=a.life||Math.abs(a.z)>62){
+      if(a.t>=a.life||Math.abs(a.z)>62||a.cap&&!a.cap.present){
         splash[i]=splash.at(-1);splash.pop();continue;
       }
-      const gravity=Math.sin(a.theta+roll),height=s.crown(a.z);
       const release=clamp((a.r-.23+.15*layer.sample(a.theta,a.z))*3);
       const slip=clamp(1-Math.exp(-dt*11));
-      a.v+=(release*(32*gravity-.72*omega)-a.v)*slip;
-      a.u+=(release*(.16*a.z*Math.cos(a.theta+roll))-a.u)*slip;
-      const theta=wrap(a.theta+a.v*dt/R),z=a.z+a.u*dt;
-      const r=s.radialAt?.(a.theta,a.z)??height;
-      const next=s.radialAt?.(theta,z)??s.crown(z);
-      if(next-r<.89){a.theta=theta;a.z=z}
-      else{a.u*=.2;a.v*=.2}
-      if(Math.abs(a.v)+Math.abs(a.u)>3)layer.paint(a.theta,a.z,.68,.65*dt,.054*dt);
-      const st=Math.sin(a.theta),ct=Math.cos(a.theta),b=.00168*a.z+.3*(a.z/63)**7;
       const size=a.r*clamp((a.life-a.t)*2.4);
-      const level=(s.radialAt?.(a.theta,a.z)??s.crown(a.z))+size*.19;
-      temp.position.set(st*level,R+ct*level,a.z);temp.rotation.set(Math.atan(b),0,-a.theta,'ZXY');
+      if(a.cap){
+        const h=a.cap,q=h.q;
+        a.v+=(release*(-32*h.u.y-.72*omega)-a.v)*slip;
+        a.u+=(-release*32*h.v.y-a.u)*slip;
+        a.cx+=a.v*dt;a.cz+=a.u*dt;
+        if(a.cx*a.cx+a.cz*a.cz>h.radius*h.radius){
+          const z=q.lz??q.z;
+          a.theta=wrap(q.theta+a.cx/(s.crown(z)-(s.loss||0)));
+          a.z=z+a.cz*Math.cos(q.beta||0);a.cap=null;
+        }
+      }
+      if(a.cap){
+        temp.position.set(a.cx,size*.19,a.cz);
+        temp.quaternion.setFromRotationMatrix(a.cap.local);
+        temp.position.applyMatrix4(a.cap.local);
+      }else{
+        const gravity=Math.sin(a.theta+roll),height=s.crown(a.z);
+        a.v+=(release*(32*gravity-.72*omega)-a.v)*slip;
+        a.u+=(release*(.16*a.z*Math.cos(a.theta+roll))-a.u)*slip;
+        const theta=wrap(a.theta+a.v*dt/(height-(s.loss||0))),z=a.z+a.u*dt;
+        let level=s.radialAt?.(a.theta,a.z)??height;
+        const next=s.radialAt?.(theta,z)??s.crown(z);
+        if(next-level<.89){a.theta=theta;a.z=z;level=next}
+        else{a.u*=.2;a.v*=.2}
+        if(Math.abs(a.v)+Math.abs(a.u)>3)layer.paint(a.theta,a.z,.68,.65*dt,.054*dt);
+        const slope=.00168*a.z+.3*(a.z/63)**7;
+        level+=size*.19;
+        if(s.surfacePoint)s.surfacePoint(a.theta,a.z,level,temp.position);
+        else{
+          level-=s.loss||0;
+          temp.position.set(Math.sin(a.theta)*level,R+Math.cos(a.theta)*level,a.z);
+        }
+        temp.rotation.set(Math.atan(slope),0,-a.theta,'ZXY');
+      }
+      // At the contact patch a trapped drop is squeezed back into the film.
+      if((s.axle??R)+c*(temp.position.y-R)-b*temp.position.x<size){
+        layer.paint(a.theta,a.z,1.9*size,.23*size,.17*size*a.foam);
+        splash[i]=splash.at(-1);splash.pop();continue;
+      }
       temp.scale.set(size*(1+.018*Math.abs(a.v)),size*.79,size);temp.updateMatrix();
       beads.setMatrixAt(beads.count,temp.matrix);
       beads.geometry.attributes.phase.setXYZW(beads.count++,a.foam,a.seed,clamp(size*8),a.t);
@@ -381,12 +507,13 @@ export function createSoap(s,models,col){
   }
   function gas(i,dt,emit){
     const q=sites[i],mount=models[i].mount,list=froth[i];
-    const theta=q.theta+(s.roll||0),pressure=clamp((s.pressure??245)/240,0,1.1);
+    const lz=q.lz??q.z,radius=s.crown(lz)-(s.loss||0);
+    const roll=s.roll||0,theta=q.theta+roll,pressure=clamp((s.pressure??245)/240,0,1.1);
     const flow=q.patched?0:Math.max(0,q.flow||0);
     const strength=Math.pow(flow,.67)*Math.sqrt(pressure);
     q.soap=clamp(Math.max(q.soap*Math.exp(-dt*(.114+.091*strength+.055*Math.abs(s.omega||0))),
-                          layer.sample(q.theta,q.z)*.7)-dt*.004);
-    if(q.patched||q.trimmed){q.bubbles=0;list.length=0;return}
+                          layer.sample(q.theta,lz)*.7)-dt*.004);
+    if(q.patched||q.trimmed||q.y<.65){q.bubbles=0;list.length=0;return}
     const wet=clamp((q.soap-.024)*4);
     // Integrate the gas supply as volume (r^3). Increasing pressure grows a
     // bubble faster, while a tightly fitted nail only feeds a small collar.
@@ -394,8 +521,8 @@ export function createSoap(s,models,col){
     if(supplied>0){
       let source=list.find(a=>a.pinned);
       if(!source&&list.length<27){
-        const phase=rnd()*TAU,offset=q.pulled?.83:4.06;
-        source={x:Math.cos(phase)*offset,z:Math.sin(phase)*offset,h:0,
+        const phase=rnd()*TAU,collar=q.pulled?.83:(q.spec?.headRadius??4.06);
+        source={x:Math.cos(phase)*collar,z:Math.sin(phase)*collar,h:0,
           phase,v:.012,t:0,burst:0,pinned:true,wobble:0,
           limit:(.87+strength*.81+rnd()*.73)**3,life:.64+.71*rnd()+.38*wet};
         list.push(source);
@@ -421,7 +548,7 @@ export function createSoap(s,models,col){
       }else if(!a.pinned){
         const lateral=1.95+4.37*strength;
         a.x+=dt*(Math.cos(a.phase)*lateral+Math.sin(theta)*3.1-(s.omega||0)*2.4);
-        a.z+=dt*(Math.sin(a.phase)*lateral+.06*q.z*Math.cos(theta));
+        a.z+=dt*(Math.sin(a.phase)*lateral+.06*lz*Math.cos(theta));
         a.h+=dt*strength*(.82+Math.cos(theta)*.36);
         a.wobble*=Math.exp(-dt*7);
         // Two draining films merge when the separating wall thins; preserve
@@ -443,7 +570,7 @@ export function createSoap(s,models,col){
         if(rr>.76){
           for(let n=0;n<4;n++){
             const angle=rnd()*TAU;
-            sprinkle(q.theta+(a.x+rr*1.2*Math.cos(angle))/R,q.z+a.z+rr*Math.sin(angle),.12+.27*rnd(),.97);
+            sprinkle(q.theta+(a.x+rr*1.2*Math.cos(angle))/radius,lz+a.z+rr*Math.sin(angle),.12+.27*rnd(),.97);
           }
           if(q.visibleToUser!==false&&time>lastBubble){
             emit('bubble',clamp(rr*.22),q.x,q.z);lastBubble=time+.15;
@@ -451,16 +578,30 @@ export function createSoap(s,models,col){
         }
       }
     }
-    mount.updateMatrix();
-    for(const a of list){
+    if(!list.length){q.bubbles=0;return}
+    const c=Math.cos(roll),b=Math.sin(roll);
+    for(let j=list.length-1;j>=0;j--){
+      const a=list[j];
       if(air.count>=MAX_AIR)break;
       const r=Math.cbrt(a.v),pop=a.burst/.075;
       const pulse=1+Math.cos(a.t*31)*a.wobble;
       const spread=r*pulse*(1+.42*pop);
-      temp.position.set(a.x,.062+a.h+r*.65,a.z);
+      // The collar travels with the mount. Bubbles that spread away from
+      // the hole follow the loaded belt individually as it flattens.
+      const z=lz+a.z*Math.cos(q.beta||0);
+      if(s.surfacePoint){
+        s.surfacePoint(q.theta+a.x/radius,z,s.crown(z),temp.position);
+        if(q.local)temp.position.add(mount.position).sub(q.local);
+      }else temp.position.set(a.x,0,a.z).applyQuaternion(mount.quaternion).add(mount.position);
+      temp.position.add(offset.set(0,.062+a.h+r*.65,0).applyQuaternion(mount.quaternion));
+      if((s.axle??R)+c*(temp.position.y-R)-b*temp.position.x<spread){
+        layer.paint(q.theta+a.x/radius,z,r,.07,.13);
+        list[j]=list.at(-1);list.pop();continue;
+      }
       temp.rotation.set(0,0,-.12*Math.sin(theta));
+      temp.quaternion.premultiply(mount.quaternion);
       temp.scale.set(spread,Math.max(.012,r*(1.02-.69*pop)/pulse),spread);
-      temp.updateMatrix();temp.matrix.premultiply(mount.matrix);
+      temp.updateMatrix();
       air.setMatrixAt(air.count,temp.matrix);
       air.geometry.attributes.phase.setXYZW(air.count++,1,a.phase/TAU,.93*clamp(1-pop),a.t*2.9);
     }
@@ -491,6 +632,7 @@ export function createSoap(s,models,col){
       return false;
     }
     time+=dt;
+    solids.update();
     const old=on;
     const show=p.tool==='soap'&&!!p.tyreHit&&!s.grabbed&&(p.active||p.hover);
     tool.group.visible=!!show;

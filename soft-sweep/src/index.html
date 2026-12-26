@@ -84,6 +84,10 @@
     <svg viewBox="0 0 36 32"><path d="M6 26a14 14 0 1 1 24 0" stroke="#d6d0c2" stroke-width="4"/><path id="dial" d="M6 26a14 14 0 1 1 24 0" stroke="#287759" stroke-width="4" pathLength="100" stroke-dasharray="100 100"/><path d="M18 20v-8m-4 4h8" stroke-width="2.5"/></svg>
     <span><strong id="psi"></strong> kPa<small id="pumpLabel">补气</small></span>
   </button>
+  <button id="sideCam" class="plate" title="切换侧面视角 (V)" aria-pressed="false">
+    <svg viewBox="0 0 28 24"><circle cx="14" cy="11" r="9"/><circle cx="14" cy="11" r="4"/><path d="M4 22h20"/></svg>
+    <span>看胎侧</span><kbd>V</kbd>
+  </button>
   <div class="plate" id="finder">
     <button id="rollBack" aria-label="向左滚动到上一处 (Q)" title="向左滚动 (Q)"><svg viewBox="0 0 20 20"><path d="M13 4 7 10l6 6"/></svg></button>
     <div id="siteCount"><span></span><progress max="1" value="0"></progress></div>
@@ -110,6 +114,7 @@
     </div>
     <button class="plate" id="bristleCam" title="切换刷毛特写 (B)" hidden><svg><use href="#in"/></svg><span>刷毛特写</span></button>
   </div>
+  <div id="reading" class="plate" hidden><strong></strong><span></span><i></i></div>
   <div id="repair" class="plate" role="group" aria-label="补胎工具" hidden>
     <button data-tool="roll" aria-pressed="false"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" stroke-width="6" stroke="#464a46"/><path d="m6 9 4 2m4-8 1 5m8-3-2 4m7 3-4 2m3 8-4-2m-6 8-1-4m-8 2 3-4m-8-5 5-1" stroke="#d4cfb9" stroke-width="1.3"/><path d="M3 5Q16-4 27 5l-5 .5" stroke="#32785c"/></svg>滚轮胎<kbd>5</kbd></button>
     <button data-tool="soap" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="m12 9 8 .5 4 10-.5 8q-8 3-15 0l1-11Z" fill="#a9dcdc" stroke="#307272"/><path d="M11 4h11l3 4H11zM12 10l-4 4" stroke="#25726c"/><circle cx="6" cy="5" r="2" stroke="#51a4b9"/><circle cx="3" cy="11" r="1" stroke="#51a4b9"/><path d="M13 20h7m-7 4h5" stroke="#fff"/></svg>肥皂水<kbd>4</kbd></button>

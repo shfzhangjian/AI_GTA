@@ -72,11 +72,19 @@ const {chromium}=require(path.join(process.env.SWEEP_MODULES||path.join(root,'no
      const progress=parseInt(await $('#score').innerText());assert(progress>0,'No cleaning on '+i);
      console.log(i,await $('#name').innerText(),progress);
    }
+   const settleView=async side=>page.waitForFunction(v=>{
+     const b=document.querySelector('#sideCam');
+     return b.getAttribute('aria-pressed')===String(v)&&b.getAttribute('aria-busy')==='false';
+   },side,{timeout:9000});
    for(let i=14;i<17;i++){
      await $('#select').click();await $('.filters button').nth(5).click();
      await $('.choices button').nth(i).click();await capture('object-'+i);
      assert.equal(await $('#status span').innerText(),'修复度');
      assert.equal(await $('[data-tool=soap]').getAttribute('aria-pressed'),'true');
+     await page.keyboard.press('v');await settleView(true);
+     assert.equal(await $('#sideCam').getAttribute('aria-pressed'),'true');
+     assert((await $('#reading').innerText()).includes('接地长度'));
+     await capture('profile-'+i);
      await page.keyboard.press('5');
      await m.move(590,290);await m.down();await m.move(814,300,{steps:12});await m.up();
      await page.waitForTimeout(520);
@@ -88,10 +96,18 @@ const {chromium}=require(path.join(process.env.SWEEP_MODULES||path.join(root,'no
        await page.keyboard.press(String(key));await m.move(x,y);await m.down();
        await page.waitForTimeout(260);await m.move(x+dx,y+dy,{steps:7});
        await capture(tag+'-'+i);
-       await page.waitForTimeout(ms);await m.up();
+       await page.waitForTimeout(ms);
+       if(key!==4)await page.waitForFunction(()=>!document.querySelector('#siteCount span').textContent.endsWith('中'),null,{timeout:6000});
+       await m.up();
      }
      await work(4,2,1,'foam',520);
-     await work(1,42,-58,'grip',1990);
+     await work(1,42,-58,'grip',2540);
+     await $('#sideCam').click();await settleView(true);
+     assert.equal(await $('#sideCam').getAttribute('aria-pressed'),'true');
+     const low=Number(await $('#psi').innerText());
+     await $('#airPump').click();await page.waitForTimeout(660);
+     assert(Number(await $('#psi').innerText())>low,'Pump should raise pressure');
+     await $('#sideCam').click();await settleView(false);
      await work(2,0,0,'patch',1640);
      await work(3,54,0,'trim',970);
      await work(4,2,0,'check',840);

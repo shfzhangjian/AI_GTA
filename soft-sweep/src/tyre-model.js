@@ -1,3 +1,4 @@
+import {suspension} from './tyre-load.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -184,7 +185,7 @@ function treads(index,spec,root,grain){
   for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['normal',normal,3],['color',tint,3],['mould',mouldUV,3]]){
     geo.setAttribute(key,new T.BufferAttribute(data,size));
   }
-  const mesh=new T.Mesh(geo,rubber(index,grain));mesh.name='独立胎块与排水槽';
+  const mesh=new T.Mesh(geo,rubber(index,grain));mesh.name='独立胎块与排水槽';mesh.userData.flexible=true;
   mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);
   return {sites,crown,geo,zones};
 }
@@ -216,13 +217,17 @@ function carcass(spec,root,grain,crown){
     map,bumpMap:map,bumpScale:.53});
   const bevel=new T.MeshStandardMaterial({color:0x252729,roughness:.71});
   function lathe(profile,mat,sign=1,branding=false){
+    if(branding){
+      const spline=new T.CatmullRomCurve3(profile.map(([r,z])=>new T.Vector3(r,z,0)));
+      profile=spline.getSpacedPoints(26).map(q=>[q.x,q.y]);
+    }
     const N=192,vertices=[],uv=[],indices=[];
     for(let j=0;j<profile.length;j++){
       const [r,z]=profile[j];
       for(let i=0;i<=N;i++){
         const t=i/N*TAU;
         vertices.push(r*Math.sin(t),R+r*Math.cos(t),z*sign);
-        if(branding)uv.push(i/N+.13,1-j/(profile.length-1));
+        if(branding)uv.push((sign===1?i/N:1-i/N)+.13,1-j/(profile.length-1));
         else uv.push(i/N*18,(r+z)/36);
         if(i===N||j===profile.length-1)continue;
         const a=j*(N+1)+i,b=a+N+1;
@@ -233,7 +238,7 @@ function carcass(spec,root,grain,crown){
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();
-    const m=new T.Mesh(g,mat);root.add(m);m.castShadow=m.receiveShadow=true;
+    const m=new T.Mesh(g,mat);root.add(m);m.userData.flexible=mat===rubber||mat===sidewall||mat===bevel;m.castShadow=m.receiveShadow=true;
   }
   const profile=[];
   for(let j=-32;j<=32;j++){
@@ -241,37 +246,168 @@ function carcass(spec,root,grain,crown){
     profile.push([crown(z)-depth+.28,z]);
   }
   lathe(profile,rubber);
-  const spokesGeo=[],bolts=[];
   for(const dir of [-1,1]){
     const outer=crown(64)-depth+.28;
     lathe([[outer,64],[outer-1,65.7],[outer-3,67.4],[outer-5,68.5],[outer-6.2,68.8]],bevel,dir);
     lathe([[outer-6.2,68.8],[outer-8,69.5],[outer-11,70.4],[(outer+lip)*.5,71.6],
       [lip+10,71],[lip+7,70],[lip+5,69]],sidewall,dir,true);
     lathe([[lip+5,69],[lip+4,68.7],[lip+3.6,69.44],[lip+2.9,69.46],[lip+2.45,68.73],[lip,66]],bevel,dir);
-    lathe([[lip+.7,66],[lip+.2,68.3],[lip-1.1,69.6],[lip-3.2,69.4],[lip-4,68.7],[lip-5,64]],alloy,dir);
-    lathe([[lip-5,64],[lip-6,61],[lip-6,20],[lip-12,18],[2,18]],painted,dir);
-    lathe([[lip-23,19],[lip-23.7,21],[lip-25,22],[35,22],[33,21]],alloy,dir);
-    lathe([[27,18],[27,52],[24.5,56],[21,57],[19,57.2],[16,59],[.01,59]],painted,dir);
-    lathe([[14,58],[13.4,60],[11,60.8],[.01,60.8]],alloy,dir);
-    for(let i=0;i<spokes;i++){
-      const a=i*TAU/spokes;
-      for(const side of [-1,1]){
-        const path=shapeFrom([[20,side*.25],[29,side*5.7],[lip-4,side*19.4],
-          [lip-4,side*11],[36,side*.46]]);
-        const spoke=new T.ExtrudeGeometry(path,{depth:7,bevelEnabled:true,bevelSize:1.16,bevelThickness:1.06,bevelSegments:3});
-        const pts=spoke.attributes.position;
-        for(let k=0;k<pts.count;k++)pts.setZ(k,pts.getZ(k)+46+pts.getX(k)*.115);
-        spoke.computeVertexNormals();spoke.rotateZ(a);if(dir<0)spoke.rotateX(PI);
-        spoke.translate(0,R,0);spokesGeo.push(spoke);
-      }
-      const bolt=new T.CylinderGeometry(2.83,3.1,4.5,6);
-      bolt.rotateX(PI/2);bolt.translate(Math.cos(a)*19.3,R+Math.sin(a)*19.3,58*dir);bolts.push(bolt);
+  }
+  // Rigid hardware is built once in hub coordinates (+Z is the outside
+  // face), then mirrored to the opposite side and batched by finish.
+  const gunmetal=new T.MeshStandardMaterial({color:0x596068,metalness:.76,roughness:.34});
+  const recess=new T.MeshStandardMaterial({color:0x13171a,metalness:.49,roughness:.64});
+  const rotor=new T.MeshStandardMaterial({color:0x8a8d8c,metalness:.72,roughness:.53});
+  // The disc and the machined faces are concentric. Filter the turning
+  // marks at distance to keep the wheel from sparkling when it rolls.
+  for(const mat of [rotor,alloy,gunmetal]){
+    mat.customProgramCacheKey=()=>'turned-'+R+'-'+(mat===rotor?'disc':'rim');
+    mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 lathePos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      lathePos=position.xy-vec2(0.,${R.toFixed(1)});
+    `);
+    shader.fragmentShader='varying vec2 lathePos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float ringRadius=length(lathePos);
+      float lines=sin(ringRadius*7.2)+.48*cos(ringRadius*12.1);
+      float fade=1.-smoothstep(.065,.38,fwidth(ringRadius));
+      ${mat===rotor?`
+        float darkness=.64+.36*smoothstep(35.,47.,ringRadius);
+        diffuseColor.rgb*=darkness*(1.+.103*lines*fade+.041*cos(1.56*ringRadius));
+      `:`
+        float occlusion=1.-.31*exp(-.18*abs(ringRadius-27.25));
+        diffuseColor.rgb*=occlusion*(1.+.07*lines*fade+.017*cos(1.72*ringRadius));
+      `}
+    `);
+    };
+  }
+  const batches=new Map();
+  function part(m,g){
+    if(!batches.has(m))batches.set(m,[]);
+    if(!g.index){
+      const n=g.attributes.position.count;
+      const a=n>65535?new Uint32Array(n):new Uint16Array(n);
+      for(let i=0;i<n;i++)a[i]=i;
+      g.setIndex(new T.BufferAttribute(a,1));
+    }
+    batches.get(m).push(g);
+  }
+  function turn(m,section,n=112){
+    const g=new T.LatheGeometry(section.map(([r,h])=>new T.Vector2(r,h)),n);
+    part(m,g.rotateX(PI/2));
+  }
+  function circle(r,n,x=0,y=0){
+    return Array.from({length:n},(_,j)=>[x+r*Math.cos(TAU*j/n),y+r*Math.sin(TAU*j/n)]);
+  }
+  function extrusion(shape,z,h,f){
+    const g=new T.ExtrudeGeometry(shape,{steps:1,depth:h,bevelEnabled:f>0,
+      bevelSize:f,bevelThickness:f,bevelSegments:3});
+    return g.translate(0,0,z);
+  }
+  function cutCircle(shape,r,n,x=0,y=0){
+    const path=new T.Path();
+    circle(r,n,x,y).forEach(([a,b],j)=>j?path.lineTo(a,b):path.moveTo(a,b));
+    path.closePath();shape.holes.push(path);
+  }
+  // Turned aluminium outer lip, dark recessed barrel and an axial relief
+  // between the bright flange and the ends of the cast spokes.
+  turn(alloy,[[lip+.6,65.8],[lip+.46,67.44],[lip+.1,68.65],[lip-.66,69.33],
+    [lip-1.45,69.5],[lip-3.2,69.5],[lip-3.62,69.36],[lip-4.16,68.81],
+    [lip-4.25,67.87],[lip-4.8,67.24],[lip-5.62,67.02],[lip-6.02,66.36]],144);
+  turn(painted,[[lip-5.9,66.5],[lip-6.78,65.23],[lip-7.26,64.56],[lip-7.26,60.7],
+    [lip-8.3,59.13],[lip-9.2,58.35],[lip-10.08,57],[lip-10.22,41.3],
+    [lip-11,39.8],[lip-11.15,15.6],[lip-12.4,14]],144);
+  turn(recess,[[lip-11.8,14.3],[lip-12.5,15],[lip-18,15.5],[lip-22,14.6],[.01,14]]);
+  turn(alloy,[[lip-7.54,63.4],[lip-7.64,63.14],[lip-7.69,62.78],[lip-7.39,62.28]]);
+  // Two separate brake-rotor cheeks. The holes in the outer friction band
+  // go all the way through it; the visible backing ring sits behind the gap.
+  const discR=lip-19;
+  const disc=shapeFrom(circle(discR,144));
+  cutCircle(disc,35,88);
+  for(let i=0;i<24;i++){
+    const a=i*TAU/24;
+    for(let j=0;j<2;j++){
+      const t=a+j*.094,r=discR-5.7-j*8.5;
+      cutCircle(disc,1.43,10,r*Math.cos(t),r*Math.sin(t));
     }
   }
-  for(const pieces of [spokesGeo,bolts]){
-    const m=new T.Mesh(mergeGeometries(pieces),alloy);
-    m.castShadow=m.receiveShadow=true;root.add(m);
-    for(const g of pieces)g.dispose();
+  part(rotor,extrusion(disc,35,3.05,0));
+  turn(recess,[[discR-.2,28.34],[discR-.2,31.84],[discR-1,32.3],[33,32.3]]);
+  turn(gunmetal,[[discR+.2,35.2],[discR+.17,37.7],[discR-.24,38.27],
+    [discR-1.87,38.27],[discR-2.14,38.04]]);
+  turn(painted,[[42,34.2],[42,37.95],[41.48,38.38],[40.33,38.42],[39.8,39.12],
+    [39.56,40.49],[38.87,41.12],[34,41.47],[32,42.2],[26.4,43.15],[.01,43.4]]);
+  turn(alloy,[[39.9,39],[39.69,39.61],[39.69,39.91],[39.47,39.72]]);
+  turn(gunmetal,[[31,40],[31,46.6],[30.5,47.73],[29.28,48.33],[29.06,53.63],
+    [28.35,54.6],[27,54.92],[.01,54.92]]);
+  // Billet faces follow a single plane above each cast Y-section. Both end
+  // points are defined in polar coordinates to keep the shoulders within
+  // their own angular sector, even on the eight-spoke snow wheel.
+  const sector=PI/spokes;
+  const rootW=Math.min(9.65,Math.tan(sector)*16.4);
+  function blade(inset){
+    const end=lip-6.6-inset;
+    const out=sector*(spokes===6?.81:.75)-inset/end;
+    const inner=sector*(spokes===6?.19:.27)+inset/end;
+    const h=rootW-inset,split=spokes===6?52:43;
+    const points=[[22,h*.92],[32,h],[49,h+2.5],[end*Math.cos(out),end*Math.sin(out)],
+      [end*Math.cos(inner),end*Math.sin(inner)],[split+6,2.32+inset*.38],[split-inset,0]];
+    return shapeFrom([...points,...points.slice(0,-1).reverse().map(([x,y])=>[x,-y])]);
+  }
+  function spoke(shape,z,h,bevel,a,m){
+    const g=extrusion(shape,z,h,bevel),pts=g.attributes.position;
+    for(let k=0;k<pts.count;k++)pts.setZ(k,pts.getZ(k)+(pts.getX(k)-22)*.148);
+    g.computeVertexNormals();
+    // A slightly crowned cut catches a long moving highlight as the
+    // wheel turns. Leave the chamfer and the steep cast sides untouched.
+    if(m===alloy){
+      const n=g.attributes.normal,v=new T.Vector3();
+      for(let k=0;k<n.count;k++){
+        if(n.getZ(k)<.96)continue;
+        const x=pts.getX(k),y=pts.getY(k);
+        const centre=Math.sign(y)*Math.max(0,x-45)*.5*sector;
+        v.set(-.148+.006*(x-53),.023*(y-centre),1).normalize();
+        n.setXYZ(k,v.x,v.y,v.z);
+      }
+    }
+    g.rotateZ(a);part(m,g);
+  }
+  const body=blade(0),face=blade(spokes===8?1.32:1.77);
+  for(let i=0;i<spokes;i++){
+    const angle=i*TAU/spokes+.075;
+    spoke(body,46.7,7.94,1.22,angle,painted);
+    spoke(face,55.88,.68,.32,angle,alloy);
+    const slot=shapeFrom([[27,-1.34],[31,-1.88],[37,-.74],[38.4,0],
+      [37,.74],[31,1.88],[27,1.34]]);
+    spoke(slot,56.79,.19,.09,angle,gunmetal);
+  }
+  // Machined hub flange with actual bolt wells. Fasteners always have a
+  // five-hole pattern, independently of the number of spokes.
+  const hub=shapeFrom(circle(27.2,88));
+  cutCircle(hub,13.15,48);
+  for(let i=0;i<5;i++){
+    const a=i*TAU/5+PI*.19,x=19.61*Math.cos(a),y=19.61*Math.sin(a);
+    cutCircle(hub,4.29,24,x,y);
+    const washer=new T.CylinderGeometry(3.96,4.24,1.27,24);
+    part(recess,washer.rotateX(PI/2).translate(x,y,55.65));
+    const bolt=extrusion(shapeFrom(circle(2.96,6)),56.16,4.34,.27);
+    part(alloy,bolt.rotateZ(a+.36).translate(x,y,0));
+    const recessHead=new T.CylinderGeometry(1.66,1.66,.16,16);
+    part(gunmetal,recessHead.rotateX(PI/2).translate(x,y,60.82));
+  }
+  part(gunmetal,extrusion(hub,55.05,3.14,.56));
+  turn(alloy,[[27.74,56],[27.81,57.17],[27.55,58],[27.23,58.27],[26.99,58.21]],96);
+  turn(alloy,[[13.21,54.02],[13.21,58.27],[12.86,59.25],[12.23,59.75],
+    [11.82,59.76],[11.41,59.44],[11,59.31]],88);
+  turn(recess,[[11.76,58.48],[11.52,59.39],[10.58,59.69],[8,59.97],[.01,60.3]],88);
+  turn(gunmetal,[[8.26,59.9],[7.63,60.26],[.01,60.65]],64);
+  turn(alloy,[[7.99,60.04],[7.69,60.47],[7.26,60.5],[7.08,60.14]],64);
+  for(const [mat,parts] of batches){
+    const front=mergeGeometries(parts),back=front.clone().rotateX(PI);
+    const g=mergeGeometries([front,back]);g.translate(0,R,0);
+    const m=new T.Mesh(g,mat);m.name='合金轮毂';m.castShadow=m.receiveShadow=true;
+    root.add(m);front.dispose();back.dispose();for(const part of parts)part.dispose();
   }
 }
 
@@ -371,20 +507,5 @@ export function wheel(index){
   const radius=spec.radius,width=radius*2,depth=143.2;
   const radialAt=buildRadial(spec,geo,crown,sites);
   const deform=rubberCompliance(geo,sites,zones,spec.depth);
-  function floorAt(x,z){
-    if(Math.abs(x)>radius||Math.abs(z)>depth*.5)return 0;
-    const r=crown(Math.min(63,Math.abs(z)));
-    return radius+Math.sqrt(Math.max(0,r*r-x*x));
-  }
-  function setRoll(angle){
-    const c=Math.cos(angle),u=Math.sin(angle);
-    rubber.rotation.z=-angle;
-    rubber.position.set(-radius*u,radius*(1-c),0);
-    for(const q of sites){
-      q.x=q.lx*c+(q.ly-radius)*u;
-      q.y=radius+(q.ly-radius)*c-q.lx*u;
-    }
-    rubber.updateMatrix();
-  }
-  return {root,rubber,width,height:width,depth,radius,sites,crown,floorAt,radialAt,setRoll,deform};
+  return suspension(index,{root,rubber,width,height:width,depth,radius,sites,crown,radialAt,deform},spec.lip);
 }

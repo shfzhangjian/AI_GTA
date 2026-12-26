@@ -9,20 +9,45 @@ export class View{
   }
   home(s){
     this.s=s;this.zoom=1;this.reveal=null;
+    this.side=false;this.sideBlend=0;this.transition=null;this.saved=null;
     this.pitch=innerWidth<innerHeight?1.31:([1.166,.908,.878,.824,.746,.798,1.422,1.43,.902,.915][s.kind]||1.385);
     this.yaw=innerWidth<innerHeight?Math.PI/2+.02:s.wall||s.window?0:.047;
     if(s.tyre){this.pitch=1.28;this.yaw=innerWidth<innerHeight?1.57:.05}
-    this.target.set(0,s.tyre?s.height-3:s.kind?s.height*.79:19,0);
+    this.target.set(0,s.tyre?s.floorAt(0,0)-3:s.kind?s.height*.79:19,0);
     this.fit();this.pose();
     this.full={yaw:this.yaw,pitch:this.pitch,target:this.target.clone()};
   }
+  sideView(now,on){
+    if(on===this.side||!this.s.tyre)return;
+    const frame={yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,target:this.target.clone()};
+    if(on)this.saved=frame;
+    const r=this.s.radius;
+    const distance=r*Math.max(6.05,4.64*innerHeight/innerWidth);
+    this.sideScale=this.base/distance;
+    const dest=on?{yaw:-.47,pitch:.17,zoom:this.base/distance,target:new T.Vector3(0,r,0)}:this.saved;
+    this.side=on;this.reveal=null;
+    this.transition={now,frame,dest,blend:this.sideBlend};
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)this.glide(now+2);
+  }
   finish(now){
+    this.side=false;this.transition=null;this.sideBlend=0;
     if(!this.full||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const angle=this.yaw-this.full.yaw;
     this.reveal={time:now,from:this.target.clone(),zoom:this.zoom,pitch:this.pitch,
       angle:Math.atan2(Math.sin(angle),Math.cos(angle))};
   }
   glide(now){
+    if(this.transition){
+      const {now:start,frame:a,dest:b,blend}=this.transition;
+      const t=clamp((now-start)/.82),u=t*t*t*(10+t*(-15+6*t));
+      this.zoom=a.zoom*Math.pow(b.zoom/a.zoom,u);
+      this.pitch=a.pitch+(b.pitch-a.pitch)*u;
+      this.yaw=a.yaw+Math.atan2(Math.sin(b.yaw-a.yaw),Math.cos(b.yaw-a.yaw))*u;
+      this.sideBlend=blend+((this.side?1:0)-blend)*u;
+      this.target.lerpVectors(a.target,b.target,u);
+      if(t>=1)this.transition=null;
+      this.pose();return true;
+    }
     const a=this.reveal;if(!a)return false;
     const t=clamp((now-a.time-.18)/1.85);
     const blend=t*t*t*(10+t*(-15+6*t));
@@ -66,8 +91,12 @@ export class View{
     const {camera:c,pitch,yaw,zoom,base,target}=this;
     if(this.s.tyre){
       // Follow the smooth casing, not every groove under the focal point.
-      const R=this.s.height*.5;
-      this.target.y=R+Math.sqrt(Math.max(0,R*R-target.x*target.x))-3;
+      const R=this.s.radius,r=R-this.s.loss;
+      const top=this.s.axle+Math.sqrt(Math.max(0,r*r-target.x*target.x))-3;
+      // Keep the ground line fixed while the axle lowers in profile.
+      const magnification=(this.sideScale||zoom)/zoom;
+      const lower=this.side&&!this.transition?Math.min(1,magnification**1.54):1;
+      this.target.y=top+(R*.99*lower-top)*this.sideBlend+(this.s.focusLift||0)*clamp((zoom-1.4)/1.7)*(1-this.sideBlend);
     }
     const r=Math.max(39,base/zoom),v=Math.cos(pitch)*r;
     c.position.set(target.x+v*Math.sin(yaw),target.y+Math.sin(pitch)*r,target.z+v*Math.cos(yaw));
@@ -103,7 +132,7 @@ export class View{
   }
   magnify(f,x=innerWidth*.5,y=innerHeight*.5){
     const start=this.at(x,y);
-    this.zoom=clamp(this.zoom*f,.65,Math.min(this.base/41,10));
+    this.zoom=clamp(this.zoom*f,this.side?.36:.65,Math.min(this.base/41,10));
     this.pose();
     const end=this.at(x,y);
     this.target.add(start.sub(end));

@@ -108,6 +108,8 @@ export function createCutter(s,models,col){
   });
   let current=null,exit=0,hidden=false;
   const axis=new T.Vector3(),n=new T.Vector3(),rot=new T.Quaternion(),inv=new T.Matrix4();
+  const contact=new T.Vector3(),along=new T.Vector3(),across=new T.Vector3(),delta=new T.Vector3();
+  const surfaceVelocity=new T.Vector3();
   function reset(){
     current=null;exit=0;hidden=false;
     knife.visible=false;fragments.visible=true;
@@ -143,9 +145,46 @@ export function createCutter(s,models,col){
     rot.setFromRotationMatrix(inv);
     f.vel.set((-46-14*Math.sin(i))*side,169+8*Math.cos(i),side*193).applyQuaternion(rot);
     f.spin.set(8+3*Math.sin(i),6.3,-12+i);
-    f.vel.x+=(s.omega||0)*(g.position.y-s.radius);
-    f.vel.y-=(s.omega||0)*g.position.x;
+    f.vel.x+=(s.omega||0)*(g.position.y-(s.axle??s.radius));
+    f.vel.y-=(s.omega||0)*g.position.x+(s.sinkSpeed||0);
     f.moving=f.cut=true;f.age=0;
+  }
+  function loadedPoint(theta,z,r,out){
+    s.surfacePoint(theta,z,r,out);
+    const c=Math.cos(s.roll||0),b=Math.sin(s.roll||0),dy=out.y-s.radius;
+    return out.set(c*out.x+b*dy,(s.axle??s.radius)+c*dy-b*out.x,out.z);
+  }
+  // Free pieces stay in world space. The spindle drops under load and a
+  // point on the compressed contact patch no longer lies on a radial ray.
+  function treadGap(p){
+    const y=p.y-(s.axle??s.radius),r=Math.hypot(p.x,y),roll=s.roll||0;
+    if(Math.abs(p.z)>71||r<1||r>s.radius+10)return Infinity;
+    let theta=Math.atan2(p.x,y)-roll,z=p.z;
+    if(s.surfacePoint&&y<0&&p.y<14){
+      // Project onto the smooth deformed belt before looking up the groove.
+      // Sampling the groove during this iteration would snag the fragment
+      // on the vertical step between neighbouring tread blocks.
+      for(let j=0;j<3;j++){
+        loadedPoint(theta,z,s.crown(z),contact);
+        loadedPoint(theta+.001,z,s.crown(z),along).sub(contact);
+        loadedPoint(theta,z+.1,s.crown(z+.1),across).sub(contact);
+        if(j===2)break;
+        delta.subVectors(p,contact);
+        theta+=.001*delta.dot(along)/Math.max(.001,along.lengthSq());
+        z+=.1*delta.dot(across)/Math.max(.001,across.lengthSq());
+      }
+      if(Math.abs(z)>63)return Infinity;
+      n.crossVectors(across,along).normalize();
+      loadedPoint(theta,z,s.radialAt?.(theta,z)??s.crown(z),contact);
+    }else{
+      if(Math.abs(z)>63)return Infinity;
+      const level=(s.radialAt?.(theta,z)??s.crown(z))-(s.loss||0);
+      n.set(p.x/r,y/r,.00168*z+.3*(z/63)**7).normalize();
+      contact.set(p.x*level/r,(s.axle??s.radius)+y*level/r,z);
+    }
+    const omega=s.omega||0;
+    surfaceVelocity.set(omega*(contact.y-(s.axle??s.radius)),-omega*contact.x-(s.sinkSpeed||0),0);
+    return delta.subVectors(p,contact).dot(n)-(1.14+Math.abs(axis.dot(n))*3.42);
   }
   function flight(f,dt){
     const g=f.cord,p=g.position,v=f.vel;
@@ -159,23 +198,16 @@ export function createCutter(s,models,col){
         rot.setFromAxisAngle(axis,spin*h);
         g.quaternion.premultiply(rot);
       }
-      const r=Math.hypot(p.x,p.y-s.radius);
-      const theta=Math.atan2(p.x,p.y-s.radius);
       axis.set(0,1,0).applyQuaternion(g.quaternion);
-      let gap=Infinity;
-      if(Math.abs(p.z)<63&&r>1){
-        n.set(p.x/r,(p.y-s.radius)/r,p.z*.00185).normalize();
-        const height=s.radialAt(theta-(s.roll||0),p.z);
-        gap=r-height-(1.14+Math.abs(axis.dot(n))*3.42);
-      }
+      let gap=treadGap(p);
       const desk=p.y-(.94+Math.abs(axis.y)*3.6);
-      if(desk<gap){n.set(0,1,0);gap=desk}
+      if(desk<gap){n.set(0,1,0);gap=desk;surfaceVelocity.set(0,0,0)}
       if(gap<0){
         p.addScaledVector(n,-gap);
-        const approach=v.dot(n);
+        const approach=v.dot(n)-surfaceVelocity.dot(n);
         if(approach<0){
           v.addScaledVector(n,-1.34*approach);
-          v.multiplyScalar(.84);f.spin.multiplyScalar(.76);
+          v.lerp(surfaceVelocity,.16);f.spin.multiplyScalar(.76);
         }
         if(desk<.1&&Math.abs(v.y)<5){v.y=0;v.multiplyScalar(.82);f.spin.multiplyScalar(.91)}
       }

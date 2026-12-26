@@ -1,7 +1,7 @@
 {
   "name": "softsweep-3d",
   "private": true,
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "净时光 3D · 轮胎工坊版",
   "scripts": {
     "build": "node build.cjs",

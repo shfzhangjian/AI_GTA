@@ -1,16 +1,16 @@
 # 净时光 3D · 轮胎工坊
 
-[轮胎工坊试玩](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=road) · [清洁工作台](https://shfzhangjian.github.io/AI_GTA/soft-sweep/) · [25 秒补胎实录](https://shfzhangjian.github.io/AI_GTA/soft-sweep/gameplay.mp4) · [详细玩法与技术说明](./src/README.md)
+[轮胎工坊试玩](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=road) · [清洁工作台](https://shfzhangjian.github.io/AI_GTA/soft-sweep/) · [胎压与拔钉实录](https://shfzhangjian.github.io/AI_GTA/soft-sweep/gameplay.mp4) · [详细玩法与技术说明](./src/README.md)
 
 ![湿润胎面上，拔钉钳正在夹起钉子](../hub/art/soft-sweep.webp)
 
 ### 跟着气泡找漏点
 
 1. 按 **5** 拖动轮胎找钉子，或者按 **Q / E** 滚到下一处。按 **4** 喷肥皂水，看哪些地方会不断冒泡。
-2. 按 **1** 夹住钉子，左右晃松，再向上拖出。按 **2** 对准漏气孔按住，塞入胶条。
+2. 按 **1** 夹住钉子，左右晃松，再向上拖出。先按 **V** 看胎侧，观察轮胎瘪下去时接地面积的变化。拖动胎面观察挤压和回弹，按 **P** 慢慢充气。再按 **V** 返回，按 **2** 对准漏气孔按住，塞入胶条。
 3. 按 **3** 横向划刀切平，最后按 **4** 重新喷水，观察一秒。每个孔都通过复检才完成。点气压表或按 **P** 补气。
 
-可选 [静音公路胎](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=road)、[全地形越野胎](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=offroad) 和 [冰雪防滑胎](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=snow)，共 18 个待修补的位置。实录展示第一个孔的完整操作，其余重复步骤做了跳切。所有参数只用于游戏。
+可选 [静音公路胎](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=road)、[全地形越野胎](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=offroad) 和 [冰雪防滑胎](https://shfzhangjian.github.io/AI_GTA/soft-sweep/?tyre=snow)，共 18 个待修补的位置。金色螺钉、六角螺栓、平头钢钉、滚花销钉和锈蚀铁钉有不同的长度、倾角、咬合深度和摩擦声音。实录展示五种钉子的拔出过程，漏气部分加速，重复补孔步骤经过剪辑。所有参数只用于游戏。
 
 ### 切回清洁
 

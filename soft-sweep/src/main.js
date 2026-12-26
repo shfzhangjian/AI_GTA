@@ -121,6 +121,9 @@ function select(i,reset=false){
     const y=s.tyre?196:0;
     light.position.y=258+y;light.target.position.set(0,y,0);
     light.target.updateMatrixWorld();
+    const span=s.tyre?345:208;
+    Object.assign(light.shadow.camera,{left:-span,right:span,top:s.tyre?332:177,bottom:s.tyre?-332:-177,far:s.tyre?860:650});
+    light.shadow.camera.updateProjectionMatrix();
   }
   grains.fx.length=0;
   hand.cloth.rinse();
@@ -130,7 +133,8 @@ function select(i,reset=false){
   render.shadowMap.needsUpdate=true;scene.add(s.root);
   const shade=desk.userData.shade;
   desk.visible=shade.visible=!(s.window||s.wall);
-  shade.scale.set(s.width*1.114,s.depth*1.19,1);
+  if(s.tyre)shade.scale.set(s.patchLength*1.68+64,196+s.drop*.65,1);
+  else shade.scale.set(s.width*1.114,s.depth*1.19,1);
   document.body.classList.toggle('tyre',!!s.tyre);
   const label=s.tyre?'修复度':'清洁度';
   $('#status span').textContent=label;$('#status').setAttribute('aria-label',label);
@@ -148,6 +152,7 @@ function doneUI(){
   $('#brushBar').hidden=$('#bristleCam').hidden=s.done||s.tyre||p.tool!=='brush';
   $('#rinsePad').hidden=s.done||p.tool!=='cloth';
   $('#dock').hidden=s.done||s.tyre;
+  $('#reading').hidden=true;
   $('#tyreInfo').hidden=$('#repair').hidden=s.done||!s.tyre;$('#hint').hidden=s.done;
   $('.victory strong').textContent=s.tyre?'修补完成':'焕然一新';
   $('#finished').hidden=!s.done;
@@ -156,6 +161,7 @@ function doneUI(){
 function choose(n){
   if(!s||s.done)return;
   if(s.tyre&&n>=repairTools.length)return;
+  if(view.side&&s.tyre&&n!==4)view.sideView(p.time,false);
   p.tool=s.tyre?repairTools[n]:tools[n];setOrbit(false);
   repairButtons.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tool===p.tool)));
   $('#brushBar').hidden=$('#bristleCam').hidden=p.tool!=='brush';
@@ -177,6 +183,20 @@ function repairStatus(){
   const show=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v};
   show('#siteCount span',label);
   $('#siteCount progress').value=(s.working||working?.check>0)?progress:verified/count;
+  const onSide=view.side;
+  if($('#sideCam').getAttribute('aria-pressed')!==String(onSide)){
+    $('#sideCam').setAttribute('aria-pressed',String(onSide));show('#sideCam span',onSide?'看胎面':'看胎侧');
+  }
+  const nail=p.tool==='pull'&&working&&!working.pulled?working:null;
+  $('#reading').hidden=s.done||(!nail&&!onSide);
+  if(nail||onSide){
+    const f=nail?.spec;
+    show('#reading strong',nail?f.name:'接地形变');
+    show('#reading span',nail?
+      'Ø'+f.diameter.toFixed(1)+' × '+Math.round(f.length)+' mm · '+Math.round(f.angle*180/Math.PI)+'° · 入胎 '+(f.depth*(1-nail.pull)).toFixed(1)+' mm':
+      '压缩 '+(s.drop-s.loss).toFixed(1)+' mm · 接地长度 '+Math.round(s.patchLength)+' mm');
+    $('#reading').style.setProperty('--force',Math.round((nail?nail.force:(s.drop-s.loss)/36)*100)+'%');
+  }
   const kpa=Math.round(s.pressure);
   if($('#psi').textContent!==String(kpa)||$('#airPump').dataset.pump!==String(s.pumping)){
     show('#psi',String(kpa));show('#pumpLabel',s.pumping?'补气中':s.pressure<40?'请补气':'补气');
@@ -190,7 +210,7 @@ function repairStatus(){
   }
   const guide=$('#guide');
   guide.hidden=true;
-  if(!s.done&&!orbit&&!p.active&&!openPanel&&!working&&!s.grabbed&&Math.abs(s.omega)<.035&&
+  if(!s.done&&!orbit&&!p.active&&!openPanel&&!view.transition&&!working&&!s.grabbed&&Math.abs(s.omega)<.035&&
     p.time-pressAt>1.6&&p.tool!=='roll'){
     const targets=s.sites.filter(q=>q.visibleToUser&&s.eligible(q,p.tool));
     targets.sort((a,b)=>Math.abs(a.x)-Math.abs(b.x));
@@ -210,10 +230,20 @@ function workshop(dt){
     if(d>.01){p.dirX=x/d;p.dirZ=z/d}
     p.x=p.tx;p.z=p.tz;
   }
-  const old=s.roll;
+  const old=s.roll,axle=s.axle;
   const pan=(x,z)=>clamp(view.screen(x,s.floorAt(x,z),z)[0]/innerWidth*2-1,-1,1);
-  s.step(p,dt,(type,strength,x,z)=>audio.tyre?.(type,strength,pan(x,z),s.kind-ids.length));
-  if(old!==s.roll||s.working)render.shadowMap.needsUpdate=true;
+  s.step(p,dt,(type,strength,x,z,extra)=>audio.tyre?.(type,strength,pan(x,z),s.kind-ids.length,extra));
+  if(old!==s.roll||s.working||Math.abs(axle-s.axle)>.0001)render.shadowMap.needsUpdate=true;
+  const focus=s.selected;
+  const lift=s.working&&p.tool==='pull'&&focus?.spec?
+    (focus.spec.length-focus.spec.depth+focus.spec.depth*focus.pull)*.7:0;
+  const track=s.focusLift||0;
+  s.focusLift=track+(lift-track)*(1-Math.exp(-(lift?12:6)*dt));
+  if(s.focusLift<.001)s.focusLift=0;
+  if(Math.abs(axle-s.axle)>.00001||s.focusLift!==track){
+    view.pose();
+    desk.userData.shade.scale.set(s.patchLength*1.68+64,196+s.drop*.65,1);
+  }
   const lead=s.panSite;
   if(s.started)audio.tyreLoop?.(Math.max(.0001,s.pressure),s.flow,lead?pan(lead.x,lead.z):0,s.kind-ids.length,Math.abs(s.omega),s.wet);
   if(s.done){
@@ -233,6 +263,8 @@ function pump(){
 }
 function repairHint(){
   if(orbit)return '拖动旋转视角，点返回补胎继续操作';
+  if(s.finishing)return '全部复检通过，正在恢复胎压';
+  if(view.side)return s.pumping?'补气中 · 观察轮轴抬升与胎侧恢复':'拖动滚胎观察接地 · 点气压表补气';
   if(s.pressure<40&&!s.pumping)return '胎压过低，点左上方气压表补气后再复检';
   if(s.grabbed||Math.abs(s.omega)>.3)return '松手后惯性滚动，按住胎面停下';
   if(s.noticeTime>0&&!s.working)return s.notice;
@@ -384,6 +416,7 @@ function aim(x,y,first){
 }
 function begin(e){
   if(openPanel||!s)return;
+  if(s.tyre&&view.transition)view.glide(p.time+1);
   view.reveal=null;
   e.preventDefault();
   stage.setPointerCapture(e.pointerId);
@@ -431,7 +464,7 @@ function move(e){
   else if(action==='pan')view.pan(...xy,x,y);
   else if(action==='roll'){
     // Project an arc-length displacement onto the current screen tangent.
-    const a=view.screen(-10,s.height,0),b=view.screen(10,s.height,0);
+    const a=view.screen(-10,view.target.y,0),b=view.screen(10,view.target.y,0);
     const u=b[0]-a[0],v=b[1]-a[1];
     p.rollDelta+=20*((x-xy[0])*u+(y-xy[1])*v)/(Math.max(30,u*u+v*v)*s.radius);
   }else if(action==='wash')aim(x,y,false);
@@ -468,6 +501,17 @@ function wire(){
   $('#rollBack').onclick=()=>findSpot(-1);
   $('#rollNext').onclick=()=>findSpot(1);
   $('#airPump').onclick=pump;
+  let priorTool=3;
+  $('#sideCam').onclick=()=>{
+    if(!s?.tyre||s.done)return;
+    if(view.side){
+      view.sideView(p.time,false);choose(priorTool);
+    }else{
+      priorTool=repairTools.indexOf(p.tool);choose(4);
+      view.sideView(p.time,true);
+    }
+    pressAt=p.time;dirty=true;
+  };
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){stop();audio.tyreLoop?.(0,0,0,0,0,0)}
   });
@@ -559,6 +603,7 @@ function wire(){
       if(e.target===forceBar&&key.startsWith('arrow'))return;
     }
     audio.unlock();
+    if(s.tyre&&!openPanel&&key==='v'&&!e.repeat){$('#sideCam').click();return}
     if(s.tyre&&!openPanel&&['q','e','p'].includes(key)){
       if(key==='p')pump();else if(!e.repeat)findSpot(key==='q'?-1:1);return;
     }
@@ -686,6 +731,8 @@ function tick(ms){
     }
   }
   if(view.glide(p.time))dirty=true;
+  if(s.tyre&&$('#sideCam').getAttribute('aria-busy')!==String(!!view.transition))
+    $('#sideCam').setAttribute('aria-busy',String(!!view.transition));
   if(dirty){
     if(!s.tyre){
       s.uni.swClock.value=p.time;

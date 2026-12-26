@@ -1,10 +1,11 @@
+import {buildFastener,fastenerSpec} from './fasteners.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {wheel,generator} from './tyre-model.js';
 
 import {createCutter} from './tyre-cut.js';
 import {createSoap} from './tyre-soap.js';
-import {initChamber,chamber,turnWheel,elastic,Stroke,wrap} from './tyre-dynamics.js';
+import {initChamber,chamber,turnWheel,elastic,Stroke,wrap,acoustic} from './tyre-dynamics.js';
 
 const ids=['roadTyre','offroadTyre','snowTyre'],TAU=Math.PI*2;
 const clamp=v=>Math.max(0,Math.min(1,v));
@@ -34,19 +35,6 @@ function coil(g,m,r,lo,hi,laps,gauge,angle=0){
   }
   return piece(g,new T.TubeGeometry(new T.CatmullRomCurve3(points),points.length-1,gauge,6,false),m);
 }
-function recessedHead(g,cap,cut,slot){
-  const face=new T.Shape(),hole=new T.Path();
-  face.absarc(0,0,3.47,0,TAU,false);
-  const outline=slot?[[-2.94,-.59],[2.94,-.59],[2.94,.59],[-2.94,.59]]:
-    [[-.67,-2.69],[.67,-2.69],[.67,-.67],[2.69,-.67],[2.69,.67],[.67,.67],
-      [.67,2.69],[-.67,2.69],[-.67,.67],[-2.69,.67],[-2.69,-.67],[-.67,-.67]];
-  outline.forEach(([x,y],j)=>j?hole.lineTo(x,y):hole.moveTo(x,y));
-  hole.closePath();face.holes.push(hole);
-  const geo=new T.ExtrudeGeometry(face,{depth:.47,bevelSize:.093,bevelThickness:.08,
-    bevelSegments:2,curveSegments:19});
-  piece(g,geo,cap,0,4.49).rotation.x=-Math.PI*.5;
-  cylinder(g,cut,4.37,3.44,.075);
-}
 function nailMount(s,q,i,col){
   const mount=group(s.rubber,q.lx,q.ly,q.z);
   const disc=new T.CircleGeometry(1,32),tints=[];
@@ -55,16 +43,7 @@ function nailMount(s,q,i,col){
   const shadow=piece(mount,disc,col.shadow,0,.21);shadow.rotation.x=-Math.PI*.5;
   mount.rotation.set(q.beta,0,-q.theta,'ZXY');
   const axis=group(mount),nail=group(axis);
-  const shaft=i%3===0?col.copper:col.steel;
-  cylinder(nail,shaft,-7.85,1.19,24.1);
-  cylinder(nail,shaft,-21.4,1.19,3,.025);
-  if(i%3!==1)coil(nail,col.rust,1.25,-19,1,12,.18);
-  const cap=i%3===0?col.brass:i%3===2?col.copper:col.silver;
-  cylinder(nail,col.steel,2.64,3.7,.62,2.9);
-  cylinder(nail,cap,3.6,4.13,1.34,4.12,i%3===0?6:42);
-  cylinder(nail,cap,4.28,3.75,.09,4.14,i%3===0?6:42);
-  ring(nail,cap,4.48,3.53,.21);
-  recessedHead(nail,cap,col.black,i%3===1);
+  buildFastener(nail,q.spec,col);
   cylinder(mount,col.black,-2.65,1.48,5.33);
   ring(mount,col.lip,.015,1.98,.24);
   const flare=ring(mount,col.lip,.01,1.7,.28);
@@ -141,10 +120,22 @@ export function createTyre(index,seed=691){
     adhesive:mat(0x5f2d13,.25),rope:mat(0x803d21,.65),tan:mat(0xd08048,.47),seal:mat(0x482a20,.54),
     shadow:new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}),
   };
+  const axisUp=new T.Vector3(0,1,0),direction=new T.Vector3();
+  sites.forEach((q,i)=>{q.spec=fastenerSpec(i,index);q.head=new T.Vector3()});
   const models=sites.map((q,i)=>nailMount(s,q,i,col)),tool=buildTools(s.rubber,col);
   const soap=createSoap(s,models,col),cutter=createCutter(s,models,col);
   let held=null,strokeId=-1,pumpTime=0;
   const ray=new T.Vector3(),temp=new T.Vector3();
+  function poseNail(q,m,extracted=false){
+    const f=q.spec,lean=Math.sin(f.angle);
+    direction.set(lean*Math.cos(f.azimuth)+.22*q.tilt,Math.cos(f.angle),lean*Math.sin(f.azimuth)).normalize();
+    m.axis.quaternion.setFromUnitVectors(axisUp,direction);
+    const free=f.length-f.depth+f.depth*q.pull;
+    m.nail.position.y=free+(extracted?16*(1-Math.exp(-q.age*18)):0);
+    m.nail.rotation.y=q.spin+q.pull*(f.pitch?1.92:.14)+q.tilt*.24;
+    q.head.copy(direction).multiplyScalar(m.nail.position.y+f.headHeight*.5)
+      .applyQuaternion(m.mount.quaternion).add(m.mount.position).applyMatrix4(s.rubber.matrix);
+  }
   function reset(value=seed){
     const rand=generator(value);
     held=null;strokeId=-1;tool.dock.visible=false;pumpTime=0;
@@ -153,12 +144,12 @@ export function createTyre(index,seed=691){
       const q=sites[i],m=models[i];
       Object.assign(q,{pull:0,patch:0,cut:0,check:0,fresh:0,pulled:false,patched:false,trimmed:false,verified:false,
         lift:0,vLift:0,shear:0,vSide:0,age:20,jaws:0,tilt:0,flow:0,soap:0,sprayHit:false,bubbles:0,
-        spin:rand()*TAU,porosity:rand(),stiffness:1550+index*120+rand()*240});
-      m.mount.position.set(q.lx,q.ly,q.z);m.axis.rotation.z=0;
-      m.nail.visible=true;m.nail.position.y=0;m.nail.rotation.y=q.spin;m.shadow.scale.setScalar(7);
+        speed:0,force:0,spin:rand()*TAU,porosity:rand(),stiffness:1550+index*120+rand()*240});
+      m.mount.position.copy(q.local);
+      m.nail.visible=true;poseNail(q,m);m.shadow.scale.setScalar(7);
       m.nail.scale.setScalar(1);m.plug.visible=m.seal.visible=false;m.flare.scale.setScalar(1);
     }
-    Object.assign(s,{seed:value,working:false,selected:null,percent:0,opened:0,done:false,comparing:false,notice:'',noticeTime:0});
+    Object.assign(s,{seed:value,working:false,selected:null,percent:0,opened:0,done:false,finishing:false,comparing:false,notice:'',noticeTime:0});
     s.deform();soap.reset();cutter.reset();chamber(s,0);
   }
   function compare(before){
@@ -166,7 +157,7 @@ export function createTyre(index,seed=691){
     tool.dock.visible=false;soap.hide(true);cutter.hide(true);
     for(let i=0;i<sites.length;i++){
       const m=models[i],q=sites[i];
-      m.nail.visible=before||!q.pulled;m.nail.position.y=0;m.nail.scale.setScalar(1);
+      m.nail.visible=before||!q.pulled;m.nail.position.y=q.spec.length-q.spec.depth;m.nail.scale.setScalar(1);
       m.shadow.scale.setScalar(m.nail.visible?7:3);
       m.seal.visible=!before&&q.trimmed;m.plug.visible=false;
     }
@@ -185,8 +176,10 @@ export function createTyre(index,seed=691){
     for(const q of sites){
       if(!q.visibleToUser||!eligible(q,p.tool))continue;
       const a=q.theta+s.roll;
-      const h=q.patched?5:q.pulled?.4:4.35+q.pull*22;
-      temp.set(q.x+h*Math.sin(a),q.y+h*Math.cos(a),q.z+h*Math.sin(q.beta)).sub(eye);
+      const h=q.patched?5:.4;
+      if(q.pulled)temp.set(q.x+h*Math.sin(a),q.y+h*Math.cos(a),q.z+h*Math.sin(q.beta));
+      else temp.copy(q.head);
+      temp.sub(eye);
       const dist=Math.min(Math.hypot(q.x-x,q.z-z),temp.addScaledVector(ray,-temp.dot(ray)).length());
       if(dist<q.hitRadius*(.57+.43*(p.range??1))&&dist<best){best=dist;target=q}
     }
@@ -212,49 +205,49 @@ export function createTyre(index,seed=691){
     s.noticeTime-=dt;
     const fresh=p.active&&strokeId!==p.stroke;
     if(fresh){s.started=true;s.omega=0;s.rollTarget=null;strokeId=p.stroke}
-    turnWheel(s,p,dt);
+    chamber(s,dt);turnWheel(s,p,dt);
     if(!p.active||fresh||s.grabbed)held=null;
     const hover=(p.active||p.hover)&&!s.grabbed?pick(p):null;
     if(fresh&&hover&&p.tool!=='soap'&&!s.grabbed){
       held=new Stroke(hover,p);
-      emit(p.tool==='pull'?'grip':p.tool==='cut'?'slice':'plug',.76,hover.x,hover.z);
+      emit(p.tool==='pull'?'grip':p.tool==='cut'?'slice':'plug',.76,hover.x,hover.z,acoustic(hover));
     }
     if(held&&held.step(p,dt,emit)){
       notice(({pull:'钉子拔出，换补胎锥塞入胶条',patch:'胶条已压实，换刀横切余料',cut:'切口已平，再喷肥皂水复检'})[held.tool]);
       held=null;
     }
-    chamber(s,dt);
     if(s.pumping&&(pumpTime-=dt)<=0){emit('pump',.56+.2*s.pressure/s.nominal,0,0);pumpTime=.24}
-    soap.step(p,dt,emit);
     let progress=0,carried=null,opened=0;
     for(let i=0;i<sites.length;i++){
       const q=sites[i],m=models[i],working=held?.q===q;
       q.age+=dt;
       if(!working){
+        q.speed=0;q.force=0;
         q.tilt*=Math.exp(-dt*13);
         q.jaws*=Math.exp(-dt*22);
       }
       const loaded=working&&!q.pulled;
-      const force=loaded?q.jaws*(.7+1.62*Math.sin(q.pull*2.81)+.96*Math.abs(q.tilt)):
+      const force=loaded?q.jaws*(.41+1.98*q.force+.53*Math.sin(q.pull*Math.PI)+.68*Math.abs(q.tilt)):
         q.pulled&&!q.patched?-.87*Math.sin(q.patch*Math.PI):0;
-      elastic(q,force,loaded?2.63*q.tilt:0,dt);
+      elastic(q,force,loaded?(1.65+q.force)*q.tilt:0,dt);
       // The metal jaws, the nail and the tread share a moving contact point.
       const ca=Math.cos(q.theta),sa=Math.sin(q.theta);
       const normalLift=q.lift*Math.cos(q.beta);
-      m.mount.position.set(q.lx+normalLift*sa+q.shear*ca,q.ly+normalLift*ca-q.shear*sa,q.z+q.lift*Math.sin(q.beta));
-      m.axis.rotation.z=-.236*q.tilt;
+      m.mount.position.set(q.local.x+normalLift*sa+q.shear*ca,q.local.y+normalLift*ca-q.shear*sa,q.local.z+q.lift*Math.sin(q.beta));
       m.flare.scale.setScalar(1+Math.abs(q.lift)*.085);
       m.shadow.scale.setScalar(3+4*(1-q.pull)+Math.abs(q.lift)*.42);
       const pop=q.pulled&&q.age<.41;
       if(pop)carried=q;
       m.nail.visible=!q.pulled||pop;
-      m.nail.position.y=22.75*q.pull+(pop?19*(1-Math.exp(-q.age*19)):0);
-      m.nail.rotation.y=q.spin+q.pull*.84+q.tilt*.22;
+      poseNail(q,m,pop);
       m.nail.scale.setScalar(pop?1-ease((q.age-.30)/.11):1);
       m.plug.visible=q.patch>.03&&!q.trimmed;
       m.plug.scale.set(1+.22*q.patch,1.53-.87*q.patch,1+.22*q.patch);
       m.seal.visible=q.trimmed;
       if(q.pulled&&!q.patched)opened++;
+    }
+    soap.step(p,dt,emit);
+    for(const q of sites){
       // A fresh post-cut impact starts the pressure test. Old lather or
       // an empty tyre cannot make an untested hole count as repaired.
       if(q.trimmed&&!q.verified){
@@ -272,7 +265,9 @@ export function createTyre(index,seed=691){
     }
     s.deform();
     s.opened=opened;s.selected=held?.q||hover;s.working=!!held;
-    s.done=sites.every(q=>q.verified);
+    s.finishing=sites.every(q=>q.verified);
+    if(s.finishing&&s.pressure<s.nominal)s.pumping=true;
+    s.done=s.finishing&&s.pressure>=s.nominal&&Math.abs(s.sinkSpeed)<.12;
     s.percent=s.done?100:Math.min(99,Math.floor(100*progress/sites.length+1e-6));
     const target=held?.q||(p.tool==='pull'&&carried)||hover;
     const pulling=p.tool==='pull';
@@ -286,10 +281,10 @@ export function createTyre(index,seed=691){
       const hoverLift=held?.q===q?0:3.2;
       if(pulling){
         tool.dock.quaternion.multiply(m.axis.quaternion);
-        tool.pivot.position.set(0,m.nail.position.y+1.91+(q.pulled?0:hoverLift),0);
+        tool.pivot.position.set(0,m.nail.position.y-.22+(q.pulled?0:hoverLift),0);
         tool.pivot.rotation.set(-.78,-.63,0,'YXZ');
         tool.pivot.scale.copy(m.nail.scale);
-        const opening=q.pulled?0:.32*(1-q.jaws);
+        const opening=(q.spec.diameter*.5-.52)/13+(q.pulled?0:.31*(1-q.jaws));
         tool.jaws[0].rotation.z=-opening;tool.jaws[1].rotation.z=opening;
       }else{
         tool.pivot.scale.setScalar(1);tool.pivot.position.set(0,0,0);
