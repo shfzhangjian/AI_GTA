@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`mech-tactics/`](./mech-tactics/) | **机变前线 · SHIFT FRONT**　指挥六台可变形机甲，在 13 × 9 格海岛战场迎战电脑。飞隼越过掩体，震岳钻地下潜，砾盾切换重坦守住信标。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/mech-tactics/) · [机库变形](https://shfzhangjian.github.io/AI_GTA/mech-tactics/?hangar=mantis) · [15 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/mech-tactics.mp4) · [离线下载](https://shfzhangjian.github.io/AI_GTA/mech-tactics/ShiftFront.zip) |
 | [`pencil-sky/`](./pencil-sky/) | **彩铅空战 · PENCIL SKY**　驾驶三架战机飞越方格纸上的海岸、峡谷和雪峰。七项任务，从起降训练到双机空战和无尽突围。支持键鼠和触屏。 | Three.js + WebGL 2 + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [峡谷穿环](https://shfzhangjian.github.io/AI_GTA/pencil-sky/?mission=canyon) · [20 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4) · [离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [源码](./pencil-sky/_source/) |
 | [`meridian/`](./meridian/) | **经纬纪元 · MERIDIAN 三军版**　经营城市、研发卫星，在山地、平原与海湾指挥三军作战。195 个国家、1,345 座城市，中美俄共 18 款装备。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/meridian/) · [重庆演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=chongqing) · [旧金山海战](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=bay) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/meridian/media/gameplay.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/meridian/Meridian-Forces-Windows-x64.zip) · [源码](./meridian/_source/) |
 | [`sky-raid-3d/`](./sky-raid-3d/) | **坦克大战 3D · STEEL GUARD**　驾驶轻坦、主战坦克或双炮重坦，打穿砖墙、引爆油桶，在六张战场上守住金星基地。支持 2–4 人局域网合作。 | Three.js + WebGPU / WebGL 2 + Web Audio + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/?tank) · [实机预览](https://shfzhangjian.github.io/AI_GTA/hub/previews/steel-guard.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/SkyRaid3D-Windows.zip) · [源码](./sky-raid-3d/) |
@@ -112,6 +113,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- mech-tactics → [战术手册](./mech-tactics/README.md) · [战棋规则与电脑对手](./mech-tactics/_source/src/rules.js) · [镜头操作](./mech-tactics/_source/src/navigation.js) · [血条定位](./mech-tactics/_source/src/nameplates.js) · [Blender 模型与动画](./mech-tactics/_source/blender/)
 - pencil-sky → [飞行手册](./pencil-sky/README.md) · [飞行模型](./pencil-sky/_source/src/airframe.js) · [武器系统](./pencil-sky/_source/src/combat.js) · [任务与评分](./pencil-sky/_source/src/sim.js) · [手绘战机](./pencil-sky/_source/src/jets.js)
 - tide-volley → [操作与截图](./tide-volley/README.md) · [28 组搭档](./tide-volley/art/partners.md) · [球路与计分](./tide-volley/src/match.js) · [Blender 双人动画](./tide-volley/art/Partners.blend)
 - fire-mission → [操作与截图](./fire-mission/README.md) · [任务与回放](./fire-mission/src/game.js) · [战役与史料](./fire-mission/战役与史料.md) · [Blender 工程](./fire-mission/art/) · [武器照片参考](./fire-mission/art/REFERENCES.md)
@@ -202,6 +204,8 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 - yushan-lake-pixel → [项目说明](./yushan-lake-pixel/README.md) · [配套博文](./yushan-lake-pixel/exports/博文-把雨山湖的夜色做成像素游戏.txt)
 
 ## 本地运行
+
+机变前线可以直接打开 `mech-tactics/index.html`，也可以[本地试玩](http://127.0.0.1:8080/mech-tactics/)或解压[离线包](https://shfzhangjian.github.io/AI_GTA/mech-tactics/ShiftFront.zip)后打开 `ShiftFront.html`。浏览器需支持 WebGL 2。[构建与测试](./mech-tactics/README.md#工程与重建)
 
 彩铅空战可通过下方静态服务[本地试玩](http://127.0.0.1:8080/pencil-sky/)，也可解压[离线包](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip)后双击 `PENCIL SKY.html`。开发与测试命令见[飞行手册](./pencil-sky/README.md#工程与验证)。
 
@@ -461,6 +465,18 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 > 使用 ES Module + fetch 的项目需要 HTTP 环境。漫步外滩和雨山湖夜游支持直接打开各自目录中的 `index.html`；自动化验证和视频导出需启动本地服务。
 
+
+## 机变前线 · SHIFT FRONT
+
+[进入战场](https://shfzhangjian.github.io/AI_GTA/mech-tactics/) · [机甲整备库](https://shfzhangjian.github.io/AI_GTA/mech-tactics/?hangar=mantis) · [15 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/mech-tactics.mp4) · [六款变形动画](https://shfzhangjian.github.io/AI_GTA/mech-tactics/media/transform.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/mech-tactics/ShiftFront.zip) · [战术手册](./mech-tactics/README.md) · [完整源码](./mech-tactics/_source/)
+
+潮汐前哨的中央信标离砾盾恰好四格。第一回合可以步行抢点，按 E 变成重坦，再向四格外的敌机开炮。留意贴身的敌人，重坦的主炮有两格最短射程。
+
+- **单人 6 对 6**　每台机甲有两点行动力，每回合可免费变形一次。占住信标并守过两个敌方行动阶段，或击毁全部敌机即可获胜。
+- **六款独立变形**　砾盾、飞隼、长钉、迅影、震岳、螳刃分别变为履带重坦、高速战机、架设重炮、突击摩托、钻地战车和六足机械蛛。在机库按 1 至 6 选机，按 E 查看变形与还原。
+- **镜头与操作**　点机甲或血条选中，点青色格移动。拖动旋转，右键拖动平移，滚轮缩放，按 R 恢复全图。触屏支持单指拖动、双指平移和捏合。
+
+[![机变前线海岛争夺战，点击观看 15 秒实机预览](./hub/art/mech-tactics.webp)](https://shfzhangjian.github.io/AI_GTA/hub/previews/mech-tactics.mp4)
 
 ## 彩铅空战 · PENCIL SKY
 

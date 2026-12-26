@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#091b2d">
+<title>机变前线 · 潮汐前哨</title>
+<style>/*style*/</style>
+</head>
+<body>
+  <div id="backdrop"></div>
+  <canvas id="playfield" aria-label="潮汐前哨，十三列九行的三维战术棋盘"></canvas>
+  <div id="shade"></div>
+  <div id="hud" hidden>
+    <div id="labels"></div>
+    <div id="top">
+      <div class="brand">
+        <div class="logo"><span id="mark"></span><div><h1>机变前线</h1><small>SHIFT FRONT</small></div></div>
+        <button id="mission" aria-label="查看胜利条件"><i data-icon="flag"></i><span>坚守信标 2 回合或全歼敌军</span></button>
+      </div>
+      <div id="score"></div>
+      <div class="tools">
+        <button id="garage" title="机甲整备库 (G)"><i data-icon="mech"></i><span>机库</span></button>
+        <button id="sound" title="开关音效 (M)" aria-label="开关音效"></button>
+        <button id="help" title="作战指南 (?)" aria-label="作战指南"><i data-icon="help"></i></button>
+        <button id="menu" title="游戏菜单 (Esc)" aria-label="游戏菜单"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+    <div id="camera">
+      <button id="zoomIn" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+      <button id="zoomOut" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+      <button id="pan" title="拖动平移 (P)" aria-label="切换旋转与平移"><i data-icon="pan"></i></button>
+      <button id="reset" title="重置视角 (R)" aria-label="重置视角"><i data-icon="reset"></i></button>
+    </div>
+    <div id="dock">
+      <div id="unit"></div>
+      <nav id="actions" aria-label="行动指令"></nav>
+      <div class="finish"><button id="end"><span>结束回合</span><i data-icon="next"></i></button></div>
+    </div>
+    <div id="tip" hidden></div>
+    <div id="banner" aria-live="polite"></div>
+    <div id="toast" role="status"></div>
+  </div>
+  <div id="hangar" hidden></div>
+  <div id="overlay" hidden><section id="dialog" role="dialog" aria-modal="true"></section></div>
+  <div id="boot"><div>机变前线<small>SHIFT FRONT</small></div><div class="loading"></div><span>正在部署机甲</span></div>
+  <script>/*bundle*/</script>
+</body>
+</html>

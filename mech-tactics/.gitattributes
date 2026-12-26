@@ -1,0 +1,7 @@
+*.blend binary
+*.glb binary
+*.png binary
+*.mp4 binary
+*.zip binary
+# The offline build embeds its GLBs. Source is under _source/.
+index.html linguist-generated=true -diff

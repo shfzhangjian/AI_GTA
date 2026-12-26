@@ -1,0 +1,7 @@
+node_modules/
+checks/
+*.blend1
+.DS_Store
+
+/dist/
+/blender/*-[0-9]*.png
