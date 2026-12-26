@@ -1,0 +1,12 @@
+{
+  "name": "softsweep-3d",
+  "private": true,
+  "version": "6.0.0",
+  "description": "净时光 3D · 轮胎工坊版",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/physics.cjs && node tests/offline.cjs"
+  },
+  "dependencies": {"three": "0.180.0"},
+  "devDependencies": {"esbuild": "0.28.2", "playwright-core": "1.66.1"}
+}
