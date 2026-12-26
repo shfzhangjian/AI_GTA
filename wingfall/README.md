@@ -1,18 +1,29 @@
-# WINGFALL · 翼落  /  V5 · 北京 × 上海
+# 翼落 · WINGFALL VI
 
-[在线试玩](https://shfzhangjian.github.io/AI_GTA/wingfall/) · [北京黄昏](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=beijing) · [上海雨夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=shanghai) · [60 秒实机](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wingfall/Wingfall.zip) · [返回游戏库](https://shfzhangjian.github.io/AI_GTA/)
+[完整试玩](https://shfzhangjian.github.io/AI_GTA/wingfall/) · [60 秒三城实机](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/wingfall/Wingfall.zip) · [游戏库](https://shfzhangjian.github.io/AI_GTA/)
 
-[![翼落 · 实机画面](../hub/art/wingfall.webp)](https://shfzhangjian.github.io/AI_GTA/wingfall/)
+从 2,430 米高空跳下，沿山谷飞过雪峰、岩缝和树梢。穿过隧道后，迎面是你选择的城市。飞越 19 道航标，在海岸开伞，向小岛着陆靶靠近。
 
-在桌面版 Chrome 或 Edge 中打开。点击「北京黄昏」或「上海雨夜」，再选「开始俯冲」即可从 4.96 公里处开始头盔练习。按 Esc 可返回机舱。解压 **Wingfall.zip**，双击 **Wingfall.html** 即可离线游玩。游戏使用 WebGL 2。首次加载需要编译着色器并布置林海。画面不流畅时，点右上角「高清」切换到「流畅」。
+| 头盔视角直达 | 航段 |
+|---|---|
+| [重庆 · 黄昏](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=chongqing) | 越过双层道路，沿穿楼单轨下方进入两岸吊脚楼之间，钻过红色斜拉桥。 |
+| [香港 · 晴夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=hongkong) | 从楼群飞出，在维港掠过渡轮和红帆，沿中环天际线飞向观景轮。 |
+| [深圳 · 雨夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=shenzhen) | 飞过平安金融中心与春笋风格的双塔，连续穿过玻璃连廊、车流和发光桥架。 |
+| [北京 · 黄昏](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=beijing) | 国贸楼群、双高架和中式牌楼。 |
+| [上海 · 雨夜](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=shanghai) | 陆家嘴、霓虹长街与钢桁架桥。 |
+| [巴黎 · 晴昼](https://shfzhangjian.github.io/AI_GTA/wingfall/?demo=paris) | 铁塔、林荫大道与凯旋门。 |
+
+[![翼落 · 由运输机跃入云海](../hub/art/wingfall.webp)](https://shfzhangjian.github.io/AI_GTA/wingfall/)
+
+在桌面版 Chrome 或 Edge 中打开。重庆、香港和深圳的直达链接从 5.07 公里处的楼群上空开始。城市直达链接会停在第一帧，点击「开始俯冲」或按空格后起飞。按 Esc 可返回机舱。解压 **Wingfall.zip**，双击 **Wingfall.html** 即可离线游玩。游戏使用 WebGL 2。首次加载需要编译着色器并布置林海。画面不流畅时，点右上角「高清」切换到「流畅」。
 
 ## 快速体验
 
 在机舱里选好装备后，按 **空格** 跑出机舱，或从以下两个练习点进入头盔视角。练习会根据当前翼装的物理模型推算切入时的速度和姿态，从当前航标开始计分，成绩不写入个人最佳。
 
 - 按 **5** 进入「岩缝穿林」。从 1.83 公里处开始，右侧岩脊、树梢和对向岩壁接连逼近。按 **1** 可以看飞行员转弯压翼。
-- 选 **北京 → 黄昏** 或 **上海 → 雨夜**，按 **6** 直接进入「闹市俯冲」。起点在 4.96 公里处。建议保留航线辅助，松开方向键，体验第一人称连续穿楼、从两道高架下方飞过、压低掠过车流。用 **G** 切成手动可自行控制高度。录像中的贴车镜头额外输入了俯冲，默认辅助留有更多空间。
-- 三座城市可以分别搭配晴昼、黄昏、雨夜。天气在穿山隧道附近开始过渡，主要改变城市和海岸的天空、光照与降雨。前半程共用雪峰、峡谷与林海。选巴黎可穿过埃菲尔铁塔底部，沿林荫大道飞往凯旋门。
+- 选 **重庆 → 黄昏**、**香港 → 晴夜** 或 **深圳 → 雨夜**，按 **6** 直接进入「闹市俯冲」。起点在 4.96 公里处。建议保留航线辅助，松开方向键，体验连续穿楼和下穿桥梁。重庆和香港会从楼缝飞向水面，深圳则沿车流继续下探。用 **G** 切成手动可自行控制高度。录像中的贴车镜头额外输入了俯冲，默认辅助留有更多空间。
+- 六座城市都可以搭配晴昼、黄昏、晴夜或雨夜。天气在穿山隧道附近开始过渡，主要改变城市和海岸的天空、光照与降雨。前半程共用雪峰、峡谷与林海。选巴黎可穿过埃菲尔铁塔底部，沿林荫大道飞往凯旋门。
 - 进入稳定滑翔后按 **2** 切到头盔，按住 **X** 或 **Shift** 低头，看两臂和充气翼膜。也可以用鼠标向下拖，再左右移动观察单侧翼尖。松手回正。按 **V** 隐藏仪表。
 
 ## 从机舱到岩缝
@@ -70,8 +81,11 @@
 
 ## 场景与素材
 
-三条航线共用部分街区和海岸。街道尺度、地标方向和间距为飞行关卡重新设计，各城市均为虚构组合。城市里有玻璃幕墙、店铺灯牌、路灯、车灯和移动人群。雨夜增加了湿路倒影、镜片雨滴、路面水雾、车轮溅水和雨伞。中国城市航段包含六类共 166 辆车和 372 名行人。楼体、地标、桥、车流和部分路边设施参与碰撞，行人用于表现街道活动。
+六条航线共用前段山谷、部分楼群和海岸。街道尺度、地标方向和间距为飞行关卡重新设计，各城市均为虚构组合。城市里有玻璃幕墙、店铺灯牌、路灯、车灯和移动人群。雨夜增加了湿路倒影、镜片雨滴、路面水雾、车轮溅水和雨伞。北京、上海和深圳的街道场景各包含六类共 166 辆车和 372 名行人。重庆与香港使用独立的滨水场景。楼体、地标、桥、车流和部分路边设施参与碰撞，行人用于表现街道活动。
 
+- **重庆** 借鉴[李子坝车站](https://www.ichongqing.info/attraction/liziba-more-than-a-subway-station/)和[千厮门大桥及洪崖洞的影像资料](https://chongqingtravel.com/image-credits/)，将单轨、临江民居和斜拉桥串在同一条飞行线上。
+- **香港** 参考[香港旅发局的维多利亚港资料](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-victoria-harbour.html)，在水面渲染塔群、渡轮、红帆及观景轮的动态倒影。桥洞为游戏设计。
+- **深圳** 借鉴[平安金融中心的建筑设计](https://www.kpf.com/project/ping-an-finance-centre)，为收分塔冠及圆形塔身加入发光外框，并在高楼间增设多层连廊。
 - **北京** 从国贸高楼之间切入，沿双高架下方通过，最后穿过中式牌楼。建筑轮廓参考 [OMA 的央视总部方案](https://www.oma.com/projects/cctv-headquarters)、[KPF 的中国尊设计资料](https://www.kpf.com/news/kpf-design-team-headlines-citic-tower-forum-in-beijing)和[北京牌楼资料](https://www.bjwmb.gov.cn/wmdt/dcq/10086972.html)。
 - **上海** 从陆家嘴风格的塔群斜切至霓虹长街，沿街穿桥，再穿过亮灯的钢桁架。东方明珠、上海中心、环球金融中心和金茂大厦的轮廓参考[上海高层建筑展览](https://www.sfomuseum.org/exhibitions/clone-shanghai-high-rise-architecture-and-remaking-chinas-gateway-world/gallery)。
 - **巴黎** 从玻璃楼群滑入法式街区，沿六车道林荫大道穿越双地标。
@@ -92,26 +106,26 @@
 
 - `source/pilot.blend`、`source/plane.blend` 和 `source/granite.blend` 可在 Blender 5.3 打开。三份同名 Python 脚本可从空白场景重建源模型与 GLB。用独立的 Blender 后台进程执行，脚本会清空当前场景。
 - 生成 `source/takeoff.blend` 后，按空格可在 Blender 中播放 115 帧、24 fps 的出舱动画。内含三台摄影机及角色逐帧形态键。它只展示机舱与人物动作。峡谷和飞行环境在 HTML 游戏里实时生成。要烘焙动画，先在项目根目录运行 `node source/takeoff.mjs`，再运行 `blender --background --factory-startup -P source/takeoff.py`。
+- [三城 Blender 工程](./source/ports.blend)包含重庆、香港和深圳三个场景。可单独查看穿楼单轨、港湾渡轮、桥架和地标。在场景列表切换城市，按空格播放 300 帧穿越预览。每城有三台摄影机。预览使用简化材质和从试飞记录插值得到的摄影机高度，实际水面反射、霓虹窗格和天气由游戏实时渲染。重建时先运行 `node source/ports.mjs`，再运行 `blender --background --factory-startup -P source/ports.py`。
 - `source/china.blend` 内有北京和上海两个独立场景，共七组可编辑的地标，每座城市设有三台摄影机和 300 帧的飞行预览。材质为预览版，完整车流、人群与天气在游戏运行时生成。重建时依次运行 `node source/china.mjs` 和 `blender --background --factory-startup -P source/china.py`。
 - `source/avenue.blend` 是可编辑的双地标模型，包含铁塔钢架、凯旋门石构与浮雕，另附 240 帧的穿越摄影机和两台建筑摄影机。该文件单独展示两座地标，完整城市和动态车流在游戏中生成。用 `node source/avenue.mjs` 和 `blender --background --factory-startup -P source/avenue.py` 可依次导出、重建。
 - 飞行员源模型保存展翼姿态。`src/exit.mjs` 定义助跑脚步与位移，`src/aero.js` 计算翻身和气流输入，`src/pilot.js` 实时驱动肢体、翼膜、换装与降落伞。`src/walls.js` 从岩面三角网格计算横向碰撞和贴壁距离。
 - `src/flight.mjs` 为飞行模型及航线，`src/terrain.mjs` 和 `src/world.js` 控制地形及光照，`src/forest.js`、`src/granite.js` 和 `src/clouds.js` 分别生成树林、岩块与体积云。`src/post.js` 处理近景运动模糊与光影，`src/game.js` 控制交互、镜头和回放。
-- `src/city.js` 和 `src/facades.js` 生成城市和楼宇立面，`src/china.js` 和 `src/paris.js` 生成三座城市的地标，`src/viaduct.js` 生成高架与钢桥，`src/rain.js` 处理雨和路面倒影，`src/street.js`、`src/sidewalk.js` 和 `src/traffic.js` 负责主街、广场、行人和车流。
-- `node work/playtest.mjs` 检查换装、键盘起跳、视角切换、鼠标环绕、低头看翼、分段练习、暂停、重飞和画质切换。`node work/clearance.mjs` 统计不同航线与两趟录像在开伞前的离地高度。
+- `src/city.js` 和 `src/facades.js` 生成城市和楼宇立面，`src/ports.js`、`src/port-kit.js`、`src/china.js` 和 `src/paris.js` 生成六座城市的地标与港湾，`src/viaduct.js` 生成高架与钢桥，`src/rain.js` 处理雨和路面倒影，`src/street.js`、`src/sidewalk.js` 和 `src/traffic.js` 负责主街、广场、行人和车流。
+- `node work/playtest.mjs` 检查换装、键盘起跳、视角切换、鼠标环绕、低头看翼、分段练习、暂停、重飞和画质切换。`node work/ports.mjs` 检查三座新城的九种城市与装备组合，输出各段头盔视角截图。
 
 ## 60 秒实机集锦
 
-[在线集锦](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) 为 1920 × 1080、60 fps，共 3,600 帧。录制脚本可重新输出 2560 × 1440 的 `video/Wingfall-V5-60s.mp4`。北京使用猎隼，上海使用雨燕。两次完整试飞均打开航线辅助，用脚本输入操控指令，再在游戏里逐帧回放剪辑，部分镜头经过变速。头盔画面共 2,486 帧，约 41.43 秒。
+[观看《翼落 VI》](https://shfzhangjian.github.io/AI_GTA/wingfall/video/gameplay.mp4) · 1080p · 60 fps · 3,600 帧
 
-| 时间 | 镜头 |
+三趟游戏内物理试飞都开启航线辅助。深圳航段用脚本追加俯冲，重庆、香港按默认辅助飞行。回放使用连续变速，三段头盔视角合计 2,597 帧，约 43.28 秒。
+
+| 时间 | 机位和内容 |
 |---|---|
-| 00:00 – 00:06.32 | 运输机、助跑蹬跳、收膝翻身与展翼 |
-| 00:06.32 – 00:11.51 | 头盔低头看翼、林海压翼转弯 |
-| 00:11.51 – 00:22 | 连续贴壁穿林、隧道 |
-| 00:22 – 00:38.15 | 北京黄昏，约 24.92 秒切入头盔，连续 13.23 秒穿楼、掠过车顶、钻过高架与牌楼 |
-| 00:38.15 – 00:56.40 | 上海雨夜，第 40.90 秒切入头盔，连续 15.50 秒飞过陆家嘴、霓虹长街和钢桥 |
-| 00:56.40 – 01:00 | 海岸开伞与片尾 |
+| 00:00 – 00:06.20 | 运输机、助跑、收膝转体与展翼 |
+| 00:06.20 – 00:25.25 | 猎隼飞入重庆，8.55 秒起连续 16.70 秒从楼群穿到跨江桥 |
+| 00:25.25 – 00:41.12 | 雨燕飞入深圳，27.65 秒起连续约 13.47 秒穿过连廊与车流 |
+| 00:41.12 – 00:56.70 | 金雕飞入香港，43.60 秒起连续 13.10 秒掠过渡轮与维港灯影 |
+| 00:56.70 – 01:00 | 回望城市、海岸开伞与片尾 |
 
-镜头和变速曲线在 `video/reel.mjs`。输入和试飞数据在 `video/flight.json` 与 `video/shanghai.json`。两趟录像中人物参考点到车辆碰撞体的最近距离均约为 0.87 米。这一距离采用游戏的简化碰撞模型，不能解读为翼尖净空。
-
-重新录制时先执行 `npm run reel`，本机 Chrome 会输出 3,600 帧到 `work/frames5`。安装 FFmpeg 后，在 PowerShell 运行 `./video/encode.ps1` 混音和编码。默认使用 NVIDIA 硬件编码，无 NVENC 可改用 `./video/encode.ps1 -Cpu`。玩游戏只需单个 HTML 文件。
+镜头与变速在 `video/reel.mjs`，三次飞行数据分别在 `video/chongqing.json`、`video/shenzhen.json` 和 `video/hongkong.json`。运行 `npm run reel` 可从 Chrome 导出 3,600 帧到 `work/frames6`。安装 FFmpeg 后，在 PowerShell 执行 `./video/encode.ps1` 混音并输出 1440p 母版，无 NVENC 时用 `./video/encode.ps1 -Cpu`。直接玩游戏不需要录制工具。

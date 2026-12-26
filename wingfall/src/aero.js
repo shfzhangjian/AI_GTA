@@ -32,7 +32,7 @@ export function air(p){
  const {x,s,time:t,y,v,heading,gamma,chute}=p
  const crosswind=1.9*sin(s*.006)+1.1*sin(.027*s+t*.25)
  const draft=.52*cos(s*.015)+.24*sin(s*.1)
- const surface=Math.min(p.agl??550,p.wall??500,p.tree??500,p.building??500)
+ const surface=Math.min(p.agl??550,p.wall??500,p.tree??500,p.building??500,p.roof??500,p.bridge??500)
  const wake=(1-smooth(2,12,surface))*(1-chute)
  const lift=smooth(.85,2.09,t)*(1-chute)
  const qAir=1.225*exp(-max(0,y)/9200)*v*v*.5
@@ -59,6 +59,9 @@ export function animatePilot(pilot,p,t,first=false){
  // them here, this also works when the editor jumps backwards between shots.
  const airborne=fly*(1-chute)
  const lag=(p.rollLag??roll)*airborne
+ const hips=(p.pelvis??lag)*airborne,shift=Math.tanh((lag-hips)*1.7)
+ const heave=Math.tanh(((p.ribLoad??p.load)-(p.legLoad??p.load))*.94)*airborne
+ const inlet=clamp((p.armFill??wind.pressure)-(p.tailFill??wind.pressure),-.55,.75)
  const steer=(p.turnLead??roll)*airborne
  // Two cascaded low-pass filters have an analytic solution using the
  // solver's parallel roll channels. It removes the discontinuous shoulder
@@ -76,11 +79,11 @@ export function animatePilot(pilot,p,t,first=false){
  const recover=pulse(age,1.19,1.64,1.65,2.04)-.49*pulse(age,1.67,2.06,2.08,2.6)+.14*pulse(age,2.1,2.48,2.49,2.92)
  const spinPhase=clamp((age-(p.rollStart??-5))/1.42)
  const barrel=(p.rollSign??0)*pulse(spinPhase,0,.20,.49,.91)
- wind.motion={rate,lag,steer,impulse,tilt,recover,barrel,spinPhase,catchWing}
+ wind.motion={rate,lag,steer,impulse,tilt,recover,barrel,spinPhase,catchWing,shift,heave,hips,inlet}
  const base=pilot.root
- base.position.set(x+sway+.097*lean+.023*wind.lateral+.027*lag-.035*impulse,y+rise+leap+.017*wind.vertical-.061*recover-.044*lean,-s-plank+.035*lean)
- const bodyAngle=-(gamma-.063+p.dive*.091)*fly*(1-chute)+.015*wind.vertical+.103*recover-.038*impulse*tilt
- base.rotation.set(bodyAngle,-heading+.034*impulse,-roll*(1-.65*chute)+.78*early-p.spin+.036*wind.lateral+.007*sin(t*4.02)*fly+.11*impulse,'YXZ')
+ base.position.set(x+sway+.097*lean+.023*wind.lateral+.027*lag-.035*impulse-.056*shift,y+rise+leap+.017*wind.vertical-.061*recover+.038*heave-.044*lean,-s-plank+.035*lean)
+ const bodyAngle=-(gamma-.063+p.dive*.091)*fly*(1-chute)+.015*wind.vertical+.073*recover-.038*impulse*tilt-.076*heave+.024*inlet
+ base.rotation.set(bodyAngle,-heading+.034*impulse+.043*shift,-roll*(1-.65*chute)+.78*early-p.spin+.036*wind.lateral+.007*sin(t*4.02)*fly+.11*impulse,'YXZ')
  if(age<2.82){
    // Canted forward somersault with a half-twist across the longitudinal axis.
    // Cancel the local upright-to-prone rotation during the acrobatic transition.
@@ -88,9 +91,9 @@ export function animatePilot(pilot,p,t,first=false){
    const corkscrew=pulse(age,.018,.62,.69,1.61)
    const recoil=pulse(age,1.12,1.56,1.57,2.04)-.44*pulse(age,1.71,2.06,2.09,2.63)
    spin(base,Y,PI)
-   spin(base,Z,w-.28*corkscrew+.112*recoil)
+   spin(base,Z,w-.32*corkscrew+.097*recoil-.094*pulse(age,.24,.45,.47,.96))
    spin(base,X,-1.5*PI*pitch-.062*recoil)
-   spin(base,Y,PI*twist+.106*recoil)
+   spin(base,Y,PI*twist+.082*recoil+.109*pulse(age,.69,1.08,1.15,1.57))
    spin(base,X,PI*.5*fly)
  }
  pilot.update({age,fly,look:aim,bank:clamp(roll+.37*barrel+.075*wind.lateral,-1,1),dive:p.dive+(.92-p.dive)*Math.abs(barrel),chute,time:t,first,wind})

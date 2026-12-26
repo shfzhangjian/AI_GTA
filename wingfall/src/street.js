@@ -185,7 +185,7 @@ export function createStreet(scene,place='paris',weather='day'){
    }
  }
  for(const dir of [-1,1])for(const x of [13,27,37])tree(x*dir,5870,8.1+r()*2.1)
- if(place==='shanghai'){
+ if(place==='shanghai'||place==='shenzhen'){
   rect(-10.78,5817,21.56,60,road)
   for(let x=-10.4;x<=10.5;x+=3.47)for(let s=5818;s<5875;s+=6)rect(x,s,.12,3.1,ivory)
  }

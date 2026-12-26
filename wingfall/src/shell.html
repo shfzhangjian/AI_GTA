@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WINGFALL 翼落 | 极限翼装飞行</title>
-<meta name="description" content="从运输机跳出，沿雪峰和林海滑翔，切换头盔视角俯冲北京、上海和巴黎。三套翼装，19 道航标。">
+<title>翼落 WINGFALL VI | 极限翼装飞行</title>
+<meta name="description" content="从运输机跳出，沿雪峰和林海滑翔，切换头盔视角穿越重庆、香港、深圳、北京、上海与巴黎。三套翼装，19 道航标。">
 <meta property="og:image" content="https://shfzhangjian.github.io/AI_GTA/hub/art/wingfall.webp">
 <meta name="theme-color" content="#08111b">
 <style>
@@ -102,6 +102,9 @@ footer{justify-content:flex-start}#home h1{font-size:6.1em}
 .dialog{padding:1.35em}.dialog .row{flex-wrap:wrap}#numbers{gap:1.2em}
 }
 @media(pointer:coarse){[data-mode=flying] #mobile{position:fixed;right:2%;top:20%;display:grid;gap:8px}#mobile button{background:#04131c99;color:white;padding:9px 13px;border:1px solid #fff7}}
+.choose.cities{display:grid;grid-template-columns:repeat(3,1fr)}
+#route{top:17%}
+@media(orientation:portrait) and (max-aspect-ratio:4/5){#home{font-size:min(2.94vw,1.67vh)}}
 #briefing{display:none;align-items:flex-end;padding:clamp(22px,7vw,110px);background:linear-gradient(0deg,#040e1aed,transparent 78%)}
 [data-mode=briefing] #briefing{display:flex}
 #briefing section{width:min(360px,100%)}
@@ -125,7 +128,7 @@ footer{justify-content:flex-start}#home h1{font-size:6.1em}
 <button id="info" aria-label="飞行手册" title="飞行手册 H"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9c0-4 6-4 6 0 0 2-3 2-3 5m0 2v2"/></svg></button>
 </nav></header>
 <main>
-<div class="kicker"><i></i> 05　/　AFTERGLOW </div>
+<div class="kicker"><i></i> 06　/　ON THE WATER </div>
 <h1>WING<span>FALL</span></h1>
 <div class="sub">翼落<span>极限翼装飞行</span></div>
 <div class="row"><strong>选择翼装</strong><button id="assist" title="G 切换航线辅助">航线辅助 <b>开</b></button></div>
@@ -135,11 +138,11 @@ footer{justify-content:flex-start}#home h1{font-size:6.1em}
 <div id="segments"><button id="narrows" title="从 1.83 公里开始头盔视角练习"><kbd>5</kbd>岩缝穿林</button><button id="avenue" title="从 4.96 公里开始头盔视角练习"><kbd>6</kbd>闹市俯冲</button></div>
 </main>
 <aside id="route">
-<div class="row"><strong>城市航段</strong><small>05　/　CITY RUN</small></div>
-<div class="choose"><button data-district="beijing">北京</button><button data-district="shanghai">上海</button><button data-district="paris">巴黎</button></div>
+<div class="row"><strong>城市航段</strong><small>06　/　CITY RUN</small></div>
+<div class="choose cities"><button data-district="chongqing">重庆</button><button data-district="hongkong">香港</button><button data-district="shenzhen">深圳</button><button data-district="beijing">北京</button><button data-district="shanghai">上海</button><button data-district="paris">巴黎</button></div>
 <p id="destination"></p>
 <div class="row"><strong>进城时段</strong></div>
-<div class="choose sky"><button data-sky="day">晴昼</button><button data-sky="dusk">黄昏</button><button data-sky="rain">雨夜</button></div>
+<div class="choose sky"><button data-sky="day">晴昼</button><button data-sky="dusk">黄昏</button><button data-sky="night">晴夜</button><button data-sky="rain">雨夜</button></div>
 </aside>
 <aside id="mission"><small>WF-07　 /　准备就绪</small><strong>2,430 <span>M</span></strong><p>雪岭穿城　·　6.47 km　·　19 道航标</p></aside>
 <footer><span><kbd>A</kbd><kbd>D</kbd>换装<i></i><kbd>C</kbd>飞行中切换视角<i></i><kbd>H</kbd>飞行手册</span><span>个人最佳　<b id="best">—</b>　PTS</span></footer>
@@ -153,8 +156,8 @@ footer{justify-content:flex-start}#home h1{font-size:6.1em}
 <span>显隐仪表 <kbd>V</kbd></span><span>重新跳机 <kbd>R</kbd></span>
 <span>暂停 / 继续 <kbd>ESC</kbd></span><span>声音 / 全屏 <kbd>M F</kbd></span>
 <span>头盔低头 <kbd>按住 X</kbd></span><span>看左右翼 <kbd>头盔中拖动</kbd></span><span>左 / 右横滚 <kbd>Q E</kbd></span><span>帮助 <kbd>H</kbd></span></article>
-<p>进城前会逐渐切换到所选的时段。北京和上海需从高架桥下方穿过，巴黎航段飞越铁塔广场和凯旋门。头盔视角下按住 X、Shift 或在屏幕右侧向下拖动可低头，放开回正。</p>
-<p>机舱中按 5 或 6 可跳到岩缝或闹市练习，练习分数不计入个人最佳。北京和上海开启辅助时，会在主街自动俯冲并拉起。开启辅助后，松开方向键会自动修正航线，抵达海岸后自动开伞。手动模式请在海岸提示出现时按空格开伞。触屏可在画面上滑动转向、俯冲或拉起。</p>
+<p>进城前会逐渐切换到所选的时段。重庆沿轨道梁下方切入江面，香港穿过码头和渡轮，深圳穿行空中连廊。北京和上海要钻高架，巴黎飞越铁塔广场和凯旋门。头盔视角下按住 X、Shift 或在屏幕右侧向下拖动可低头，放开回正。</p>
+<p>机舱中按 5 或 6 可跳到岩缝或闹市练习，练习分数不计入个人最佳。除巴黎外，开启辅助后会在主街或江面上方自动俯冲并拉起。开启辅助后，松开方向键会自动修正航线，抵达海岸后自动开伞。手动模式请在海岸提示出现时按空格开伞。触屏可在画面上滑动转向、俯冲或拉起。</p>
 </section></div>
 <div class="cover panel" id="break"><section class="dialog"><h2>已暂停</h2><p>按 Esc 继续飞行，按 H 查看飞行手册。</p><div class="row"><button class="main" id="resume">继续飞行</button><button class="ghost" id="restart">重新跳机</button><button class="ghost" id="back">返回机舱</button></div></section></div>
 <div class="cover panel" id="end"><section class="dialog"><h2 id="outcome"></h2><p id="why"></p><div id="numbers"></div><div class="row"><button class="main" id="replay">再次跳机</button><button class="ghost" id="again">返回机舱换装</button></div></section></div>

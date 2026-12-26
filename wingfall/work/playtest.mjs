@@ -58,7 +58,7 @@ try{
  await key('Space');await page.waitForTimeout(2800)
  assert.equal(await mode(),'flying')
  const entry=page.url()
- for(const [city,sky] of [['shanghai','rain'],['beijing','dusk'],['paris','day']]){
+ for(const [city,sky] of [['chongqing','dusk'],['hongkong','night'],['shenzhen','rain'],['shanghai','rain'],['beijing','dusk'],['paris','day']]){
   await page.goto(entry+'?demo='+city)
   await page.waitForFunction(()=>window.wingReady,null,{timeout:90000})
   assert.equal(await mode(),'briefing')

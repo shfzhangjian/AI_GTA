@@ -16,7 +16,7 @@ function decals(city){
    if(fr){ctx.fillStyle='#003ca6';ctx.fillRect(0,i*96,36,96);ctx.fillRect(476,i*96,36,96)}
    ctx.fillStyle=fr||i>=6?'#0a1524':'#f3f7fc'
    ctx.font='bold 78px "Microsoft YaHei",sans-serif'
-   ctx.fillText(fr?'GE–'+(430+63*i)+'–PA':(bj?'京':'沪')+['A','E','B','C','A','L','AD','AF'][i]+'·'+(32486+7279*i),256,50+i*96,440)
+   ctx.fillText(fr?'GE–'+(430+63*i)+'–PA':(bj?'京':city==='shenzhen'?'粤':'沪')+['A','E','B','C','A','L','AD','AF'][i]+'·'+(32486+7279*i),256,50+i*96,440)
  }
  ctx.fillStyle='#080b0e';ctx.fillRect(0,768,512,128)
  ctx.font='bold 83px "Microsoft YaHei"';ctx.fillStyle='#ffb93a'

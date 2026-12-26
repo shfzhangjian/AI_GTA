@@ -276,7 +276,7 @@ function advertising(city){
    for(let x=0;x<=256;x+=4)g.lineTo(x,183+45*i+55*cos(.017*x+2*i)+13*sin(x*.055-i))
    g.lineTo(256,448);g.fill()
  }
- g.textAlign='center';g.font='bold 57px Georgia,Microsoft YaHei';g.fillStyle='#122134';g.fillText(city==='paris'?'PARIS':city==='beijing'?'北京':'上海',128,62)
+ g.textAlign='center';g.font='bold 57px Georgia,Microsoft YaHei';g.fillStyle='#122134';g.fillText(city==='paris'?'PARIS':city==='beijing'?'北京':city==='shenzhen'?'深圳':'上海',128,62)
  g.fillStyle='#ffe8c3';g.font='bold 24px Arial';g.fillText(city==='paris'?'LUMIÈRE':city.toUpperCase(),128,398)
  g.font='14px Arial';g.fillText(city==='paris'?'A U   G R A N D   A I R':'C I T Y   L I G H T S',128,425)
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
@@ -290,9 +290,9 @@ function signage(city){
  g.textAlign='center';g.textBaseline='middle'
  g.fillStyle=bj?'#ff6047':'#08dfe2';g.fillRect(0,6,1024,7);g.fillRect(0,140,1024,8)
  g.font='bold 104px "Microsoft YaHei"';g.fillStyle='#ffdf94'
- g.fillText(bj?'什 刹 海   ·   茶 社':'海 上 夜  ·  霓 虹 咖 啡',512,70,988)
+ g.fillText(bj?'什 刹 海   ·   茶 社':city==='shenzhen'?'深 圳 湾   ·   咖 啡':'海 上 夜  ·  霓 虹 咖 啡',512,70,988)
  g.fillStyle=bj?'#a43027':'#064186';g.fillRect(0,160,1024,160)
- g.font='bold 108px "Microsoft YaHei"';g.fillStyle='#fff9d8';g.fillText(bj?'东    城    区':'黄    浦    区',512,238)
+ g.font='bold 108px "Microsoft YaHei"';g.fillStyle='#fff9d8';g.fillText(bj?'东    城    区':city==='shenzhen'?'福    田    区':'黄    浦    区',512,238)
  const m=new T.CanvasTexture(c);m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
  return m
 }

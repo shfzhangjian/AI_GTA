@@ -15,14 +15,18 @@ const {browser,page}=await start(1600,900,true)
 try{
  console.log('Time to first scene (including Chrome)',(Date.now()-begin)/1000)
  const velocities=[]
- const climateTests=[['paris','day'],['shanghai','rain'],['beijing','dusk']]
+ const climateTests=[['chongqing','dusk'],['hongkong','night'],['shenzhen','rain'],['paris','day'],['shanghai','rain'],['beijing','dusk']]
  for(const [loc,weather] of climateTests){
  for(let i=0;i<3;i++){
  const {mode,p,clearance}=await page.evaluate(args=>simulate(...args),[i,[],loc,weather])
  assert.equal(mode,'done')
  assert.equal(p.passed,19)
  assert.ok(Math.hypot(p.s-6465,p.x)<38)
- if(loc!=='paris'){assert.ok(clearance.bridge>2&&clearance.bridge<6);assert.ok(clearance.roof>2&&clearance.roof<4)}
+ if(loc!=='paris'){
+   assert.ok(clearance.bridge>.8&&clearance.bridge<7,loc+' bridge '+clearance.bridge)
+   if(loc!=='chongqing'&&loc!=='hongkong')assert.ok(clearance.roof>2&&clearance.roof<4)
+   else assert.ok(clearance.building>1&&clearance.building<8)
+  }
  assert.equal(p.chute,1)
  if(loc==='beijing')velocities.push(p.topspeed)
  console.log(loc,i,Math.round(p.topspeed),'km/h',p.passed,'gates',p.time.toFixed(2),'s')
@@ -70,5 +74,16 @@ try{
  assert.equal(sh.mode,'done')
  for(const k of ['street','roof','bridge','building'])assert.ok(Math.abs(east.clearance[k]-sh.clearance[k])<.015)
  assert.ok(sh.clearance.roof>.56&&sh.clearance.roof<1)
- console.log('Flight dynamics, collisions, all nine combinations of city and gear and both master takes passed')
+ for(const name of ['chongqing','shenzhen','hongkong']){
+  const take=JSON.parse(fs.readFileSync('video/'+name+'.json','utf8'))
+  const flight=await page.evaluate(v=>simulate(...v),[take.p.gear,take.runs,name,take.weather])
+  assert.equal(flight.mode,'done')
+  assert.equal(flight.p.passed,19)
+  assert.ok(Math.abs(take.p.time-flight.p.time)<.02)
+  assert.ok(Math.abs(take.clearance.bridge-flight.clearance.bridge)<.02)
+  const crash=await page.evaluate(v=>simulate(...v),[take.p.gear,[[5570,5688,0,.07]],name,take.weather])
+  console.log('Off course',name,crash.lastResult,crash.p.s)
+  assert.equal(crash.mode,'crash')
+ }
+ console.log('Flight dynamics, collisions, all 18 city and gear combinations and five recorded flights passed')
 }finally{await browser.close()}

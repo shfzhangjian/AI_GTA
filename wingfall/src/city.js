@@ -72,7 +72,8 @@ const slate=[0x687785,0x7c8391,0x485460,0x586b74,0x8b969e]
 
 export function createCity(scene,place='paris',weather='day'){
  const china=place!=='paris'
- const root=new T.Group(),r=random(place==='beijing'?5780:place==='shanghai'?4411:7197),pick=a=>a[floor(a.length*r())],plots=[],batches=[]
+ const basin=place==='hongkong'||place==='chongqing'
+ const root=new T.Group(),r=random(({beijing:5780,shanghai:4411,chongqing:1567,hongkong:6113,shenzhen:5224})[place]||7197),pick=a=>a[floor(a.length*r())],plots=[],batches=[]
  root.name='Rive des sommets';scene.add(root)
  const clearance=glide(),detail=random(419)
  let build
@@ -239,7 +240,7 @@ export function createCity(scene,place='paris',weather='day'){
        if(abs(x)+width>477)break
        const X=x+side*width/2,D=b-a-4.12
        let height
-       if(k===0)height=[213,247,216,190,164,106,88][row]*(side<0?.95:1)
+       if(k===0)height=[213,247,216,190,164,106,88][row]*(side<0?.95:1)*(place==='shenzhen'?1.28:place==='hongkong'?.89:1)
        else height=23+r()**1.6*(148+34*(1-row/7))
        box(X,.07,(a+b)/2,width+2,.19,D+3,0xbcbfc0,13)
        if(k===0||r()<.82)tower(X,(a+b)/2,width,D,height,k<2)
@@ -253,6 +254,7 @@ export function createCity(scene,place='paris',weather='day'){
  // Boulevards bordering the two major plazas.
  const blocks=[[5460,5493,17],[5504,5540,17],[5540,5573,89],[5584,5615,89],[5626,5659,89],[5670,5700,89],[5700,5729,17],[5739,5766,17],[5776,5803,17],[5803,5833,49],[5845,5877,49]]
  for(const [i,[a,b,space]] of blocks.entries()){
+   if(basin)continue
    build=batch()
    const {box,slab}=build
    for(const side of [-1,1]){

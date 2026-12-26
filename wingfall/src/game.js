@@ -15,6 +15,7 @@ import {motion} from './motion.js'
 import {animatePilot} from './aero.js'
 import {createWalls} from './walls.js'
 import {createCity} from './city.js'
+import {createPort,isBasin,isNew} from './ports.js'
 import {createChina} from './china.js'
 import {createViaduct} from './viaduct.js'
 import {rainfall} from './rain.js'
@@ -34,16 +35,16 @@ const post=compositor(renderer),streaks=motion(scene)
 const gui=$('hud'),ctx=gui.getContext('2d')
 const params=new URLSearchParams(location.search)
 const capture=params.has('capture')
-const demos=new Map([['beijing','dusk'],['shanghai','rain'],['paris','day']])
+const demos=new Map([['beijing','dusk'],['shanghai','rain'],['paris','day'],['chongqing','dusk'],['hongkong','night'],['shenzhen','rain']])
 const demo=capture?null:params.get('demo')
 let p=spawn(),mode='hangar',gear=0,assist=true,view=0,time=0,record=0,timer=0,checkpoint=null,help=false,muted=false,quality=1,showHUD=true,camYaw=.9,camTilt=.36,camDist=3.5,lastResult='',angle=0
 let world,plane,pilot,trees,hit,rocks,walls,city,paris,traffic,street,sidewalk,landing,ready=false
 const keys={},stick={x:0,y:0}
-const districts={beijing:'北京',shanghai:'上海',paris:'巴黎'}
-const skies={day:'晴昼',dusk:'黄昏',rain:'雨夜'}
-let place='beijing',weather='dusk',district,overpass,rain,active=''
+const districts={chongqing:'重庆',hongkong:'香港',shenzhen:'深圳',beijing:'北京',shanghai:'上海',paris:'巴黎'}
+const skies={day:'晴昼',dusk:'黄昏',night:'晴夜',rain:'雨夜'}
+let place='chongqing',weather='dusk',district,overpass,rain,active=''
 const climate=new T.Vector2()
-const solar=scene.userData.weather={night:0,gold:0}
+const solar=scene.userData.weather={night:0,gold:0,rain:0}
 let gaze=0,gazeX=0,peek=0,peekX=0
 
 try{gear=+localStorage.wingGear||0;record=+localStorage.wingRecord||0;muted=localStorage.wingMuted==='true';assist=localStorage.wingAssist!=='false'}catch{}
@@ -93,14 +94,14 @@ function volume(){
  const v=muted||mode==='pause'||help?0:1,live=mode==='flying'||mode==='hangar'
  const set=(n,x)=>sounds[n]?.gain.gain.setTargetAtTime(x*v,ac.currentTime,.13)
  set('plane',live?.49*(1-smooth(.1,4.3,p.time)):0)
- set('shower',live?.49*solar.night:0)
- set('street',live?.71*smooth(5230,5580,p.s)*(1-smooth(5840,5980,p.s)):0)
+ set('shower',live?.49*solar.rain:0)
+ set('street',live?(isBasin(place)?.36:.71)*smooth(5230,5580,p.s)*(1-smooth(5840,5980,p.s)):0)
  set('wind',!live?.045:mode==='hangar'?.057:(.16+.37*smooth(-.4,1.8,p.time)+low*.32)*clamp(p.v/53,.22,1.2))
  set('ram',live&&mode==='flying'?.026+.21*smooth(.26,2,p.time)*(1-p.chute)+.4*(p.buffet??0):0)
  if(sounds.ram)sounds.ram.src.playbackRate.value=clamp(.58+p.v/101,.72,1.31)
  if(sounds.wind)sounds.wind.src.playbackRate.value=clamp(.54+p.v/110+.105*low,.68,1.37)
  if(sounds.echo){
-   const canyon=p.s>4090&&p.s<4220,bridge=place!=='paris'&&min(abs(p.s-5650),abs(p.s-5760))<7,steel=place==='shanghai'&&p.s>5805&&p.s<5875
+   const canyon=p.s>4090&&p.s<4220,bridge=(p.bridge??99)<7,steel=(place==='shanghai'||place==='shenzhen')&&p.s>5805&&p.s<5875
    sounds.echo.gain.setTargetAtTime(canyon?.63:bridge?.49:steel?.28:0,ac.currentTime,.064)
  }
 }
@@ -122,7 +123,8 @@ function setDistrict(next,sky,persist=true){
  weather=skies[sky]?sky:'dusk'
  document.querySelectorAll('[data-district]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.district===place)))
  document.querySelectorAll('[data-sky]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sky===weather)))
- $('destination').textContent=place==='beijing'?'国贸楼群 · 双高架 · 中式牌楼':place==='shanghai'?'陆家嘴 · 霓虹长街 · 钢桁架桥':'埃菲尔铁塔 · 林荫大道 · 凯旋门'
+ const routes={chongqing:'穿楼单轨 · 吊脚楼 · 跨江索桥',hongkong:'维港夜航 · 渡轮 · 中环天际线',shenzhen:'平安金融中心 · 春笋 · 空中连廊'}
+ $('destination').textContent=routes[place]??(place==='beijing'?'国贸楼群 · 双高架 · 中式牌楼':place==='shanghai'?'陆家嘴 · 霓虹长街 · 钢桁架桥':'埃菲尔铁塔 · 林荫大道 · 凯旋门')
  if(!capture&&persist)try{localStorage.wingPlace=place;localStorage.wingSky=weather}catch{}
 }
 function prepare(){
@@ -146,11 +148,16 @@ function prepare(){
  district=new T.Group();district.environment=scene.environment
  scene.add(district)
  city=createCity(district,place,weather)
- paris=place==='paris'?createParis(district):createChina(district,place,weather)
- overpass=place==='paris'?null:createViaduct(district,place,weather)
- traffic=createTraffic(district,place,weather)
- street=createStreet(district,place,weather)
- sidewalk=createSidewalk(district,place,weather)
+ paris=isNew(place)?createPort(district,place,weather):place==='paris'?createParis(district):createChina(district,place,weather)
+ if(isBasin(place)){
+   const empty=Object.assign(()=>null,{gap:()=>1e3,update:()=>{},reflect:paris.reflect})
+   overpass=null;traffic=street=sidewalk=empty
+ }else{
+   overpass=place==='paris'?null:createViaduct(district,place,weather)
+   traffic=createTraffic(district,place,weather)
+   street=createStreet(district,place,weather)
+   sidewalk=createSidewalk(district,place,weather)
+ }
  district.traverse(o=>{if(o.isMesh&&o.name!=='Avenue | mirror'&&!o.material.transparent)o.layers.enable(5)})
  active=name
 }
@@ -171,7 +178,8 @@ function practice(start,sound=true){
 }
 // Hold the first helmet frame until a gesture unlocks browser audio.
 function showDemo(){
- practice(4960,false)
+ // Open the three waterfront routes clear of the hillside, including portrait screens.
+ practice(['chongqing','shenzhen','hongkong'].includes(place)?5070:4960,false)
  setMode('briefing')
  render(0,null,true)
  $('demoTitle').textContent=districts[place]+' · '+skies[weather]
@@ -212,17 +220,17 @@ function runStep(input,play=true){
  }
  step(p,input)
  const {x,y,s}=p
- p.agl=y-floorAt(x,s,y)
+ p.agl=y-(isBasin(place)&&s>=(place==='chongqing'?5536:5460)&&s<5882?198.65:floorAt(x,s,y))
  p.wall=walls.gap(x,y,s)
  p.tree=trees.gap(x,y,s)
- p.building=city.gap(x,y,s)
+ p.building=min(city.gap(x,y,s),paris.building?.(x,y,s)??1e3)
  p.roof=traffic.gap(x,y,s,p.time)
- p.bridge=overpass?.gap(x,y,s)??1e3
+ p.bridge=min(overpass?.gap(x,y,s)??1e3,isNew(place)?paris.gap(x,y,s):1e3)
  p.district=districts[place]+' · '+skies[weather]
  p.buffet=((p.buffet??0)*.902+.098*(1-smooth(1.5,8,min(p.tree,p.wall,p.building,p.roof,p.bridge))))*(1-p.chute)
  if(!p.deploy&&min(p.tree,p.wall,p.building,p.roof,p.bridge)<4){p.score+=dt*(4-min(p.tree,p.wall,p.building,p.roof,p.bridge))*13}
  if(play&&!p.deploy&&(p.agl<159||p.wall<12||p.building<12)){
- for(const at of [1340,1585,1979,2294,2524,2698,3118,3355,3515,3630,4073,4190,4775,5222,5298,5361,5438,5575,5635,5680,5744,5802,5840]){
+ for(const at of [1340,1585,1979,2294,2524,2698,3118,3355,3515,3630,4073,4190,4775,5222,5298,5361,5438,...(place==='chongqing'?[5468,5508,5640,5820]:place==='hongkong'?[5490,5616,5686,5733,5803]:[5575,5635,5680,5744,5802,5840])]){
  if(previous<at&&s>=at)cue('pass',.66+.65*(1-smooth(3,24,min(p.agl,p.wall,p.tree,p.building,p.bridge,p.roof))),.95+sin(at)*.17,.17,.33*sin(at*1.1))
  }
  }
@@ -241,6 +249,11 @@ function input(){
 function skylineLook(s){
  if(s<5050||s>5980)return 0
  const tilt=(apex,r)=>Math.exp(-(((s-apex)/r)**2))
+ if(isNew(place)){
+  const open=place==='hongkong'
+  return .195*tilt(5191,74)+.279*tilt(5361,80)+.181*tilt(5493,62)
+    +(open?.14:.073)*tilt(5580,70)+(open?.132:.048)*tilt(5713,89)+.061*tilt(5810,38)
+ }
  if(place!=='paris')return .386*tilt(5346,73)+.216*tilt(5481,59)-.111*tilt(5718,39)+.068*tilt(5816,28)
  return .245*tilt(5356,76)+.102*tilt(5580,48)-.071*tilt(5718,36)+.108*tilt(5813,39)
 }
@@ -267,7 +280,7 @@ function pose(t,custom=null){
  const neck=clamp((Math.atan((center(s+61)-x)/61)-heading),-.18,.18)
  const headRoll=-roll*.68-p.spin+bob*1.45+wind.lateral*.034
  const headPitch=skylineLook(s)-gamma*(1-chute*.49)+.028+bob*1.63+.017*wind.vertical+.036*p.dive
- const look=new T.Quaternion().setFromEuler(new T.Euler(headPitch,-heading-neck*.76-.022*aim+.007*wind.ripple,headRoll,'YXZ'))
+ const look=new T.Quaternion().setFromEuler(new T.Euler(headPitch,-heading-neck*.76-.022*aim+(place==='chongqing'?.174*Math.exp(-(((s-5476)/32)**2)):place==='hongkong'?.128*sin((s-5536)*.019)*smooth(5470,5540,s)*(1-smooth(5730,5790,s)):0)+.007*wind.ripple,headRoll,'YXZ'))
  if(age<1.96){
    pilot.eye.getWorldQuaternion(camera.quaternion)
    camera.rotateX(.041-.074*(1-fly))
@@ -351,9 +364,9 @@ function render(t,custom=null,hide=false){
  pose(t,custom)
  trees.update(p.s,p.x,p.y,t);rocks.update(p.s);hit.update?.(t);landing?.(t)
  const progress=smooth(4110,4910,p.s)
- solar.night=weather==='rain'?progress:0;solar.gold=weather==='dusk'?progress:0
+ solar.night=(weather==='rain'||weather==='night')?progress:0;solar.rain=weather==='rain'?progress:0;solar.gold=weather==='dusk'?progress:0
  climate.set(solar.gold,solar.night)
- rain(p,t,solar.night)
+ rain(p,t,solar.rain)
  overpass?.update(p.s,p.time)
  city.update(p.s,t);traffic.update(p.s,p.time);street.update(p.s,t);sidewalk.update(p.s,p.time);paris.update(p.s,t)
  const cloud=world(p,camera,t);streaks(p,camera)

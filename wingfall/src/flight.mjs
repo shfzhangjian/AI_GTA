@@ -77,6 +77,17 @@ export function step(p,input,h=dt){
   p.gamma=clamp(gamma+(g*cos(gamma)-lift*cos(p.roll+p.spin))*h/v,-.42,1.47)
   p.heading=clamp(heading+h*lift*sin(p.roll+p.spin)/forward,-1.44,1.44)
   p.load=lift/g
+  // Finite response time from ram-air inflation and from moving the hips
+  // against the turn. Store the transient state for seekable 120 Hz replays.
+  const airMath=(prev,target,freq)=>mix(prev??target,target,1-exp(-h*freq))
+  p.ribLoad=airMath(p.ribLoad,p.load,9)
+  p.legLoad=airMath(p.legLoad,p.ribLoad,4.1)
+  const pressure=clamp((rho*v*v*.5)/1750,.1,1.6)
+  p.armFill=airMath(p.armFill??0,smooth(.76,1.46,time)*pressure,7.4)
+  p.tailFill=airMath(p.tailFill??0,p.armFill*smooth(.97,1.68,time),5.5)
+  const mx=clamp(p.rollLag*.89-.061*p.rollRate,-1,1)
+  p.pelvisRate=((p.pelvisRate??0)+h*52*(mx-(p.pelvis??0)))*exp(-h*10.35)
+  p.pelvis=(p.pelvis??0)+p.pelvisRate*h
   p.dive+=(clamp((command-.32)*1.7,-1,1)-p.dive)*h*4
  }
  p.time+=h

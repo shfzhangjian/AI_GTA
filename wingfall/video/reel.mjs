@@ -5,15 +5,14 @@ import {start} from '../work/preview.mjs'
 const review=process.argv.includes('--review')
 const fps=60
 const {browser,page}=await start(review?1024:2560,review?576:1440)
-const runs=[[235,245,0,0,-1],[891,928,.13,-.08],[1287,1304,.56,.065],[1558,1566,-.13,.05],[2422,2440,.32,.081],[2469,2477,0,.18],[2944,2951,-.31,.17],[3565,3575,.42,0],[4772,4785,-.28,-.05],[5570,5688,0,.366]]
-const takes=[[0,runs,'beijing','dusk'],[1,[[5570,5688,0,.359]],'shanghai','rain']]
+const takes=[[0,[],'chongqing','dusk'],[1,[[5570,5688,0,.359]],'shenzhen','rain'],[2,[],'hongkong','night']]
 let info
 async function startTake(k){
  const [index,commands,city,weather]=takes[k]
  info=await page.evaluate(args=>simulate(...args),takes[k])
  if(info.mode!=='done'){console.error(info.p);await browser.close();throw Error(info.lastResult+' at '+info.p.s)}
  console.log('flight',city,info.p.time,info.p.passed,info.p.topspeed,'roof',info.clearance.roof)
- fs.writeFileSync(k?'video/shanghai.json':'video/flight.json',JSON.stringify({...info,runs:commands},null,2))
+ fs.writeFileSync('video/'+city+'.json',JSON.stringify({...info,runs:commands},null,2))
 }
 await startTake(0)
 function at(s){
@@ -23,7 +22,6 @@ function at(s){
  return a[0]+(s-a[1])/(b[1]-a[1])
 }
 const arc=(a,b,u)=>a+(b-a)*(u*u*(3-2*u))
-const section=(start,end,cam=1,clean=true)=>u=>[at(start)+(at(end)-at(start))*u,cam,clean]
 const ease=(a,b,x)=>arc(0,1,Math.min(1,Math.max(0,(x-a)/(b-a))))
 // Long takes retain the same helmet camera through both bridges and
 // the lowest point. A continuous time curve moves through the high rises
@@ -34,16 +32,14 @@ function passage(start,end,bias){
 const shots=[
  [0,u=>[-2.89+.99*u,{yaw:1.54-.85*u,distance:29.1-4.6*u,tilt:.104+.23*u,y:1.89,z:-4.42,roll:-.12+u*.11,fov:48}]],
  [.95,u=>[-1.90+1.73*u,{yaw:3.35-.3*u,distance:3.13-.86*u,tilt:.081+.072*u,y:.098-.14*u,fov:56+6*u,roll:.011*Math.sin(12*u)}]],
- [2.68,u=>[-.17+2.41*u,{yaw:1.79-1.07*u,distance:2.69+1.22*u,tilt:.07-.23*u+1.19*ease(.42,.92,u),y:.041+.082*u,z:-.22*u*u,roll:-.162*u,fov:53.5+2*u}]],
- [6.32,u=>[at(398)+2.68*u,{helmet:true,dip:ease(.02,.38,u)*(1-ease(.61,.974,u)),glance:.094*Math.sin((u-.5)*6.28)}]],
- [8.55,u=>[at(1472)+(at(1686)-at(1472))*u,{follow:.24,yaw:.51-.95*u,distance:2.68+.34*u,tilt:.91-.22*u,y:-.092,z:-.34,fov:58},false]],
- [11.51,passage(1990,2664,.024)],
- [19.23,section(4051,4250)],
- [22,u=>[at(4988)+(at(5176)-at(4988))*u,{yaw:.095+.34*u,distance:5.8-2.9*u,tilt:.048+.62*u*u,y:.026-.37*u,z:-.64,roll:.014+.20*u,fov:60+6*u}]],
- [24.91,passage(5176,5882,.143)],
- [38.15,u=>[at(4930)+(at(5118)-at(4930))*u,{yaw:.17-.21*u,distance:7.64-4.56*u,tilt:-.046+.204*u*u,y:.07+.29*u,z:-.08,roll:-.13+.19*u,fov:65+2*u}]],
- [40.9,passage(5118,5880,.161)],
- [56.4,u=>[at(5990)+5.24*u,{yaw:2.82+.52*u,distance:6.25+u*12.3,tilt:-.19-.21*u,y:.04+arc(0,2.01,u),fov:59}]]
+ [2.68,u=>[-.17+2.48*u,{yaw:1.68-1.03*u,distance:2.73+1.12*u,tilt:.15-.26*u+1.09*ease(.42,.92,u),y:.05+.08*u,z:-.22*u*u,roll:-.16*u,fov:55}]],
+ [6.2,u=>[at(4990)+(at(5150)-at(4990))*u,{follow:.58,yaw:.72-.55*u,distance:3.13+1.43*u,tilt:1.12-.5*u,y:-.09,z:-.1,fov:59,roll:-.07}]],
+ [8.55,passage(5150,5850,.045)],
+ [25.25,u=>[at(4925)+(at(5164)-at(4925))*u,{yaw:.16-.21*u,distance:6.7-3.68*u,tilt:.08+.61*u*u,y:.031+.24*u,z:-.08,roll:-.08+.16*u,fov:63}]],
+ [27.65,passage(5164,5871,.105)],
+ [41.12,u=>[at(5010)+(at(5244)-at(5010))*u,{follow:.33,yaw:.51-.72*u,distance:4.56-1.18*u,tilt:.12+.53*u,y:-.14,z:-.28,roll:.107*u,fov:63}]],
+ [43.6,passage(5244,5833,-.16)],
+ [56.70,u=>[at(5990)+4.83*u,{yaw:2.88+.59*u,distance:6.85+u*11.6,tilt:-.204-.21*u,y:.04+arc(0,2.05,u),fov:61}]]
 ]
 let helmet=0
 for(let i=0;i<60*fps;i++){
@@ -51,7 +47,7 @@ for(let i=0;i<60*fps;i++){
  const v=shots[j][1](.5)[1];if(v===1||v?.helmet)helmet++
 }
 console.log('helmet',helmet,'frames',helmet/fps,'s')
-const frames=review?'work/cuts5':'work/frames5'
+const frames=review?'work/cuts6':'work/frames6'
 fs.mkdirSync(frames,{recursive:true})
 const count=review?shots.length*4:fps*60
 const startTime=Date.now()
@@ -78,10 +74,10 @@ await page.evaluate(()=>{
  if(t<.25){
  ctx.fillStyle='rgba(0,0,0,'+Math.pow(1-t/.25,2)+')';ctx.fillRect(0,0,1920,1080)
  }
- for(const [start,name,en,detail] of [[22,'北京','BEIJING','国贸   /   黄昏'],[38.15,'上海','SHANGHAI','陆家嘴   /   雨夜']]){
+ for(const [start,name,en,detail] of [[6.20,'重庆','CHONGQING','李子坝   /   嘉陵江'],[25.25,'深圳','SHENZHEN','福田   /   雨夜'],[41.12,'香港','HONG KONG','维多利亚港   /   晴夜']]){
   const x=t-start
-  if(x<0||x>2.59)continue
-  ctx.save();ctx.globalAlpha=Math.min(1,x*5,(2.59-x)*4)
+  if(x<0||x>2.34)continue
+  ctx.save();ctx.globalAlpha=Math.min(1,x*5,(2.34-x)*4)
   ctx.translate(112+20*Math.min(1,x*2),856)
   ctx.shadowBlur=13;ctx.shadowColor='#06131f88'
   ctx.fillStyle='#ff5a30';ctx.fillRect(0,-63,7,111)
@@ -100,7 +96,7 @@ await page.evaluate(()=>{
  const a=ctx.measureText('WING').width,b=ctx.measureText('FALL').width
  ctx.fillStyle='#fff';ctx.fillText('WING',-b/2,43)
  ctx.fillStyle='#ff582e';ctx.fillText('FALL',a/2,43);ctx.restore()
- ctx.font='bold 25px Microsoft YaHei, sans-serif';ctx.textAlign='center';ctx.fillStyle='#e9eef2';ctx.fillText('翼   落      /      北   京       ×       上   海',0,116)
+ ctx.font='bold 25px Microsoft YaHei, sans-serif';ctx.textAlign='center';ctx.fillStyle='#e9eef2';ctx.fillText('翼  落      /      重 庆      ×      深 圳      ×      香 港',0,116)
  if(t>59.63){ctx.globalAlpha=Math.min(1,(t-59.63)*2.8);ctx.fillStyle='#000';ctx.fillRect(-1200,-750,2400,1500)}
  }
  ctx.restore()
@@ -122,7 +118,8 @@ for(let i=from;i<Math.min(count,to);i++){
  const [a,fn]=shots[j],b=shots[j+1]?.[0]||60
  const u=review?[.07,.37,.68,.94][i%4]:(i/fps-a)/(b-a)
  const t=review?a+u*(b-a):i/fps
- if(take===0&&t>=38.15){take=1;await startTake(take)}
+ const wanted=t>=41.12?2:t>=25.25?1:0
+ if(take!==wanted){take=wanted;await startTake(take)}
  const [sec,v,clean=true]=fn(u)
  const result=await page.evaluate(([seconds,view,hide,t,dest])=>{window.editedTime=t;window.sink=dest;frame(seconds,view,hide);return window.pending},[sec,v,clean,t,base+String(i).padStart(4,'0')])
  if(typeof result==='string')fs.writeFileSync(frames+'/'+String(i).padStart(4,'0')+'.jpg',Buffer.from(result,'base64'));else if(result!==200)throw Error('recorder '+result)

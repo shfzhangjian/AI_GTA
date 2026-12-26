@@ -415,9 +415,9 @@ export function createPilot(gltf){
     // Different parts of the body react at different times. The first pressure
     // shift goes into the shoulder, then the hip follows the accumulated roll.
     const {lag=bank,rate=0,impulse=0,tilt:command=bank,recover=0,
-      barrel=0,spinPhase=1,catchWing=0}=wind.motion||{};
+      barrel=0,spinPhase=1,catchWing=0,shift=0,heave=0,hips:pelvis=lag,inlet=0}=wind.motion||{};
     const shoulders=Math.tanh((.31*bank+.69*command+.23*catchWing)*1.25);
-    const hips=Math.tanh((.77*lag+.23*bank-.29*impulse)*1.18);
+    const hips=Math.tanh((.55*pelvis+.32*lag+.13*bank-.19*impulse)*1.18);
     const tension=Math.min(1.3,.58+.26*q+.21*g);
     const loaded=Math.abs(hips)*level*tension;
     const retension=Math.tanh(1.87*Math.abs(command-lag)+.46*Math.abs(rate));
@@ -451,13 +451,13 @@ export function createPilot(gltf){
       (-.014*gust+.017*cross+.047*hips+.065*impulse)*level+.048*deploy*sin(time*1.5),'YXZ');
     pack.visible=head.visible=!first;
     const thoraxX=(-.25-.154*load-.278*crouch+.013*breath-.112*launch-.069*tuck+.044*beat)*idle
-      +(.13+.136*brake-.112*speed+.008*breath+.012*gust+.054*settle+.031*up-.041*g+.036*billow-.086*loaded-.083*retension+.124*counter)*level
-      -.435*compact+.183*unwrap-.097*deploy-.18*tug-.13*rollFold;
+      +(.13+.136*brake-.112*speed+.008*breath+.012*gust+.054*settle+.031*up-.041*g+.036*billow-.086*loaded+.078*heave-.083*retension+.124*counter)*level
+      -.493*compact+.143*unwrap-.055*inlet-.097*deploy-.18*tug-.13*rollFold;
     const thoraxY=(-.093+scan*.36+.21*crouch-.33*launch+.077*tuck-.184*swing)*idle
-      +(.121*shoulders+.189*catchWing+.048*impulse+.021*gust+.034*cross)*level
+      +(.156*shoulders+.088*shift+.152*catchWing+.048*impulse+.021*gust+.034*cross)*level
       +.24*compact-.165*unwrap-.026*deploy*bank+.175*barrel;
     const thoraxZ=(.036*lookDown-.053*load+.067*tuck+.059*swing)*idle
-      -(.183*shoulders+.092*impulse+.028*cross)*level-.116*compact+.047*unwrap+.027*deploy*gust;
+      -(.211*shoulders+.082*shift+.092*impulse+.028*cross)*level-.116*compact+.047*unwrap+.027*deploy*gust;
     const lowerBack=pivot(0,.051,.004,.45*thoraxX,.35*thoraxY-.057*impulse,.41*thoraxZ);
     const spine=lowerBack.clone().multiply(pivot(0,.255,.006,.55*thoraxX,.65*thoraxY+.057*impulse,.59*thoraxZ));
     joints.spine=spine;
@@ -468,7 +468,7 @@ export function createPilot(gltf){
       +(1.14-.116*speed+.056*brake+.016*gust-.033*up+.075*Math.abs(shoulders)+.074*counter)*level-.21*deploy+.016*breath
       -.163*compact+.279*spot-.13*billow;
     const headYaw=(scan+.16*crouch-.56*launch+.198*tuck+.14*swing)*idle
-      -(.45*look+.219*shoulders+.21*catchWing+.034*sin(time*2.66)+.046*cross)*level+.132*compact-.32*spot-.24*bank*deploy-.128*barrel;
+      -(.50*look+.151*shoulders+.21*catchWing+.034*sin(time*2.66)+.046*cross)*level+.132*compact-.32*spot-.24*bank*deploy-.128*barrel;
     const headTilt=.21*bank*level+.081*impulse-.018*sin(time*2.08)+.111*tuck-.13*unwrap;
     const headJoint=new M().makeTranslation(0,.772,-.026+.047*level)
       .multiply(new M().makeRotationFromEuler(new THREE.Euler(tiltHead,headYaw,headTilt,'YXZ')))
@@ -485,7 +485,8 @@ export function createPilot(gltf){
       const tuckArm=rollFold*(rolling>0?1-smooth(.32,.61,spinPhase):.79);
       // The right wing is last to open. The forearm catches the air
       // behind the upper arm; the wrist and wingtip settle last.
-      const arrival=age-.087*s;
+      const arrival=age-.071*s-.044*inlet;
+      const strain=s*shift+.24*heave;
       const snap=crest(1.10+.09*s,1.447+.09*s,1.49+.09*s,1.86+.09*s)
          -.43*crest(1.55+.09*s,1.89+.09*s,1.90+.09*s,2.21+.09*s);
       const micro=.013*sin(time*5.02+1.2*s)+.008*sin(time*8.72+2.8*s)+.023*cross*s+.021*up;
@@ -494,15 +495,15 @@ export function createPilot(gltf){
       const wing=open*free;
       const sweepReady=-.97+.029*breath+.039*s+.31*crouch+(.462+.195*s)*launch+.26*s*tuck-.16*run;
       const sweepAir=-.104+type*.77-.117*speed+.081*brake-.063*tilt-.029*inside-.119*press-.083*drag
-        +.085*settle+micro+.054*g+.158*snap-.427*tuckArm+.077*retension;
+        +.085*settle+micro+.054*g-.093*strain-.079*inside*loaded+.158*snap-.427*tuckArm+.077*retension;
       const sweep=blend(sweepReady,sweepAir,open);
       const reachReady=.14+.071*s+.04*lookDown-.92*crouch+.72*launch-.41*s*launch-.33*run-.586*s*swing;
       const reachAir=-.133+.059*tilt+.132*press+.044*drag+.073*brake-.07*speed+.012*gust-.073*settle
-        +.048*up-.052*g+.032*s*cross-.138*snap-.078*retension+.094*rolling;
+        +.048*up-.052*g+.064*heave+.073*strain+.032*s*cross-.138*snap-.078*retension+.094*rolling;
       const reach=blend(reachReady,reachAir,open);
       const elbowReady=.49+.093*s+.16*crouch+.28*launch-.17*s*launch+.36*run-.111*s*swing;
-      const elbowAir=.192+.092*speed-.062*brake+.085*inside+.14*press-.094*drag+micro*.82-.167*snap
-        +.126*retension+.46*rolling;
+      const elbowAir=.192+.092*speed-.062*brake+.134*inside+.14*press-.094*drag+micro*.82-.167*snap
+        +.126*retension+.116*strain+.46*rolling;
       const elbow=blend(elbowReady,elbowAir,smooth(.94,1.504,arrival));
       const pitchArm=(.036+.058*tilt+.092*up)*level;
       const socket=spine.clone().multiply(pivot(s*.06,.498,.015,0,
@@ -527,15 +528,15 @@ export function createPilot(gltf){
       const draw=(1.095+.115*lead)*gather+(.576*lead-.215)*launch+.544*release;
       const kick=crest(.948+.164*lead,1.33+.164*lead,1.34+.164*lead,1.81+.142*lead);
       const trim=(.124+.112*brake+.063*trailing+.036*insideLeg-.065*speed+.5*micro-.033*up+.026*s*cross
-        -.162*kick+.23*drag-.066*press+.104*retension+.212*rolling+.16*rollFold)*level;
+        -.162*kick-.102*strain+.23*drag-.066*press+.104*retension+.212*rolling+.16*rollFold)*level;
       const thigh=draw+trim+deploy*(.44+.1*s+.082*gust)+.18*tug;
       const heelTuck=crest(.23-.074*lead,.678-.091*lead,.846+.104*lead,1.483+.149*lead);
       const knee=-.18*idle-.79*release-(1.644+.096*lead)*heelTuck-(.38+.98*lead)*launch
         +(-.178-.14*brake-.103*insideLeg+.074*kick+.042*speed+.62*micro+.053*up-.059*g
-         -.209*drag-.157*retension-.253*rollFold)*level+deploy*(-.81-.16*s+.061*gust)-.35*tug;
+         -.209*drag+.118*strain-.053*inlet-.157*retension-.253*rollFold)*level+deploy*(-.81-.16*s+.061*gust)-.35*tug;
       const fold=blend(-.144+.026*tuck,type*.36-.042*speed-.022*trailing+.031*brake+micro*.35+.066*kick
         -.11*drag-.128*rollFold,smooth(.984+.071*s,1.67+.081*s,age));
-      const leg=pivot(s*.099,.012,.004,thigh,(.041*s-.092*hips+.058*impulse)*level,s*blend(fold,-.116,deploy));
+      const leg=pivot(s*.099,.012,.004,thigh,(.041*s-.124*hips+.058*impulse+.062*shift)*level,s*blend(fold,-.116,deploy));
       const foot=leg.clone().multiply(pivot(s*.212,-.412,-.013,knee,0,0));
       const point=smooth(.963+.124*lead,1.79+.163*lead,age);
       const ankle=foot.clone().multiply(pivot(s*.315,-.789,.014,-.358*idle+level*(-.64-.656*point+.067*brake+.086*trailing+micro+.029*insideLeg-.133*billow+.082*drag)+.202*deploy,-s*.053,s*(-fold+.063+.095*drag)));

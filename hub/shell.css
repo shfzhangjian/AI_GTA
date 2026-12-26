@@ -360,7 +360,12 @@ dialog a:hover {background:#c6e7ff33}
   header {gap:3.2vw}
   .views {gap:3vw}
 }
+@media(max-width:560px) {
+  .actions:has(#screenings a:nth-child(4)) #start svg {display:none}
+  #screenings:has(a:nth-child(4)) .action {padding-inline:4px;min-width:clamp(38px,10vw,51px)}
+}
 @media(max-width:460px) {
+  #screenings a:nth-child(4) {display:none}
   .actions:has(#screenings a:nth-child(3)) {gap:1.3vw}
   .actions:has(#screenings a:nth-child(3)) #start svg {display:none}
   #screenings:has(a:nth-child(3)) .action {min-width:clamp(38px,12vw,52px);padding-inline:4px}

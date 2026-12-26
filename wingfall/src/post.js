@@ -30,13 +30,13 @@ export function compositor(renderer){
   }`
  })
  pass.add(new T.Mesh(new T.PlaneGeometry(2,2),kernel))
- const uniforms={halation:{value:glowA.texture},night:{value:0},gold:{value:0},clipNear:{value:.045},depthMap:{value:rt.depthTexture},drift:{value:new T.Vector3()},focal:{value:new T.Vector2()},nearby:{value:0},protect:{value:3.3},screenMap:{value:rt.texture},speed:{value:0},cloud:{value:0},helmet:{value:0},time:{value:0},exposure:{value:1},pixel:{value:new T.Vector2()}}
+ const uniforms={halation:{value:glowA.texture},night:{value:0},wet:{value:0},gold:{value:0},clipNear:{value:.045},depthMap:{value:rt.depthTexture},drift:{value:new T.Vector3()},focal:{value:new T.Vector2()},nearby:{value:0},protect:{value:3.3},screenMap:{value:rt.texture},speed:{value:0},cloud:{value:0},helmet:{value:0},time:{value:0},exposure:{value:1},pixel:{value:new T.Vector2()}}
  const mat=new T.ShaderMaterial({uniforms,depthWrite:false,depthTest:false,vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
  uniform sampler2D screenMap,depthMap,halation;
  uniform vec3 drift;
  uniform vec2 focal;
- uniform float nearby,protect,clipNear,night,gold;
+ uniform float nearby,protect,clipNear,night,wet,gold;
  float distanceAt(vec2 uv){
  float z=texture2D(depthMap,uv).x;
  return clipNear/(1.-z+z*clipNear/18500.);
@@ -68,8 +68,8 @@ export function compositor(renderer){
  float rad=dot(p,p);
  vec2 uv=v-p*rad*(helmet*.14+.009);
  vec3 lensDrops=vec3(0.);
- if(night*helmet>.01){
-  lensDrops=(drop(v,16.3)+drop(v+vec2(.34,.64),33.6))*night*helmet*smoothstep(.015,.21,rad);
+ if(wet*helmet>.01){
+  lensDrops=(drop(v,16.3)+drop(v+vec2(.34,.64),33.6))*wet*helmet*smoothstep(.015,.21,rad);
   uv+=lensDrops.xy*.14;
  }
  vec3 col=texture2D(screenMap,uv).rgb;
@@ -123,7 +123,7 @@ export function compositor(renderer){
  function draw(world,camera,p,first,cloud,t){
  const proximity=Math.max(1-T.MathUtils.smoothstep(p.agl??530,4,29),p.buffet??0)
  uniforms.clipNear.value=camera.near
- uniforms.night.value=world.userData.weather?.night||0;uniforms.gold.value=world.userData.weather?.gold||0
+ uniforms.night.value=world.userData.weather?.night||0;uniforms.wet.value=world.userData.weather?.rain||0;uniforms.gold.value=world.userData.weather?.gold||0
  uniforms.nearby.value=proximity*(1-p.chute)
  uniforms.speed.value= T.MathUtils.smoothstep(p.time,1.7,3.25)*Math.max(0,(p.v-17)*.022)*(1-p.chute)
  const v=uniforms.drift.value

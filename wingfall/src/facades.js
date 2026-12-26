@@ -12,7 +12,7 @@ function streetscape(city){
    g.addColorStop(0,a);g.addColorStop(1,b)
    rect(x,y,w,h,g)
  }
- const brands=city==='beijing'?['京华 · 书局','长 安 饭 店','北 平 茶 社','国 贸 商 城','朝 阳 影 院','京 韵 百 货','燕 京 酒 楼','梨 园 戏 院']:city==='shanghai'?['海上大戏院','浦 江 银 行','东 方 饭 店','上 海 书 店','申 城 百 货','外 滩 咖 啡','虹 口 茶 室','新 世 纪 广 场']:['CAFÉ  LUMIÈRE','ATELIER  10','TRAITEUR','LA  RIVE','LIBRAIRIE','MAISON  BLEUE','BRASSERIE','LE  MONDE']
+ const brands=city==='shenzhen'?['鹏 城 书 店','南 山 茶 社','湾 区 商 城','深 南 大 道','科 技 影 城','海 岸 茶 餐 厅','深 圳 百 货','海 风 咖 啡']:city==='beijing'?['京华 · 书局','长 安 饭 店','北 平 茶 社','国 贸 商 城','朝 阳 影 院','京 韵 百 货','燕 京 酒 楼','梨 园 戏 院']:city==='shanghai'?['海上大戏院','浦 江 银 行','东 方 饭 店','上 海 书 店','申 城 百 货','外 滩 咖 啡','虹 口 茶 室','新 世 纪 广 场']:['CAFÉ  LUMIÈRE','ATELIER  10','TRAITEUR','LA  RIVE','LIBRAIRIE','MAISON  BLEUE','BRASSERIE','LE  MONDE']
  for(let id=0;id<16;id++){
    ctx.save()
    ctx.translate(id%4*512,Math.floor(id/4)*512)
@@ -166,6 +166,13 @@ void main(){
    vec2 cell=fract(st*8.);
    vec2 win=floor(vec2(P.x+P.z+.02,rel)/vec2(2.544,3.93));
    float v=hash(win+n.xz*543.);
+   // Dark edge seals, an interior wall set back from the pane, and
+   // floor-dependent blinds moving in parallax across near curtain walls.
+   vec2 parallax=vec2(dot(view,vec3(n.z,0.,-n.x)),view.y)/max(.28,abs(dot(n,view)));
+   vec2 office=fract(cell-.135*parallax);
+   float recess=smoothstep(.015,.089,min(office.x,1.-office.x))*smoothstep(.03,.21,office.y);
+   float blind=mix(.53,1.,step(.46*hash(win+.32),cell.y));
+   float nearGlass=1.-smoothstep(19.,85.,dist);
    vec3 refl=reflect(-view,normalize(n+.009*vec3(v-.5,cell.x-.5,.37-v)));
    vec2 ep=vec2(atan(refl.z,refl.x)*.159155+.5,asin(clamp(refl.y,-1.,1.))*.31831+.5);
    vec3 env=min(texture2D(skyImage,ep).rgb,vec3(2.5))*.51+vec3(.12,.2,.31);
@@ -198,7 +205,9 @@ void main(){
    float lights=step(.56,v*.33+.67*b)*(.18+night*.95+gold*.58);
    float lamps=smoothstep(.008,.04,cell.y)*(1.-smoothstep(.048,.163,cell.y))*(1.-smoothstep(.16,.37,abs(cell.x-.5)));
    vec3 kelvin=mix(vec3(.36,.69,1.),vec3(1.,.54,.237),smoothstep(.16,.68,b));
-   colour+=kelvin*lights*(.40+v)*glass*(albedo.r*1.67+lamps*1.6);
+   colour+=kelvin*lights*(.40+v)*glass*(albedo.r*1.67+lamps*1.6)*mix(1.,blind*(.34+.82*recess),nearGlass);
+   colour+=night*glass*blocked*vec3(.073,.17,.294)*hash(floor(vec2(P.x+P.z+refl.x*24.,rel+refl.y*15.)*.5));
+   colour+=vec3(1.,.69,.39)*pow(max(0.,dot(refl,sun)),44.)*.59*gold*lit*glass;
    float neon=1.-smoothstep(.02,.145,min(abs(mod(rel,31.)-1.7),abs(mod(P.x+P.z,24.)-.11)));
    colour+=neon*night*mix(vec3(.068,.54,.97),vec3(1.1,.22,.067),step(0.,sin(dot(P,n)*.36)))*.57;
  }else if(bay<7.5){
@@ -217,7 +226,7 @@ void main(){
 `
 
 export function cityMaterial(scene,plots,city,weather){
- const gold=+(weather==='dusk'),night=+(weather==='rain')
+ const gold=+(weather==='dusk'),night=+(weather==='rain'||weather==='night')
  const sun=new T.Vector3(gold?-.48:-1,gold?.25:.91,gold?-.86:-.49).normalize()
  const offset=sun.z/sun.x,rise=-sun.y/sun.x
  // A parallel solar projection and a vertical height field in two channels.

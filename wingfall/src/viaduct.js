@@ -4,7 +4,7 @@ const {abs,hypot,cos,sin,PI,max,min}=Math
 
 // Shared sign atlas. Panels are built at their actual aspect ratios and
 // lit independently of the building surface behind them.
-function signage(sh,night,gold){
+function signage(sh,night,gold,sz){
  const c=document.createElement('canvas'); c.width=c.height=2048
  const g=c.getContext('2d')
  const text=(s,x,y,size,col,width=469,weight=750)=>{
@@ -13,7 +13,7 @@ function signage(sh,night,gold){
    g.fillText(s,x,y,width)
  }
  const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)}
- const words=sh?['海上影城','夜上海','东方商厦','浦江饭店','虹口书店','城隍茶楼','万象百货','外滩剧场']:['燕京茶楼','长安大街','北平剧场','京华百货','朝阳书城','国贸饭店','胡同小馆','东城商厦']
+ const words=sz?['深南大道','鹏城影城','福田中心','湾区剧院','南山书局','华强北街','海岸茶楼','星港饭店']:sh?['海上影城','夜上海','东方商厦','浦江饭店','虹口书店','城隍茶楼','万象百货','外滩剧场']:['燕京茶楼','长安大街','北平剧场','京华百货','朝阳书城','国贸饭店','胡同小馆','东城商厦']
  const palette=['#ff341e','#00d4fc','#ffbc3e','#ff5071','#60ede2','#fd5927','#617fff','#f0549b']
  for(let n=0;n<16;n++){
    g.save();g.translate(n%4*512,Math.floor(n/4)*512)
@@ -37,8 +37,8 @@ function signage(sh,night,gold){
     rect(0,0,512,512,n===9?'#0e5170':'#135240')
     g.strokeStyle='#fff';g.lineWidth=7;g.strokeRect(8,11,496,490)
     g.scale(1,3.4)
-    text(n===8?(sh?'外 滩':'东长安街'):(sh?'浦东新区':'朝阳区'),209,58,57,'#f4ffff',316)
-    text(n===8?(sh?'The Bund':'E. Chang’an Ave'):(sh?'Pudong':'Chaoyang'),208,112,25,'#fafafa',342)
+    text(n===8?(sz?'深南大道':sh?'外 滩':'东长安街'):(sz?'福田区':sh?'浦东新区':'朝阳区'),209,58,57,'#f4ffff',316)
+    text(n===8?(sz?'Shennan Ave':sh?'The Bund':'E. Chang’an Ave'):(sz?'Futian':sh?'Pudong':'Chaoyang'),208,112,25,'#fafafa',342)
     text(n===8?'↑':'↗',438,74,87,'#fff',95)
    }else{
     const grd=g.createLinearGradient(0,0,514,411)
@@ -52,7 +52,7 @@ function signage(sh,night,gold){
     }
     text(['晨 光','流 云','潮 生','长 风','星 河','远 行'][n-10],244,252,111,'#fff3df',434)
     text(['AURORA','MIST','TIDES','WIND','STARDUST','VOYAGE'][n-10],245,352,26,'#fef6f0')
-    text(sh?'上 海    /    SHANGHAI':'北 京    /    BEIJING',249,451,19,'#ffc179')
+    text(sz?'深 圳    /    SHENZHEN':sh?'上 海    /    SHANGHAI':'北 京    /    BEIJING',249,451,19,'#ffc179')
    }
    g.restore()
  }
@@ -68,7 +68,7 @@ function signage(sh,night,gold){
 }
 
 export function createViaduct(scene,city,weather){
- const sh=city==='shanghai',rain=weather==='rain',gold=weather==='dusk'
+ const sz=city==='shenzhen',sh=city==='shanghai'||sz,rain=weather==='rain'||weather==='night',gold=weather==='dusk'
  const r=random(sh?89245:828)
  const root=new T.Group();root.name='City | bridge works';scene.add(root)
  const tmp=new T.Object3D(),axis=new T.Vector3(0,1,0),v=new T.Vector3()
@@ -192,7 +192,7 @@ export function createViaduct(scene,city,weather){
    }
  }
  // Shanghai: riveted, double-sided through truss on the waterfront.
- if(sh){
+ if(sh&&!sz){
    const length=67.2,z=5806.4,n=8,span=length/n
    for(const d of [-1,1]){
     const x=d*12.86
@@ -229,7 +229,7 @@ export function createViaduct(scene,city,weather){
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  geometry.setAttribute('uv',new T.Float32BufferAttribute(coords,2));geometry.setIndex(idx)
- root.add(new T.Mesh(geometry,signage(sh,rain,gold)))
+ root.add(new T.Mesh(geometry,signage(sh,rain,gold,sz)))
  function gap(x,y,s){
    if(s<5610||s>5900)return 1e3
    const a=abs(x-36),h=y-198
@@ -239,7 +239,7 @@ export function createViaduct(scene,city,weather){
     gap=min(gap,hypot(max(0,a-w*.5),z,max(0,H-h,h-H-(at===5650?5.78:3.55))),
        hypot(max(0,abs(a-12.25)-1.01),z,max(0,h-H)))
    }
-   if(sh&&s>5805&&s<5875){
+   if(sh&&!sz&&s>5805&&s<5875){
     gap=min(gap,hypot(max(0,abs(a-12.86)-.57),max(0,h-19.48)),hypot(max(0,a-13.36),max(0,17.94-h,h-19.58)))
    }
    return gap
