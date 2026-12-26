@@ -1,0 +1,8 @@
+node_modules/
+art/audio/
+*.blend1
+qa/*.jpg
+qa/*.mp4
+qa/test.html
+preview.mp4
+*.zip

@@ -1,0 +1,22 @@
+{
+  "name": "tidevolley",
+  "version": "6.0.0",
+  "description": "盛夏排球 · Summer Volley",
+  "main": "index.html",
+  "scripts": {
+    "test": "node qa/logic.mjs && node qa/tactics.mjs && node qa/hero-game.mjs && node qa/all-motion.mjs && node qa/bake-contact.mjs && node qa/looks-check.mjs && node qa/signatures.mjs && node qa/surge.mjs && node qa/duel.mjs && node qa/doubles.mjs && node qa/contact-window.mjs && node qa/stance-window.mjs && node qa/game-contact.mjs && node qa/sand.mjs && node qa/five-contact.mjs && node qa/partners.mjs && node qa/expressions.mjs && node qa/gesture-motion.mjs && node qa/gesture-contact.mjs --pairs && node qa/gesture-contact.mjs --pairs --reverse && node qa/gesture-head.mjs",
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontpkg/smiley-sans": "^2.0.4",
+    "@fontsource/archivo-black": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  },
+  "private": true
+}

@@ -1,0 +1,60 @@
+V5，触球瞬间，RUNS=6，node qa/game-contact.mjs
+seed 2026 runs 6 hits 1337 including deflections 24 unavailable clips 0
+action        hits    signed gap   palm gap     min digits  anchor max  worst sampled
+serve           96       -1..-1       -1..-1          8          0           -1
+dig             93       -1..-1                      34          0           -1
+set            295         1..1                       1          0            1
+spike          245       -1..-1       -1..-1          8          0           -1
+dive           162       -1..-1                      26          0           -1
+bump            36       -1..-1                      34          0           -1
+roll            23       -1..-1       -1..-1          8          0           -1
+surge           18       -1..-1       -1..-1          8          0           -1
+relay           48         1..1                       1          0            1
+tandem          48       -1..-1       -1..-1          8          0           -1
+lunge          107         0..0                       0          0            0
+aegis           18         0..1                       0          1            0
+softblock       20         2..2                       2          1            2
+cross            8       -1..-1       -1..-1          8          0           -1
+line             2       -1..-1       -1..-1          8          0           -1
+zephyr          18       -1..-1                      26          0           -1
+eclipse         18       -1..-1       -1..-1          8          0           -1
+volt            18       -1..-1       -1..-1          8          0           -1
+frost           18         0..1                       0          1            0
+tomahawk         4         0..0                       6          0            0
+bloom           18       -1..-1                      26          0           -1
+dusk            18       -1..-1       -1..-1          8          0           -1
+backset          6         3..3                       3          0            3
+regular 522 gap -1..3 over 12 mm 0
+solo 264 gap -1..1 over 12 mm 0
+combo 288 gap -1..1 over 12 mm 0
+versus 263 gap -1..1 over 12 mm 0
+
+V5，触球前后 30 毫秒，RUNS=1，WINDOW=2，node qa/game-contact.mjs
+seed 2026 runs 1 hits 235 including deflections 4 unavailable clips 0
+action        hits    signed gap   palm gap     min digits  anchor max  worst sampled
+serve           16       -1..-1       -1..-1          8          0           -1
+dig             19       -1..-1                      34          0           -1
+set             51         1..1                       1          0           -3
+spike           42       -1..-1       -1..-1          8          0           -1
+dive            29       -1..-1                      26          0           -1
+bump            10       -1..-1                      34          0           -1
+roll             6       -1..-1       -1..-1          8          0           -1
+surge            3       -1..-1       -1..-1          8          0           -1
+relay            8         1..1                       1          0            0
+tandem           8       -1..-1       -1..-1          8          0           -1
+lunge           15         0..0                       0          0           -3
+aegis            3         0..1                       0          1            0
+softblock        4         2..2                       2          1           -1
+cross            1       -1..-1       -1..-1          8          0           -1
+line             1       -1..-1       -1..-1          8          0           -1
+zephyr           3       -1..-1                      26          0           -1
+eclipse          3       -1..-1       -1..-1          8          0           -1
+volt             3       -1..-1       -1..-1          8          0           -1
+frost            3         0..1                       0          1            0
+tomahawk         1         0..0                       6          0            0
+bloom            3       -1..-1                      26          0           -1
+dusk             3       -1..-1       -1..-1          8          0           -1
+regular 98 gap -1..2 over 12 mm 0
+solo 44 gap -1..1 over 12 mm 0
+combo 48 gap -1..1 over 12 mm 0
+versus 45 gap -1..1 over 12 mm 0

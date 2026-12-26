@@ -15,6 +15,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`chaoxi/`](./chaoxi/) | **潮汐 · 山河纪事**　1894 至 1945 年的 105 个事件。指挥舰队、登上战车、跟队冲锋或收集受降档案。网页单人，下载版支持 2–4 人局域网联机。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [在线试玩](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) |
 | [`boxkit/`](./boxkit/) | **纸盒玩具屋 · BoxKit**　用包装纸板做小动物和机械玩具。亲手折车身、剪车轮、打孔穿轴，在车内装马达和电池，接好外置开关后上路试跑。 | Three.js + WebGL 2 + Blender + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/boxkit/) · [试开示范车](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=car) · [自己装电路](https://shfzhangjian.github.io/AI_GTA/boxkit/?demo=build) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/boxkit/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/boxkit/BoxKit.zip) |
 | [`changthang-drive/`](./changthang-drive/) | **羌塘无人区 · Changthang Drive**　从风马旗下出发，沿湖岸车辙穿越约 2.4 公里的砂石路。入弯前松开油门，穿过北岸垭口的经幡。支持车内外视角，需电脑键鼠。 | Three.js + WebGL 2 | [立即试玩](https://shfzhangjian.github.io/AI_GTA/changthang-drive/) · [驾驶实录](./hub/previews/changthang-drive.mp4) · [操作与源码](./changthang-drive/) |
+| [`tide-volley/`](./tide-volley/) | **盛夏排球 · SUMMER VOLLEY**　单人操控，与电脑搭档挑战 2 对 2 沙排。8 名球员、28 组搭档，鱼跃救球后接跳传，起跳完成合击。支持键盘、鼠标和触屏。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/tide-volley/) · [自由组队](https://shfzhangjian.github.io/AI_GTA/tide-volley/?view=partners) · [动作馆](https://shfzhangjian.github.io/AI_GTA/tide-volley/?view=studio) · [32 秒实录](https://shfzhangjian.github.io/AI_GTA/tide-volley/media/gameplay.mp4) · [玩法与源码](./tide-volley/) |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
 | [`bubble-press/`](./bubble-press/) | **捏泡泡 · BUBBLE PRESS**　轻按看薄膜回弹，按住加压捏爆，划过整排听连响。五种玩法，形状和颜色找不同各有十关。支持鼠标、触屏和压感笔。 | JavaScript + WebGL 2 + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/bubble-press/) · [颜色找不同](https://shfzhangjian.github.io/AI_GTA/bubble-press/?challenge=color) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/bubble-press/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/bubble-press/BubblePress.zip) · [源码](./bubble-press/src/) |
 | [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　三章 21 个战区，四岛登陆后进军长浦，步兵可进房、破墙、登顶。另有机场空降守塔。炮火能摧毁建筑，残骸与路障可提供掩护。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | **[《东陆洋纪事》完整版 · 34:18](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html)** · [预告片 · 03:00](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html?film=trailer) · [第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=film1) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=film1) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#airport) · [四岛战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=film1) · [3 分钟巷战实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
@@ -104,6 +105,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
+- tide-volley → [操作与截图](./tide-volley/README.md) · [28 组搭档](./tide-volley/art/partners.md) · [球路与计分](./tide-volley/src/match.js) · [Blender 双人动画](./tide-volley/art/Partners.blend)
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
 - frostlight → [游玩与联机](./frostlight/README.md) · [项目规则](./frostlight/src/sports.js) · [动作和碰撞](./frostlight/art/pose.md) · [房间服务](./frostlight/server/rooms.cjs)
 - bubble-press → [玩法与操作](./bubble-press/README.md) · [压力与回弹](./bubble-press/src/game.js) · [形状和色差关卡](./bubble-press/src/modes.js) · [实机录制](./bubble-press/qa/record.cjs)
@@ -193,6 +195,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 ```bash
 # 潮汐 · 山河纪事，单机打开 chaoxi/index.html。局域网房主需 Node.js 18 或更高版本
 (cd chaoxi && node server.cjs --lan)
+
+# 盛夏排球可直接打开 tide-volley/index.html。修改源码后用 Node.js 24 构建并测试
+(cd tide-volley && npm ci && npm run build && npm test)
 
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
@@ -440,6 +445,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 从 1894 年黄海海战到 1945 年各地受降，拖动时间轴，在地图上选取 76 个战斗任务或 29 个纪事事件。战前可在图鉴选择角色和装备。故事模式保留历史背景与结局，集团冲锋、守塔和自由对战属于游戏推演。
 
 首次体验推荐用电脑打开「淞沪冲锋」，点「开始任务」，按 C 看队伍推进，按住 Q 瞄准，左键开火，R 换弹。V 切换指挥视角，驾驶战车或军舰时按 F 在驾驶与炮位间切换。
+
+## 盛夏排球 · SUMMER VOLLEY
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/tide-volley/) · [快速开赛](https://shfzhangjian.github.io/AI_GTA/tide-volley/?view=match) · [自由组队](https://shfzhangjian.github.io/AI_GTA/tide-volley/?view=partners) · [动作馆](https://shfzhangjian.github.io/AI_GTA/tide-volley/?view=studio) · [32 秒实录](https://shfzhangjian.github.io/AI_GTA/tide-volley/media/gameplay.mp4) · [单文件离线版](https://raw.githubusercontent.com/shfzhangjian/AI_GTA/main/tide-volley/index.html) · [操作与源码](./tide-volley/README.md)
+
+先按空格发球，来球时等黄圈收紧，再按一下接球。搭档会跑到网前托球，跟上节奏起跳扣杀。按 B 抢网、X 鱼跃，能量满后用 Q 释放个人技、E 发动双人合击。手机上直接点球场和技能键。
+
+8 名球员能组成 [28 对搭档](./tide-volley/art/partners.md)。选澜夏和赤曜，得分后两人会击掌相拥。换成望舒，庆祝动作就变成碰拳接腾空撞肩。失分时也能看到搭档轻拍肩膀、抬头回应。选人页可以预览庆祝和鼓励，切换机位慢看。
+
+[![盛夏排球，点击进入沙滩球场](./hub/art/tide-volley.webp)](https://shfzhangjian.github.io/AI_GTA/tide-volley/)
 
 ## 钢铁前线 · IRON FRONT
 
