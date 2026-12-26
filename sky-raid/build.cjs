@@ -1,0 +1,12 @@
+// Export the single-player game with all assets embedded. No build chain needed.
+const fs=require('node:fs'),path=require('node:path')
+const read=f=>fs.readFileSync(path.join(__dirname,'game',f),'utf8')
+const data=(file,type)=>'data:'+type+';base64,'+fs.readFileSync(path.join(__dirname,'game',file)).toString('base64')
+let css=read('style.css').replace('media/horizon.png',data('media/horizon.png','image/png')).replace('media/pixel.woff2',data('media/pixel.woff2','font/woff2'))
+const clips=Object.fromEntries(['gun','heavy','blast','launch'].map(k=>[k,data('media/'+k+'.wav','audio/wav')]))
+const licenses=['OFL.txt','LICENSES/ark-pixel/OFL.txt','LICENSES/cubic-11/OFL.txt','LICENSES/galmuri/LICENSE.txt'].map(f=>read('media/'+f)).join('\n')
+const page=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>')
+ .replace(/<script src="(\w+\.js)"><\/script>/g,(_,f)=>'<script>'+read(f).replace("fetch('media/'+k+'.wav')",()=> 'fetch(('+JSON.stringify(clips)+')[k])')+'</script>')
+ .replace('</body>',()=>'<pre hidden>'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></body>')
+fs.writeFileSync(path.join(__dirname,'SkyRaid.html'),page)
+console.log('Offline HTML',Buffer.byteLength(page),'bytes')

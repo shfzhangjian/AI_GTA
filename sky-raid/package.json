@@ -1,0 +1,13 @@
+{
+  "name": "sky-raid",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node server.cjs --open",
+    "build": "node build.cjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

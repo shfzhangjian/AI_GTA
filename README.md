@@ -10,6 +10,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
+| [`sky-raid/`](./sky-raid/) | **空袭先锋 · SKY RAID**　贴着海岸飞入港区，炸开油罐连锁摧毁雷达。换乘武装直升机或喷气机，掩护车队冲过雪原。网页单人，局域网最多四人。 | JavaScript + Canvas 2D + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid/) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/hub/previews/sky-raid.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid/SkyRaid-Windows.zip) · [源码](./sky-raid/) |
 | [`chaoxi/`](./chaoxi/) | **潮汐 · 山河纪事**　1894 至 1945 年的 105 个事件。指挥舰队、登上战车、跟队冲锋或收集受降档案。网页单人，下载版支持 2–4 人局域网联机。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [在线试玩](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) |
 | [`changthang-drive/`](./changthang-drive/) | **羌塘无人区 · Changthang Drive**　从风马旗下出发，沿湖岸车辙穿越约 2.4 公里的砂石路。入弯前松开油门，穿过北岸垭口的经幡。支持车内外视角，需电脑键鼠。 | Three.js + WebGL 2 | [立即试玩](https://shfzhangjian.github.io/AI_GTA/changthang-drive/) · [驾驶实录](./hub/previews/changthang-drive.mp4) · [操作与源码](./changthang-drive/) |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
