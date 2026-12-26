@@ -1,0 +1,62 @@
+{
+  "archiveFile": "gov.ntis.ava20437vnb1.cut_512kb.mp4",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceFPS": 29.97,
+  "sampledFrames": 32,
+  "independentTimes": 16,
+  "nominalStartSeparationM": 1.43625,
+  "pelvisSeparationM": [
+    1.4329,
+    1.4161,
+    1.3867,
+    1.3554,
+    1.3205,
+    1.2834,
+    1.2454,
+    1.1953,
+    1.1472,
+    1.092,
+    1.0235,
+    0.9497,
+    0.878,
+    0.8095,
+    0.7514,
+    0.711
+  ],
+  "frameIndex0": 13639,
+  "stride": 2,
+  "contactTime": 455.7057057057057,
+  "contactIndex0": 9,
+  "actors": [
+    {
+      "measurable": 32,
+      "rawRightWristVisibilityMean": 0.9651,
+      "rawRightWristVisibilityMin": 0.9484,
+      "manualXY": [
+        "elbowL",
+        "handL"
+      ],
+      "planted": "footR",
+      "maxPlantedDriftM": 0,
+      "minToeYM": 0.015,
+      "maxLimbErrorM": 0.0001,
+      "maxJointStepM": 0.1296,
+      "pelvisTravelX": 0.2419
+    },
+    {
+      "measurable": 32,
+      "rawRightWristVisibilityMean": 0.5063,
+      "rawRightWristVisibilityMin": 0.2976,
+      "manualXY": [
+        "elbowR",
+        "handR"
+      ],
+      "planted": "footL",
+      "maxPlantedDriftM": 0,
+      "minToeYM": 0.015,
+      "maxLimbErrorM": 0.0001,
+      "maxJointStepM": 0.1695,
+      "pelvisTravelX": -0.48
+    }
+  ]
+}

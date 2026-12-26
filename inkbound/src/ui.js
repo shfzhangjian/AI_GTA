@@ -385,6 +385,10 @@ function updateHUD() {
         ? '接应中'
         : '等搭档格挡 · 从侧面接招';
   }
+  if (p.paired || g.training?.paired) {
+    $('#objective').textContent = '双人拆招 · ' + Arms.names[p.weapon]+(g.training?.paired?'　1 / 2 / 3 换兵器':'');
+    $('#clock').textContent = Paired.hint(g,touch);
+  }
   if (g.cross && !g.relay && !g.bossShot && !b?.bind && !g.cross.hit && Crossing.offered(g, p)) {
     $('#clock').textContent = touch ? '侧翼接应 · 轻触出招' : '侧翼接应 · 按 F 合击';
   }
@@ -572,8 +576,8 @@ function renderPanel() {
       <div><h3>${icon('shield')}格挡反击</h3><p>${touch ? '按住盾牌' : '按住 L'}挡正面，临近命中出现金光时按下可精准格挡。挡住后松开反击。队友精准格挡后，绕到侧方按 F 或点战场接应。</p></div>
       <div><h3>${icon('paw')}灵宠与武学</h3><p>${touch ? '长按地面或敌人指挥灵宠，头像亮起时点按释放绝技。' : '右键指挥灵宠前往或集火，C 召回，E 施放绝技。'}默认自动学习武学，点书本可切换手选和查看奇遇。</p></div>
       <div><h3>${icon('cube')}视角与画风</h3><p>${touch ? '点画笔切换手绘白板，重击能把小怪打出板外。点右上角切换视角，拖动右半屏转向，点准星锁定。' : 'T 切换手绘白板，重击能把小怪打出板外。V 切换第三人称，拖动转向，Q 锁定敌人。M 地图，Esc 暂停。'}</p></div>
-      <div><h3>${icon('sword')}兵器与特技</h3><p>${touch ? '点兵器、爪印、地图小签' : '1 齐眉棍、2 红缨枪、3 甩棍，Z 循环换兵器，0 切换造型，X 灵宠特技，N 切换场景'}。对手架招时用踢击或重击破势，侧闪后提防追击。</p></div>
-    </div><div class="actions">${mode === 'menu' ? bigBtn('cross', '侧翼拆招', 'alt') : ''}${bigBtn('close', '知道了')}</div>`;
+      <div><h3>${icon('sword')}兵器与特技</h3><p>${touch ? '点兵器、爪印、地图小签' : '1 齐眉棍、2 红缨枪、3 甩棍，Z 循环换兵器，0 切换造型，X 灵宠特技，N 切换场景'}。靠近持械敌人，按 O 或格挡时出招。按住 L 连挡，第二、三次挡住时分别按 F 变招、反击。</p></div>
+    </div><div class="actions">${mode === 'menu' ? bigBtn('pairs','双人拆招 · D','alt')+bigBtn('cross', '侧翼拆招', 'alt') : ''}${bigBtn('close', '知道了')}</div>`;
   } else if (panel === 'book') {
     narrow = true;
     html =
@@ -903,6 +907,7 @@ function runAction(key, i) {
     case 'switch-role':
       Relay.rotate();
       break;
+    case 'pairs':Paired.practice(1);break;
     case 'cross':
       Crossing.practice();
       break;
@@ -1191,6 +1196,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (mode === 'menu') {
+    if (code === 'KeyD') runAction('pairs');
     if (code === 'KeyG') runAction('cross');
     if (code === 'KeyO') runAction('silk-duel');
     if (code === 'KeyT') runAction('paper');
@@ -1200,6 +1206,7 @@ window.addEventListener('keydown', (e) => {
   if (!playing()) return;
   if (G.training?.cross && code === 'KeyO') return Crossing.practice();
   if (G.training?.company && code === 'KeyO') return Troupe.start(G.training.highAngle);
+  if (code==='KeyO')return Paired.request();
   if (G.training?.company && code === 'KeyB') {
     G.training.highAngle = !G.training.highAngle;
     updateHUD();
@@ -1398,6 +1405,7 @@ if (window.parent !== window)
         'silk-duel',
         'duo',
         'troupe',
+        'pairs',
         'cross',
         'trio',
         'start',
@@ -1462,7 +1470,8 @@ Promise.all(resources)
     lastFrame = performance.now();
     displayMode();
     Net.init();
-    if (location.hash === '#cross' && !Net.active) Crossing.practice();
+    if (location.hash === '#pairs' && !Net.active) Paired.practice(1);
+    else if (location.hash === '#cross' && !Net.active) Crossing.practice();
     else if ((location.hash === '#troupe' || window.troupeStart) && !Net.active) Troupe.start();
     requestAnimationFrame(frame);
   })

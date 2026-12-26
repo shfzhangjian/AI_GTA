@@ -666,7 +666,7 @@ function stepCombat(dt) {
     if (!Ink3.enabled) fx('sweep', p, 0.25, { col: scarlet, dir: a, r: 78 * width });
     if (!act) playSound('swish', 0.32, 1.11);
   }
-  if (!g.training && !p.airAction && !p.acro && p.fire <= 0 && p.dash <= 0 && !Duel.active(p)) {
+  if (!p.paired && !g.training && !p.airAction && !p.acro && p.fire <= 0 && p.dash <= 0 && !Duel.active(p)) {
     const range = 500 + stat('giant') * 65;
     const scope = Tactics.radius(p);
     let tar = closest(p, scope, [], true);
@@ -678,7 +678,7 @@ function stepCombat(dt) {
         true,
       );
     if (g.team && tar) tar = Tactics.target(g, tar, scope);
-    if (tar && !Crossing.offered(g, p)) {
+    if (tar && !Crossing.offered(g, p) && !Paired.supporting(g,p)) {
       const a = angle(p, tar);
       p.aim = a;
 
@@ -713,7 +713,7 @@ function stepCombat(dt) {
       o = at(p, a, 98);
     g.arcs.push({ ...o, dir: a });
     for (let f of g.foes)
-      if (f.orbit <= 0 && dist(f, o) < 26 + f.r) {
+      if (!f.paired && f.orbit <= 0 && dist(f, o) < 26 + f.r) {
         hurtEnemy(f, heroDamage() * 0.94, 60);
         f.orbit = 0.23;
       }
@@ -801,6 +801,7 @@ function movePlayer(dt) {
   p.hemCD = max(0, (p.hemCD || 0) - dt);
   p.linkCD = max(0, p.linkCD - dt);
   charge(2 * dt);
+  if (Paired.tick(g,p,dt))return;
   if (p.airAction) return Relay.player(g, p, dt);
   if (p.acro) return Acro.tick(g, p, dt);
   let v = motionVector(),
@@ -1053,6 +1054,7 @@ function monsterAI(dt) {
     f.hurt -= dt;
     f.cold -= dt;
     f.orbit -= dt;
+    if(f.paired)continue;
     if (f.cold > 0) continue;
     if (d > 1390 && !elite) {
       f.hp = 0;
@@ -1390,6 +1392,7 @@ function finish(won) {
 function simulate(dt) {
   const g = G;
   g.time += dt;
+  Paired.sweep(g);
   g.age += dt;
   g.intensity *= Math.exp(-14 * dt);
   g.flash = max(0, g.flash - dt);

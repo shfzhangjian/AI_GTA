@@ -1,7 +1,7 @@
 // Companion locomotion, contact and attack timing live on the simulation clock.
 // The camera may look at the companion but never moves it.
 const Companions = (() => {
-  const alive = (f) => f && f.hp > 0 && !f.flying && !f.juggle;
+  const alive = (f) => f && !f.paired && f.hp > 0 && !f.flying && !f.juggle;
   const approach = (a, b, k, dt) => mix(a, b, 1 - Math.exp(-dt * k));
   const size = (g) => 0.97 + g.tier * 0.056;
   const homePose = () => ({

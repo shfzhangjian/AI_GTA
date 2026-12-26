@@ -64,6 +64,7 @@ const Duel = (() => {
   }
   function press() {
     if (Net.action('block')) return;
+    if(playing() && Paired.input(G,G.p,'block'))return;
     if (Silk.follow('palm')) return;
     if (!playing()) return;
     const g = G,
@@ -102,6 +103,7 @@ const Duel = (() => {
   }
   function release() {
     if (Net.action('release')) return;
+    if(playing() && Paired.input(G,G.p,'release'))return;
     if (!playing()) return;
     const p = G.p,
       b = p.block;
@@ -239,6 +241,7 @@ const Duel = (() => {
     return m;
   }
   function guardPose(p) {
+    if(p.paired)return p.paired;
     const b = p.block;
     if (!b || p.tech || p.spin > 0 || p.dash > 0 || b.raise < 0.01) return null;
     return Tactics.guard(p, stance(b.raise, b.flash / 0.4, G.time, b.line, p.weapon));
@@ -364,6 +367,7 @@ const Duel = (() => {
     return { kind, wind, rest, range, arc, step, high, aim, sign, t: 0, sent: false };
   }
   function motion(f) {
+    if(f.paired)return f.paired;
     if (f.bind) return BossBind.pose(f);
     if (f.rite) return Regalia.pose(f);
     if (f.snare || f.toss) return Snared.pose(f);

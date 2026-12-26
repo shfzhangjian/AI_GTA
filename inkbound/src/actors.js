@@ -91,6 +91,29 @@ function paperHat(tuck) {
   disc(0, -13, 1.54, '#ffc652', ink, 1.03);
   c.restore();
 }
+// Use the solved endpoints for the shaft, independently of the hands.
+// The grip slides along the spear and is not at the centre of the baton.
+function pairedWeapon(pair, col, hero, t) {
+  const { a, tip, arm, ext } = pair;
+  const dx = tip[0] - a[0], dy = tip[1] - a[1], span = hypot(dx, dy);
+  const accent = hero ? scarlet : '#198c97';
+  line([...a, ...tip], '#fffef0de', arm === 1 ? 8.2 : 6.5);
+  if (span > 0.1) {
+    c.save();
+    c.translate(...a);
+    c.rotate(atan2(dy, dx));
+    c.scale(span / (Arms.butt[arm] + Arms.reach(arm, ext)), 1);
+    c.translate(Arms.butt[arm], 0);
+    Arms.flat(arm, ext, t);
+    c.restore();
+  }
+  // The butt mark stays round even when a shaft points at the camera.
+  disc(...a, arm === 1 ? 2.95 : 2.35, accent, ink, 1.25);
+  for (const { hand } of pair.arms) {
+    const grip = hand === pair.palm || pair.heldBoth;
+    disc(...hand, grip ? 3.9 : 3.2, col, grip ? accent : cream, grip ? 1.35 : 0.9);
+  }
+}
 function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
   c.save();
   c.translate(x, y);
@@ -101,13 +124,14 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     archer = kind === 'archer',
     runner = kind === 'runner',
     act = opts.tech,
+    pair = opts.pair,
     wt = act?.weight || 0,
     slash = act ? 0 : opts.swing || 0,
     move = opts.walk ?? 1;
   const col = opts.color || ink,
     stroke = boss ? 6.4 : brute ? 8.6 : hero ? 6 : 5,
     form = opts.form,
-    tuck = form?.tuck || 0,
+    tuck = pair ? 0 : form?.tuck || 0,
     jump = (opts.jump || 0) * (1 - tuck);
   if (tuck) {
     c.translate(0, -31);
@@ -135,9 +159,11 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     lean += opts.recoil.lean * 26;
     bodyY += opts.recoil.bend * 7;
   }
-  const hx = lean + 2,
-    hy = bodyY - 31 + sin(phase) * 0.55 + 14 * tuck;
-  if (hero && opts.cloak) paperRobe(lean, hy + 15, opts.time, clamp(move * 0.8 + jump), tuck, opts.sweep);
+  if (pair) lean = pair.neck[0];
+  const hx = pair ? pair.head[0] : lean + 2,
+    hy = pair ? pair.head[1] : bodyY - 31 + sin(phase) * 0.55 + 14 * tuck,
+    neckY = pair ? pair.neck[1] : hy + 15;
+  if (hero && opts.cloak) paperRobe(lean, neckY, opts.time, clamp(move * 0.8 + jump), tuck, opts.sweep);
   if (boss) {
     c.save();
     c.translate(0, -38);
@@ -152,6 +178,12 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     path('M-10 -49 Q-26 -25 -25 -1 L-11 -9 -3 -3 2 -11 25 -4 Q12 -24 11 -44Z', col);
   }
   for (const k of [-1, 1]) {
+    if (pair) {
+      const { knee, toe } = pair.legs[k < 0 ? 0 : 1];
+      line([...pair.hip, ...knee, ...toe], col, stroke);
+      line([...toe, toe[0] + 3.5, toe[1] + 0.8], col, stroke);
+      continue;
+    }
     const v = k * stride,
       step = max(0, -k * cos(phase)) * move;
     let foot = k * 10 * (1 - move) + v * 17 + 2 * k,
@@ -197,8 +229,12 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       line([foot + 1, footY + 2, foot + 7, footY - 4 * wt], scarlet, 1.6);
     } else if (hero || brute) line([foot, footY, foot + 4, footY], col, stroke);
   }
-  line([0, bodyY, lean, hy + 9], col, brute ? 14 : stroke + 1);
-  if (archer) {
+  if (!pair) line([0, bodyY, lean, hy + 9], col, brute ? 14 : stroke + 1);
+  if (pair) {
+    line([...pair.hip, ...pair.neck, ...pair.head], col, brute ? 14 : stroke + 1);
+    for (const { shoulder, elbow, hand } of pair.arms)
+      line([...pair.neck, ...shoulder, ...elbow, ...hand], col, stroke * 0.86);
+  } else if (archer) {
     const pull = opts.pull || 0;
     line([lean, hy + 13, 23, hy + 14], col, stroke - 1);
     line([lean, hy + 12, -6, hy + 18, 13 - 12 * pull, hy + 14], col, stroke - 1);
@@ -345,12 +381,12 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
   }
   if (hero && opts.cloak) {
     c.save();
-    c.translate(lean, hy + 15);
+    c.translate(lean, neckY);
     path('M-11 -4 Q-2 -1 11 -4 L9 3 Q1 10 -11 3Z', scarlet, ink, 1.53);
     disc(-7, 2, 2.5, '#ffc559', ink, 1.14);
     c.restore();
   } else if (hero)
-    scarf(lean, hy + 15, opts.time ?? phase * 0.23, (opts.awake ?? 1) * (1 - 0.55 * tuck), scarlet, 1);
+    scarf(lean, neckY, opts.time ?? phase * 0.23, (opts.awake ?? 1) * (1 - 0.55 * tuck), scarlet, 1);
   if (runner) scarf(lean, hy + 13, phase * 0.35, 0.65, '#514544', 0.55);
   c.save();
   c.translate(hx, hy);
@@ -381,6 +417,9 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       '#ffdf98',
     );
   c.restore();
+  // A vertical thrust projects across the wielder's face on the board.
+  // Preserve the exact grip and pole over the dry ink in this projection.
+  if (pair) pairedWeapon(pair, col, hero, opts.time);
   c.restore();
 }
 function spirit(x, y, scale, facing, t, id = 0, tier = 0, power = 0, motion = Companions.homePose()) {

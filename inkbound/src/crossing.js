@@ -175,6 +175,13 @@ const Crossing = (() => {
     g.yaw = p.aim + PI / 2 + side * 0.44;
     g.lock = f;
     g.cross = null;
+    // Alternate a two-contact bind and a free read. A wing still has to
+    // step in and deliver the next strike with the selected weapon.
+    t.pairCoach = t.i%2===0;
+    if(t.pairCoach){
+      front.queue.push({key:'pair'});
+      f.y=p.y=-(q.weapon===3||f.arm===3?72:min(q.weapon,f.arm)===1?88:104);
+    }
     t.due = g.time + 7;
     front.lock = f.uid;
     for (const s of g.team) {
@@ -192,7 +199,7 @@ const Crossing = (() => {
     s.yaw = angle(p, f) + PI / 2;
     const d = dist(p, f),
       h = angle(p, f);
-    const mag = f.hp > 0 && !g.relay && !p.airAction && !f.art && !g.cross ? clamp((d - 64) / 26) : 0;
+    const mag = !p.paired && !s.queue.some(v=>v.key==='pair') && f.hp > 0 && !g.relay && !p.airAction && !f.art && !g.cross ? clamp((d - 64) / 26) : 0;
     s.move = { x: cos(h) * mag, y: sin(h) * mag, mag };
     const attack = f.art;
     if (

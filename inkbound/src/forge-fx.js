@@ -9,8 +9,8 @@ const ForgeFX = (() => {
     session = null;
     for (const k in next) next[k] = 0;
   }
-  function ready(g) {
-    if (!g || mode !== 'play' || !Forge.active()) return false;
+  function ready(g, contact = false) {
+    if (!g || mode !== 'play' || (!(contact && g.exchangePair) && !Forge.active())) return false;
     if (g !== session || g.time < time) {
       poses.clear(); last.clear();
       session = g;
@@ -59,9 +59,10 @@ const ForgeFX = (() => {
   // Only actual combat cues can trigger impacts. A swing alone gets air and
   // shoulder mechanism sounds. This also accepts the host's replicated cues.
   function strike(key, vol, rate) {
-    if (!ready(G)) return;
+    if (!ready(G, true)) return;
+    if (G.exchangePair && key === 'crack') cue('step', .27, .91, .18);
     const power = clamp(vol), tune = clamp(1 + (rate - 1) * .54, .78, 1.23);
-    if (key === 'landKick' || key === 'kick' || key === 'splitWood' || (key === 'quake' && vol >= .88)) {
+    if ((G.exchangePair?.done === 'counter' && key === 'crack') || key === 'landKick' || key === 'kick' || key === 'splitWood' || (key === 'quake' && vol >= .88)) {
       cue('heavy', .59 * power, tune, .118);
     } else if (key === 'hit' || key === 'crack' || key === 'splat') {
       if (time - (last.get('heavy') ?? -1) > .066) cue('hit', .65 * power, tune, .084);

@@ -80,7 +80,11 @@ function cameraMove(dt) {
     if (g.lock) {
       const sep = dist(p, g.lock);
       const coupled = p.acro?.mate && p.acro.t < 0.47;
-      g.turn = coupled ? g.yaw : angle(p, g.lock) + PI / 2 - 1.06 * smooth(232, 49, sep);
+      // Keep the sparring partner on the same side of the screen after
+      // the counter. The ordinary lock-on approaches from the other side.
+      const drill = g.training?.paired && g.training.foe === g.lock;
+      const line = (drill ? g.exchangePair?.dir : null) ?? angle(p, g.lock);
+      g.turn = coupled ? g.yaw : line + PI / 2 + (drill ? 1.28 : -1.06 * smooth(232, 49, sep));
     }
     if (g.turn != null) {
       const delta = wrap(g.turn - g.yaw);
@@ -231,6 +235,119 @@ function groupAim(points, x, y, h, yaw, climb) {
     y + sn * shift,
     mix(h, (bottom + top) * 0.5, smooth(109, 231, top - bottom) * 0.86) + clamp(climb * 0.037, -17, 16),
   ];
+}
+// The pair clock can be replicated, but the viewing side and manual
+// override belong to this player. Do not follow a remote seat's exchange.
+function localExchange(g, base) {
+  const r = g.exchangePair;
+  if (!r || r.pid !== (g.p.pid || 1) || !g.fp || g.won) {
+    g.exchangeLook = null;
+    return null;
+  }
+  const f = g.foes.find((o) => o.uid === r.uid && o.hp > 0);
+  if (!f) return null;
+  let c = g.exchangeLook;
+  if (!c || c.uid !== r.uid || r.age < c.age) {
+    const d = wrap(base + (g.take?.orbit || 0) - r.dir - PI / 2);
+    c = g.exchangeLook = { uid: r.uid, side: d < 0 ? -1 : 1, reserve: 0 };
+  }
+  if (
+    keys.has('ArrowLeft') ||
+    keys.has('ArrowRight') ||
+    (c.locked && !g.lock) ||
+    (g.lock && g.lock.uid !== r.uid) ||
+    (c.age != null && (g.tilt !== c.tilt || (!g.lock && abs(wrap(g.yaw - c.yaw)) > 0.0001)))
+  )
+    c.manual = true;
+  Object.assign(c, { age: r.age, yaw: g.yaw, tilt: g.tilt, locked: !!g.lock });
+  return c.manual ? null : { r, f, c };
+}
+// One continuous rail per weapon. Knots are keyed to the host's beat
+// clock, not the video frame rate. Fields: beat, side angle, pitch, boom,
+// lens shift. A hold on the second or fourth beat also holds the rail.
+const exchangeRails = {
+  // Staff: descend across the guard, crane up to read the sidestep.
+  1: [
+    [0, 1.28, 0.42, 214, 0],
+    [1.24, 1.78, 0.13, 168, 0.04],
+    [2.7, 2.02, 0.48, 201, 0],
+    [3.92, 1.56, 0.21, 178, 0.03],
+    [4.59, 1.25, 0.065, 152, 0.06],
+    [5, 1.28, 0.19, 186, 0.02],
+  ],
+  // Spear: travel alongside the thrust before looking down the shaft.
+  2: [
+    [0, 1.28, 0.18, 232, 0.02],
+    [1.6, 0.98, 0.075, 201, 0.06],
+    [2.66, 1.65, 0.37, 228, 0],
+    [3.48, 1.96, 0.28, 197, 0.02],
+    [4.57, 1.72, 0.09, 165, 0.03],
+    [5, 1.49, 0.18, 208, 0],
+  ],
+  // Baton: a shorter, closer pass with a low return under the check.
+  3: [
+    [0, 1.28, 0.23, 176, 0],
+    [0.61, 1.62, 0.14, 141, 0.03],
+    [1.83, 2.1, 0.33, 172, 0.01],
+    [2.75, 1.8, 0.42, 158, 0],
+    [3.6, 1.43, 0.18, 143, 0.03],
+    [4.56, 1.1, 0.045, 129, 0.04],
+    [5, 1.31, 0.17, 167, 0],
+  ],
+};
+function exchangeDirection(g, { r, f, c }, s, base, dt) {
+  const t = r.beat + clamp(r.u),
+    rail = exchangeRails[r.weapon];
+  let i = 1;
+  while (i < rail.length - 1 && t > rail[i][0]) i++;
+  const a = rail[i - 1],
+    b = rail[i],
+    u = smooth(a[0], b[0], t);
+  const yaw = r.dir + PI / 2 + c.side * mix(a[1], b[1], u);
+  const pitch = mix(a[2], b[2], u),
+    focus = mix(a[4], b[4], u);
+  const p = g.p,
+    points = [],
+    age = r.point ? max(0, g.time - r.at) : Infinity;
+  stageGroup(s, [p], points, age, r.point);
+  s.subjects = [r.uid];
+  // Compute the view bounds from the solved grips, including the back end
+  // of a sliding spear and the variable length of the opening baton.
+  for (const o of [p, f]) {
+    const m = o.paired;
+    if (!m) {
+      points.push([o.x, o.y, 0, 13], [o.x, o.y, 71 * PairRig.size(o), 12]);
+      continue;
+    }
+    const rod = PairRig.rod(o, m);
+    const torso = Ink3.frame(rod.b, m.hip, m.twist, m.lean, m.bank);
+    const head = Ink3.pt(torso, [0, 30.8, 0]);
+    points.push([head[0], head[2], head[1], 16 * PairRig.size(o)]);
+    for (const foot of m.feet) {
+      const v = Ink3.pt(rod.b, foot);
+      points.push([v[0], v[2], v[1], 10]);
+    }
+    for (const v of [rod.a, rod.tip]) points.push([v[0], v[2], v[1], 5]);
+  }
+  // The mark is the last verified contact, never an inferred hit on a miss.
+  const pull = 1 - smooth(0.035, 0.24, age);
+  const lead = 0.47 + 0.09 * smooth(1.5, 2.5, t) - 0.09 * smooth(2.8, 3.5, t) + 0.1 * smooth(3.7, 4.55, t);
+  let x = mix(p.x, f.x, lead),
+    y = mix(p.y, f.y, lead),
+    h = 38;
+  if (pull) {
+    x += clamp(r.point.x - x, -26, 26) * 0.28 * pull;
+    y += clamp(r.point.y - y, -26, 26) * 0.28 * pull;
+    h += clamp(r.point.z - h, -14, 14) * 0.3 * pull;
+  }
+  [x, y, h] = groupAim(points, x, y, h, yaw, 0);
+  const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H)) * (1 + focus);
+  const fit = safeBoom(points, x, y, h, cos(yaw), sin(yaw), cos(pitch), sin(pitch), focal);
+  // Release extra headroom slowly so a blade passing the camera does not
+  // cause a one-frame zoom. The final damped frustum gets checked again.
+  c.reserve = max(fit, c.reserve - dt * 64);
+  const boom = max(c.reserve, mix(a[3], b[3], u) - pull * (r.beat === 4 ? 10 : 5));
+  return { x, y, h, pitch, boom, focus, orbit: wrap(yaw - base), weight: 1, speed: 12, arc: 1.75 };
 }
 // See the two outside parries and their counters in the same frame. Use
 // the centre fighter's line to carry the shot into the airborne exchange.
@@ -1240,7 +1357,10 @@ function silkDirection(g, m, s, base) {
 
 function actionCamera(g, dt) {
   if (g.paper || !g.view || g.take?.round !== g.round) g.take = null;
-  if (g.paper || !g.view) return;
+  if (g.paper || !g.view) {
+    g.exchangeLook = null;
+    return;
+  }
   const p = g.p,
     opener = g.training?.trio ? g.team.find((s) => s.p.airAction?.role === 1)?.p || p : p,
     r = !g.won && localRelay(g),
@@ -1273,7 +1393,8 @@ function actionCamera(g, dt) {
     age < 1.16 && !g.won && [pass.wing, pass.guard].includes(p.pid)
       ? (g.party || g.team || []).filter((q) => q.id === pass.guard || q.id === pass.wing).map((q) => q.p)
       : [];
-  if (!a && !r && !opening && !shot && !silk && !troupe && !g.take && pair.length !== 2) return;
+  const exchange = localExchange(g, base);
+  if (!a && !r && !opening && !shot && !silk && !troupe && !exchange && !g.take && pair.length !== 2) return;
   const s = (g.take ??= {
     round: g.round,
     weight: 0,
@@ -1294,7 +1415,8 @@ function actionCamera(g, dt) {
     speed = 15,
     arc = 3.6,
     focus = 0;
-  if ((s.boss || s.silk || s.principals) && s.base != null) s.orbit = wrap(s.orbit + s.base - base);
+  if ((s.boss || s.silk || s.principals) && s.base != null && !g.exchangeLook?.manual)
+    s.orbit = wrap(s.orbit + s.base - base);
   s.base = base;
   s.fitPoints = s.principals = s.contact = s.subjects = null;
   if (troupe) s.troupe = true;
@@ -1325,6 +1447,12 @@ function actionCamera(g, dt) {
       s,
       base,
     ));
+    s.reveal = null;
+  } else if (exchange) {
+    ({ x, y, h, pitch, boom, weight, orbit, speed, arc, focus } = exchangeDirection(g, exchange, s, base, dt));
+    if (!s.weight && g.training?.paired && g.time < 0.2)
+      Object.assign(s, { x, y, h, pitch, orbit, weight, dist: boom, lens: focus });
+    s.pairExit = 0;
     s.reveal = null;
   } else if (pair.length === 2 && a?.kind !== 'ultimate') {
     // Track the flank in a single plane. Let the exchange pull focus to
@@ -1381,9 +1509,19 @@ function actionCamera(g, dt) {
   // Rate limits also absorb skipped or late snapshots on LAN.
   s.bound = !!(shot?.bound && g.boss);
   s.boss = shot?.kind || null;
-  if (!shot && !silk && !r && !opening && !a && s.silkSerial != null) {
+  if (!shot && !silk && !r && !opening && !a && !exchange && s.silkSerial != null) {
     arc = 2.48;
     speed = 8;
+  }
+  // Let the last thrust settle before handing back the ordinary boom.
+  // A drag, camera key or new action takes precedence immediately.
+  if (!exchange && s.pairExit != null) {
+    if (weight || g.exchangeLook?.manual || !g.fp) s.pairExit = null;
+    else {
+      s.pairExit += dt;
+      speed = 2.5 + 12.5 * smooth(0.035, 0.43, s.pairExit);
+      arc = 1.8;
+    }
   }
   s.silk = silk?.kind || null;
   if (s.principals) {
@@ -1458,7 +1596,12 @@ function frameCamera() {
     69 + (g.high || 0) + pull * 11 - 3.6 * p.form.brace + counter * 3 + (shot?.height || 0),
     shoulder,
   );
-  const offset = shoulder * mix(37, 15, narrow) * (1 - lock * 0.22) * (1 - close);
+  // In the drill the opponent finishes on screen left. The normal
+  // over-shoulder offset would crop the spear partner on portrait phones.
+  const drill = g.training?.paired && g.lock && g.training.foe === g.lock;
+  const offset = drill
+    ? shoulder * clamp((g.lock.x - p.x) * cs + (g.lock.y - p.y) * si, -142, 142) * 0.5
+    : shoulder * mix(37, 15, narrow) * (1 - lock * 0.22) * (1 - close);
   const x = mix(p.x + cs * offset + v * (shot?.x || 0), take?.x || 0, focus),
     y = mix(p.y + si * offset + v * (shot?.y || 0), take?.y || 0, focus),
     z = mix(followZ, take?.h || 0, focus);

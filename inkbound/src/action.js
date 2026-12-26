@@ -1,3 +1,36 @@
+// The marker board and the Canvas fallback share these joint projections.
+// Solve the hinges in model space first: projecting an elbow after a 2D
+// length constraint would move the closed hand off the pole in depth.
+function projectPair(o, x, y, scale, facing) {
+  const m = o.paired;
+  if (!m) return null;
+  const { frame, pt, bend, A, I } = Ink3;
+  const rod = PairRig.rod(o, m),
+    torso = frame(I, m.hip, m.twist, m.lean, m.bank),
+    width = o.kind === 'guard' || o.kind === 'brute' ? 6.31 : 3.31;
+  const local = ([px, h, py]) => {
+    const q = project(px, py, h);
+    return [((q.x - x) * facing) / scale, (q.y - y) / scale];
+  };
+  const joint = (v) => local(pt(rod.b, v));
+  const palm = local(rod.palm), arms = [], legs = [];
+  for (const k of [-1, 1]) {
+    const j = k < 0 ? 0 : 1;
+    const shoulder = pt(torso, [k * width, 15, 0]);
+    const target = A(shoulder, k < 0 ? m.wrist : m.guard);
+    const [elbow, wrist] = bend(shoulder, target, m.elbows[j], 12.35, 11.62);
+    const hand = k === m.s ? palm : joint(wrist);
+    arms.push({ shoulder: joint(shoulder), elbow: joint(elbow), hand });
+    const thigh = A(m.hip, [k * 2.72, 0, -k * m.twist * 2]);
+    const [knee, toe] = bend(thigh, m.feet[j], m.knees[j], 15.9, 15.36);
+    legs.push({ knee: joint(knee), toe: joint(toe) });
+  }
+  return {
+    a: local(rod.a), tip: local(rod.tip), palm, arms, legs,
+    hip: joint(m.hip), neck: joint(pt(torso, [0, 15, 0])), head: joint(pt(torso, [0, 30.8, 0])),
+    arm: m.weapon, ext: m.ext, heldBoth: m.heldBoth,
+  };
+}
 function drawEnemy(f) {
   const height = f.juggle?.z || 0,
     q = screenPoint(f, height),
@@ -31,6 +64,8 @@ function drawEnemy(f) {
   const lift = f.juggle ? 0 : (recoil?.z || 0) + (martial?.lift || 0) * s;
   fighter(x, y - lift * k, s * k, facing, f.phase, f.kind, {
     tech: martial,
+    pair: projectPair(f, x, y - lift * k, s * k, facing),
+    time: g.time,
     rod:
       f.snare && f.arm && g.paper
         ? Snared.shaft(f, martial).map(([px, h, py]) => {
@@ -197,7 +232,12 @@ function drawParticle(f) {
     c.restore();
     return;
   }
-  const z = f.type === 'number' ? f.z + 42 * t : max(1, (f.z || 0) + (f.vz || 0) * dt - 360 * dt * dt);
+  // Keep the parry mark on the recorded point of contact. Only the
+  // individual flecks fall away from this point during the flash.
+  const hit = f.type === 'parry' && G.exchangePair?.point;
+  const z = hit && dist(f, hit) < 0.01
+    ? hit.z
+    : f.type === 'number' ? f.z + 42 * t : max(1, (f.z || 0) + (f.vz || 0) * dt - 360 * dt * dt);
   const q = project(f.x + (f.vx || 0) * dt, f.y + (f.vy || 0) * dt, z);
   if (!visible(q) || q.k > 16) return;
   const k = q.k,
@@ -386,6 +426,17 @@ function drawActors() {
       }
   add(p, 'hero', 144);
   add(g.buddy, 'buddy', 145);
+  // A companion may pass in front of the far fighter in the fixed
+  // projection. Clear only the silhouette and the current contact.
+  const marks = [];
+  if (g.exchangePair) {
+    for (const { o, kind } of queue) {
+      if ((kind === 'hero' || kind === 'enemy') && o.paired)
+        marks.push(screenPoint(o, 32 * PairRig.size(o)), screenPoint(o, 58 * PairRig.size(o)));
+    }
+    const r = g.exchangePair;
+    if (r.point && g.time - r.at < 0.2) marks.push(screenPoint(r.point, r.point.z));
+  }
   for (let o of g.fx) if (['step', 'ghost'].includes(o.type)) drawParticle(o);
   queue.sort((a, b) => b.q.d - a.q.d);
   for (let { o, q, kind } of queue) {
@@ -461,6 +512,7 @@ function drawActors() {
         if (p.charge >= 100) glow(q.x, q.y - 25 * q.k, 53 * q.k, '#ffb644', 0.34);
         fighter(root.x, root.y, root.k * 1.11, facing, p.phase, 'hero', {
           walk: p.walk,
+          pair: projectPair(p, root.x, root.y, root.k * 1.11, facing),
           marker: g.paper,
           cloak,
           sweep: turning ? paperSweep(p, root, facing) : p.silk ? boundCloak(p, root, facing) : null,
@@ -494,6 +546,10 @@ function drawActors() {
         const b = screenPoint(o, o.z + (pet === 2 ? 4 : 0));
         if (b.den > 24) {
           const k = b.k * Companions.size(g) * 1.14;
+          for (const m of marks) {
+            const overlap = hypot(m.x - b.x, m.y - b.y + 22 * k) / (18 * m.k + 26 * k);
+            c.globalAlpha = min(c.globalAlpha, 0.13 + 0.87 * smooth(0.55, 1.24, overlap));
+          }
           spirit(b.x, b.y, k, o.face, t, pet, g.tier, min(1, o.power), o.pose);
         }
         break;

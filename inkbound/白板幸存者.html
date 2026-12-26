@@ -3001,6 +3001,29 @@ function paperHat(tuck) {
   disc(0, -13, 1.54, '#ffc652', ink, 1.03);
   c.restore();
 }
+// Use the solved endpoints for the shaft, independently of the hands.
+// The grip slides along the spear and is not at the centre of the baton.
+function pairedWeapon(pair, col, hero, t) {
+  const { a, tip, arm, ext } = pair;
+  const dx = tip[0] - a[0], dy = tip[1] - a[1], span = hypot(dx, dy);
+  const accent = hero ? scarlet : '#198c97';
+  line([...a, ...tip], '#fffef0de', arm === 1 ? 8.2 : 6.5);
+  if (span > 0.1) {
+    c.save();
+    c.translate(...a);
+    c.rotate(atan2(dy, dx));
+    c.scale(span / (Arms.butt[arm] + Arms.reach(arm, ext)), 1);
+    c.translate(Arms.butt[arm], 0);
+    Arms.flat(arm, ext, t);
+    c.restore();
+  }
+  // The butt mark stays round even when a shaft points at the camera.
+  disc(...a, arm === 1 ? 2.95 : 2.35, accent, ink, 1.25);
+  for (const { hand } of pair.arms) {
+    const grip = hand === pair.palm || pair.heldBoth;
+    disc(...hand, grip ? 3.9 : 3.2, col, grip ? accent : cream, grip ? 1.35 : 0.9);
+  }
+}
 function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
   c.save();
   c.translate(x, y);
@@ -3011,13 +3034,14 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     archer = kind === 'archer',
     runner = kind === 'runner',
     act = opts.tech,
+    pair = opts.pair,
     wt = act?.weight || 0,
     slash = act ? 0 : opts.swing || 0,
     move = opts.walk ?? 1;
   const col = opts.color || ink,
     stroke = boss ? 6.4 : brute ? 8.6 : hero ? 6 : 5,
     form = opts.form,
-    tuck = form?.tuck || 0,
+    tuck = pair ? 0 : form?.tuck || 0,
     jump = (opts.jump || 0) * (1 - tuck);
   if (tuck) {
     c.translate(0, -31);
@@ -3045,9 +3069,11 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     lean += opts.recoil.lean * 26;
     bodyY += opts.recoil.bend * 7;
   }
-  const hx = lean + 2,
-    hy = bodyY - 31 + sin(phase) * 0.55 + 14 * tuck;
-  if (hero && opts.cloak) paperRobe(lean, hy + 15, opts.time, clamp(move * 0.8 + jump), tuck, opts.sweep);
+  if (pair) lean = pair.neck[0];
+  const hx = pair ? pair.head[0] : lean + 2,
+    hy = pair ? pair.head[1] : bodyY - 31 + sin(phase) * 0.55 + 14 * tuck,
+    neckY = pair ? pair.neck[1] : hy + 15;
+  if (hero && opts.cloak) paperRobe(lean, neckY, opts.time, clamp(move * 0.8 + jump), tuck, opts.sweep);
   if (boss) {
     c.save();
     c.translate(0, -38);
@@ -3062,6 +3088,12 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
     path('M-10 -49 Q-26 -25 -25 -1 L-11 -9 -3 -3 2 -11 25 -4 Q12 -24 11 -44Z', col);
   }
   for (const k of [-1, 1]) {
+    if (pair) {
+      const { knee, toe } = pair.legs[k < 0 ? 0 : 1];
+      line([...pair.hip, ...knee, ...toe], col, stroke);
+      line([...toe, toe[0] + 3.5, toe[1] + 0.8], col, stroke);
+      continue;
+    }
     const v = k * stride,
       step = max(0, -k * cos(phase)) * move;
     let foot = k * 10 * (1 - move) + v * 17 + 2 * k,
@@ -3107,8 +3139,12 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       line([foot + 1, footY + 2, foot + 7, footY - 4 * wt], scarlet, 1.6);
     } else if (hero || brute) line([foot, footY, foot + 4, footY], col, stroke);
   }
-  line([0, bodyY, lean, hy + 9], col, brute ? 14 : stroke + 1);
-  if (archer) {
+  if (!pair) line([0, bodyY, lean, hy + 9], col, brute ? 14 : stroke + 1);
+  if (pair) {
+    line([...pair.hip, ...pair.neck, ...pair.head], col, brute ? 14 : stroke + 1);
+    for (const { shoulder, elbow, hand } of pair.arms)
+      line([...pair.neck, ...shoulder, ...elbow, ...hand], col, stroke * 0.86);
+  } else if (archer) {
     const pull = opts.pull || 0;
     line([lean, hy + 13, 23, hy + 14], col, stroke - 1);
     line([lean, hy + 12, -6, hy + 18, 13 - 12 * pull, hy + 14], col, stroke - 1);
@@ -3255,12 +3291,12 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
   }
   if (hero && opts.cloak) {
     c.save();
-    c.translate(lean, hy + 15);
+    c.translate(lean, neckY);
     path('M-11 -4 Q-2 -1 11 -4 L9 3 Q1 10 -11 3Z', scarlet, ink, 1.53);
     disc(-7, 2, 2.5, '#ffc559', ink, 1.14);
     c.restore();
   } else if (hero)
-    scarf(lean, hy + 15, opts.time ?? phase * 0.23, (opts.awake ?? 1) * (1 - 0.55 * tuck), scarlet, 1);
+    scarf(lean, neckY, opts.time ?? phase * 0.23, (opts.awake ?? 1) * (1 - 0.55 * tuck), scarlet, 1);
   if (runner) scarf(lean, hy + 13, phase * 0.35, 0.65, '#514544', 0.55);
   c.save();
   c.translate(hx, hy);
@@ -3291,6 +3327,9 @@ function fighter(x, y, scale, facing, phase, kind = 'hero', opts = {}) {
       '#ffdf98',
     );
   c.restore();
+  // A vertical thrust projects across the wielder's face on the board.
+  // Preserve the exact grip and pole over the dry ink in this projection.
+  if (pair) pairedWeapon(pair, col, hero, opts.time);
   c.restore();
 }
 function spirit(x, y, scale, facing, t, id = 0, tier = 0, power = 0, motion = Companions.homePose()) {
@@ -4330,8 +4369,8 @@ const ForgeFX = (() => {
     session = null;
     for (const k in next) next[k] = 0;
   }
-  function ready(g) {
-    if (!g || mode !== 'play' || !Forge.active()) return false;
+  function ready(g, contact = false) {
+    if (!g || mode !== 'play' || (!(contact && g.exchangePair) && !Forge.active())) return false;
     if (g !== session || g.time < time) {
       poses.clear(); last.clear();
       session = g;
@@ -4380,9 +4419,10 @@ const ForgeFX = (() => {
   // Only actual combat cues can trigger impacts. A swing alone gets air and
   // shoulder mechanism sounds. This also accepts the host's replicated cues.
   function strike(key, vol, rate) {
-    if (!ready(G)) return;
+    if (!ready(G, true)) return;
+    if (G.exchangePair && key === 'crack') cue('step', .27, .91, .18);
     const power = clamp(vol), tune = clamp(1 + (rate - 1) * .54, .78, 1.23);
-    if (key === 'landKick' || key === 'kick' || key === 'splitWood' || (key === 'quake' && vol >= .88)) {
+    if ((G.exchangePair?.done === 'counter' && key === 'crack') || key === 'landKick' || key === 'kick' || key === 'splitWood' || (key === 'quake' && vol >= .88)) {
       cue('heavy', .59 * power, tune, .118);
     } else if (key === 'hit' || key === 'crack' || key === 'splat') {
       if (time - (last.get('heavy') ?? -1) > .066) cue('hit', .65 * power, tune, .084);
@@ -4960,7 +5000,7 @@ const Arms = (() => {
     butt = [29, 39, 30, 8];
   const reach = (id, extension = 1) => [57, 64, 84, 14 + 27 * extension][id] || 57;
   const extension = (u = 0) => smooth(0.03, 0.225, u) * (1 - smooth(0.82, 0.99, u));
-  const deploy = (p) =>
+  const deploy = (p) => p.paired ? p.paired.ext :
     p.weapon !== 3
       ? 1
       : Math.max(
@@ -4979,6 +5019,8 @@ const Arms = (() => {
     if (!playing()) return;
     if (id != null && !valid(id)) return;
     if (Net.action('weapon', id)) return;
+    if (G.training?.paired) return Paired.practice(id || cycle(G.p.weapon));
+    if (G.p.paired) Paired.stop(G);
     const p = G.p;
     if (id == null && p.silk && Silk.follow('seize')) return;
     if (id == null) id = cycle(p.nextArm ?? p.weapon);
@@ -5789,6 +5831,7 @@ const Technique = (() => {
     return a.relayStep ? Relay.fit(a, pose, u, airHeight) : pose;
   }
   function state(p) {
+    if(p.paired)return p.paired;
     if (p.silk) return Silk.pose(p);
     if (p.airAction?.breach) return p.airAction.motion;
     if (p.mantle) return Cloak.pose(p);
@@ -5889,6 +5932,7 @@ const Technique = (() => {
     };
   }
   function stagger(f) {
+    if(f.paired)return null;
     if (f.juggle) return null;
     const r = f.reaction;
     if (!r) return null;
@@ -6287,7 +6331,7 @@ const Tactics = (() => {
   // fighter volunteers a stroke. Explicit attacks and counters stay manual.
   const sectors = new WeakMap();
   const radius = (p) => 158 + Arms.reach(p.weapon) + min(38, stat('giant') * 14);
-  const live = (f) =>
+  const live = (f) => !f?.paired &&
     f && f.hp > 0 && !f.flying && !f.juggle && !(f.ward > 0) && !(f.kind === 'boss' && Crown.protect(f));
   function lookout(g, p, dt) {
     if (g.training) return;
@@ -13350,7 +13394,7 @@ const Clash = (() => {
   function arm(m, k, big) {
     const torso = frame(I, m.hip, m.twist, m.lean, m.bank);
     const shoulder = pt(torso, [k * (big ? 6.31 : 3.31), 15, 0]);
-    return bend(shoulder, A(shoulder, k === -1 ? m.wrist : m.guard), [k * 0.54, -0.8, -1], 12.35, 11.62);
+    return bend(shoulder, A(shoulder, k === -1 ? m.wrist : m.guard), m.elbows?.[k===1?1:0] || [k * 0.54, -0.8, -1], 12.35, 11.62);
   }
   function body(f, p, m) {
     const s = scale(f),
@@ -13382,7 +13426,7 @@ const Clash = (() => {
         foot[2] += (k === m.s ? 1.13 : -0.5) * m.step * w * m.drive;
       }
       const goal = m?.feet ? blend(foot, m.feet[k === 1 ? 1 : 0], w) : foot;
-      const pole = m?.feet ? blend([k * 0.39, 0.065, 0.9], [k * 0.35, 0.16, 1], w) : [k * 0.39, 0.065, 0.9];
+      const pole = m?.feet ? blend([k * 0.39, 0.065, 0.9], m.knees?.[k===1?1:0] || [k * 0.35, 0.16, 1], w) : [k * 0.39, 0.065, 0.9];
       const [knee, toe] = bend(joint, goal, pole, 15.9, 15.36);
       const leg = m?.leg ? Technique.legs(m, k, hip, m.lift / 18) : null;
       const ankle = pt(base, leg ? blend(toe, leg.toe, w) : toe);
@@ -13420,6 +13464,7 @@ const Clash = (() => {
     return best;
   }
   function shaftFrame(base, hand, m, id) {
+    if(m?.paired)return Arms.mount(frame(base,hand,m.lat,PI/2-m.up),id,m.ext,m.slide);
     const striking = m?.kind === 'staff' || m?.kind === 'thrust';
     const w = m?.weight || 0;
     const tilt = striking ? (m.pitch ?? (id === 2 ? 1.69 : 1.84)) : m?.kind === 'cover' ? 0.98 : 0.36;
@@ -14241,6 +14286,705 @@ const Stunts = (() => {
 
 </script>
 <script>
+// Generated by making/bake-pairs.cjs from synchronized sources.
+const PairData=[null,{"title":"Kettukaripayattu","source":"https://commons.wikimedia.org/wiki/File:Kettukaripayattu.webm","author":"adhithya kiran","license":"CC0 1.0","start":6.514,"seconds":1.251,"hit":0.6,"events":[{"t":0.2,"kind":"guard","by":1},{"t":0.33333,"kind":"counter","by":1},{"t":0.4,"kind":"guard","by":0},{"t":0.6,"kind":"guard","by":0},{"t":0.8,"kind":"counter","by":0},{"t":0.93333,"kind":"evade","by":1}],"tracks":[{"planted":1,"samples":[[-34,249,-190,689,373,162,68,-129,115,1,-127,14,108,-132,4,7,-114,-60,17,2,65,117,2,-158,-22,9,69,8,-4,37,239,-625,-101],[-34,252,-179,611,383,171,61,-109,138,2,-120,33,100,-127,12,12,-110,-66,3,8,46,104,5,-136,-22,3,74,2,-8,50,247,-629,-49],[-35,259,-164,505,389,181,50,-78,168,3,-106,60,91,-118,24,19,-106,-70,-13,19,14,87,10,-100,-24,-7,80,-7,-11,62,258,-638,29],[-35,268,-146,418,393,174,37,-43,196,0,-84,88,80,-103,40,29,-106,-64,-24,30,-16,74,10,-61,-27,-16,82,-16,-11,68,266,-656,109],[-34,274,-130,365,403,131,18,-11,217,-7,-60,108,66,-82,58,40,-109,-48,-31,29,-30,70,6,-28,-25,-19,81,-19,-10,66,269,-687,160],[-32,277,-115,320,422,59,-2,10,229,-16,-41,119,46,-57,78,49,-110,-22,-38,18,-30,77,2,1,-17,-20,75,-17,-11,61,263,-733,158],[-29,278,-101,254,438,7,-15,16,235,-22,-32,122,26,-33,100,53,-107,13,-43,6,-28,93,2,28,-10,-21,70,-15,-12,57,246,-805,90],[-26,278,-87,148,442,12,-17,7,236,-22,-35,121,12,-11,125,51,-97,50,-45,1,-30,115,6,51,-8,-23,67,-14,-12,55,218,-931,-56],[-23,278,-72,24,429,66,-10,-10,230,-19,-49,114,3,8,153,45,-81,80,-45,0,-39,144,14,71,-9,-23,67,-11,-10,55,191,-919,-166],[-20,277,-58,-79,407,133,-1,-28,218,-17,-69,103,-3,24,181,36,-60,102,-44,1,-52,171,21,86,-13,-21,67,-7,-6,54,175,-543,-82],[-16,277,-45,-176,391,191,3,-41,204,-18,-86,92,-6,36,200,30,-44,115,-49,2,-68,188,26,93,-18,-16,65,-4,-2,54,173,504,382],[-13,276,-34,-299,393,238,0,-45,195,-22,-95,85,-6,43,202,30,-39,119,-66,4,-87,191,25,91,-25,-8,61,-3,2,54,175,993,632],[-10,275,-25,-437,416,266,-7,-44,190,-27,-97,81,-8,47,188,32,-43,117,-96,6,-103,181,18,83,-32,1,58,-5,5,55,171,1150,710],[-7,273,-17,-561,451,276,-17,-41,185,-34,-98,77,-13,44,167,33,-52,111,-122,8,-113,166,10,73,-38,6,55,-8,7,55,160,1148,652],[-5,272,-10,-658,484,278,-27,-33,178,-41,-97,75,-19,30,146,33,-68,97,-136,11,-119,154,4,63,-42,8,54,-12,7,52,143,1176,464],[-3,271,-4,-724,507,278,-35,-17,174,-49,-90,77,-24,1,130,32,-89,75,-143,14,-123,148,1,57,-45,7,53,-16,8,50,127,1214,95],[-1,266,0,-758,519,276,-40,3,174,-54,-80,84,-28,-26,124,31,-106,56,-145,18,-127,150,1,56,-49,8,54,-19,8,50,124,1234,-314],[-1,259,1,-761,526,275,-41,19,177,-56,-69,92,-33,-39,127,28,-113,52,-148,19,-129,154,1,60,-54,11,56,-21,8,52,128,1218,-562],[0,251,-1,-741,532,280,-40,29,183,-55,-61,100,-36,-38,135,25,-112,58,-147,18,-128,158,2,67,-58,13,61,-23,9,57,132,1191,-638],[0,245,-4,-702,534,293,-35,34,186,-52,-56,104,-32,-31,144,26,-107,67,-137,15,-125,162,4,72,-58,14,67,-24,10,63,136,1178,-574],[-1,242,-5,-648,526,307,-30,28,184,-48,-61,101,-22,-19,155,31,-98,76,-119,12,-120,168,7,74,-53,13,71,-22,11,67,140,1159,-362],[-3,245,-4,-587,509,316,-23,6,177,-43,-76,89,-9,-3,167,36,-85,87,-99,10,-119,178,11,74,-47,10,73,-18,11,66,151,1104,-21],[-7,254,1,-521,483,321,-15,-28,165,-38,-96,68,1,7,180,40,-73,97,-79,9,-123,194,15,72,-39,4,70,-14,8,61,171,1020,315],[-12,267,8,-447,458,322,-4,-64,152,-31,-112,46,8,7,192,41,-68,102,-58,10,-131,211,19,67,-31,-6,65,-10,2,53,193,932,540],[-17,280,15,-372,441,318,6,-90,142,-25,-122,29,13,3,199,42,-67,103,-39,12,-139,218,20,58,-24,-17,61,-8,-5,48,208,879,660],[-23,285,22,-299,435,303,13,-102,135,-22,-126,19,15,5,194,44,-67,100,-25,16,-135,207,19,46,-22,-27,61,-8,-11,47,214,917,716],[-28,282,28,-211,437,261,13,-101,132,-22,-126,17,17,7,172,48,-73,87,-20,22,-116,176,18,31,-23,-36,67,-7,-17,52,210,884,650],[-33,273,34,-88,443,187,9,-93,134,-24,-125,21,19,2,132,54,-87,57,-22,30,-85,135,22,13,-22,-41,77,-2,-21,63,202,566,400],[-37,263,39,71,452,91,3,-78,138,-27,-123,29,22,-11,92,58,-101,19,-38,36,-54,98,30,-4,-10,-39,89,11,-23,76,205,-390,-56],[-40,255,44,234,462,-8,-6,-61,142,-32,-119,37,23,-23,66,57,-108,-15,-63,39,-26,72,40,-15,12,-33,99,29,-23,88,217,-802,-188],[-42,251,46,343,470,-86,-15,-48,144,-37,-116,44,22,-32,54,56,-110,-34,-84,39,-6,57,46,-21,31,-26,105,44,-22,97,230,-906,-167]]},{"planted":0,"samples":[[28,235,97,-387,79,-80,-39,-100,-66,-38,-97,37,-19,-171,13,51,-97,5,-67,0,-36,88,0,106,-4,-10,97,44,33,63,211,851,-344],[27,242,93,-387,83,-82,-41,-85,-71,-35,-100,28,-18,-149,17,62,-90,2,-67,0,-34,88,0,107,-4,-8,92,41,31,59,217,826,-300],[25,250,86,-387,93,-85,-42,-65,-75,-34,-103,18,-15,-122,26,70,-84,-5,-66,0,-31,89,0,109,-3,-7,88,37,28,54,226,794,-253],[23,254,79,-387,111,-90,-41,-49,-74,-32,-105,12,-11,-100,39,72,-83,-12,-65,0,-28,89,0,110,-3,-5,85,35,26,51,235,768,-222],[21,256,72,-384,132,-95,-39,-39,-66,-29,-106,14,-7,-89,52,68,-86,-16,-64,0,-24,89,0,110,-3,-4,84,35,25,50,240,757,-212],[19,257,65,-370,150,-100,-37,-35,-54,-23,-105,21,-5,-88,61,64,-89,-17,-63,0,-21,89,0,110,-2,-3,84,34,25,49,237,772,-226],[17,258,57,-319,164,-104,-35,-30,-37,-18,-103,27,-3,-92,68,61,-91,-15,-62,0,-18,89,0,110,-2,-2,83,34,24,48,226,831,-282],[15,259,51,-206,179,-108,-31,-18,-9,-20,-99,31,0,-97,76,58,-94,-11,-61,0,-14,89,0,111,-2,-1,82,33,23,47,211,959,-406],[13,260,44,-23,194,-112,-23,2,25,-29,-89,40,2,-102,86,55,-96,-5,-60,0,-11,90,0,112,-2,0,81,32,23,46,195,956,-454],[11,259,37,202,210,-118,-9,22,60,-35,-74,61,5,-105,95,52,-98,0,-59,0,-8,90,0,114,-2,1,82,32,24,46,186,588,-236],[9,256,31,404,227,-123,4,36,89,-31,-61,81,8,-107,103,49,-99,7,-59,0,-6,91,0,116,-2,2,85,33,25,47,185,-402,454],[8,253,27,522,241,-128,11,41,108,-25,-56,91,10,-107,111,47,-100,12,-58,0,-5,91,0,117,-2,2,87,35,27,49,186,-850,806],[7,249,23,557,253,-132,13,37,114,-23,-59,90,11,-105,115,46,-100,16,-58,0,-5,91,0,117,-2,3,90,36,29,51,180,-1011,902],[6,244,19,533,261,-135,12,24,110,-24,-68,79,11,-95,115,46,-98,20,-58,0,-4,91,0,117,-2,3,93,38,31,54,166,-1072,785],[4,237,15,473,269,-137,9,0,100,-28,-81,56,10,-67,113,46,-91,30,-58,0,-3,91,0,119,-2,4,97,41,34,57,146,-997,587],[3,227,10,398,275,-139,6,-32,89,-34,-93,25,10,-19,113,47,-74,50,-57,0,-1,92,0,120,-2,5,102,43,39,61,138,-524,399],[2,217,6,339,280,-140,4,-62,81,-38,-99,-1,10,30,113,48,-51,74,-57,0,1,93,0,122,-2,7,108,46,43,64,158,614,640],[1,208,2,312,282,-140,3,-78,77,-40,-101,-14,11,61,114,48,-32,90,-56,0,2,93,0,124,-2,8,112,48,47,66,181,1196,844],[0,203,0,305,283,-139,3,-83,77,-41,-102,-17,11,74,114,49,-23,96,-56,0,3,93,0,125,-2,9,115,50,50,67,193,1395,946],[-1,201,-3,299,286,-139,2,-82,77,-41,-102,-18,10,75,113,49,-22,97,-55,0,5,94,0,127,-2,10,115,50,51,67,193,1394,951],[-1,203,-5,293,288,-140,2,-78,76,-41,-102,-17,10,71,112,49,-26,96,-55,0,7,94,0,127,-2,11,114,49,50,66,187,1394,924],[-1,209,-5,301,283,-138,2,-69,77,-40,-101,-12,10,59,111,48,-35,90,-54,0,9,94,0,127,-2,11,111,48,48,65,173,1198,806],[-1,219,-4,337,270,-135,4,-49,80,-37,-97,5,10,35,111,48,-52,76,-54,0,10,93,0,125,-2,11,106,45,43,62,150,624,594],[-1,232,-3,399,251,-130,6,-17,87,-33,-88,35,9,-1,109,47,-73,54,-53,0,13,93,0,123,-2,10,98,41,36,57,130,-513,347],[-1,247,-3,451,225,-123,7,14,93,-31,-73,65,9,-34,108,47,-89,33,-52,0,17,92,0,119,-2,10,88,35,29,49,131,-1037,486],[-2,262,-6,452,193,-113,6,33,91,-32,-63,82,10,-48,112,46,-96,27,-51,0,21,90,0,113,-1,9,77,30,22,42,139,-1062,554],[-3,272,-12,390,149,-100,2,35,80,-36,-62,80,13,-46,121,45,-94,33,-50,0,24,88,0,107,-1,9,67,25,17,36,146,-593,391],[-5,279,-19,278,94,-84,-5,24,63,-39,-70,59,17,-38,136,44,-88,47,-50,0,24,87,0,102,-1,8,61,21,13,31,157,431,-31],[-7,281,-25,153,44,-70,-14,4,45,-32,-80,20,21,-30,149,43,-82,59,-51,0,22,86,0,100,-1,7,59,20,12,29,178,850,-125],[-8,281,-29,54,10,-60,-21,-18,29,-13,-82,-25,23,-27,156,42,-78,66,-51,0,19,86,0,101,-1,6,60,21,12,30,200,922,-64],[-9,279,-30,-4,-6,-55,-23,-32,17,8,-78,-59,24,-28,159,42,-77,68,-52,0,17,87,0,102,-1,6,62,21,13,31,216,848,18]]}]},{"title":"[越战越勇]火遍全网的高难度红缨枪对练","source":"https://tv.cctv.com/2024/03/06/VIDEKdoQcJbCBegXrDn0A4kI240306.shtml","author":"央视网 · CCTV-3《越战越勇》 2024-03-06，杨广林、王重凯","license":"原节目未标明开放许可。仅提供双人姿态估计数值供动作研究，不含原片、截图或音频。","start":100.93,"seconds":0.76,"hit":0.52632,"events":[{"t":0.36842,"kind":"evade","by":1},{"t":0.52632,"kind":"guard","by":1},{"t":0.73684,"kind":"counter","by":1},{"t":0.94737,"kind":"counter","by":0}],"tracks":[{"planted":0,"samples":[[0,277,-218,-642,132,-121,-77,-137,-65,-36,-70,-85,11,-81,112,34,-57,40,-51,21,171,67,0,-124,-27,25,38,-20,-1,33,335,663,125],[0,276,-191,-550,93,-100,-77,-139,-38,-39,-73,-70,11,-82,117,34,-56,45,-40,16,161,64,2,-132,-27,25,43,-18,-2,31,318,754,159],[0,275,-159,-425,30,-60,-68,-133,7,-39,-76,-43,4,-81,125,31,-55,53,-34,10,138,66,9,-138,-26,22,51,-13,-4,32,282,882,197],[0,279,-126,-308,-39,-21,-46,-117,59,-34,-77,-6,-8,-78,132,26,-55,60,-32,10,108,77,28,-132,-24,15,60,-9,-5,41,225,829,205],[0,285,-99,-199,-89,0,-14,-89,105,-25,-74,34,-13,-75,132,22,-57,61,-32,15,81,88,51,-104,-22,5,67,-6,-3,57,168,405,175],[0,289,-81,-100,-103,-3,16,-63,133,-15,-67,62,-3,-74,123,24,-61,55,-32,21,62,92,72,-59,-22,-1,75,-7,4,76,139,-630,150],[0,292,-68,-9,-96,-7,34,-44,143,-9,-60,76,16,-75,112,33,-67,48,-32,24,49,91,86,-7,-24,0,81,-9,14,87,141,-1111,201],[0,296,-53,34,-84,12,42,-36,143,-6,-57,78,30,-78,103,41,-72,43,-32,24,34,88,95,40,-25,4,81,-11,27,90,151,-1250,249],[0,299,-36,29,-75,40,43,-41,136,-7,-61,72,29,-85,94,41,-77,37,-32,20,18,85,98,79,-25,8,75,-13,36,87,147,-1237,262],[0,302,-19,-22,-63,65,37,-62,119,-8,-71,54,15,-97,84,33,-81,30,-32,15,1,79,98,113,-25,9,66,-15,44,82,133,-1089,224],[0,302,0,-121,-45,85,25,-92,83,-11,-80,19,-1,-108,74,25,-82,21,-32,8,-19,69,97,148,-25,9,57,-16,49,72,129,-661,148],[0,301,21,-269,-17,98,5,-117,26,-13,-80,-28,-7,-115,69,20,-78,14,-32,3,-39,53,93,181,-26,8,45,-18,50,55,161,256,109],[0,299,43,-438,15,105,-15,-121,-43,-15,-68,-70,-6,-111,76,21,-69,18,-32,1,-61,36,87,206,-28,8,35,-19,46,37,232,547,63],[0,294,66,-599,45,106,-33,-100,-105,-17,-48,-92,-3,-99,98,23,-57,33,-32,0,-84,23,75,217,-29,8,29,-18,39,25,319,523,-2],[0,283,89,-733,77,107,-50,-69,-139,-21,-32,-96,-1,-83,126,26,-46,53,-32,0,-107,15,56,212,-30,8,26,-18,34,21,388,413,-52],[0,267,106,-785,119,108,-67,-56,-132,-26,-31,-87,-3,-70,147,26,-40,69,-32,0,-125,13,35,198,-30,8,26,-18,31,19,409,410,-41],[0,254,118,-758,171,114,-75,-72,-88,-32,-46,-70,-7,-65,151,25,-41,72,-32,0,-136,13,19,183,-30,10,25,-18,32,15,377,488,42],[0,252,125,-660,224,123,-65,-106,-26,-32,-69,-43,-12,-74,137,23,-48,62,-32,0,-142,14,10,172,-30,9,24,-19,30,9,306,640,167],[0,259,131,-534,270,121,-43,-132,30,-29,-87,-13,-19,-90,110,20,-59,44,-30,0,-142,14,4,166,-29,4,24,-19,25,4,221,854,275],[0,266,137,-430,299,115,-22,-141,65,-27,-96,12,-24,-104,85,17,-69,25,-27,1,-139,14,1,163,-29,0,25,-19,21,1,157,1084,331]]},{"planted":1,"samples":[[0,231,-127,-1315,82,50,-99,-111,12,-40,-75,-54,-98,-99,-27,-31,-91,-5,41,0,-240,-56,22,54,-53,-10,-9,-87,32,57,109,346,-127],[0,231,-126,-1252,79,-1,-87,-113,12,-32,-76,-55,-78,-110,-18,-18,-90,-7,46,0,-237,-51,21,54,-53,-14,-12,-82,29,60,122,460,-187],[0,232,-123,-1189,77,-62,-76,-113,15,-25,-76,-56,-55,-123,-8,-4,-89,-11,51,0,-232,-51,20,54,-51,-19,-14,-76,26,62,136,594,-257],[0,235,-118,-1137,79,-100,-70,-109,24,-21,-77,-52,-39,-131,1,4,-90,-13,51,1,-223,-59,22,54,-46,-22,-14,-74,26,64,142,721,-329],[0,241,-111,-1063,86,-107,-67,-99,40,-21,-79,-40,-33,-132,12,7,-90,-14,44,1,-214,-66,25,53,-40,-22,-10,-75,26,66,140,862,-396],[0,248,-102,-925,104,-102,-62,-80,64,-22,-81,-18,-33,-120,27,6,-87,-9,26,3,-206,-59,29,45,-33,-21,2,-73,23,71,134,1037,-430],[0,258,-91,-713,140,-98,-55,-54,91,-26,-75,10,-32,-94,47,6,-75,3,1,10,-201,-33,31,31,-27,-20,22,-64,14,78,134,1017,-368],[0,267,-77,-465,188,-87,-48,-22,116,-32,-57,39,-22,-60,72,10,-54,22,-23,21,-195,5,30,9,-22,-21,46,-47,1,86,148,538,-201],[0,276,-58,-239,241,-60,-41,6,135,-39,-34,63,-4,-29,95,18,-33,40,-40,35,-180,38,27,-10,-18,-24,67,-30,-11,88,173,-631,10],[0,281,-31,-87,293,-44,-36,21,145,-43,-17,77,15,-10,104,25,-17,50,-51,49,-143,53,23,-16,-16,-25,75,-21,-19,82,197,-1200,97],[0,283,-10,-12,349,-55,-42,23,146,-46,-11,77,27,-2,91,29,-9,45,-60,56,-82,52,16,-5,-16,-19,71,-18,-20,69,222,-1341,109],[0,282,-3,71,404,-82,-64,18,143,-53,-8,71,42,-4,59,33,-7,24,-73,56,-2,47,8,12,-15,-2,60,-19,-16,54,268,-1236,94],[0,278,-2,253,444,-112,-90,14,141,-64,-6,66,60,-16,21,39,-10,0,-83,57,86,45,2,21,-8,17,50,-19,-12,40,333,-1103,101],[0,274,2,433,464,-139,-101,9,147,-70,-4,68,75,-35,-9,44,-17,-19,-86,64,168,45,1,19,5,30,43,-18,-10,28,387,-969,119],[0,272,14,556,467,-160,-82,-5,159,-64,-11,76,81,-55,-25,44,-28,-29,-76,78,228,45,1,7,17,34,38,-15,-10,21,403,-833,113],[0,275,32,660,455,-164,-37,-33,161,-44,-31,83,81,-72,-26,41,-38,-30,-55,91,255,45,4,-11,24,35,37,-11,-10,18,374,-685,53],[0,280,55,808,417,-144,16,-72,136,-13,-59,78,80,-84,-19,39,-48,-28,-33,96,251,47,5,-32,24,36,40,-6,-8,18,312,-539,-70],[0,287,81,975,349,-106,52,-113,84,11,-82,56,78,-94,-11,39,-56,-26,-19,93,225,51,10,-54,20,40,45,0,-4,20,240,-436,-248],[0,295,108,1103,261,-111,59,-144,26,19,-93,22,64,-100,-8,32,-63,-25,-20,88,188,54,19,-70,15,42,55,5,-1,26,175,-397,-441],[0,303,130,1147,186,-134,51,-162,-14,16,-95,-4,46,-104,-9,23,-69,-24,-29,86,157,53,30,-79,10,40,67,9,1,33,134,-409,-593]]}]},{"title":"The Expandable Baton (1997) · VP-030-97","source":"https://archive.org/details/gov.ntis.ava20437vnb1","author":"Federal Law Enforcement Training Center","license":"CC0 1.0","start":455.1051051051051,"seconds":1.001001001001001,"hit":0.6,"events":[{"t":0.6,"kind":"guard","by":0}],"tracks":[{"planted":0,"samples":[[0,273,-28,-670,-69,119,-3,-52,98,-53,-91,26,-73,-23,78,-8,-91,58,-22,0,-90,59,0,111,-51,-12,47,7,13,46,86,415,799],[0,271,-28,-699,-61,119,-7,-52,98,-55,-90,24,-72,-20,76,-9,-91,59,-22,0,-90,62,1,114,-53,-12,48,6,14,48,88,456,797],[0,270,-27,-727,-52,121,-12,-51,98,-56,-89,23,-70,-17,73,-10,-91,58,-22,0,-91,59,3,117,-54,-13,49,4,16,51,88,516,785],[0,269,-26,-732,-42,131,-13,-47,98,-57,-88,25,-66,-15,70,-8,-91,58,-22,0,-92,49,6,121,-54,-13,50,2,18,55,86,604,762],[0,269,-25,-695,-29,152,-8,-38,100,-56,-86,33,-57,-12,69,-2,-89,60,-22,0,-94,44,10,127,-52,-14,52,0,20,57,81,743,713],[0,268,-21,-610,-8,173,-3,-24,103,-54,-80,46,-42,-4,71,11,-84,64,-22,0,-97,43,12,134,-47,-15,54,0,21,56,83,955,617],[0,268,-18,-486,19,189,-3,-4,111,-55,-66,61,-21,11,80,30,-70,71,-22,0,-101,44,15,141,-41,-17,57,0,23,55,98,1207,459],[0,266,-13,-377,45,191,-10,21,124,-58,-45,74,-4,30,94,47,-49,79,-22,0,-105,43,17,147,-39,-19,56,0,25,55,121,1359,288],[0,265,-7,-320,60,175,-20,47,139,-60,-20,84,2,44,106,56,-32,85,-23,0,-111,47,18,152,-41,-19,52,1,26,53,139,1213,154],[1,264,1,-304,61,149,-28,65,149,-60,-2,88,1,45,110,61,-25,85,-23,0,-120,60,15,154,-43,-19,46,4,25,50,151,609,85],[3,263,12,-301,49,123,-35,76,153,-61,10,89,0,39,107,66,-26,82,-26,0,-130,67,9,153,-44,-18,40,7,23,46,161,-624,147],[7,263,24,-314,24,104,-40,85,152,-62,18,87,-1,32,101,70,-27,77,-29,0,-143,64,4,151,-42,-16,33,7,21,44,168,-1242,241],[11,263,37,-356,-10,87,-42,94,146,-64,25,83,-4,27,92,72,-29,76,-34,0,-155,54,1,146,-38,-13,26,5,20,46,170,-1241,273],[14,264,48,-432,-46,71,-44,101,138,-68,30,79,-10,24,84,68,-30,78,-37,0,-166,43,0,139,-32,-11,21,1,20,51,166,-625,138],[17,264,56,-516,-75,63,-47,104,130,-73,31,74,-21,22,77,57,-32,85,-39,0,-174,39,1,129,-26,-10,19,-5,20,57,158,600,-245],[18,264,61,-580,-94,60,-51,104,125,-76,30,71,-32,21,72,44,-33,92,-41,0,-179,40,2,120,-23,-11,19,-9,19,63,149,1203,-458]]},{"planted":1,"samples":[[0,263,-98,-154,102,-166,-27,69,41,-80,-2,73,-35,-69,74,31,-103,13,-109,0,-98,14,0,26,-17,-12,43,26,3,79,215,1110,-993],[0,263,-92,-142,116,-179,-41,70,41,-81,-10,71,-26,-73,69,38,-100,4,-109,1,-98,14,0,20,-17,-13,44,22,2,80,229,1214,-937],[0,262,-83,-97,137,-192,-57,71,39,-80,-14,72,-14,-75,63,47,-97,-7,-110,3,-100,14,0,11,-18,-14,45,20,0,82,248,1322,-874],[0,260,-72,-3,162,-201,-68,74,37,-78,-13,74,-6,-75,58,54,-92,-15,-113,5,-103,14,0,0,-19,-15,47,21,-3,83,264,1201,-715],[0,258,-61,143,193,-203,-71,79,37,-75,-7,77,-1,-75,53,60,-88,-20,-117,8,-106,14,0,-11,-19,-17,49,25,-5,82,275,638,-334],[0,255,-50,308,221,-195,-60,84,42,-69,-1,82,1,-76,50,63,-85,-23,-120,9,-105,14,0,-22,-17,-20,52,30,-8,82,278,-517,416],[0,250,-38,450,233,-182,-35,90,58,-57,5,90,3,-78,48,64,-83,-25,-121,9,-98,14,0,-34,-13,-24,59,30,-10,83,276,-932,819],[0,241,-26,572,229,-156,-2,98,82,-38,15,97,9,-82,47,63,-83,-31,-119,7,-85,14,0,-46,-5,-29,68,28,-14,88,281,-847,968],[0,231,-13,684,223,-122,29,109,107,-17,29,100,18,-90,44,60,-81,-39,-108,6,-70,14,0,-59,7,-36,78,31,-17,90,299,-567,959],[0,226,1,790,222,-98,48,118,119,-2,40,99,28,-99,38,57,-77,-49,-90,9,-51,14,0,-73,22,-39,87,43,-20,86,318,-402,937],[0,230,15,875,226,-98,51,121,114,-1,42,99,35,-107,28,55,-72,-58,-73,14,-29,14,0,-87,31,-35,93,52,-21,75,327,-353,920],[0,242,29,930,227,-114,43,118,106,-8,37,101,39,-110,21,55,-68,-64,-61,16,-4,14,0,-101,33,-24,95,51,-20,63,326,-371,902],[0,255,43,952,223,-130,29,114,100,-18,31,101,39,-110,18,54,-66,-66,-55,16,22,14,0,-115,30,-11,93,44,-18,51,321,-423,886],[0,263,57,949,213,-140,12,112,97,-32,27,99,37,-108,19,54,-67,-66,-56,17,45,14,0,-129,25,-1,91,33,-17,43,317,-498,875],[0,267,68,927,200,-147,-6,111,96,-45,24,95,33,-105,23,53,-70,-63,-66,18,66,14,0,-140,20,7,88,23,-17,38,313,-584,870],[0,268,77,898,189,-152,-17,110,96,-52,22,92,29,-103,29,53,-74,-59,-80,20,80,14,0,-149,18,11,85,17,-16,35,310,-640,872]]}]}];
+
+</script>
+<script>
+// Paired retargeting. No screen-space collision and no cached impact point.
+// Actor frames and the rigid grip are the same transforms that Rigs uses.
+const PairRig = (() => {
+  const { I, frame, pt, A, D, M, unit, dot, blend, bend } = Ink3;
+  const limit = (v, n = 23.68) => M(v, min(1, n / max(0.001, hypot(...v))));
+  const offset = (m, k, big) =>
+    pt(frame(I, m.hip, m.twist, m.lean, m.bank), [k * (big ? 6.31 : 3.31), 15, 0]);
+  const size = (o) => (o.kind ? Clash.scale(o) : 1.08);
+  const basis = (o) => frame(I, [o.x, 0, o.y], PI / 2 - o.heading, 0, 0, size(o));
+  const local = (b, v) => b.slice(0, 3).map((n) => dot(n, D(v, b[3])) / dot(n, n));
+  const key = (k) => (k > 0 ? 'guard' : 'wrist');
+  const large = (o) => o.kind === 'guard' || o.kind === 'brute';
+  const range = [0, 64, 84, 41];
+  const thickness = [0, 3.08, 2.44, 2.12];
+  const peak = 0.625;
+  // Split each measured exchange at its shared impulse. The two tracks
+  // never get separate phase clocks, including on a slow-motion frame.
+  function sample(id, i, u) {
+    const take = PairData[id],
+      track = take.tracks[i];
+    const phase = u < peak ? (u * take.hit) / peak : take.hit + ((u - peak) * (1 - take.hit)) / (1 - peak);
+    return { q: Armed.read(track, phase), plant: track.planted, phase };
+  }
+  const profile = (u) => smooth(0.045, 0.56, u) * (1 - smooth(0.7, 0.996, u));
+  function pose(o, track, beat, u, attack, side, delta, fade, longStep = false) {
+    const id = o.kind ? o.arm : o.weapon,
+      k = o.kind ? 1 : -1;
+    const { q, phase, plant } = track,
+      w = profile(u),
+      big = large(o),
+      step = sin(PI * smooth(0.01, 0.92, u));
+    const slipping = side !== 0;
+    const drop = [0, 3.6, 1.6, 4.6][id] + [0, 4.9, 1.9, -1, 2.3][beat];
+    const hip = [
+      clamp(q[0] * 0.39, -4.4, 4.4) * w + side * 3.2 * w,
+      26.7 + w * (clamp(q[1], 17, 29) - 26.7) * 0.63 - drop * w,
+      1 + w * (clamp(q[2] * 0.52, -4, 4) + (attack ? 4.8 : -1.4)),
+    ];
+    const m = {
+      kind: 'paired',
+      paired: true,
+      phase,
+      track: track.i,
+      weapon: id,
+      weight: 1,
+      s: k,
+      leg: false,
+      step: 0,
+      hip,
+      drive: w,
+      flat: attack ? k * mix(1.01, 0.07, w) : -0.89,
+      trail: attack && u > 0.32 && u < 0.72,
+      bank: w * clamp(0.7 * q[5] - 0.24 * side, -0.39, 0.39),
+      twist: k * 0.14 + w * clamp(0.58 * q[3] + (attack ? -0.35 : 0.16) * k, -0.91, 0.91),
+      lean: 0.1 + w * clamp(q[4] * 0.55 + (attack ? 0.18 : -0.14) - (slipping ? 0.3 : 0), -0.43, 0.56),
+      feet: [],
+      knees: [],
+      elbows: [],
+      ext: id === 3 ? fade : 1,
+      rodWeight: id === 3 ? fade : 1,
+      slide: 0,
+      wrist: [0, 0, 0],
+      guard: [0, 0, 0],
+      up: 0,
+      lat: 0,
+      gripSpan: clamp(q[30], 9.2, 15.1),
+    };
+    for (let j = 0; j < 2; j++) {
+      const leg = j ? 1 : -1,
+        h = 18 + 3 * j,
+        z = 24 + 3 * j,
+        arm = leg === k ? 6 : 12;
+      const fixed = j === plant;
+      const forward = clamp(q[h + 2] * 0.38, -5, 5);
+      const lift = fixed ? 0 : step * clamp(0.58 * q[h + 1] + 2.1, 1, 7.2);
+      const planted = fixed ? 1 : 1 - step;
+      // For a long closing step, plant the leading foot before bringing
+      // the trailing foot in. Interpolate only while a foot is lifted.
+
+      const foot = [
+        leg * (10.4 + (fixed ? 0 : w * clamp(abs(q[h]) * 0.32, 1, 4))) - delta[0] * planted,
+        2.75 + lift,
+        leg * 6 + (fixed ? 0 : forward * w) - delta[2] * planted,
+      ];
+      if (longStep) {
+        const lead = leg > 0;
+        const carry = lead ? smooth(7, 15, delta[2]) : smooth(17.5, 27, delta[2]);
+        foot[0] = leg * 10.4;
+        foot[1] = 2.75 + sin(PI * carry) * 6;
+        foot[2] = leg * 6 - delta[2] + carry * 19;
+      }
+      m.feet.push(foot);
+      m.knees.push(
+        blend(
+          [leg * 0.39, 0.13, 1],
+          unit([leg * max(2, abs(q[z])), clamp(q[z + 1], 0.1, 3.5), max(4, q[z + 2])]),
+          w * 0.68,
+        ),
+      );
+      const bendAxis = D(q.slice(arm + 3, arm + 6), M(q.slice(arm, arm + 3), 0.5));
+      m.elbows.push(
+        blend(
+          [leg * 0.67, -0.83, -0.77],
+          unit([leg * max(1, abs(bendAxis[0])), clamp(bendAxis[1], -13, 4), min(-2, bendAxis[2])]),
+          w * 0.68,
+        ),
+      );
+      const xz = hypot(foot[0] - hip[0] - leg * 2.72, foot[2] - hip[2] + leg * m.twist * 2);
+      hip[1] = min(hip[1], foot[1] + sqrt(max(1, 30.9 ** 2 - xz ** 2)));
+    }
+    // Estimate the lead hand from its own performer's wrist. Keep it on
+    // the outer side of the chest while winding and when changing height.
+    const shoulder = offset(m, k, big),
+      arm = q.slice(6, 9);
+    const lane = attack ? 14.4 : 11.1;
+    const grip = [
+      k * mix(12.2, lane, w) + w * clamp(arm[0] * 0.17, -2.4, 2.4),
+      36.8 + clamp(arm[1] * 0.33, -4, 4) * w + (attack ? 0 : 2.2 * w),
+      16.1 + w * (clamp((arm[2] - 8) * 0.25, -2.5, 3.1) + (attack ? 2.2 : 1.6)),
+    ];
+    const tilt = [0.37, -0.17, -0.24, 0.2, -0.08][beat];
+    if (!attack) grip[1] += w * [1, -5, 0, 2, -4][beat];
+    m[key(k)] = limit(D(grip, shoulder));
+    m.lat = -k * (1.48 + w * (slipping ? 0.48 : 0.04));
+    m.up = mix(0.19, tilt, w);
+    m[key(-k)] = limit(
+      blend([-k * 9, -5, 11], [clamp(q[12], -13, 13), clamp(q[13], -13, 12), clamp(q[14], 3, 19)], w * 0.69),
+    );
+    return m;
+  }
+  function rod(o, m) {
+    const k = o.kind ? 1 : -1,
+      b = basis(o),
+      id = m.weapon;
+    const shoulder = offset(m, k, large(o));
+    const hand = bend(shoulder, A(shoulder, m[key(k)]), m.elbows[k > 0 ? 1 : 0], 12.35, 11.62)[1];
+    const grip = frame(b, hand, m.lat, PI / 2 - m.up);
+    const pole = Arms.mount(grip, id, m.ext, m.slide);
+    const palm = pt(b, hand),
+      a = pt(pole, [0, -Arms.butt[id], 0]),
+      tip = pt(pole, [0, Arms.reach(id, m.ext), 0]);
+    return { a, tip, palm, hand, b, axis: unit(D(tip, palm)), r: thickness[id] * size(o) };
+  }
+  function support(o, m, r) {
+    const k = o.kind ? 1 : -1;
+    if (m.weapon === 3) return;
+    const off = offset(m, -k, large(o)),
+      axis = unit(D(local(r.b, r.tip), r.hand)),
+      v = D(off, r.hand);
+    const c = dot(v, axis),
+      reach = 23.66 ** 2 - dot(v, v) + c * c;
+    if (reach <= 0) return;
+    const lo = max(6.7, c - sqrt(reach)),
+      hi = min(c + sqrt(reach), range[m.weapon] - m.slide - 5);
+    // A drawn-in spear may put the back grip behind the leading hand.
+    const revLo = max(-Arms.butt[m.weapon] - m.slide + 4, c - sqrt(reach)),
+      revHi = min(-6.7, c + sqrt(reach));
+    let len;
+    if (lo <= hi) len = clamp(m.gripSpan, lo, hi);
+    else if (revLo <= revHi) len = clamp(-m.gripSpan, revLo, revHi);
+    if (len != null) {
+      m[key(-k)] = D(A(r.hand, M(axis, len)), off);
+      m.heldBoth = true;
+    }
+  }
+  function arms(o, m) {
+    const b = basis(o),
+      rad = (large(o) ? 3.5 : o.kind === 'runner' ? 1.85 : o.kind ? 2.34 : 2.83) * size(o);
+    return [-1, 1].flatMap((k) => {
+      const start = offset(m, k, large(o));
+      const [e, w] = bend(start, A(start, m[key(k)]), m.elbows[k === 1 ? 1 : 0], 12.35, 11.62);
+      return [
+        [pt(b, start), pt(b, e), rad],
+        [pt(b, e), pt(b, w), rad],
+      ];
+    });
+  }
+  function bodies(o, m) {
+    const out = o.kind ? Clash.body(o, G.p, m).filter((_, i) => i !== 4 && i !== 7) : Clash.hurtboxes(o, m);
+    const top = pt(frame(basis(o), m.hip, m.twist, m.lean, m.bank), [0, 30.8, 0]);
+    out[1] = [top, top, (large(o) ? 15.8 : 14.4) * size(o)];
+    return out;
+  }
+  function gap(r, volumes) {
+    let best = { margin: Infinity };
+    for (const [a, b, rad] of volumes) {
+      const q = Clash.nearest(r.a, r.tip, a, b),
+        margin = q.gap - rad - r.r;
+      if (margin < best.margin) best = { margin, q, rad };
+    }
+    return best;
+  }
+  function safe(o, m, others = []) {
+    const volumes = bodies(o, m).concat(others),
+      k = o.kind ? 1 : -1;
+    // Contact normals move the whole hand goal, then an angular correction
+    // handles a distal tip without asking the forearm to stretch.
+    for (let i = 0; i < 9; i++) {
+      const line = rod(o, m),
+        { margin, q } = gap(line, volumes);
+      if (margin > 0.035) return line;
+      const dir = unit(D(q.x, q.y)),
+        step = 0.14 - margin;
+      const h = line.b.slice(0, 3).map((a) => dot(unit(a), dir));
+      const lever = dot(D(q.x, line.palm), line.axis) / size(o);
+      const dx = lever * (h[0] * cos(m.lat) - h[2] * sin(m.lat)) * cos(m.up);
+      const dy = lever * (h[1] * cos(m.up) - sin(m.up) * (h[0] * sin(m.lat) + h[2] * cos(m.lat)));
+      const amt = step / (size(o) * (225 + dx * dx + dy * dy));
+      m[key(k)] = limit(A(m[key(k)], M(h, 225 * amt)));
+      m.up += dy * amt;
+      m.lat += dx * amt;
+    }
+    return rod(o, m);
+  }
+  // Stop at first contact with a capsule, sliding a rigid long shaft
+  // through the grip. The rear length grows by exactly the lost front length.
+  function contact(o, m, line, volumes) {
+    let hit = null,
+      first = 1;
+    for (const [a, b, rad, kind] of volumes) {
+      const touch = (t) => Clash.nearest(line.palm, blend(line.palm, line.tip, t), a, b);
+      const width = rad + line.r + 0.019;
+      if (touch(1).gap > width + 0.001) continue;
+      let lo = 0,
+        hi = 1;
+      for (let j = 0; j < 16; j++) {
+        const mid = (lo + hi) * 0.5;
+        if (touch(mid).gap > width) lo = mid;
+        else hi = mid;
+      }
+      if (hi > first) continue;
+      first = lo;
+      const q = touch(lo);
+      hit = { kind, point: blend(q.x, q.y, line.r / width), gap: q.gap - width };
+    }
+    if (hit) {
+      const shift = ((1 - first) * hypot(...D(line.palm, line.tip))) / size(o);
+      if (m.weapon === 3) {
+        const arm = key(o.kind ? 1 : -1);
+        m[arm] = limit(D(m[arm], M(unit(D(local(line.b, line.tip), line.hand)), shift)));
+      } else m.slide += shift;
+    }
+    return hit;
+  }
+  function solve(g, p, f, r, u) {
+    const beat = r.beat,
+      turn = beat === 2 || beat === 4;
+    const a = turn ? p : f,
+      d = turn ? f : p;
+    const id = a.kind ? a.arm : a.weapon;
+    const take = PairData[id];
+    if (!take) return null;
+    const event = take.events?.find((e) => abs(e.t - take.hit) < 0.025);
+    const ai = event?.kind === 'guard' ? 1 - event.by : 0;
+    const at = sample(id, ai, u),
+      dt = sample(id, 1 - ai, u);
+    at.i = ai;
+    dt.i = 1 - ai;
+    const swing = smooth(0.13, peak, u) * (1 - smooth(0.68, 0.98, u));
+    const dodge = beat === 2;
+    const guard = turn ? beat === 2 : beat === 0 || r.held || r.cover > g.time;
+    const fade = smooth(0, 0.23, r.age);
+    const offsetFrom = (o, start) => local(basis(o), [start.x, 0, start.y]).map((x) => clamp(-x, -14, 32));
+    const am = pose(
+      a,
+      at,
+      beat,
+      u,
+      true,
+      0,
+      offsetFrom(a, turn ? r.home : r.away),
+      fade,
+      beat === 4 && id === 3 && large(d),
+    );
+    const dm = pose(d, dt, beat, u, false, dodge ? 1 : 0, offsetFrom(d, turn ? r.away : r.home), fade);
+    if (r.impactPhase) {
+      const yieldPose = smooth(0, 0.084, u - r.impactPhase) * (1 - smooth(0.71, 0.96, u));
+      const shock = yieldPose * (r.done === 'block' ? 0.52 : 1);
+      dm.lean -= shock * 0.29;
+      dm.twist += shock * 0.28 * (beat === 1 ? -1 : 1);
+      dm.hip[1] -= shock * 1.83;
+      dm.bank += shock * (beat === 1 ? 0.13 : -0.12);
+      const hand = key(d.kind ? 1 : -1);
+      dm[hand] = limit(A(dm[hand], [0, shock * 2.9, shock * 2]));
+    }
+    if (!guard || dodge || (!turn && r.open > 0)) {
+      const slip = smooth(0.08, 0.42, u) * (1 - smooth(0.78, 0.99, u)) * (turn ? 1 : (r.open ?? 1));
+      dm.lat = mix(dm.lat, d.kind ? -1.64 : 1.64, slip);
+      dm.up = mix(dm.up, 0.07, slip);
+      dm[key(d.kind ? 1 : -1)][1] += 15 * slip;
+      dm[key(d.kind ? 1 : -1)][0] += (d.kind ? 1 : -1) * 5 * slip;
+      dm[key(d.kind ? 1 : -1)] = limit(dm[key(d.kind ? 1 : -1)]);
+    }
+    const allies = [];
+    for (const s of g.team || []) {
+      const q = s.p;
+      if (q === p || q.hp <= 0 || (dist(p, q) > 190 && dist(f, q) > 190)) continue;
+      allies.push(
+        [[q.x, q.form.z + 13, q.y], [q.x, q.form.z + 46, q.y], 12],
+        [[q.x, q.form.z + 57, q.y], [q.x, q.form.z + 65, q.y], 17],
+      );
+    }
+    if (dm.weapon === 3) {
+      const k = d.kind ? -1 : 1;
+      dm[key(k)][2] -= 6 * profile(u);
+      dm[key(k)][1] -= 5 * profile(u);
+    }
+    // Turn the butt out to catch a heavy downward cut. A short baton
+    // coming in overhand is steered past the supporting wrist.
+    let lane = dm.weapon === 3 ? 9 : 11;
+    if (id === 3) lane = beat === 0 ? 21 : 16;
+    if (id === 3 && dm.weapon === 2 && beat === 3) lane = -11;
+    if (large(a) && beat === 1) lane = dm.weapon === 3 ? -6.5 : -13;
+    const def = safe(d, dm, allies),
+      target =
+        guard && !dodge
+          ? A(def.palm, M(def.axis, lane * size(d)))
+          : pt(frame(basis(d), dm.hip, dm.twist, dm.lean, dm.bank), [
+              0,
+              large(d) ? 3 : d.kind === 'runner' ? 5 : 10,
+              0,
+            ]);
+    const start = rod(a, am),
+      v = D(local(start.b, target), start.hand),
+      k = a.kind ? 1 : -1;
+    const aim = atan2(v[0], v[2]),
+      elev = atan2(v[1], hypot(v[0], v[2]));
+    // A spear slides forward on its axis. A staff sweeps in from one
+    // side; the baton checks high, then whips over the outside wrist.
+    const lift = sin(PI * swing);
+    am.lat = mix(
+      id === 2 ? am.lat * (1 - 0.26 * lift) : am.lat,
+      aim + (dodge ? 0.61 : 0),
+      smooth(0.078, 0.48, u) * (1 - smooth(0.7, 0.97, u)),
+    );
+    am.up =
+      mix(am.up, elev, smooth(0.13, 0.49, u) * (1 - smooth(0.7, 0.94, u))) +
+      lift * (1 - smooth(0.24, 0.47, u)) * [0, 0.23, 0.045, 0.65][id] * (beat === 1 ? -0.58 : 1);
+    const load =
+      smooth(0.055, 0.31, u) * (1 - smooth(0.46, 0.602, u)) +
+      smooth(0.684, 0.802, u) * (1 - smooth(0.82, 0.99, u));
+    if (id === 2) am.slide = (d.kind === 'runner' ? 62 : 52) * load;
+    if (id === 1) am.slide = (large(a) || d.kind === 'runner' ? 47 : 39) * load;
+    if (id === 3) {
+      // Keep the segments out once snapped open. Draw the elbow back
+      // instead of telescoping the weapon at each change of direction.
+      am[key(k)][2] -= 14 * load;
+      am[key(k)][0] += k * load * 3.2;
+      am[key(k)] = limit(am[key(k)]);
+      am.ext = am.rodWeight = fade;
+    }
+    const ar = safe(a, am, allies);
+    support(d, dm, def);
+    const blocks = [
+      [def.a, def.tip, def.r, 'pole'],
+      ...bodies(d, dm)
+        .concat(arms(d, dm))
+        .map((x) => [...x.slice(0, 3), 'body']),
+    ];
+    const strike = contact(a, am, ar, blocks);
+    // A bind can slide out of a glancing contact under recoil. Keep its
+    // travel limit until withdrawal so it cannot jump from rod to torso.
+    if (id !== 3 && r.done === 'block' && r.stopSlide != null) {
+      const bound = r.stopSlide * (1 - smooth(0.7, 0.82, u));
+      if (am.slide < bound) {
+        am.slide = bound;
+        safe(a, am, allies);
+      }
+    }
+    const final = rod(a, am);
+    support(a, am, final);
+    a.paired = am;
+    d.paired = dm;
+    return { strike, guard, dodge, turn, attacker: final, defender: def, am, dm, actor: a, other: d };
+  }
+  return { solve, rod, arms, bodies, gap, peak, profile, size };
+})();
+
+</script>
+<script>
+// A live exchange, advanced by the host. Only the two incoming strikes
+// are committed at entry. The feint and the riposte each require input.
+const Paired = (() => {
+  const durations = [0.73, 0.58, 0.69, 0.62, 0.78];
+  const spacing = [0, 93, 111, 78];
+  const owner = (g, r) => (g.team ? g.team.find((s) => s.p.pid === r.pid)?.p : g.p);
+  const other = (g, r) => g.foes.find((o) => o.uid === r.uid);
+  const owns = (r, p) => r && r.pid === (p.pid || 1);
+  function stop(g) {
+    const r = g.exchangePair;
+    if (!r) return;
+    const p = owner(g, r),
+      f = other(g, r);
+    if (p) {
+      p.paired = null;
+      p.fire = max(p.fire, 0.15);
+      p.pairReady = g.time + 0.49;
+    }
+    if (f) {
+      f.paired = null;
+      f.breath = 0.35;
+      f.cd = 0.36;
+    }
+    if (g.training?.paired) g.training.lastPair = r.marks;
+    g.exchangePair = null;
+  }
+  const busy = (g, p) =>
+    p.hp <= 0 ||
+    p.dash > 0 ||
+    p.spin > 0 ||
+    p.silk ||
+    p.airAction ||
+    p.acro ||
+    p.mantle ||
+    p.form.z > 1 ||
+    p.form.tuck > 0.03 ||
+    p.tech ||
+    p.pendingCut ||
+    p.pendingSmash ||
+    g.relay ||
+    g.bossShot;
+  const valid = (f) =>
+    f &&
+    f.hp > 0 &&
+    Arms.valid(f.arm) &&
+    !f.juggle &&
+    !f.flying &&
+    !f.snare &&
+    !f.toss &&
+    !f.rite &&
+    !f.cast &&
+    !f.bind &&
+    !f.repel &&
+    !f.crack &&
+    f.kind !== 'boss' &&
+    f.cold <= 0;
+  const reach = (p, f) =>
+    max(
+      f.r >= 26 ? 105 : f.kind === 'runner' ? 64 : 0,
+      min(p.weapon === 3 ? 73 : spacing[p.weapon], spacing[f.arm] * PairRig.size(f)),
+    );
+  function supporting(g, p) {
+    const r = g.exchangePair;
+    if (!r || !g.team || r.beat > 1 || owns(r, p)) return false;
+    const f = other(g, r);
+    if (!f || dist(f, p) > 165) return false;
+    const side = abs(wrap(angle(f, p) - r.dir - PI));
+    return side > 0.75 && side < 2.78;
+  }
+  function begin(g, p, auto = false) {
+    if (
+      g.exchangePair ||
+      busy(g, p) ||
+      !Arms.valid(p.weapon) ||
+      p.block.broken > 0 ||
+      p.pairReady > g.time ||
+      (g.training && !g.training.paired && !g.training.live)
+    )
+      return false;
+    const f = g.foes
+      .filter((f) => valid(f) && abs(dist(p, f) - reach(p, f)) < 39 && dist(p, f) > 39 && !f.art?.sent)
+      .sort((a, b) => dist(a, p) - dist(b, p))[0];
+    if (!f) return false;
+    const dir = angle(p, f),
+      d = dist(p, f);
+    if (
+      g.props.some(
+        (o) => !o.broken && dist(at(p, dir, clamp(dist(o, p) * cos(angle(p, o) - dir), 0, d)), o) < o.r + 20,
+      )
+    )
+      return false;
+    const bracing = p.block.held;
+    Duel.resetHold(p);
+    g.waypoint = null;
+    p.salute = null;
+    p.walk = f.walk = 0;
+    p.aim = p.heading = dir;
+    f.heading = dir + PI;
+    f.art = f.follow = f.returnMove = f.defense = null;
+    const r = (g.exchangePair = {
+      pid: p.pid || 1,
+      uid: f.uid,
+      age: 0,
+      beat: 0,
+      u: 0,
+      t: 0,
+      dir,
+      held: true,
+      bracing,
+      auto,
+      weapon: p.weapon,
+      cover: g.time + 0.52,
+      at: -5,
+      marks: [],
+      home: { x: p.x, y: p.y },
+      away: at(p, dir, reach(p, f)),
+    });
+    if (!PairRig.solve(g, p, f, r, 0)) {
+      stop(g);
+      return false;
+    }
+    return true;
+  }
+  function sweep(g) {
+    const r = g.exchangePair;
+    if (!r) return;
+    const p = owner(g, r),
+      f = other(g, r);
+    if (
+      !p ||
+      !valid(f) ||
+      busy(g, p) ||
+      p.weapon !== r.weapon ||
+      dist(p, f) > 159 ||
+      (g.cross?.uid === r.uid && g.cross.hit)
+    )
+      stop(g);
+  }
+  function request() {
+    if (Net.action('pair') || !playing()) return;
+    if (G.training?.paired) return practice(G.p.weapon, false);
+    if (!G.exchangePair && !begin(G, G.p)) notice('收招后靠近持械敌人，按 O 拆招', 1.1);
+  }
+  function input(g, p, k) {
+    const r = g.exchangePair;
+    if (!owns(r, p)) return false;
+    r.auto = false;
+    if (k === 'block') {
+      r.bracing = r.held = true;
+      r.cover = g.time + 0.45;
+    }
+    if (k === 'release') r.bracing = r.held = false;
+    if (k === 'strike') {
+      if (r.beat === 1) r.feint = true;
+      if (r.beat === 3) r.returning = true;
+    }
+    return true;
+  }
+  function mark(g, p, f, r, result) {
+    const { strike, guard, turn, dodge } = result;
+    if (r.done || r.u < 0.29 || r.u > 0.78) return;
+    if (!strike) {
+      if (dodge && r.u >= PairRig.peak) {
+        if (!g.team) g.slow = max(g.slow, 0.29);
+        r.done = 'evade';
+        r.marks.push({ kind: r.done, u: r.u });
+        playSound('swish', 0.46, 1.36);
+      }
+      return;
+    }
+    const [x, z, y] = strike.point,
+      loc = { x, y, z };
+    const block = strike.kind === 'pole';
+    r.impactPhase = r.u;
+    r.stopSlide = result.am.slide;
+    r.done = block ? 'block' : turn ? 'counter' : 'hurt';
+    r.point = loc;
+    r.at = g.time;
+    r.marks.push({ kind: r.done, u: r.u, loc, gap: strike.gap });
+    if (block) {
+      const perfect = guard && !turn && r.beat > 0;
+      const col = perfect ? '#ffb225' : '#20b7b2';
+      if (!turn) {
+        p.block.blocks++;
+        if (perfect) p.block.parries++;
+        charge(perfect ? 7 : 3);
+        if (r.beat === 1) {
+          Crossing.open(g, p, f, loc);
+          if (!g.team) g.slow = max(g.slow, 0.38);
+        }
+      }
+      fx('parry', loc, 0.29, { dir: r.dir, z, col, perfect });
+      wave(loc, perfect ? 59 : 39, col, 0.21);
+      playSound('crack', 0.84, [0.93, 1.24, 1.33, 0.8, 1.17][r.beat]);
+      punch(perfect ? 3.9 : 2.1);
+      g.hitStop = max(g.hitStop, perfect ? 0.055 : 0.033);
+    } else if (turn) {
+      p.block.counters++;
+      hurtEnemy(f, heroDamage() * 2.24 * Arms.force[p.weapon], 0, p, true);
+      spray(loc, scarlet, 9);
+      wave(loc, 81, gold, 0.27);
+      fx('parry', loc, 0.31, { dir: r.dir, z, col: '#fd6029', perfect: true });
+      punch(6);
+      playSound('crack', 0.99, 0.72);
+      g.slow = max(g.slow, g.team ? 0.21 : 0.42);
+      g.hitStop = max(g.hitStop, 0.075);
+    } else takeHit(f.power, { kind: 'staff', aim: f.heading }, loc);
+  }
+  function move(o, goal, dt) {
+    const d = dist(o, goal);
+    if (d > 0) Object.assign(o, at(o, angle(o, goal), min(210 * dt, d)));
+  }
+  function tick(g, p, dt) {
+    const r = g.exchangePair;
+    if (!owns(r, p)) return false;
+    const f = other(g, r);
+    if (!valid(f) || busy(g, p) || motionVector().mag > 0.24) {
+      stop(g);
+      return false;
+    }
+    p.fire = max(0.19, p.fire);
+    const time = durations[r.beat] * [1, 1, 1.06, 0.91][r.weapon];
+    const n = max(1, Math.ceil(dt * 180)),
+      step = dt / n;
+    for (let i = 0; i < n; i++) {
+      r.age += step;
+      r.t += step;
+      r.u = clamp(r.t / time);
+      const b = r.beat,
+        w = PairRig.profile(r.u),
+        evade = b === 2;
+      const toward =
+        [-0.8, -3.2, 6, -1.9, 9][b] +
+        (b === 4 && f.r >= 26 && p.weapon === 3 ? 23 : 0) -
+        (b === 4 && f.kind === 'runner' && p.weapon !== 3 ? 10 : 0);
+      const away =
+        [-6.9, -7.4, 5, -7.8, 1][b] +
+        (f.arm === 3 && b !== 2 && b !== 4 ? 3 : 0) -
+        (r.open || 0) * (f.arm === 3 && b !== 2 && b !== 4 ? 7 : 0);
+      move(p, at(r.home, r.dir, w * toward), step);
+      move(
+        f,
+        at(at(r.away, r.dir, w * away), r.dir + PI / 2, evade ? min(13, 13 * PairRig.size(f)) * w : 0),
+        step,
+      );
+      p.aim = p.heading = r.dir;
+      f.heading = r.dir + PI;
+      if (b === 3 && !r.auto) r.held = r.bracing;
+      const exposed = b > 0 && !r.held && r.cover <= g.time;
+      if (!r.done) r.open = clamp((r.open || 0) + (exposed ? 1 : -1) * step * 9);
+      if (r.u >= 0.255 && r.soundBeat !== b) {
+        r.soundBeat = b;
+        const weapon = b === 2 || b === 4 ? p.weapon : f.arm;
+        playSound(
+          ['', 'sweep', 'swish', 'whip'][weapon],
+          b === 4 ? 0.64 : 0.44,
+          [1, 0.96, 1.12, 1.28][weapon],
+        );
+      }
+      const hit = PairRig.solve(g, p, f, r, r.u);
+      mark(g, p, f, r, hit);
+      if (r.u >= 1) {
+        if (!r.auto && ((b === 1 && !r.feint) || (b === 3 && !r.returning)) && r.t < time + 0.24) continue;
+        if (
+          b === 4 ||
+          !r.done ||
+          r.done === 'hurt' ||
+          (!r.auto && ((b === 1 && !r.feint) || (b === 3 && !r.returning)))
+        ) {
+          stop(g);
+          return true;
+        }
+        r.u = 0;
+        r.t = 0;
+        r.beat++;
+        r.impactPhase = 0;
+        r.done = null;
+        break;
+      }
+    }
+    return true;
+  }
+  function practice(id = 1, auto = true) {
+    Duel.practice(true);
+    const g = G,
+      p = g.p,
+      f = g.training.foe;
+    g.training.paired = true;
+    p.weapon = f.arm = id;
+    g.yaw = 1.28;
+    p.cloak = false;
+    g.training.label = Arms.names[id];
+    f.age = 0.52;
+    Object.assign(f, at(p, -PI / 2, spacing[id]));
+    begin(g, p, auto);
+    updateHUD();
+  }
+  function hint(g, touch) {
+    const r = g.exchangePair;
+    if (!r) return touch ? '格挡时点出招' : 'O 重练 · 按住 L，二挡后按 F';
+    const guard = touch ? '格挡' : 'L 守',
+      cut = touch ? '出招' : 'F';
+    return (
+      (r.auto ? '示范 · ' : '') +
+      ['高架　' + guard, '低截　' + cut + ' 变招', '闪身　' + guard, '回架　' + cut + ' 反击', '反击　落步'][
+        r.beat
+      ]
+    );
+  }
+  return { supporting, request, input, begin, tick, sweep, practice, stop, hint };
+})();
+
+</script>
+<script>
 // Branch a real parry into a second player's weapon-specific answer.
 // Only local coached partners receive movement orders. The LAN host records
 // an opportunity; a human wing still needs to step into reach and press F.
@@ -14418,6 +15162,13 @@ const Crossing = (() => {
     g.yaw = p.aim + PI / 2 + side * 0.44;
     g.lock = f;
     g.cross = null;
+    // Alternate a two-contact bind and a free read. A wing still has to
+    // step in and deliver the next strike with the selected weapon.
+    t.pairCoach = t.i%2===0;
+    if(t.pairCoach){
+      front.queue.push({key:'pair'});
+      f.y=p.y=-(q.weapon===3||f.arm===3?72:min(q.weapon,f.arm)===1?88:104);
+    }
     t.due = g.time + 7;
     front.lock = f.uid;
     for (const s of g.team) {
@@ -14435,7 +15186,7 @@ const Crossing = (() => {
     s.yaw = angle(p, f) + PI / 2;
     const d = dist(p, f),
       h = angle(p, f);
-    const mag = f.hp > 0 && !g.relay && !p.airAction && !f.art && !g.cross ? clamp((d - 64) / 26) : 0;
+    const mag = !p.paired && !s.queue.some(v=>v.key==='pair') && f.hp > 0 && !g.relay && !p.airAction && !f.art && !g.cross ? clamp((d - 64) / 26) : 0;
     s.move = { x: cos(h) * mag, y: sin(h) * mag, mag };
     const attack = f.art;
     if (
@@ -14545,6 +15296,7 @@ const Team = (() => {
       case 'relay':
         Relay.request();
         break;
+      case 'pair': Paired.request();break;
       case 'block':
         Duel.press();
         break;
@@ -14960,6 +15712,7 @@ const Team = (() => {
       'bursts',
       'arcs',
       'exchange',
+      'exchangePair',
       'cross',
       'relay',
       'bossShot',
@@ -15458,6 +16211,7 @@ const Duel = (() => {
   }
   function press() {
     if (Net.action('block')) return;
+    if(playing() && Paired.input(G,G.p,'block'))return;
     if (Silk.follow('palm')) return;
     if (!playing()) return;
     const g = G,
@@ -15496,6 +16250,7 @@ const Duel = (() => {
   }
   function release() {
     if (Net.action('release')) return;
+    if(playing() && Paired.input(G,G.p,'release'))return;
     if (!playing()) return;
     const p = G.p,
       b = p.block;
@@ -15633,6 +16388,7 @@ const Duel = (() => {
     return m;
   }
   function guardPose(p) {
+    if(p.paired)return p.paired;
     const b = p.block;
     if (!b || p.tech || p.spin > 0 || p.dash > 0 || b.raise < 0.01) return null;
     return Tactics.guard(p, stance(b.raise, b.flash / 0.4, G.time, b.line, p.weapon));
@@ -15758,6 +16514,7 @@ const Duel = (() => {
     return { kind, wind, rest, range, arc, step, high, aim, sign, t: 0, sent: false };
   }
   function motion(f) {
+    if(f.paired)return f.paired;
     if (f.bind) return BossBind.pose(f);
     if (f.rite) return Regalia.pose(f);
     if (f.snare || f.toss) return Snared.pose(f);
@@ -16560,7 +17317,7 @@ const Rigs = (() => {
     let nib = null,
       nock = null,
       palm = null,
-      gripOnPole = false;
+      gripOnPole = !!moveSet?.heldBoth;
     for (let k of [-1, 1]) {
       let localBase = pt(torso, [k * (big ? 6.31 : 3.31) * open, 15, 0]);
       let fore = sin(phase) * -k * walk,
@@ -16601,7 +17358,7 @@ const Rigs = (() => {
         k === 1 &&
         [1, 2].includes(pose.arm) &&
         weapon &&
-        moveSet &&
+        moveSet && !moveSet.paired &&
         !moveSet.leg &&
         moveSet.kind !== 'block' &&
         moveSet.kind !== 'silk' &&
@@ -16668,7 +17425,7 @@ const Rigs = (() => {
               mix(mix(-0.32 + 0.1 * stroke, -0.045, wh) * (1 - tuck), moveSet?.lat || 0, handWt),
               mix(
                 mix(0.22 + 0.12 * walk + 0.65 * stroke - 0.63 * jump, -0.05, wh) * (1 - tuck),
-                PI / 2 - (weapon?.up || 0),
+                PI / 2 - (moveSet?.paired ? moveSet.up : weapon?.up || 0),
                 handWt,
               ),
               mix(rot, PI * 0.5 - shoulderTilt, tuck) * (1 - handWt),
@@ -18394,6 +19151,7 @@ const Fracture = (() => {
   // Aimed, short-cooldown heavy brushstroke, also useful without an enemy lock.
   function strike(target = null) {
     if (Net.action('strike', target)) return;
+    if(playing() && (Paired.input(G,G.p,'strike') || (G.p.block.held && !G.p.block.opening && Paired.begin(G,G.p)))) return;
     if (Silk.follow('weapon')) return;
     if (playing() && G.boss?.bind && dist(G.p, G.boss) < 264 && BossBind.request(G, G.p)) return;
     if (!playing() || G.p.airAction || Acro.counter(false) || Duel.counter() || G.p.smash > 0) return;
@@ -18678,7 +19436,7 @@ function startIntro() {
 // Companion locomotion, contact and attack timing live on the simulation clock.
 // The camera may look at the companion but never moves it.
 const Companions = (() => {
-  const alive = (f) => f && f.hp > 0 && !f.flying && !f.juggle;
+  const alive = (f) => f && !f.paired && f.hp > 0 && !f.flying && !f.juggle;
   const approach = (a, b, k, dt) => mix(a, b, 1 - Math.exp(-dt * k));
   const size = (g) => 0.97 + g.tier * 0.056;
   const homePose = () => ({
@@ -20184,7 +20942,7 @@ function stepCombat(dt) {
     if (!Ink3.enabled) fx('sweep', p, 0.25, { col: scarlet, dir: a, r: 78 * width });
     if (!act) playSound('swish', 0.32, 1.11);
   }
-  if (!g.training && !p.airAction && !p.acro && p.fire <= 0 && p.dash <= 0 && !Duel.active(p)) {
+  if (!p.paired && !g.training && !p.airAction && !p.acro && p.fire <= 0 && p.dash <= 0 && !Duel.active(p)) {
     const range = 500 + stat('giant') * 65;
     const scope = Tactics.radius(p);
     let tar = closest(p, scope, [], true);
@@ -20196,7 +20954,7 @@ function stepCombat(dt) {
         true,
       );
     if (g.team && tar) tar = Tactics.target(g, tar, scope);
-    if (tar && !Crossing.offered(g, p)) {
+    if (tar && !Crossing.offered(g, p) && !Paired.supporting(g,p)) {
       const a = angle(p, tar);
       p.aim = a;
 
@@ -20231,7 +20989,7 @@ function stepCombat(dt) {
       o = at(p, a, 98);
     g.arcs.push({ ...o, dir: a });
     for (let f of g.foes)
-      if (f.orbit <= 0 && dist(f, o) < 26 + f.r) {
+      if (!f.paired && f.orbit <= 0 && dist(f, o) < 26 + f.r) {
         hurtEnemy(f, heroDamage() * 0.94, 60);
         f.orbit = 0.23;
       }
@@ -20319,6 +21077,7 @@ function movePlayer(dt) {
   p.hemCD = max(0, (p.hemCD || 0) - dt);
   p.linkCD = max(0, p.linkCD - dt);
   charge(2 * dt);
+  if (Paired.tick(g,p,dt))return;
   if (p.airAction) return Relay.player(g, p, dt);
   if (p.acro) return Acro.tick(g, p, dt);
   let v = motionVector(),
@@ -20571,6 +21330,7 @@ function monsterAI(dt) {
     f.hurt -= dt;
     f.cold -= dt;
     f.orbit -= dt;
+    if(f.paired)continue;
     if (f.cold > 0) continue;
     if (d > 1390 && !elite) {
       f.hp = 0;
@@ -20908,6 +21668,7 @@ function finish(won) {
 function simulate(dt) {
   const g = G;
   g.time += dt;
+  Paired.sweep(g);
   g.age += dt;
   g.intensity *= Math.exp(-14 * dt);
   g.flash = max(0, g.flash - dt);
@@ -21057,7 +21818,11 @@ function cameraMove(dt) {
     if (g.lock) {
       const sep = dist(p, g.lock);
       const coupled = p.acro?.mate && p.acro.t < 0.47;
-      g.turn = coupled ? g.yaw : angle(p, g.lock) + PI / 2 - 1.06 * smooth(232, 49, sep);
+      // Keep the sparring partner on the same side of the screen after
+      // the counter. The ordinary lock-on approaches from the other side.
+      const drill = g.training?.paired && g.training.foe === g.lock;
+      const line = (drill ? g.exchangePair?.dir : null) ?? angle(p, g.lock);
+      g.turn = coupled ? g.yaw : line + PI / 2 + (drill ? 1.28 : -1.06 * smooth(232, 49, sep));
     }
     if (g.turn != null) {
       const delta = wrap(g.turn - g.yaw);
@@ -21208,6 +21973,119 @@ function groupAim(points, x, y, h, yaw, climb) {
     y + sn * shift,
     mix(h, (bottom + top) * 0.5, smooth(109, 231, top - bottom) * 0.86) + clamp(climb * 0.037, -17, 16),
   ];
+}
+// The pair clock can be replicated, but the viewing side and manual
+// override belong to this player. Do not follow a remote seat's exchange.
+function localExchange(g, base) {
+  const r = g.exchangePair;
+  if (!r || r.pid !== (g.p.pid || 1) || !g.fp || g.won) {
+    g.exchangeLook = null;
+    return null;
+  }
+  const f = g.foes.find((o) => o.uid === r.uid && o.hp > 0);
+  if (!f) return null;
+  let c = g.exchangeLook;
+  if (!c || c.uid !== r.uid || r.age < c.age) {
+    const d = wrap(base + (g.take?.orbit || 0) - r.dir - PI / 2);
+    c = g.exchangeLook = { uid: r.uid, side: d < 0 ? -1 : 1, reserve: 0 };
+  }
+  if (
+    keys.has('ArrowLeft') ||
+    keys.has('ArrowRight') ||
+    (c.locked && !g.lock) ||
+    (g.lock && g.lock.uid !== r.uid) ||
+    (c.age != null && (g.tilt !== c.tilt || (!g.lock && abs(wrap(g.yaw - c.yaw)) > 0.0001)))
+  )
+    c.manual = true;
+  Object.assign(c, { age: r.age, yaw: g.yaw, tilt: g.tilt, locked: !!g.lock });
+  return c.manual ? null : { r, f, c };
+}
+// One continuous rail per weapon. Knots are keyed to the host's beat
+// clock, not the video frame rate. Fields: beat, side angle, pitch, boom,
+// lens shift. A hold on the second or fourth beat also holds the rail.
+const exchangeRails = {
+  // Staff: descend across the guard, crane up to read the sidestep.
+  1: [
+    [0, 1.28, 0.42, 214, 0],
+    [1.24, 1.78, 0.13, 168, 0.04],
+    [2.7, 2.02, 0.48, 201, 0],
+    [3.92, 1.56, 0.21, 178, 0.03],
+    [4.59, 1.25, 0.065, 152, 0.06],
+    [5, 1.28, 0.19, 186, 0.02],
+  ],
+  // Spear: travel alongside the thrust before looking down the shaft.
+  2: [
+    [0, 1.28, 0.18, 232, 0.02],
+    [1.6, 0.98, 0.075, 201, 0.06],
+    [2.66, 1.65, 0.37, 228, 0],
+    [3.48, 1.96, 0.28, 197, 0.02],
+    [4.57, 1.72, 0.09, 165, 0.03],
+    [5, 1.49, 0.18, 208, 0],
+  ],
+  // Baton: a shorter, closer pass with a low return under the check.
+  3: [
+    [0, 1.28, 0.23, 176, 0],
+    [0.61, 1.62, 0.14, 141, 0.03],
+    [1.83, 2.1, 0.33, 172, 0.01],
+    [2.75, 1.8, 0.42, 158, 0],
+    [3.6, 1.43, 0.18, 143, 0.03],
+    [4.56, 1.1, 0.045, 129, 0.04],
+    [5, 1.31, 0.17, 167, 0],
+  ],
+};
+function exchangeDirection(g, { r, f, c }, s, base, dt) {
+  const t = r.beat + clamp(r.u),
+    rail = exchangeRails[r.weapon];
+  let i = 1;
+  while (i < rail.length - 1 && t > rail[i][0]) i++;
+  const a = rail[i - 1],
+    b = rail[i],
+    u = smooth(a[0], b[0], t);
+  const yaw = r.dir + PI / 2 + c.side * mix(a[1], b[1], u);
+  const pitch = mix(a[2], b[2], u),
+    focus = mix(a[4], b[4], u);
+  const p = g.p,
+    points = [],
+    age = r.point ? max(0, g.time - r.at) : Infinity;
+  stageGroup(s, [p], points, age, r.point);
+  s.subjects = [r.uid];
+  // Compute the view bounds from the solved grips, including the back end
+  // of a sliding spear and the variable length of the opening baton.
+  for (const o of [p, f]) {
+    const m = o.paired;
+    if (!m) {
+      points.push([o.x, o.y, 0, 13], [o.x, o.y, 71 * PairRig.size(o), 12]);
+      continue;
+    }
+    const rod = PairRig.rod(o, m);
+    const torso = Ink3.frame(rod.b, m.hip, m.twist, m.lean, m.bank);
+    const head = Ink3.pt(torso, [0, 30.8, 0]);
+    points.push([head[0], head[2], head[1], 16 * PairRig.size(o)]);
+    for (const foot of m.feet) {
+      const v = Ink3.pt(rod.b, foot);
+      points.push([v[0], v[2], v[1], 10]);
+    }
+    for (const v of [rod.a, rod.tip]) points.push([v[0], v[2], v[1], 5]);
+  }
+  // The mark is the last verified contact, never an inferred hit on a miss.
+  const pull = 1 - smooth(0.035, 0.24, age);
+  const lead = 0.47 + 0.09 * smooth(1.5, 2.5, t) - 0.09 * smooth(2.8, 3.5, t) + 0.1 * smooth(3.7, 4.55, t);
+  let x = mix(p.x, f.x, lead),
+    y = mix(p.y, f.y, lead),
+    h = 38;
+  if (pull) {
+    x += clamp(r.point.x - x, -26, 26) * 0.28 * pull;
+    y += clamp(r.point.y - y, -26, 26) * 0.28 * pull;
+    h += clamp(r.point.z - h, -14, 14) * 0.3 * pull;
+  }
+  [x, y, h] = groupAim(points, x, y, h, yaw, 0);
+  const focal = H * (0.68 + 0.23 * smooth(0.58, 1.32, W / H)) * (1 + focus);
+  const fit = safeBoom(points, x, y, h, cos(yaw), sin(yaw), cos(pitch), sin(pitch), focal);
+  // Release extra headroom slowly so a blade passing the camera does not
+  // cause a one-frame zoom. The final damped frustum gets checked again.
+  c.reserve = max(fit, c.reserve - dt * 64);
+  const boom = max(c.reserve, mix(a[3], b[3], u) - pull * (r.beat === 4 ? 10 : 5));
+  return { x, y, h, pitch, boom, focus, orbit: wrap(yaw - base), weight: 1, speed: 12, arc: 1.75 };
 }
 // See the two outside parries and their counters in the same frame. Use
 // the centre fighter's line to carry the shot into the airborne exchange.
@@ -22217,7 +23095,10 @@ function silkDirection(g, m, s, base) {
 
 function actionCamera(g, dt) {
   if (g.paper || !g.view || g.take?.round !== g.round) g.take = null;
-  if (g.paper || !g.view) return;
+  if (g.paper || !g.view) {
+    g.exchangeLook = null;
+    return;
+  }
   const p = g.p,
     opener = g.training?.trio ? g.team.find((s) => s.p.airAction?.role === 1)?.p || p : p,
     r = !g.won && localRelay(g),
@@ -22250,7 +23131,8 @@ function actionCamera(g, dt) {
     age < 1.16 && !g.won && [pass.wing, pass.guard].includes(p.pid)
       ? (g.party || g.team || []).filter((q) => q.id === pass.guard || q.id === pass.wing).map((q) => q.p)
       : [];
-  if (!a && !r && !opening && !shot && !silk && !troupe && !g.take && pair.length !== 2) return;
+  const exchange = localExchange(g, base);
+  if (!a && !r && !opening && !shot && !silk && !troupe && !exchange && !g.take && pair.length !== 2) return;
   const s = (g.take ??= {
     round: g.round,
     weight: 0,
@@ -22271,7 +23153,8 @@ function actionCamera(g, dt) {
     speed = 15,
     arc = 3.6,
     focus = 0;
-  if ((s.boss || s.silk || s.principals) && s.base != null) s.orbit = wrap(s.orbit + s.base - base);
+  if ((s.boss || s.silk || s.principals) && s.base != null && !g.exchangeLook?.manual)
+    s.orbit = wrap(s.orbit + s.base - base);
   s.base = base;
   s.fitPoints = s.principals = s.contact = s.subjects = null;
   if (troupe) s.troupe = true;
@@ -22302,6 +23185,12 @@ function actionCamera(g, dt) {
       s,
       base,
     ));
+    s.reveal = null;
+  } else if (exchange) {
+    ({ x, y, h, pitch, boom, weight, orbit, speed, arc, focus } = exchangeDirection(g, exchange, s, base, dt));
+    if (!s.weight && g.training?.paired && g.time < 0.2)
+      Object.assign(s, { x, y, h, pitch, orbit, weight, dist: boom, lens: focus });
+    s.pairExit = 0;
     s.reveal = null;
   } else if (pair.length === 2 && a?.kind !== 'ultimate') {
     // Track the flank in a single plane. Let the exchange pull focus to
@@ -22358,9 +23247,19 @@ function actionCamera(g, dt) {
   // Rate limits also absorb skipped or late snapshots on LAN.
   s.bound = !!(shot?.bound && g.boss);
   s.boss = shot?.kind || null;
-  if (!shot && !silk && !r && !opening && !a && s.silkSerial != null) {
+  if (!shot && !silk && !r && !opening && !a && !exchange && s.silkSerial != null) {
     arc = 2.48;
     speed = 8;
+  }
+  // Let the last thrust settle before handing back the ordinary boom.
+  // A drag, camera key or new action takes precedence immediately.
+  if (!exchange && s.pairExit != null) {
+    if (weight || g.exchangeLook?.manual || !g.fp) s.pairExit = null;
+    else {
+      s.pairExit += dt;
+      speed = 2.5 + 12.5 * smooth(0.035, 0.43, s.pairExit);
+      arc = 1.8;
+    }
   }
   s.silk = silk?.kind || null;
   if (s.principals) {
@@ -22435,7 +23334,12 @@ function frameCamera() {
     69 + (g.high || 0) + pull * 11 - 3.6 * p.form.brace + counter * 3 + (shot?.height || 0),
     shoulder,
   );
-  const offset = shoulder * mix(37, 15, narrow) * (1 - lock * 0.22) * (1 - close);
+  // In the drill the opponent finishes on screen left. The normal
+  // over-shoulder offset would crop the spear partner on portrait phones.
+  const drill = g.training?.paired && g.lock && g.training.foe === g.lock;
+  const offset = drill
+    ? shoulder * clamp((g.lock.x - p.x) * cs + (g.lock.y - p.y) * si, -142, 142) * 0.5
+    : shoulder * mix(37, 15, narrow) * (1 - lock * 0.22) * (1 - close);
   const x = mix(p.x + cs * offset + v * (shot?.x || 0), take?.x || 0, focus),
     y = mix(p.y + si * offset + v * (shot?.y || 0), take?.y || 0, focus),
     z = mix(followZ, take?.h || 0, focus);
@@ -22769,6 +23673,39 @@ function drawLoot(v) {
 
 </script>
 <script>
+// The marker board and the Canvas fallback share these joint projections.
+// Solve the hinges in model space first: projecting an elbow after a 2D
+// length constraint would move the closed hand off the pole in depth.
+function projectPair(o, x, y, scale, facing) {
+  const m = o.paired;
+  if (!m) return null;
+  const { frame, pt, bend, A, I } = Ink3;
+  const rod = PairRig.rod(o, m),
+    torso = frame(I, m.hip, m.twist, m.lean, m.bank),
+    width = o.kind === 'guard' || o.kind === 'brute' ? 6.31 : 3.31;
+  const local = ([px, h, py]) => {
+    const q = project(px, py, h);
+    return [((q.x - x) * facing) / scale, (q.y - y) / scale];
+  };
+  const joint = (v) => local(pt(rod.b, v));
+  const palm = local(rod.palm), arms = [], legs = [];
+  for (const k of [-1, 1]) {
+    const j = k < 0 ? 0 : 1;
+    const shoulder = pt(torso, [k * width, 15, 0]);
+    const target = A(shoulder, k < 0 ? m.wrist : m.guard);
+    const [elbow, wrist] = bend(shoulder, target, m.elbows[j], 12.35, 11.62);
+    const hand = k === m.s ? palm : joint(wrist);
+    arms.push({ shoulder: joint(shoulder), elbow: joint(elbow), hand });
+    const thigh = A(m.hip, [k * 2.72, 0, -k * m.twist * 2]);
+    const [knee, toe] = bend(thigh, m.feet[j], m.knees[j], 15.9, 15.36);
+    legs.push({ knee: joint(knee), toe: joint(toe) });
+  }
+  return {
+    a: local(rod.a), tip: local(rod.tip), palm, arms, legs,
+    hip: joint(m.hip), neck: joint(pt(torso, [0, 15, 0])), head: joint(pt(torso, [0, 30.8, 0])),
+    arm: m.weapon, ext: m.ext, heldBoth: m.heldBoth,
+  };
+}
 function drawEnemy(f) {
   const height = f.juggle?.z || 0,
     q = screenPoint(f, height),
@@ -22802,6 +23739,8 @@ function drawEnemy(f) {
   const lift = f.juggle ? 0 : (recoil?.z || 0) + (martial?.lift || 0) * s;
   fighter(x, y - lift * k, s * k, facing, f.phase, f.kind, {
     tech: martial,
+    pair: projectPair(f, x, y - lift * k, s * k, facing),
+    time: g.time,
     rod:
       f.snare && f.arm && g.paper
         ? Snared.shaft(f, martial).map(([px, h, py]) => {
@@ -22968,7 +23907,12 @@ function drawParticle(f) {
     c.restore();
     return;
   }
-  const z = f.type === 'number' ? f.z + 42 * t : max(1, (f.z || 0) + (f.vz || 0) * dt - 360 * dt * dt);
+  // Keep the parry mark on the recorded point of contact. Only the
+  // individual flecks fall away from this point during the flash.
+  const hit = f.type === 'parry' && G.exchangePair?.point;
+  const z = hit && dist(f, hit) < 0.01
+    ? hit.z
+    : f.type === 'number' ? f.z + 42 * t : max(1, (f.z || 0) + (f.vz || 0) * dt - 360 * dt * dt);
   const q = project(f.x + (f.vx || 0) * dt, f.y + (f.vy || 0) * dt, z);
   if (!visible(q) || q.k > 16) return;
   const k = q.k,
@@ -23157,6 +24101,17 @@ function drawActors() {
       }
   add(p, 'hero', 144);
   add(g.buddy, 'buddy', 145);
+  // A companion may pass in front of the far fighter in the fixed
+  // projection. Clear only the silhouette and the current contact.
+  const marks = [];
+  if (g.exchangePair) {
+    for (const { o, kind } of queue) {
+      if ((kind === 'hero' || kind === 'enemy') && o.paired)
+        marks.push(screenPoint(o, 32 * PairRig.size(o)), screenPoint(o, 58 * PairRig.size(o)));
+    }
+    const r = g.exchangePair;
+    if (r.point && g.time - r.at < 0.2) marks.push(screenPoint(r.point, r.point.z));
+  }
   for (let o of g.fx) if (['step', 'ghost'].includes(o.type)) drawParticle(o);
   queue.sort((a, b) => b.q.d - a.q.d);
   for (let { o, q, kind } of queue) {
@@ -23232,6 +24187,7 @@ function drawActors() {
         if (p.charge >= 100) glow(q.x, q.y - 25 * q.k, 53 * q.k, '#ffb644', 0.34);
         fighter(root.x, root.y, root.k * 1.11, facing, p.phase, 'hero', {
           walk: p.walk,
+          pair: projectPair(p, root.x, root.y, root.k * 1.11, facing),
           marker: g.paper,
           cloak,
           sweep: turning ? paperSweep(p, root, facing) : p.silk ? boundCloak(p, root, facing) : null,
@@ -23265,6 +24221,10 @@ function drawActors() {
         const b = screenPoint(o, o.z + (pet === 2 ? 4 : 0));
         if (b.den > 24) {
           const k = b.k * Companions.size(g) * 1.14;
+          for (const m of marks) {
+            const overlap = hypot(m.x - b.x, m.y - b.y + 22 * k) / (18 * m.k + 26 * k);
+            c.globalAlpha = min(c.globalAlpha, 0.13 + 0.87 * smooth(0.55, 1.24, overlap));
+          }
           spirit(b.x, b.y, k, o.face, t, pet, g.tier, min(1, o.power), o.pose);
         }
         break;
@@ -26152,6 +27112,10 @@ function updateHUD() {
         ? '接应中'
         : '等搭档格挡 · 从侧面接招';
   }
+  if (p.paired || g.training?.paired) {
+    $('#objective').textContent = '双人拆招 · ' + Arms.names[p.weapon]+(g.training?.paired?'　1 / 2 / 3 换兵器':'');
+    $('#clock').textContent = Paired.hint(g,touch);
+  }
   if (g.cross && !g.relay && !g.bossShot && !b?.bind && !g.cross.hit && Crossing.offered(g, p)) {
     $('#clock').textContent = touch ? '侧翼接应 · 轻触出招' : '侧翼接应 · 按 F 合击';
   }
@@ -26339,8 +27303,8 @@ function renderPanel() {
       <div><h3>${icon('shield')}格挡反击</h3><p>${touch ? '按住盾牌' : '按住 L'}挡正面，临近命中出现金光时按下可精准格挡。挡住后松开反击。队友精准格挡后，绕到侧方按 F 或点战场接应。</p></div>
       <div><h3>${icon('paw')}灵宠与武学</h3><p>${touch ? '长按地面或敌人指挥灵宠，头像亮起时点按释放绝技。' : '右键指挥灵宠前往或集火，C 召回，E 施放绝技。'}默认自动学习武学，点书本可切换手选和查看奇遇。</p></div>
       <div><h3>${icon('cube')}视角与画风</h3><p>${touch ? '点画笔切换手绘白板，重击能把小怪打出板外。点右上角切换视角，拖动右半屏转向，点准星锁定。' : 'T 切换手绘白板，重击能把小怪打出板外。V 切换第三人称，拖动转向，Q 锁定敌人。M 地图，Esc 暂停。'}</p></div>
-      <div><h3>${icon('sword')}兵器与特技</h3><p>${touch ? '点兵器、爪印、地图小签' : '1 齐眉棍、2 红缨枪、3 甩棍，Z 循环换兵器，0 切换造型，X 灵宠特技，N 切换场景'}。对手架招时用踢击或重击破势，侧闪后提防追击。</p></div>
-    </div><div class="actions">${mode === 'menu' ? bigBtn('cross', '侧翼拆招', 'alt') : ''}${bigBtn('close', '知道了')}</div>`;
+      <div><h3>${icon('sword')}兵器与特技</h3><p>${touch ? '点兵器、爪印、地图小签' : '1 齐眉棍、2 红缨枪、3 甩棍，Z 循环换兵器，0 切换造型，X 灵宠特技，N 切换场景'}。靠近持械敌人，按 O 或格挡时出招。按住 L 连挡，第二、三次挡住时分别按 F 变招、反击。</p></div>
+    </div><div class="actions">${mode === 'menu' ? bigBtn('pairs','双人拆招 · D','alt')+bigBtn('cross', '侧翼拆招', 'alt') : ''}${bigBtn('close', '知道了')}</div>`;
   } else if (panel === 'book') {
     narrow = true;
     html =
@@ -26670,6 +27634,7 @@ function runAction(key, i) {
     case 'switch-role':
       Relay.rotate();
       break;
+    case 'pairs':Paired.practice(1);break;
     case 'cross':
       Crossing.practice();
       break;
@@ -26958,6 +27923,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (mode === 'menu') {
+    if (code === 'KeyD') runAction('pairs');
     if (code === 'KeyG') runAction('cross');
     if (code === 'KeyO') runAction('silk-duel');
     if (code === 'KeyT') runAction('paper');
@@ -26967,6 +27933,7 @@ window.addEventListener('keydown', (e) => {
   if (!playing()) return;
   if (G.training?.cross && code === 'KeyO') return Crossing.practice();
   if (G.training?.company && code === 'KeyO') return Troupe.start(G.training.highAngle);
+  if (code==='KeyO')return Paired.request();
   if (G.training?.company && code === 'KeyB') {
     G.training.highAngle = !G.training.highAngle;
     updateHUD();
@@ -27165,6 +28132,7 @@ if (window.parent !== window)
         'silk-duel',
         'duo',
         'troupe',
+        'pairs',
         'cross',
         'trio',
         'start',
@@ -27229,7 +28197,8 @@ Promise.all(resources)
     lastFrame = performance.now();
     displayMode();
     Net.init();
-    if (location.hash === '#cross' && !Net.active) Crossing.practice();
+    if (location.hash === '#pairs' && !Net.active) Paired.practice(1);
+    else if (location.hash === '#cross' && !Net.active) Crossing.practice();
     else if ((location.hash === '#troupe' || window.troupeStart) && !Net.active) Troupe.start();
     requestAnimationFrame(frame);
   })

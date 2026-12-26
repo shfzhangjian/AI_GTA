@@ -1,15 +1,27 @@
-# 白板幸存者 · 火柴人三兵拆招
+# 白板幸存者 · 火柴人双人拆招
 
-[从白板开场试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [直接进入 3v3 合演](https://shfzhangjian.github.io/AI_GTA/inkbound/#troupe) · [侧翼拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#cross) · [45 秒实机剪辑](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [真人动作采样](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/takes/) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip)
+[从白板开场试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [双人拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#pairs) · [攻防双轨](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/pairs/) · [直接进入 3v3 合演](https://shfzhangjian.github.io/AI_GTA/inkbound/#troupe) · [侧翼拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#cross) · [45 秒实机剪辑](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [真人动作采样](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/takes/) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip)
 
 白板上的火柴人醒了。带上齐眉棍、红缨枪或甩棍，与灵宠走进枫庭、雪关、灯市和竹海。按 **V** 在俯视和第三人称之间切换，单机按 **T** 回到手绘白板，把敌人踢出边框。
 
-[![白板幸存者 · 点击播放保留白板开场的 45 秒火柴人三兵拆招实机剪辑](https://shfzhangjian.github.io/AI_GTA/hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
+[![白板幸存者 · 点击播放保留白板开场的 45 秒火柴人双人拆招实机剪辑](https://shfzhangjian.github.io/AI_GTA/hub/art/inkbound.webp)](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)
 
 - **网页单机**　用支持 WebGL 2 的浏览器打开[游戏](https://shfzhangjian.github.io/AI_GTA/inkbound/)，键鼠和触屏均可游玩。
 - **离线单机**　解压下载包，双击 `白板幸存者.html`，无需安装依赖。
 - **局域网合作**　最多四人，房主用 Node.js 18 或更高版本运行 `node lan.cjs`。同一网络下的队友通过邀请链接加入。详见[开房步骤](#局域网合作)。
 - **开发**　`index.html` 是网页入口。在本目录运行 `node build.mjs` 生成单文件。游戏包含白板照片、题字、角色插画、配乐和音效。
+
+## 双人拆招
+
+主菜单按 **D** 或[直接看示范](https://shfzhangjian.github.io/AI_GTA/inkbound/#pairs)。按 **1 / 2 / 3** 分别演练齐眉棍、红缨枪、甩棍。按 **O** 重开一轮手动练习。示范中按格挡或出招也能接管。
+
+1. 在冒险或联机中，收招后靠近持械的普通敌人或棍卫，按 **O**，也可以格挡时出招。
+2. 按住 **L** 连挡两次。在低截时按 **F** 变招。敌人闪身再攻时保持格挡，回架时再按 **F** 反击。移动或翻滚可中断。
+3. 第二次格挡成功时，侧翼的队友可以按 **F** 接应。没有队友出手时，正面玩家仍可继续拆招。旁观队友的镜头可独立操作。
+
+[逐帧查看攻守双方](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/pairs/) · [素材来源、动作映射与复跑](making/PAIRS.md)
+
+三段同镜实拍共 67 组同步姿态。木杆片段是双人持棍，红缨枪片段为枪手对徒手，伸缩棍片段为持械者对护臂。遮挡处含人工标注和插值。游戏将两人分别绑定到火柴人骨架，按装备重新计算握点、滑把、碰撞与受力。连续五拍和多人接应是游戏编排。
 
 ## 试试侧翼拆招
 
@@ -25,7 +37,7 @@
 - **侧翼接应**　局域网合作时，一人面对近战来招按 **L** 精准格挡，另一人先站到敌人侧面。看到「侧翼接应」后，侧翼队友靠近按 **F**。别让队友或场景物件挡住进攻路线。
 - **空中接力**　靠近普通敌人按 **U** 挑飞，搭档在「追击」亮起时按 **U**，第三人在「重砸」亮起时按 **U**。对付首领要先破防。
 
-## 真人动作如何变成三兵招式
+## 单人基础招式的动作参考
 
 [打开动作采样页](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/takes/)，切换兵器，用左右方向键逐帧看手腕、骨盆和双踝。游戏把单机位视频估算的人体轨迹与角色骨架、握点和步幅结合。地面招式和格挡反击保留一部分真人动作节奏，实际命中由游戏中的兵器与对手位置决定。
 
@@ -317,6 +329,7 @@
 | --- | --- |
 | `src/prologue.js`、`cinema.js` | 原照定位、苏醒动作、序幕运镜、标题和鉴赏 |
 | `src/volume.js`、`rigs.js`、`garden.js` | WebGL 渲染、关节、角色、灵宠与场景模型 |
+| `src/pair-data.js`、`pair-rig.js`、`paired.js` | 双人同帧轨迹、握点、持械碰撞和攻防输入 |
 | `src/armed-data.js`、`armed.js` | 真人采样数据、动作相位、支撑脚与握点修正 |
 | `src/troupe.js`、`crossing.js` | 3v3 合演、精准格挡后的侧翼接应 |
 | `src/brush.js`、`martial.js`、`breakage.js` | 兵器旋转、武术动作、部件破坏与碰撞 |
@@ -358,8 +371,8 @@
 - `node making/lan.cjs` 启动只监听本机的测试房间，用四个独立 Chrome 上下文检查联机、换武器、格挡、地图、切场景和重入。其中一端使用手机视口和模拟触控。另用四个模拟席位检查救援、通关、团灭和重置。实测未跨物理设备。见[主机画面](making/checks/lanFour.png)和[手机视口](making/checks/lanPhone.png)。
 - `node making/team-run.cjs` 用四名自动操作的队员从每个场景各自开始冒险，测试共同解封、击败首领和进入下一卷。
 
-## 火柴人三兵拆招实机短片
+## 火柴人双人拆招实机短片
 
 [观看 45 秒实机剪辑](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4)。开头保留原照白板上的火柴人苏醒动画，随后进入游戏实战。
 
-想自己试一遍，可以从[三兵合演](https://shfzhangjian.github.io/AI_GTA/inkbound/#troupe)进入战局。想拆看发力前后的脚步，可在[真人动作采样](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/takes/)暂停或逐帧播放。
+前 11.8 秒为原照开场。随后依次展示双棍拆招、雪地对枪、甩棍回击、侧翼接应、三对三挑飞与空中接力，最后是三人合攻首领。录制使用游戏输入与联机主机回放，详见[剪辑清单](making/pair-edit.json)。

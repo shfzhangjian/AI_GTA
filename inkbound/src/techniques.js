@@ -333,6 +333,7 @@ const Technique = (() => {
     return a.relayStep ? Relay.fit(a, pose, u, airHeight) : pose;
   }
   function state(p) {
+    if(p.paired)return p.paired;
     if (p.silk) return Silk.pose(p);
     if (p.airAction?.breach) return p.airAction.motion;
     if (p.mantle) return Cloak.pose(p);
@@ -433,6 +434,7 @@ const Technique = (() => {
     };
   }
   function stagger(f) {
+    if(f.paired)return null;
     if (f.juggle) return null;
     const r = f.reaction;
     if (!r) return null;

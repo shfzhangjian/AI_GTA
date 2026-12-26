@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>双人拆招逐帧分析 · 白板幸存者</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#111417;--card:#191d20;--text:#f5f5ed;--line:#34383b;--soft:#a5adb1;--accent:#ff714c;--gold:#ffc468;--teal:#62d1c3;--mono:'SFMono-Regular',Menlo,Consolas,monospace}
+body{margin:0;background:var(--ink);color:var(--text);font:15px/1.6 'SF Pro Display','PingFang SC','Microsoft YaHei',sans-serif}button,a{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:0;font:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:hover,a:hover{color:#fff}button:disabled{opacity:.35;cursor:default}h1,h2,h3,p,dl,dd{margin:0}header{border-bottom:1px solid var(--line)}.wrap{width:min(92vw,1300px);margin:auto}.row,nav,.brand,.navlink,.tabs,.tabs button,.legend,.status,.transport,.view,.actions,.readouts,.toolbar,.label,.source,.source a{display:flex;align-items:center}.row{justify-content:space-between;gap:18px}header .row{height:79px}.brand{gap:15px;line-height:1.1;white-space:nowrap}.brand strong{font-size:19px;letter-spacing:.09em}.brand small{display:block;color:var(--soft);font:700 9px Arial;letter-spacing:.18em;margin-top:5px}.seal{display:flex;transform:skew(-21deg);gap:3px;margin-left:5px}.seal i{width:7px;height:26px;background:var(--accent);border-radius:1px}.seal i:first-child{transform:translateY(4px)}.seal i:last-child{transform:translateY(-4px)}nav{gap:24px}.navlink{gap:7px;color:#d5d9db;white-space:nowrap;font-size:14px;font-weight:600}.primary{padding:9px 16px;border-radius:6px;background:var(--accent);color:#24110b}.primary:hover{color:#140a05;background:#ff8d6a}svg{display:block;width:18px;height:18px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}.heading{margin:31px 0 21px}h1{font-size:clamp(25px,2.38vw,35px);letter-spacing:.05em;line-height:1.24}.eyebrow{color:var(--soft);font:600 11px/1.5 var(--mono);letter-spacing:.13em}.heading .eyebrow{margin-top:6px}.tabs{gap:3px;background:#1d2226;border:1px solid var(--line);padding:4px;border-radius:8px}.tabs button,.view button,.actions button{display:flex;align-items:center;justify-content:center;gap:9px;color:#bdc4c8;border-radius:5px;white-space:nowrap}.tabs button{height:42px;min-width:120px;padding:0 19px;font-weight:650}.tabs button svg{width:27px;height:21px}.tabs button:hover,.view button:hover,.actions button:hover:not(:disabled){background:#ffffff14}.tabs button[aria-pressed=true],.view button[aria-pressed=true]{color:#fff;background:#393f43}.tabs button[aria-pressed=true] svg{color:var(--accent)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 336px;background:var(--card);border:1px solid #3d4144;border-radius:12px;overflow:hidden}.player{min-width:0;display:flex;flex-direction:column}.stage{position:relative;flex:1;min-height:375px;height:clamp(380px,44vh,515px);isolation:isolate;background:radial-gradient(ellipse 65% 80% at 50% 63%,#293136,#1a1f23 72%,#161b1f)}.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}.stage canvas:active{cursor:grabbing}.toolbar,.status{position:absolute;left:21px;right:20px;justify-content:space-between;pointer-events:none}.toolbar{top:16px}.status{bottom:14px;font-size:12px;color:#b8c1c6;gap:10px}.toolbar>*{pointer-events:auto}.label{gap:9px;letter-spacing:.03em;font-weight:630}.label b{color:var(--accent);font:600 13px var(--mono)}.view{padding:2px;gap:2px;background:#101417b8;border:1px solid var(--line);border-radius:6px}.view button{height:30px;font-size:12px;padding:0 13px}.legend{gap:16px}.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}.legend span:before{content:'';display:block;width:7px;height:7px;background:var(--color);border-radius:50%}.orange{--color:var(--accent)}.teal{--color:var(--teal)}.gold{--color:var(--gold)}
+.controls{border-top:1px solid var(--line);padding:12px 22px 17px}.transport{justify-content:space-between;gap:10px}.actions{gap:6px}.actions button{min-width:33px;height:35px;padding:0 7px}.actions #play{background:var(--accent);color:#190d07;width:36px;border-radius:50%;margin:0 1px}.actions #play:hover{background:#ff9065}.actions #speed{background:#2c3236;font:600 13px var(--mono);padding:0 11px;margin-left:8px}.time{font:13px var(--mono);color:var(--soft);font-variant-numeric:tabular-nums}.time b{font-weight:500;color:white}.time #num{color:var(--accent);margin-left:13px}.scrub{position:relative;height:45px;margin:3px 7px 0}.scrub canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}.scrub input{position:absolute;inset:0 -8px;width:calc(100% + 16px);height:100%;margin:0;cursor:ew-resize;opacity:.001}.scrub:focus-within{outline:1px solid var(--gold)}.phases{display:flex;justify-content:space-between;gap:6px}.phases button{flex:1;display:block;text-align:center;color:#c1c7cb;font-size:13px;line-height:1.35;border:1px solid transparent;border-radius:5px;padding:6px 3px}.phases button:hover{border-color:#52585b}.phases button[aria-pressed=true]{color:#ffe1d5;background:#ff70431c;border-color:#ff704355}.phases span{font:10px var(--mono);margin-right:6px;color:var(--soft)}.phases button[aria-pressed=true] span{color:var(--accent)}
+aside{border-left:1px solid var(--line);padding:25px;display:flex;flex-direction:column;gap:20px}aside p,.method p{font-size:14px;color:#bdc3c7;line-height:1.72}h2{font-size:22px;letter-spacing:.06em}h3{font-size:15px;font-weight:650;letter-spacing:.04em}aside h2{margin:6px 0 7px}.eyebrow.accent{color:var(--accent)}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:13px;border-block:1px solid var(--line);padding:15px 0}.readouts dt{color:#bcc3c7;font-size:13px}.readouts dd{font:600 25px/1.6 var(--mono);color:var(--color)}.readouts small{font:12px var(--mono);color:#a8adb2}.readouts canvas{width:100%;height:37px;display:block}.readouts>div{min-width:0}.quality .row{margin:0 0 7px}.quality b{font:600 14px var(--mono);color:var(--teal)}.quality span{font-size:12px;color:#aab1b5}.meta{margin-top:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}.meta a,.source a{gap:4px;color:#ff926e;font-size:14px;white-space:nowrap;font-weight:600;display:inline-flex;align-items:center}.meta a:hover,.source a:hover{text-decoration:underline}.meta span{font:12px var(--mono);color:#aab1b5}.meta svg,.source svg{width:14px;height:14px}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:4%;margin:29px 0;padding:0 1px}.method h3{margin-bottom:7px}.sources{border-top:1px solid var(--line);padding:23px 0 40px}.sources h2{font-size:19px;margin-bottom:15px}.source{display:grid;grid-template-columns:110px 1fr 135px 126px;gap:17px;border-top:1px solid #ffffff17;padding:15px 0}.source small{display:block;font-size:12px;color:var(--soft);line-height:1.6}.source p{font-size:14px;overflow-wrap:anywhere}.source strong{font-size:15px}.source .lic{color:#c8cecf;font-size:13px}.source .name{font-size:15px}.source .name:hover{color:var(--accent)}
+@media(max-width:1000px){.wrap{width:94vw}.lab{grid-template-columns:1fr 295px}aside{padding:18px;gap:15px}.tabs button{min-width:97px;padding:0 12px}.controls{padding-inline:15px}.toolbar,.status{left:14px;right:14px}.status{font-size:11px}.view button{padding:0 9px}.phases span{display:block;margin:0 0 3px}.time{font-size:12px}}
+@media(max-width:840px){.lab{display:block}.stage{flex:auto;min-height:0;height:clamp(335px,54vw,415px)}aside{border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-items:start;padding:22px;gap:18px 26px}.readouts{border:0;padding:0}.meta{margin:auto 0}.source{grid-template-columns:80px 1fr 110px}.source .ext{grid-area:2/2}.source .lic{grid-area:1/3}.method{margin:23px 0}.heading{margin:24px 0 17px}nav{gap:13px}.tabs button{min-width:90px}.brand{gap:10px}.brand strong{font-size:17px}}
+@media(max-width:660px){.wrap{width:92vw}header .row{height:61px;gap:9px}.brand small,nav svg{display:none}.brand strong{font-size:15px}.seal{gap:2px;margin-left:3px}.seal i{width:4px;height:19px}.navlink{font-size:12px}.primary{padding:7px 9px;border-radius:5px}.heading{display:block;margin:19px 0 14px}.heading .eyebrow{display:none}.tabs{margin-top:15px}.tabs button{flex:1;min-width:0;height:36px;padding:0 5px;gap:6px;font-size:14px}.tabs button svg{width:21px}.stage{height:335px}.toolbar,.status{left:12px;right:12px}.toolbar{top:11px}.status{bottom:12px}.label{font-size:13px;gap:6px}.legend{gap:11px}.view button{height:28px;padding:0 8px;font-size:11px}.status .hint{display:none}.controls{padding:10px 12px 12px}.actions{gap:1px}.actions #speed{margin-left:3px;padding:0 7px}.time{font-size:11px}.time #num{display:block;text-align:right;margin:4px 0 0}.scrub{margin-top:0}.phases{gap:2px}.phases button{font-size:12px;white-space:nowrap}.phases span{font-size:10px}aside{display:flex;align-items:stretch;padding:18px}.readouts{order:-1;border-bottom:1px solid var(--line);padding-bottom:13px;gap:24px}.readouts dd{font-size:22px}.readouts canvas{height:28px}aside h2{font-size:20px;margin:3px 0 5px}.method{display:block;margin:22px 1px}.method div+div{margin-top:18px}.source{grid-template-columns:1fr auto;gap:8px;padding:16px 0}.source .name{grid-area:1/1}.source>div{grid-area:2/1/3/3}.source .lic{grid-area:3/1}.source .ext{grid-area:3/2}.sources{padding-top:18px}.sources h2{margin-bottom:8px}}
+@media(max-width:380px){nav{gap:9px}.brand .seal{display:none}h1{font-size:22px}.stage{height:290px}.phases button{font-size:11px}.actions #speed{padding:0 5px}.actions button{min-width:29px;padding:0 3px}.label b{display:none}.view button{padding:0 6px}}
+@media(max-width:805px){.heading{flex-wrap:wrap}.tabs{max-width:100%}.tabs button{padding-inline:9px;min-width:0}}
+@media(max-width:660px){.tabs{width:100%}.tabs button{white-space:nowrap;padding-inline:1px;gap:4px}.tabs svg{width:17px}}
+@media(max-width:375px){.tabs svg{display:none}}
+[hidden]{display:none!important}.tabs button{min-width:98px}.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}.phases span{display:block;margin:0 0 2px}.source .lic{line-height:1.55;white-space:normal;overflow-wrap:anywhere}.source{grid-template-columns:92px minmax(170px,1fr) minmax(100px,240px) 100px}.source small{overflow-wrap:anywhere}.quality .row{flex-wrap:wrap;gap:6px}.status .legend{gap:16px}.status .hint{font-size:11px}.phases button{font-size:12px}.phases button[data-actor="1"][aria-pressed=true]{background:#62d1c31c;border-color:#62d1c358;color:#cbfff8}.phases button[data-actor="1"][aria-pressed=true] span{color:var(--teal)}
+@media(max-width:1000px){.phases{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.status .hint{display:none}}@media(max-width:840px){.source{grid-template-columns:80px 1fr 110px}.source .lic{grid-area:1/3}}@media(max-width:660px){.tabs button{min-width:0}.source{grid-template-columns:1fr auto}.source .lic{grid-area:3/1}.phases{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.stage{height:305px}.status .legend{gap:12px}.phases:has(button:nth-child(6)){grid-template-columns:repeat(3,1fr)}.phases:has(button:nth-child(8)){grid-template-columns:repeat(4,1fr)}}@media(max-width:380px){.stage{height:280px}}
+</style>
+<body>
+<header><div class="wrap row">
+<div class="brand"><span class="seal" aria-hidden="true"><i></i><i></i><i></i></span><div><strong>火柴人演武</strong><small>INKBOUND &nbsp; / &nbsp; MOTION LAB</small></div></div>
+<nav aria-label="游戏入口"><a href="../../media/gameplay.mp4" class="navlink"><svg viewBox="0 0 20 20"><rect x="1" y="3" width="18" height="14" rx="3"/><path d="M8 7l5 3-5 3Z"/></svg>实机录像</a><a href="../takes/index.html" class="navlink">单人采样</a><a href="../../#pairs" class="navlink primary" id="game">双人实战<svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a></nav></div></header>
+<main class="wrap">
+<div class="row heading"><div><h1>双人拆招逐帧分析</h1><div class="eyebrow">PAIRED MOTION &nbsp;/&nbsp; FRAME STUDY</div></div>
+<div class="tabs" role="group" aria-label="选择样本">
+<button data-take="0"><svg viewBox="0 0 29 20"><path d="m2 16 24-13 1 2L3 18ZM6 14l1 2m15-11 1 2"/></svg>齐眉棍</button>
+<button data-take="1"><svg viewBox="0 0 29 20"><path d="m2 18 19-13 6-3-3 5-3-2m1 2c-1 5-4 6-7 7m7-7q-1 5 0 6"/></svg>红缨枪</button>
+<button data-take="2"><svg viewBox="0 0 29 20"><path d="m4 16 9-6m1 0 11-8m-5 5-1-2m-5 5-1-2" stroke-width="2"/><path d="m3 17 8-5" stroke-width="4"/></svg>甩棍</button>
+</div></div>
+<div class="lab">
+<section class="player" aria-label="逐帧查看关节轨迹">
+<div class="stage"><canvas id="figure" aria-label="真人骨架，左右拖动改变观察角度。"></canvas>
+<div class="toolbar"><div class="label"><b id="seq"></b><span id="phase"></span></div><div class="view" role="group" aria-label="观察视角"><button data-yaw="0">正看</button><button data-yaw="45">斜看</button><button data-yaw="top">俯看</button></div></div>
+<div class="status"><div class="legend"><span class="orange" id="aRole"></span><span class="teal" id="bRole"></span><span class="gold">同步点</span></div><div class="hint">拖动画面旋转 · 拖动下方时间轴逐帧看</div></div></div>
+<div class="controls">
+<div class="transport"><div class="actions">
+<button id="prev" title="上一帧（←）" aria-label="上一帧"><svg viewBox="0 0 20 20"><path d="M5 4v12m10-12L7 10l8 6Z"/></svg></button>
+<button id="play" aria-label="播放" title="播放或暂停（空格）"></button>
+<button id="next" title="下一帧（→）" aria-label="下一帧"><svg viewBox="0 0 20 20"><path d="M15 4v12M5 4l8 6-8 6Z"/></svg></button>
+<button id="speed" title="切换播放速度">0.5×</button></div>
+<div class="time"><b id="now"></b> / <span id="total"></span><span id="num"></span></div></div>
+<div class="scrub"><canvas id="ruler" aria-hidden="true"></canvas><input type="range" min="0" step="1" id="bar" aria-label="逐帧拖动"></div>
+<div class="phases" role="group" aria-label="跳转动作节点"></div>
+</div></section>
+<aside aria-label="动作说明">
+<div><div class="eyebrow accent" id="tag"></div><h2 id="action"></h2><p id="detail"></p></div>
+<dl class="readouts"><div class="orange"><dt>A · 骨盆高度</dt><dd><span id="height"></span> <small>cm</small></dd><canvas id="hips"></canvas></div>
+<div class="teal"><dt>B · 骨盆高度</dt><dd><span id="span"></span> <small>cm</small></dd><canvas id="feet"></canvas></div></dl>
+<div class="quality"><div class="row"><h3>采样说明</h3><div><b id="good"></b> <span>帧 / 人</span></div></div><p id="limits"></p></div>
+<div class="meta"><a id="original" target="_blank" rel="noopener">查看原片 ↗</a><span id="range"></span></div>
+</aside></div>
+<section class="method"><div><h3>同一时刻，两个人在做什么</h3><p>按左右方向键或拖动时间轴逐帧查看。实线记录各自手腕走过的路径，虚线预示后续轨迹。脚下标记跟随骨盆投影，两条曲线用同一高度标尺展示两人的起伏。</p></div>
+<div><h3>怎样理解交手时刻</h3><p>金色标记对应选定的同步帧。轨迹来自单机位画面，人体纵深和遮挡姿势需估算。枪、甩棍样本的两人起始间距按展示需要设置。图中只画身体关节，不据此判定兵器是否实际接触。</p></div></section>
+<section class="sources"><h2>出处与使用说明</h2><div id="sources"></div></section>
+</main>
+<script>
+'use strict';
+const takes=/*PAIRS*/;
+const info=[
+ {name:'齐眉棍',roles:['持棍','持棍'],title:'立棍接应',tag:'长棍对练',
+ note:'A 进棍，B 先侧身再还手。A 立棍收拦，双手由高转低，再次前压。留意 B 撤身时两人的高度变化。',
+ limit:'A 的 31 帧均通过全身检测，双腕按原图校正。B 由 16 帧人工标注和 15 帧插值构成，衣摆遮挡的双腿按支撑位置估计。'},
+ {name:'红缨枪',roles:['持枪','徒手'],title:'提膝平刺与侧让',tag:'持枪与徒手对练',
+ note:'A 提膝进步平刺，B 侧让并抬臂拨开来枪，随后提腿反踢。观察 B 转势时 A 如何抽杆。',
+ limit:'舞台镜头中远侧手腕与后脚有短暂遮挡。单机位无法精确测量枪尖和人体的间距，拨枪和反踢时间按画面判断。'},
+ {name:'甩棍',roles:['持棍','护具'],title:'迈步高挡',tag:'伸缩棍与护具',
+ note:'A 右手持已展开的伸缩棍，B 佩戴护臂。比较两人的迈步和抬臂时序，观察高位格挡时身体如何跟进。',
+ limit:'32 个采样帧中保留 16 个独立时刻。护臂遮挡了手腕，A 的左肘腕与 B 的右肘腕按原图校正。无法还原受力大小。'}
+];
+const names={guard:'格挡',evade:'避让',counter:'回击',feint:'虚晃'};
+if(location.protocol==='file:')document.querySelector('#game').href='../../白板幸存者.html#pairs';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const text=(s,v)=>{$(s).textContent=v}, clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+const pad=n=>String(n).padStart(2,'0');
+const orange='#ff714c',gold='#ffc468',teal='#62d1c3';
+const mix=(a,b,r)=>a.map((x,j)=>x+r*(b[j]-x));
+const dot=(a,b)=>Math.hypot(...a.map((x,j)=>x-b[j]));
+const time=t=>t.toFixed(3);
+const stage=$('#figure'),bar=$('#bar');
+let id=0,take,frames,rows,view='0',angle=0,F=0,clock=0,run=false,speed=.5,last=0,plots,raf;
+function makeSources(){
+ takes.forEach((t,i)=>{
+  if(!t)return;
+  const row=document.createElement('div');
+  row.className='source';
+  row.innerHTML='<strong></strong><div><p></p><small></small></div><a class="lic" target="_blank" rel="noopener"></a><a class="ext" target="_blank" rel="noopener">原始来源 ↗</a>';
+  row.querySelector('strong').textContent=info[i].name;
+  row.querySelector('p').textContent=t.title;
+  row.querySelector('small').textContent=t.author+' · '+time(t.start)+'–'+time(t.start+t.duration)+' s';
+  const lic=row.querySelector('.lic');
+  if(/CC0/i.test(t.license)){lic.href='https://creativecommons.org/publicdomain/zero/1.0/'; lic.textContent='CC0 1.0 ↗'}
+  else{const credit=document.createElement('span');credit.className='lic';credit.textContent=t.license||'原片权利归原作者';lic.replaceWith(credit)}
+  row.querySelector('.ext').href=t.source;
+  $('#sources').append(row);
+ });
+}
+function setup(canvas){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(2,devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){
+  canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);
+ }
+ const c=canvas.getContext('2d');
+ c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.lineCap=c.lineJoin='round';
+ return [c,w,h];
+}
+function path(c,points,color,thickness=1,pattern=[]){
+ if(!points.length)return;
+ c.beginPath();c.setLineDash(pattern);
+ points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+ c.strokeStyle=color;c.lineWidth=thickness;c.stroke();c.setLineDash([]);
+}
+function disk(c,[x,y],r,color,rim=null,lineWidth=1){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();
+ if(rim){c.strokeStyle=rim;c.lineWidth=lineWidth;c.stroke()}
+}
+// Some sources have independent camera origins. Translate only such takes,
+// without replacing the measured motion or changing the common sample clock.
+function align(t){
+ const q=t.actors.map(a=>a.frames);
+ const dist=dot(q[0][0].pelvis,q[1][0].pelvis);
+ if(dist>.68)return q;
+ const u=t.actors[0].forward, dir=u[0]>0?1:-1;
+ return q.map((arr,k)=>{
+  const d=(k?1:-1)*dir*(t.id==='spear'?1.16:.71);
+  return arr.map(f=>Object.fromEntries(Object.entries(f).map(([key,[x,y,z]])=>
+   [key,[x-arr[0].pelvis[0]+d,y,z-arr[0].pelvis[2]]]
+  )));
+ });
+}
+function sample(actor,at){
+ const k=Math.floor(at),q=rows[actor],f=q[k],g=q[Math.min(k+1,q.length-1)];
+ return Object.fromEntries(Object.entries(f).map(([key,p])=>[key,mix(p,g[key],at-k)]));
+}
+function pose(){
+ const [c,w,h]=setup(stage), fs=[sample(0,F),sample(1,F)];
+ const a=angle*Math.PI/180, tilt=view==='top'?1.28:.14;
+ const u=Math.sin(a), v=Math.cos(a), s=Math.sin(tilt),b=Math.cos(tilt);
+ const rotate=([x,y,z])=>[x*v-z*u,-y*b+(x*u+z*v)*s,(x*u+z*v)*b+y*s];
+ const pts=rows.flatMap(seq=>seq.flatMap(q=>Object.values(q).map(rotate)));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys)-.16,y1=Math.max(...ys)+.06;
+ const scale=Math.min((h-105)/Math.max(1.34,y1-y0),(w-42)/Math.max(1.32,x1-x0));
+ const cx=w/2-.5*(x0+x1)*scale,cy=h*.5+11-.5*(y0+y1)*scale;
+ const proj=p=>{const [x,y,d]=rotate(p);return [cx+x*scale,cy+y*scale,d]};
+ const ink=clamp(scale*.042,3.1,9.5);
+ for(let i=-20;i<=20;i++){
+  const r=i*.25,col=i%4?'#b8d4dd0d':'#b8d4dd1d';
+  path(c,[proj([r,0,-5]),proj([r,0,5])],col);
+  path(c,[proj([-5,0,r]),proj([5,0,r])],col);
+ }
+ const cols=[orange,teal],poses=fs.map(f=>Object.fromEntries(Object.entries(f).map(([key,p])=>[key,proj(p)])));
+ const labels=[];
+ for(const k of [0,1]){
+  const line=cols[k],frame=fs[k],seq=rows[k],p=poses[k];
+  const [x,,z]=frame.pelvis,base=proj([x,0,z]),focus='hand'+take.actors[k].hand;
+  const floor=seq.map(q=>proj([q.pelvis[0],0,q.pelvis[2]]));
+  path(c,[...floor.slice(0,Math.floor(F)+1),base],line+'99',1.4);
+  path(c,[p.pelvis,base],line+'c6',1.2,[4,4]);
+  c.beginPath();c.ellipse(base[0],base[1],ink*2.9,ink*(.61+1.5*s),0,0,Math.PI*2);
+  c.fillStyle=line+'30';c.fill();c.strokeStyle=line;c.lineWidth=1;c.stroke();
+  const trail=seq.map(q=>proj(q[focus]));
+  path(c,trail,line+'91',1.6,[3,5]);
+  path(c,[...trail.slice(0,Math.floor(F)+1),p[focus]],line,2.5);
+  disk(c,trail[0],2,line);
+  const top=proj(frame.head);
+  labels.push([top[0],clamp(top[1]-scale*.12-19,57,h-52)]);
+ }
+ const bones=[];
+ function add(k,a,b,size){bones.push({k,a,b,width:size*ink,z:(a[2]+b[2])/2})}
+ fs.forEach((f,k)=>{
+  const p=poses[k],neck=proj(mix(f.shoulderL,f.shoulderR,.5));
+  for(const side of ['L','R']){
+   add(k,neck,p['shoulder'+side],1.01);add(k,p['shoulder'+side],p['elbow'+side],.91);
+   add(k,p['elbow'+side],p['hand'+side],.8);add(k,p.pelvis,p['hip'+side],1.07);
+   add(k,p['hip'+side],p['knee'+side],1.01);add(k,p['knee'+side],p['foot'+side],.87);
+   add(k,p['foot'+side],p['toe'+side],.81);
+  }
+  add(k,p.head,neck,.87);add(k,neck,p.pelvis,1.25);
+ });
+ for(const bone of bones.sort((a,b)=>a.z-b.z)){
+  const k=bone.k;
+  path(c,[bone.a,bone.b],'#151a1e',bone.width+2);
+  const far=bone.z<poses[k].pelvis[2]-.07;
+  path(c,[bone.a,bone.b],k?(far?'#68ada2':'#93f2df'):(far?'#d59884':'#ffccad'),bone.width);
+ }
+ if(dot(labels[0],labels[1])<32){
+   const sign=labels[0][0]<labels[1][0]?-1:1;
+   labels[0][0]+=sign*16;labels[1][0]-=sign*16;
+ }
+ for(const k of [0,1].sort((a,b)=>poses[a].pelvis[2]-poses[b].pelvis[2])){
+  const p=poses[k],line=cols[k], focus='hand'+take.actors[k].hand;
+  disk(c,p.head,Math.max(7.6,.094*scale),'#232a2f',line,ink*.67);
+  for(const key in p){
+   if(key==='head'||key.startsWith('toe'))continue;
+   if(key===focus||key==='pelvis'){
+    const r=key===focus?ink:ink*.78;
+    disk(c,p[key],r*1.65,line+'31',line+'a1',1);
+    disk(c,p[key],r,line,'#172024',1.4);
+   }else disk(c,p[key],ink*.51,'#242b31',k?'#cffff8':'#ffe3cd',ink*.27);
+  }
+  const point=labels[k];
+  c.font='700 12px Menlo,monospace';c.fillStyle=line;c.textAlign='center';
+  c.fillText('AB'[k],point[0],point[1]+4);
+ }
+}
+function updateCharts(){
+ const [c,w,h]=setup($('#ruler')),n=frames.length-1,y=h*.5,px=F/n*w;
+ path(c,[[0,y],[w,y]],'#484e51',3);path(c,[[0,y],[px,y]],orange,3);
+ for(let i=0;i<=n;i++){
+  const k=info[id].phases.some(p=>p[0]===i)?7:4;
+  path(c,[[i*w/n,y-k],[i*w/n,y+k]],i<=F?orange:'#707a7e',1.5);
+ }
+ const key=Math.round(n*take.hit);
+ const mark=clamp(key*w/n,5,w-5);
+ c.beginPath();c.moveTo(mark-4,y-14);c.lineTo(mark+4,y-14);c.lineTo(mark,y-8);
+ c.closePath();c.fillStyle=gold;c.fill();
+ disk(c,[key*w/n,y],4.3,gold,'#191d20',1.5);
+ disk(c,[clamp(px,7,w-7),y],6,orange,'#f7e8dc',2);
+ for(const [name,values,col] of plots){
+  const all=plots.flatMap(p=>p[1]);const [g,ww,hh]=setup($(name)),lo=Math.min(...all),gap=Math.max(.001,Math.max(...all)-lo);
+  const pts=values.map((v,i)=>[5+(ww-10)*i/n,hh-5-(hh-10)*(v-lo)/gap]);
+  const point=mix(pts[Math.floor(F)],pts[Math.ceil(F)],F%1);
+  path(g,pts,col+'57',1.6);
+  path(g,[...pts.slice(0,Math.floor(F)+1),point],col,1.8);
+  path(g,[[point[0],0],[point[0],hh]],col+'99',1);
+  disk(g,point,3.6,col,'#171e21',1);
+ }
+}
+function render(){
+ const i=Math.round(F),a=sample(0,F),b=sample(1,F);
+ bar.value=i;
+ text('#height',(a.pelvis[1]*100).toFixed(1));text('#span',(b.pelvis[1]*100).toFixed(1));
+ text('#now',time(F/(frames.length-1)*take.duration));
+ text('#num',pad(i+1)+' / '+pad(frames.length)+' 帧');
+ $('#prev').disabled=F<=0;$('#next').disabled=F>=frames.length-1;
+ const k=info[id].phases.findLastIndex(p=>p[0]<=i);
+ text('#phase',info[id].phases[k][1]);
+ $$('.phases button').forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+ bar.setAttribute('aria-valuetext','第 '+(i+1)+' 帧，'+info[id].phases[k][1]);
+ pose();updateCharts();
+}
+function playing(value){
+ cancelAnimationFrame(raf);run=value;last=performance.now();
+ $('#play').setAttribute('aria-label',run?'暂停':'播放');
+ $('#play').innerHTML='<svg viewBox="0 0 20 20" style="fill:currentColor;stroke-width:1">'+(run?'<path d="M5 4h3v12H5zM12 4h3v12h-3z"/>':'<path d="M6 4v12l10-6Z"/>')+'</svg>';
+ if(run){
+  if(F===frames.length-1)F=0;
+  const tick=now=>{
+   if(!run)return;
+   F+=Math.min(.08,Math.max(0,(now-last)*.001))*speed*(frames.length-1)/take.duration;
+   if(F>frames.length-1)F=0;
+   last=now;render();raf=requestAnimationFrame(tick);
+  };
+  raf=requestAnimationFrame(tick);
+ }else F=Math.round(F);
+}
+function jump(n){playing(false);F=clamp(n,0,frames.length-1);render()}
+function camera(which,yaw){
+ view=which;angle=yaw;$$('.view button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.yaw===view));pose();
+}
+function select(n){
+ if(!takes[n])return;
+ playing(false);id=n;take=takes[id];
+ rows=align(take);frames=rows[0];
+ const data=info[id],end=frames.length-1;
+ const labels=new Map([[0,'预备'],[end,'收势']]);
+ labels.set(Math.round(take.hit*end),'同步点');
+ for(const evt of take.events) labels.set(Math.round(evt.t*end),'AB'[evt.by]+' '+(names[evt.kind]||'接应'));
+ data.phases=Array.from(labels).sort((a,b)=>a[0]-b[0]);
+ $$('.tabs button').forEach((b,i)=>{b.hidden=!takes[i];b.setAttribute('aria-pressed',id===i)});
+ text('#seq','0'+(id+1)+' /');text('#aRole','A '+data.roles[0]);text('#bRole','B '+data.roles[1]);
+ text('#action',data.title);text('#tag',data.name+'　/　'+data.tag);
+ text('#detail',data.note);text('#limits',data.limit);text('#good',frames.length);
+ text('#range',time(take.start)+' – '+time(take.start+take.duration)+' s');$('#original').href=take.source;
+ text('#total',time(take.duration)+' s');bar.max=end;
+ plots=[['#hips',frames.map(f=>f.pelvis[1]),orange],['#feet',rows[1].map(f=>f.pelvis[1]),teal]];
+ $('.phases').replaceChildren(...data.phases.map(([at,name])=>{
+  const btn=document.createElement('button');btn.dataset.actor=name.startsWith('B')?'1':'0';
+  btn.innerHTML='<span>'+pad(at+1)+'</span>'+name;btn.onclick=()=>jump(at);return btn;
+ }));
+ F=Math.round(take.hit*end);camera('0',0);render();
+}
+$$('.tabs button').forEach(b=>b.onclick=()=>select(+b.dataset.take));
+$$('.view button').forEach(b=>b.onclick=()=>camera(b.dataset.yaw,+b.dataset.yaw||0));
+bar.oninput=()=>jump(+bar.value);
+$('#prev').onclick=()=>jump(Math.round(F)-1);$('#next').onclick=()=>jump(Math.round(F)+1);
+$('#play').onclick=()=>{playing(!run);render()};
+$('#speed').onclick=()=>{speed=speed===1?.25:speed===.25?.5:1;text('#speed',speed+'×')};
+let drag;
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,angle]};
+stage.onpointermove=e=>{if(drag)camera(view==='top'?'top':'free',drag[1]+(e.clientX-drag[0])*.66)};
+stage.onlostpointercapture=()=>{drag=null};
+window.onkeydown=e=>{
+ if(e.metaKey||e.altKey||e.ctrlKey)return;
+ if(['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();jump(Math.round(F)+(e.code==='ArrowLeft'?-1:1))}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(!e.repeat)$('#play').click()}
+ if(/^Digit[123]$/.test(e.code))select(+e.code.slice(-1)-1);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){playing(false);render()}});
+new ResizeObserver(()=>render()).observe($('.player'));
+
+makeSources();select(takes.findIndex(Boolean));
+</script>
+</body>
+</html>

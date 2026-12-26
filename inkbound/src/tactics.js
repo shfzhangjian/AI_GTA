@@ -173,7 +173,7 @@ const Tactics = (() => {
   // fighter volunteers a stroke. Explicit attacks and counters stay manual.
   const sectors = new WeakMap();
   const radius = (p) => 158 + Arms.reach(p.weapon) + min(38, stat('giant') * 14);
-  const live = (f) =>
+  const live = (f) => !f?.paired &&
     f && f.hp > 0 && !f.flying && !f.juggle && !(f.ward > 0) && !(f.kind === 'boss' && Crown.protect(f));
   function lookout(g, p, dt) {
     if (g.training) return;

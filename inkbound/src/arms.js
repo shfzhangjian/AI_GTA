@@ -18,7 +18,7 @@ const Arms = (() => {
     butt = [29, 39, 30, 8];
   const reach = (id, extension = 1) => [57, 64, 84, 14 + 27 * extension][id] || 57;
   const extension = (u = 0) => smooth(0.03, 0.225, u) * (1 - smooth(0.82, 0.99, u));
-  const deploy = (p) =>
+  const deploy = (p) => p.paired ? p.paired.ext :
     p.weapon !== 3
       ? 1
       : Math.max(
@@ -37,6 +37,8 @@ const Arms = (() => {
     if (!playing()) return;
     if (id != null && !valid(id)) return;
     if (Net.action('weapon', id)) return;
+    if (G.training?.paired) return Paired.practice(id || cycle(G.p.weapon));
+    if (G.p.paired) Paired.stop(G);
     const p = G.p;
     if (id == null && p.silk && Silk.follow('seize')) return;
     if (id == null) id = cycle(p.nextArm ?? p.weapon);

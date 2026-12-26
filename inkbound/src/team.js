@@ -89,6 +89,7 @@ const Team = (() => {
       case 'relay':
         Relay.request();
         break;
+      case 'pair': Paired.request();break;
       case 'block':
         Duel.press();
         break;
@@ -504,6 +505,7 @@ const Team = (() => {
       'bursts',
       'arcs',
       'exchange',
+      'exchangePair',
       'cross',
       'relay',
       'bossShot',

@@ -3,7 +3,7 @@
 // mono, 32 kHz Sound recordings the game plays on its live Web Audio bus.
 const fs = require('node:fs');
 const key = process.argv[2];
-if (!['forge','armed'].includes(key)) throw Error('Use forge or armed');
+if (!['forge','armed','pair'].includes(key)) throw Error('Use forge, pair or armed');
 const rate = 48000,
   count = 1350,
   duration = count / 30,

@@ -38,7 +38,7 @@ const Clash = (() => {
   function arm(m, k, big) {
     const torso = frame(I, m.hip, m.twist, m.lean, m.bank);
     const shoulder = pt(torso, [k * (big ? 6.31 : 3.31), 15, 0]);
-    return bend(shoulder, A(shoulder, k === -1 ? m.wrist : m.guard), [k * 0.54, -0.8, -1], 12.35, 11.62);
+    return bend(shoulder, A(shoulder, k === -1 ? m.wrist : m.guard), m.elbows?.[k===1?1:0] || [k * 0.54, -0.8, -1], 12.35, 11.62);
   }
   function body(f, p, m) {
     const s = scale(f),
@@ -70,7 +70,7 @@ const Clash = (() => {
         foot[2] += (k === m.s ? 1.13 : -0.5) * m.step * w * m.drive;
       }
       const goal = m?.feet ? blend(foot, m.feet[k === 1 ? 1 : 0], w) : foot;
-      const pole = m?.feet ? blend([k * 0.39, 0.065, 0.9], [k * 0.35, 0.16, 1], w) : [k * 0.39, 0.065, 0.9];
+      const pole = m?.feet ? blend([k * 0.39, 0.065, 0.9], m.knees?.[k===1?1:0] || [k * 0.35, 0.16, 1], w) : [k * 0.39, 0.065, 0.9];
       const [knee, toe] = bend(joint, goal, pole, 15.9, 15.36);
       const leg = m?.leg ? Technique.legs(m, k, hip, m.lift / 18) : null;
       const ankle = pt(base, leg ? blend(toe, leg.toe, w) : toe);
@@ -108,6 +108,7 @@ const Clash = (() => {
     return best;
   }
   function shaftFrame(base, hand, m, id) {
+    if(m?.paired)return Arms.mount(frame(base,hand,m.lat,PI/2-m.up),id,m.ext,m.slide);
     const striking = m?.kind === 'staff' || m?.kind === 'thrust';
     const w = m?.weight || 0;
     const tilt = striking ? (m.pitch ?? (id === 2 ? 1.69 : 1.84)) : m?.kind === 'cover' ? 0.98 : 0.36;

@@ -282,7 +282,7 @@ const Rigs = (() => {
     let nib = null,
       nock = null,
       palm = null,
-      gripOnPole = false;
+      gripOnPole = !!moveSet?.heldBoth;
     for (let k of [-1, 1]) {
       let localBase = pt(torso, [k * (big ? 6.31 : 3.31) * open, 15, 0]);
       let fore = sin(phase) * -k * walk,
@@ -323,7 +323,7 @@ const Rigs = (() => {
         k === 1 &&
         [1, 2].includes(pose.arm) &&
         weapon &&
-        moveSet &&
+        moveSet && !moveSet.paired &&
         !moveSet.leg &&
         moveSet.kind !== 'block' &&
         moveSet.kind !== 'silk' &&
@@ -390,7 +390,7 @@ const Rigs = (() => {
               mix(mix(-0.32 + 0.1 * stroke, -0.045, wh) * (1 - tuck), moveSet?.lat || 0, handWt),
               mix(
                 mix(0.22 + 0.12 * walk + 0.65 * stroke - 0.63 * jump, -0.05, wh) * (1 - tuck),
-                PI / 2 - (weapon?.up || 0),
+                PI / 2 - (moveSet?.paired ? moveSet.up : weapon?.up || 0),
                 handWt,
               ),
               mix(rot, PI * 0.5 - shoulderTilt, tuck) * (1 - handWt),
