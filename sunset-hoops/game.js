@@ -40,6 +40,7 @@ let best=0
 try{best=+localStorage.sunsetBest||0}catch{}
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pad=x=>String(x).padStart(2,'0')
 let slam=null,relocate=null
+let dunkDemo=new URLSearchParams(location.search).get('demo')==='dunk'
 let game='timed',selected='cpu',level=1,lobby=true,dueling=false,lives=3,spot=0
 const modes={
  cpu:['人机单挑','先得 11 分获胜，篮下按 K 扣篮。','离筐 3 米内按 K 扣篮。<br>贴身按 J 抢断，预判出手按空格盖帽。<br>按 J 突破，蓄力时按 J 假投突破。<br>长按空格至绿区松开投篮。<br>投失后跑向落点，近球者拿到篮板。'],
@@ -63,6 +64,7 @@ function select(which){
  Array.from($('levels').children).slice(1).forEach((b,i)=>b.setAttribute('aria-pressed',level===i))
 }
 function home(){
+ dunkDemo=false
  $('lobby').hidden=false;lobby=true;paused=ended=running=pressed=false;keys.clear();stick.set(0,0,0)
  $('overlay').hidden=$('meter').hidden=true
  document.body.className='home'
@@ -121,7 +123,7 @@ function reset(){
  hold=phase=time=points=hits=tries=combo=record=delay=toast=turn=life=0
  shot=swishT=-1;left=60;mode='dribble';running=paused=ended=pressed=false
  lives=3;spot=0;relocate=null;best=0;try{best=+localStorage.getItem(bestKey())||0}catch{}
- pos.set(0,0,7.36);if(fixed())place();vel.set(0,0,0);ball.rotation.set(.32,.19,.42)
+ pos.set(0,0,dunkDemo?2.6:7.36);if(fixed())place();vel.set(0,0,0);ball.rotation.set(.32,.19,.42)
  $('overlay').hidden=$('meter').hidden=true;$('feedback').style.opacity=0;hud()
 }
 function message(msg,extra=''){
@@ -232,7 +234,13 @@ dir.applyAxisAngle(V(0,1,0),Math.atan2(pos.x,pos.z)*.81)
  vel.copy(slam.reset).sub(slam.landing).multiplyScalar(6*f*(1-f)/.47)
  }else slam.advance(dt,pos)
  }
- document.body.classList.toggle('readyDunk',game==='timed'&&mode==='dribble'&&!pressed&&inReach(pos))
+ const dunkReady=game==='timed'&&mode==='dribble'&&!pressed&&inReach(pos)
+ document.body.classList.toggle('readyDunk',dunkReady)
+ if(dunkDemo&&!running){
+  const touch=matchMedia('(pointer: coarse), (max-width: 700px)').matches
+  const tip=dunkReady?(touch?'点右侧「扣篮」开始':'按 K 扣篮开始'):'靠近篮筐至 3 米内'
+  if($('status').textContent!==tip)$('status').textContent=tip
+ }else if(dunkDemo&&$('status').textContent!==modes.timed[0])$('status').textContent=modes.timed[0]
  if(relocate&&mode==='return'){
  let u=clamp((delay+dt)/.47);u=u*u*(3-2*u)
  let a=T.MathUtils.lerp(relocate.a,relocate.endA,u),r=T.MathUtils.lerp(relocate.r,relocate.endR,u)
@@ -358,7 +366,13 @@ function drag(e){
 joystick.onpointerdown=e=>{joystick.setPointerCapture(e.pointerId);drag(e)}
 joystick.onpointermove=drag
 joystick.onlostpointercapture=()=>{stick.set(0,0,0);$('thumb').style.transform=''}
-home();update(0)
+if(dunkDemo){
+ selected='timed'
+ play(selected)
+}else{
+ home()
+ update(0)
+}
 let last=performance.now()
 function frame(now){
  let dt=clamp((now-last)/1000,0,.12);last=now

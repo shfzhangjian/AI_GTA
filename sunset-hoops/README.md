@@ -1,6 +1,8 @@
 # 落日球场 · Sunset Hoops
 
-[在线试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [4 秒扣篮实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/dunk.mp4) · [双人对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html) · [返回作品索引](../README.md)
+[选择玩法](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/) · [扣篮试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/?demo=dunk) · [4 秒扣篮实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/dunk.mp4) · [双人对战实录](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/previews/gameplay.mp4) · [下载离线版](https://github.com/shfzhangjian/AI_GTA/raw/refs/heads/main/sunset-hoops/index.html) · [返回作品索引](../README.md)
+
+**快速上手**　打开[扣篮试玩](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/?demo=dunk)直接站到篮下，按 **K** 或点手机右侧的「扣篮」按钮。首次出手开始计时，余下时间可以自由跑位、跳投和扣篮。要换成单挑，暂停并选择「返回选模式」。
 
 [![落日球场五种玩法](./previews/menu.png)](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/)
 
@@ -15,7 +17,7 @@
 |人机单挑|你控制白衣 07 号，电脑控制蓝衣 23 号。先得 11 分获胜。|
 |双人对战|在同一台电脑上共用键盘，双方同时移动、攻防。无网络联机。|
 |五点三分|5 个点，每点 3 球。每点前两球各 1 分，最后一球 2 分。满分 20 分。|
-|限时挑战|首次蓄力或扣篮开始计时，60 秒自由走位投篮。按住 Shift 加速。|
+|限时挑战|首次蓄力或扣篮开始计时，60 秒自由走位投篮。按住 Shift 加速。可从[篮下开局](https://shfzhangjian.github.io/AI_GTA/sunset-hoops/?demo=dunk)。|
 |三命生存|投失扣一条命，命中后自动换点，绿区随命中次数逐步缩小。|
 
 ### 单挑操作
