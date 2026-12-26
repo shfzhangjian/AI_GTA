@@ -1,0 +1,16 @@
+{
+  "name": "bubble-press",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node qa/check.cjs && node qa/responsive.cjs && node qa/modes.cjs && node qa/odd.cjs && node qa/odd-color.cjs --pixels && node qa/color-layout.cjs && node qa/feel.cjs",
+    "test:cpu": "node qa/odd.cjs --cpu && node qa/odd-color.cjs --cpu --pixels && node qa/feel.cjs cpu",
+    "record": "node qa/record.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -13,6 +13,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | [`chaoxi/`](./chaoxi/) | **潮汐 · 山河纪事**　1894 至 1945 年的 105 个事件。指挥舰队、登上战车、跟队冲锋或收集受降档案。网页单人，下载版支持 2–4 人局域网联机。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [在线试玩](https://shfzhangjian.github.io/AI_GTA/chaoxi/) · [淞沪冲锋](https://shfzhangjian.github.io/AI_GTA/chaoxi/?demo=charge) · [30 秒实机](https://shfzhangjian.github.io/AI_GTA/chaoxi/gameplay.mp4) · [离线与联机版](https://shfzhangjian.github.io/AI_GTA/chaoxi/chaoxi-lan.zip) |
 | [`changthang-drive/`](./changthang-drive/) | **羌塘无人区 · Changthang Drive**　从风马旗下出发，沿湖岸车辙穿越约 2.4 公里的砂石路。入弯前松开油门，穿过北岸垭口的经幡。支持车内外视角，需电脑键鼠。 | Three.js + WebGL 2 | [立即试玩](https://shfzhangjian.github.io/AI_GTA/changthang-drive/) · [驾驶实录](./hub/previews/changthang-drive.mp4) · [操作与源码](./changthang-drive/) |
 | [`iron-front/`](./iron-front/) | **钢铁前线 · IRON FRONT**　俯瞰战场指挥装甲部队，按 4 接管前线士兵或载具。六张战区、四档尺寸和地图编辑器。网页挑战电脑，下载版支持双人合作与对抗。 | Three.js + WebGL 2 + Blender + Web Audio + Node.js | [立即试玩](https://shfzhangjian.github.io/AI_GTA/iron-front/) · [66 秒实录](https://shfzhangjian.github.io/AI_GTA/iron-front/guide.html) · [操作与下载](./iron-front/README.md) |
+| [`bubble-press/`](./bubble-press/) | **捏泡泡 · BUBBLE PRESS**　轻按看薄膜回弹，按住加压捏爆，划过整排听连响。五种玩法，形状和颜色找不同各有十关。支持鼠标、触屏和压感笔。 | JavaScript + WebGL 2 + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/bubble-press/) · [颜色找不同](https://shfzhangjian.github.io/AI_GTA/bubble-press/?challenge=color) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/bubble-press/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/bubble-press/BubblePress.zip) · [源码](./bubble-press/src/) |
 | [`vanguard/`](./vanguard/) | **钢铁前线 · 地球战役 VANGUARD**　三章 21 个战区，四岛登陆后进军长浦，步兵可进房、破墙、登顶。另有机场空降守塔。炮火能摧毁建筑，残骸与路障可提供掩护。网页扫码加入 2–4 人组队对抗或合作守塔。 | Three.js + WebGL 2 + WebRTC + Node.js + WebSocket | **[《东陆洋纪事》完整版 · 34:18](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html)** · [预告片 · 03:00](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html?film=trailer) · [第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=film1) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=film1) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#airport) · [四岛战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=film1) · [3 分钟巷战实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#rts) · [双 AI 集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel) · [整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [下载联机版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip) |
 | [`inkbound/`](./inkbound/) | **白板幸存者 · 火柴人双人拆招**　两人同镜采样，连挡、变招、闪身、反击。支持侧翼接应、空中接力和最多四人合击。 | JavaScript + WebGL 2 + Canvas 2D + Node.js + WebSocket | [在线试玩](https://shfzhangjian.github.io/AI_GTA/inkbound/) · [双人拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#pairs) · [攻防双轨](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/pairs/) · [3v3 合演](https://shfzhangjian.github.io/AI_GTA/inkbound/#troupe) · [侧翼拆招](https://shfzhangjian.github.io/AI_GTA/inkbound/#cross) · [真人动作采样](https://shfzhangjian.github.io/AI_GTA/inkbound/motion-lab/takes/) · [45 秒实机](https://shfzhangjian.github.io/AI_GTA/inkbound/media/gameplay.mp4) · [下载单机与联机版](https://shfzhangjian.github.io/AI_GTA/inkbound/Inkbound-LAN.zip) |
 | [`forest-rescue/`](./forest-rescue/) | **森林发条救援 · FOREST RESCUE**　驾驶迷你发条救护车，把小兔、小狐狸和小熊送到红顶医院。三段林间小路，草地消耗动力，雨天弯道打滑，载重影响爬坡。 | Blender Cycles + Three.js + WebGL 2 + Canvas 2D | [在线试玩](https://shfzhangjian.github.io/AI_GTA/forest-rescue/) · [12 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/forest-rescue.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/forest-rescue/ForestRescue.zip) · [玩法与源码](./forest-rescue/README.md) |
@@ -101,6 +102,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - iron-front → [操作与截图](./iron-front/README.md) · [战场模拟](./iron-front/source/src/sim.js) · [局域网服务](./iron-front/source/lan/server.js) · [Blender 工程](./iron-front/source/art/FieldKit.blend)
+- bubble-press → [玩法与操作](./bubble-press/README.md) · [压力与回弹](./bubble-press/src/game.js) · [形状和色差关卡](./bubble-press/src/modes.js) · [实机录制](./bubble-press/qa/record.cjs)
 - vanguard → [项目说明](./vanguard/README.md) · [中文手册](./vanguard/source/README.md) · [模拟与渲染](./vanguard/source/src/) · [网页联机](./vanguard/source/src/web-room.js) · [房间规则](./vanguard/source/src/room.js) · [局域网服务](./vanguard/source/server.mjs)
 - inkbound → [操作与开房](./inkbound/README.md) · [对练取材与验证](./inkbound/making/PAIRS.md) · [双方姿态与碰撞](./inkbound/src/pair-rig.js) · [侧翼接应](./inkbound/src/crossing.js) · [合作破势](./inkbound/src/boss-bind.js) · [联机主机](./inkbound/lan.cjs)
 - forest-rescue → [操作与关卡](./forest-rescue/README.md) · [车辆模拟与寻路](./forest-rescue/src/drive.js) · [三关地图](./forest-rescue/src/levels.json) · [首关 Blender 场景](./forest-rescue/art/ForestRescue.blend) · [动物与救护车模型](./forest-rescue/art/actors.glb)
@@ -190,6 +192,9 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 
 # 钢铁前线，单人直接打开 iron-front/index.html。联机由房主运行以下命令，默认使用 8787 端口
 (cd iron-front/source && npm ci && npm run build && npm run lan)
+
+# 捏泡泡，可直接双击 bubble-press/index.html。修改源码后用 Node.js 20 或更高版本重新构建
+(cd bubble-press && node build.mjs)
 
 # 钢铁前线 · 地球战役，网页可直接创建多人房间。以下命令用于启动独立局域网服务，端口为 8717
 (cd vanguard/source && npm ci && npm run build && npm start)
@@ -438,6 +443,16 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 按 **M** 选择六张地图、四档尺寸和初始资金，也可以自己摆放基地与矿区。iPad 支持双指缩放。网页可直接挑战电脑，下载版可在局域网内双人对抗，也可以共用一座基地合作对战电脑。
 
 [![松林隘口的指挥视角，点击试玩钢铁前线](./iron-front/media/command.jpg)](https://shfzhangjian.github.io/AI_GTA/iron-front/)
+
+## 捏泡泡 · BUBBLE PRESS
+
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/bubble-press/) · [颜色找不同](https://shfzhangjian.github.io/AI_GTA/bubble-press/?challenge=color) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/bubble-press/media/gameplay.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/bubble-press/BubblePress.zip) · [玩法与源码](./bubble-press/README.md)
+
+按住泡泡看反光向下凹，松手让它弹回来，或继续加压听薄膜爆裂。用手指划过一整排，爆破声会跟着按压位置从左响到右。还可以两指合捏一颗，或同时捏不同的泡泡。
+
+自由捏、找形状、找不同、记忆捏和限时捏共五种玩法。进入「找不同」后，选[形状挑战](https://shfzhangjian.github.io/AI_GTA/bubble-press/?challenge=shape)或[颜色挑战](https://shfzhangjian.github.io/AI_GTA/bubble-press/?challenge=color)。每关只有一颗能捏破，越往后泡泡越密，颜色也越来越接近。捏错了会回弹，通关后可以看自己有几关一次就找对。
+
+[![捏泡泡，蓝色泡泡纸上的黄色笑脸](./hub/art/bubble-press.webp)](https://shfzhangjian.github.io/AI_GTA/bubble-press/)
 
 ## 钢铁前线 · 地球战役 VANGUARD
 
