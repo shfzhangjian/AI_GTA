@@ -2,6 +2,16 @@
 
 在一张 21.6 × 16.2 公里的战场上，你可以俯视全局、调动海陆空部队，也可以接管一名士兵、一架飞机或一艘军舰。切入第一视角后，其他部队会继续执行命令。
 
+## 电影放映厅
+
+[《东陆洋纪事》完整正片](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/) · [三分钟预告](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/?film=trailer) · [从舰队通场看起](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/#t=1814)
+
+在游戏部署、开局待命或地球战役选择画面点「东陆洋纪事」或「预告片」。正片全长 34 分 18 秒，可按六章或 36 个场景选看。两部影片分别记住同浏览器的观看位置。使用「从头看」回到开头，或复制当前时间链接。电脑播放时可按空格暂停、左右方向键跳十秒、F 全屏。片中有爆炸闪光。
+
+画面保留中文字幕，音效字幕可以另开。默认按带宽自动调节，也能手动选 480p 或 720p。HLS 每 4 秒一个分片。首页不取视频，点击放映后才加载播放清单和首片。线上放映版每部的前 8 秒随播放器部署，后续内容从 GitHub 的 [vanguard-cinema-v1 媒体分支](https://github.com/shfzhangjian/AI_GTA/tree/vanguard-cinema-v1) 按需读取。网络质量会影响首次播放和跨章节加载速度。
+
+局域网包只包含播放器和上述开头分片，默认播放需要联网。完整离线放映可将媒体分支里的 feature 和 trailer 两个目录放到 webmedia/。从源码启动时将 webmedia 放在项目根目录，直接用联机包时将它放在 server.cjs 所在文件夹的上一级。运行游戏服务后访问 /cinema/ 即可。源码构建后可运行 `npm run test:cinema` 检查播放、跳转、全屏和进度。
+
 ## 7.1 · 机场与地面部队
 
 [进入北风机场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71)　跑道、滑行道和标线与地面一起绘制，修复远景平移时整片铺装闪回草地的问题。简单难度下，第 2、4、6 波各有 6 辆友军坦克增援。

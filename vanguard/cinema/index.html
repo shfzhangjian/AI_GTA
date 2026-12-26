@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e13">
+<title>东陆洋纪事 · 钢铁前线放映厅</title>
+<meta name="description" content="四场演习准时结束。第一声空袭警报，响在四个圈之外。《钢铁前线》六集游戏实机电影，含完整正片与三分钟预告片。">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="stylesheet" href="screen.css">
+<script defer src="chapters.js"></script>
+<script defer src="player.js"></script>
+</head>
+<body>
+<main>
+ <header>
+  <a class="home" href="../index.html?mode=earth&amp;map=21" id="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回游戏</a>
+  <div class="logo"><svg viewBox="0 0 58 44" aria-hidden="true"><path d="M9 27a20 20 0 0 1 40 0M0 27h58M5 34h42M18 41h34M29 1v17M23 12h12"/></svg><b>东陆洋纪事</b></div>
+  <nav aria-label="选择影片"><button id="feature" aria-pressed="true">正片<time>34:18</time></button><button id="trailer" aria-pressed="false">预告片<time>03:00</time></button></nav>
+ </header>
+ <section class="layout">
+  <div class="viewer">
+   <div id="screen">
+    <video playsinline webkit-playsinline preload="none" aria-label="东陆洋纪事" crossorigin="anonymous"></video>
+    <button id="cover"><span id="stamp">三〇二六年　五月</span><strong>东陆洋纪事</strong><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 2 17 10L5 22z"/></svg><span id="label">播放正片</span></span></button>
+    <button id="close-full">退出全屏</button>
+    <div id="buffer" hidden role="status"><i></i><span>正在加载</span></div>
+    <div id="failure" hidden><p id="reason"></p><div><button id="retry">重试</button><button id="low">换到流畅版</button></div></div>
+   </div>
+   <div class="tools" aria-label="放映控制">
+    <button id="reset" title="从头播放" aria-label="从头播放"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span>从头看</span></button>
+    <div class="left"><label for="quality">画质</label><select id="quality" aria-label="播放画质"><option value="auto">自动</option><option value="480">流畅 480p</option><option value="720">高清 720p</option></select></div>
+    <button id="cc" aria-label="音效字幕" title="片中已有中文字幕，可额外开启声音提示" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 10h2m3 0h7M6 14h7m3 0h2"/></svg>音效字幕</button>
+    <button id="full" aria-label="全屏播放"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>全屏</button>
+   </div>
+   <div class="info"><div><small id="eyebrow"></small><h1 id="name"></h1></div><button id="share"><svg viewBox="0 0 24 24"><path d="m10 14 4-4M6 12l-1 1a4.95 4.95 0 1 0 7 7l4-4a5 5 0 0 0 0-7M18 12l1-1a4.95 4.95 0 0 0-7-7L8 8a5 5 0 0 0 0 7"/></svg><span>复制当前时间链接</span></button></div>
+   <p id="intro"></p><output id="notice" aria-live="polite"></output>
+  </div>
+  <aside>
+   <div class="rail"><h2 id="railTitle">选看章节</h2><span id="count"></span></div>
+   <div id="choices" role="group" aria-label="选看方式"><button id="parts" aria-pressed="true">六章</button><button id="scenes" aria-pressed="false">36 个场景</button></div>
+   <div class="scroll"><div id="list" role="navigation" aria-label="章节列表"></div></div>
+  </aside>
+ </section>
+ <footer><span>游戏实机影像　·　架空战史　·　云健合成旁白　·　含爆炸闪光</span><span>24 FPS　 /　 STEREO</span></footer>
+</main>
+</body></html>

@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {readdirSync,readFileSync as read,writeFileSync as write,mkdirSync,existsSync,copyFileSync,chmodSync} from 'node:fs'
+import {cpSync,readdirSync,readFileSync as read,writeFileSync as write,mkdirSync,existsSync,copyFileSync,chmodSync} from 'node:fs'
 const sounds={}
 for(const key of readdirSync("public/audio").filter(n=>n.endsWith('.mp3')).map(n=>n.slice(0,-4))){
  const path='public/audio/'+key+'.mp3'
@@ -23,3 +23,8 @@ copyFileSync('node_modules/qrcode/license','dist/qrcode-LICENSE.txt')
 copyFileSync('node_modules/dijkstrajs/LICENSE.md','dist/dijkstrajs-LICENSE.txt')
 copyFileSync('node_modules/webrtc-adapter/LICENSE.md','dist/webrtc-adapter-LICENSE.txt')
 copyFileSync('node_modules/@msgpack/msgpack/LICENSE','dist/msgpack-LICENSE.txt')
+
+// Ship the player separately. The browser doesn't fetch playlists until play.
+cpSync('cinema','dist/cinema',{recursive:true})
+copyFileSync('node_modules/hls.js/dist/hls.light.min.js','dist/cinema/hls.light.min.js')
+copyFileSync('node_modules/hls.js/LICENSE','dist/cinema/hls-LICENSE.txt')

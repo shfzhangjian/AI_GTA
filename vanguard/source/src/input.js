@@ -86,6 +86,7 @@ export function bind(a){
   window.addEventListener('blur',a.stopInput)
   document.addEventListener('visibilitychange',()=>{a.stopInput();a.lastTime=0})
   window.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.film-links'))return
     if(!$('drill-start').hidden&&!e.target.closest('#drill-start'))$('drill-start').hidden=true
     if(a.followFront&&!e.target.closest('#q-event,#q-follow,#city-tour,[data-action="rate"],[data-action="sound"],[data-action="pause"]'))a.followFront=false
     unlock()

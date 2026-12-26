@@ -55,6 +55,9 @@ function toolTip(key){
 export class Hud{
   constructor(a){
     this.a=a
+    // Reuse the static links that were clickable even while the game was downloading.
+    this.filmLinks=$('loading').querySelector('.film-links')
+    $('hud').append(this.filmLinks)
     for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.dataset.icon)
     $('badge').innerHTML=emblem
     $('crystal').innerHTML=crystal
@@ -156,6 +159,7 @@ export class Hud{
   sync(){
     const {a}=this,{state:s,team,player:p,world:w}=a
     if(!s)return
+    this.filmLinks.hidden=a.live||a.network||a.observing||w.map.id!==0
     document.querySelector('time').textContent=fmt(s.time)
     $('money').textContent=p.credits.toLocaleString('en-US')
     $('income').textContent='+'+Number(p.income.toFixed(1))+'/s'

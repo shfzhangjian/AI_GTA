@@ -614,6 +614,10 @@ class Game{
   }
 }
 try{new Game()}catch(err){
+  // The films remain accessible even on a device without WebGL 2.
+  const links=document.querySelector('.film-links')
   $('loading').textContent='战场加载失败，请使用支持 WebGL 2 的新版浏览器。'+err.message
+  links.hidden=false
+  $('loading').append(links)
   console.error(err)
 }

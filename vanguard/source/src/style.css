@@ -25,8 +25,9 @@ canvas{display:block;touch-action:none}
  box-shadow:0 4px 14px #07101742,0 0 0 2px #071722a1,inset 0 1px #f0faff12,inset 0 -2px #00132552;
 }
 #loading,#modal{display:flex;align-items:center;justify-content:center}
-#loading{gap:15px;background:#102233;letter-spacing:3px;font-size:16px}
-#loading span{width:26px;height:26px;border-radius:50%;border:2px solid #516575;border-top-color:#75dfff;animation:spin .75s linear infinite}
+#loading{gap:25px;background:#102233;letter-spacing:3px;font-size:16px;flex-direction:column;text-align:center;padding:12px}
+.deploy-progress{display:flex;align-items:center;gap:15px}
+.deploy-progress span{width:26px;height:26px;border-radius:50%;border:2px solid #516575;border-top-color:#75dfff;animation:spin .75s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 header{position:absolute;top:max(env(safe-area-inset-top),var(--edge));left:max(env(safe-area-inset-left),var(--edge));right:max(env(safe-area-inset-right),var(--edge));display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none!important}
 header>*{pointer-events:auto}

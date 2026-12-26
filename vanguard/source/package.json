@@ -18,7 +18,8 @@
     "test:replay": "node tests/replay-browser.mjs",
     "test:command": "node tests/command-view.mjs",
     "test:theaters": "node tests/theaters.mjs",
-    "test:quartet": "node tests/quartet.mjs && node tests/quartet-browser.mjs && node tests/skyline.mjs"
+    "test:quartet": "node tests/quartet.mjs && node tests/quartet-browser.mjs && node tests/skyline.mjs",
+    "test:cinema": "node tests/cinema.mjs"
   },
   "dependencies": {
     "fflate": "0.8.2",
@@ -27,7 +28,8 @@
     "peerjs": "1.5.5",
     "qrcode": "^1.5.4",
     "three": "0.180.0",
-    "ws": "^8.18.3"
+    "ws": "^8.18.3",
+    "hls.js": "1.7.5"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

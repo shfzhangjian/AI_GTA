@@ -24,3 +24,6 @@ capture3/sheet*.html
 capture4/
 
 capture5/
+
+webmedia/
+!cinema/streams/*/*/init.mp4

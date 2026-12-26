@@ -21,6 +21,7 @@
     const primary = links[0]
     return {
       ...meta, article, links, primary, description, fullName: name,
+      screenings: links.filter(a => a.dataset.screening),
       preview: 'hub/previews/' + meta.id + '.mp4',
       video: meta.video || links.find(a => /\.mp4$|\/guide\.html$/.test(a.pathname))?.getAttribute('href'),
       search: [name, description, meta.id, meta.caption, meta.genre, meta.feature, meta.players, meta.group, ...links.map(link => link.textContent)].join(' ').toLowerCase(),
@@ -201,7 +202,17 @@
     headline.classList.add('switch')
     $('#start').href = game.primary.getAttribute('href')
     $('#start span').textContent = game.action || '开始游戏'
-    $('#video').hidden = !game.video && !game.preview
+    const screenings = $('#screenings')
+    screenings.hidden = !game.screenings.length
+    screenings.replaceChildren(...game.screenings.map(source => {
+      const link = el('a', 'action glass', source.dataset.screening)
+      link.href = source.href
+      link.setAttribute('aria-label', source.textContent)
+      const duration = source.querySelector('time')
+      if (duration) link.append(duration.cloneNode(true))
+      return link
+    }))
+    $('#video').hidden = !screenings.hidden || (!game.video && !game.preview)
     $('#video').href = game.video || game.preview
     $('#current').textContent = pad(index + 1)
     $('.position i').style.width = (index + 1) / featured.length * 100 + '%'
@@ -222,6 +233,7 @@
   $('#next').onclick = () => select(selected + 1)
   $('#start').addEventListener('click', () => media.chime('confirm'))
   $('#video').addEventListener('click', () => media.chime('confirm'))
+  $('#screenings').addEventListener('click', e => { if (e.target.closest('a')) media.chime('confirm') })
   // Only user scrolling can change selection. Smooth scrollTo() also fires scroll
   // events and can fall behind the current selection during rapid navigation.
   rail.addEventListener('pointerdown', () => { manualScroll = true }, {passive:true})

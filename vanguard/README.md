@@ -1,16 +1,20 @@
 # 钢铁前线 · 地球战役 VANGUARD 7.1
 
-[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [四段实机视频](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
+[网页多人联机](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=online) · [AI 指挥官](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=ai) · [双 AI 对战](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=duel) · [进入地球战役](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=7) · [六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=defense) · [海上遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=7) · [双 AI 整局回放](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [八部实机短片](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html) · [下载局域网版](https://shfzhangjian.github.io/AI_GTA/vanguard/Vanguard-LAN.zip)
 
 在地球仪上选择战区，指挥海陆空部队，或接管一名士兵、一架战机、一艘军舰。支持键鼠和触屏，建议使用开启硬件加速、支持 WebGL 2 的浏览器。首次点击或按键后开启游戏声音。
 
-**[八集电影版 · 共 11 分 30 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet)**　7.1 版重新录制，含指挥、座舱、舰桥、登陆兵和室内近战镜头。每集均有章节、分镜表、普通话男声指令、配乐和可关闭的中文字幕。
+**[《东陆洋纪事》完整版 · 34:18](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html)** · [预告片 · 03:00](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html?film=trailer) · [从舰队低空通场看起 · 30:14](https://shfzhangjian.github.io/AI_GTA/vanguard/cinema/index.html#t=1814)
 
-[断潮群岛 · 长浦攻坚](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet) · [北风机场 · 六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#airport) · [十二战区 · 抢滩行动](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#assault) · [海岛攻防与城市战](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#islands) · [大部队集结与舰队出航](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#rts) · [双 AI 对决 · 深蓝海峡](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#duel) · [海陆空联合作战](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#campaign) · [山谷基地 · 六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#defense)
+四场演习准时结束，空袭警报却在演习区外响起。六集实机影像合剪为一部电影。手机和电脑均可全屏播放，按 6 章、36 个场景选看，在同一浏览器续播。播放器按网络情况切换 480p 和 720p。
+
+**[实机短片集 · 八集共 11 分 30 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet)**　7.1 版重新录制，含指挥、座舱、舰桥、登陆兵和室内近战镜头。每集均有章节、分镜表、普通话男声指令、配乐和可关闭的中文字幕。
+
+[断潮群岛 · 长浦攻坚](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [北风机场 · 六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#airport) · [十二战区 · 抢滩行动](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#assault) · [海岛攻防与城市战](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#islands) · [大部队集结与舰队出航](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#rts) · [双 AI 对决 · 深蓝海峡](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel) · [海陆空联合作战](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#campaign) · [山谷基地 · 六波守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#defense)
 
 ## 7.1 · 机场与地面部队
 
-[进入北风机场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71)　跑道、滑行道和标线与地面一起绘制，修复远景平移时整片铺装闪回草地的问题。简单难度下，第 2、4、6 波各有 6 辆友军坦克增援。
+[进入北风机场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=film1)　跑道、滑行道和标线与地面一起绘制，修复远景平移时整片铺装闪回草地的问题。简单难度下，第 2、4、6 波各有 6 辆友军坦克增援。
 
 **驾驶与射击**　选中坦克按 **F**。移动时车体逐渐转向和加减速，履带差速转动，轮式车辆以前轮转向。转动视角时炮塔单独跟进，准星下方显示剩余转角。等提示消失再开火，或按住开火等炮塔对正。指挥视角下的单位放大倍率会随邻近车距收紧。
 
@@ -18,7 +22,7 @@
 
 ## 室内遭遇战与机场守塔
 
-[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=71) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=71) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#airport)
+[第一视角室内遭遇战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=9&mode=breach&v=film1) · [长浦攻坚实机 · 3 分钟](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [北风机场守塔](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=22&mode=defense&v=film1) · [机场独立篇 · 90 秒](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#airport)
 
 点击「棱港 · 楼内遭遇战」开始。你将接管一名突击队员，跟随四名队友进入走廊，沿楼梯前往二楼。此入口使用棱港新城的单机对局和预设开局，战斗仍由游戏实时计算。
 
@@ -30,9 +34,9 @@
 
 ## 断潮群岛 · 四岛战役
 
-[长浦街景](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&mode=city&v=71) · [蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=71) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=71) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet) · [下载 3 分钟视频](./media/quartet.mp4)
+[长浦街景](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&mode=city&v=film1) · [蓝方出航](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&v=film1) · [红方守岛](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=21&side=red&v=film1) · [按章节观看实机](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet) · [下载 3 分钟视频](./media/quartet.mp4)
 
-[![长浦城市攻坚实机画面](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#quartet)
+[![长浦城市攻坚实机画面](./media/quartet.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#quartet)
 
 **长浦街景** 可直接浏览双塔、高架电车、日文招牌、斜向人行横道和指挥中心。长浦是虚构的海岛城市。点击「下一景」切换机位，点击「返回指挥」开始部署。战局中可从战区图再次打开街景。
 
@@ -68,9 +72,9 @@
 
 [双帆水道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=10) · [翡翠海岸](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=15) · [林荫大道](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=18) · [旧城广场](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=19) · [烬湾海战](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=17) · [烬湾空袭](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20) · [接管拦截机](https://shfzhangjian.github.io/AI_GTA/vanguard/?map=20&side=red)
 
-[![双帆水道登陆战实机画面，点击观看 2 分钟集锦](./media/assault.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#assault)
+[![双帆水道登陆战实机画面，点击观看 2 分钟集锦](./media/assault.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#assault)
 
-[观看 12 个战区的 2 分钟实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#assault) · [下载视频](./media/assault.mp4)
+[观看 12 个战区的 2 分钟实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#assault) · [下载视频](./media/assault.mp4)
 
 从[全球战区](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=earth&map=10)选「双帆水道」，或直接进入上面的地图。舰队在海上集结，三批登陆舰在远程火箭、舰炮与机群支援下驶向滩头。点梯队编号即可跟踪。按 **回车** 或点「登陆兵视角」与坦克、装甲侦察车和队友一同离舰。上岸后即可移动和射击，按 **F** 返回指挥，按 **N** 可驾驶登陆舰。
 
@@ -82,7 +86,7 @@
 
 ## 经典指挥视角与舰艇近景
 
-[![舰载机升空，点击观看 60 秒实机集锦](./media/rts.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#rts)
+[![舰载机升空，点击观看 60 秒实机集锦](./media/rts.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#rts)
 
 - **Z** 切换经典与原比例。默认的经典比例会放大远处的小单位。第一视角、地图距离和射程保持原比例。
 - **G** 查看交火战线。点下方单位头像，镜头会容纳整支选中编队。手机可长按后拖框，再点小地图上方的「战线」。
@@ -104,9 +108,9 @@
 
 ## 深蓝海峡 · 双 AI 对决
 
-[![深蓝海峡双 AI 实战，点击观看 60 秒集锦](./media/duel.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#duel)
+[![深蓝海峡双 AI 实战，点击观看 60 秒集锦](./media/duel.jpg)](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel)
 
-[观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=72#duel) · [整局回放与自动导播](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [查看双方的实战指令](./source/src/match-cinema.json)
+[观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/vanguard/guide.html?v=film1#duel) · [整局回放与自动导播](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay&match=cinema&v=72) · [查看双方的实战指令](./source/src/match-cinema.json)
 
 蓝方和红方由本机 Qwen4 的两个独立会话指挥。每 20 个游戏秒同时决策一次，50 轮后红方获胜。第 34 轮起双方收到相同的僵局提示，继续自行选择指令。回放直接用游戏引擎执行这 100 条指令，无需接入模型。点击「自动导播」或按 **V** 开关自动切镜，点选阵营查看基地。回放支持暂停、1×、2×、4× 和赛后重播。另可观看[旧版 28 轮对局](https://shfzhangjian.github.io/AI_GTA/vanguard/?mode=replay)。
 

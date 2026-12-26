@@ -95,6 +95,11 @@ export class Dialog{
     $('tooltip').hidden=true
     $('sheet').className='panel'+(wide?' wide':'')
     $('sheet').innerHTML='<header><h2>'+icon(ic,24)+title+'</h2>'+(closable?'<button class="close" aria-label="关闭" data-menu="close">'+icon('X',22)+'</button>':'')+'</header>'+content
+    if(!this.a.live&&!this.a.network&&(id==='earth'||id==='setup'&&!this.lan)){
+      const links=this.a.hud.filmLinks.cloneNode(true)
+      links.hidden=false
+      $('sheet').querySelector('h2').after(links)
+    }
     $('modal').hidden=false;$('modal').scrollTop=0
   }
   close(){

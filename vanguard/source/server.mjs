@@ -1,3 +1,4 @@
+import {serveCinema} from './cinema-http.mjs'
 import http from 'node:http'
 import {Room} from './src/room.js'
 import os from 'node:os'
@@ -14,6 +15,10 @@ const addresses=()=>Object.values(os.networkInterfaces()).flat().filter(n=>n?.fa
 const server=http.createServer((req,res)=>{
   const path=req.url.split('?')[0]
   res.setHeader('Cache-Control','no-store')
+  if(path==='/cinema'||path.startsWith('/cinema/')){
+    lastVisit=Date.now()
+    return serveCinema(req,res,path,root)
+  }
   if(path==='/api/lan'){
     lastVisit=Date.now()
     res.setHeader('Content-Type','application/json')

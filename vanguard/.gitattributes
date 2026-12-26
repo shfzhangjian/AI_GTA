@@ -1,3 +1,5 @@
 /index.html linguist-generated=true -diff
 source/src/*-textures.js linguist-generated=true -diff
 source/*.bat whitespace=cr-at-eol
+
+cinema/hls.light.min.js linguist-vendored=true -diff
