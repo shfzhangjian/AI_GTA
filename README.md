@@ -11,7 +11,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 | 目录 | 说明 | 技术栈 | 在线体验 |
 | --- | --- | --- | --- |
 | [`mech-tactics/`](./mech-tactics/) | **机变前线 · SHIFT FRONT**　指挥六台可变形机甲，在 13 × 9 格海岛战场迎战电脑。飞隼越过掩体，震岳钻地下潜，砾盾切换重坦守住信标。 | Blender + Three.js + WebGL 2 + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/mech-tactics/) · [机库变形](https://shfzhangjian.github.io/AI_GTA/mech-tactics/?hangar=mantis) · [15 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/mech-tactics.mp4) · [离线下载](https://shfzhangjian.github.io/AI_GTA/mech-tactics/ShiftFront.zip) |
-| [`pencil-sky/`](./pencil-sky/) | **彩铅空战 · PENCIL SKY**　驾驶三架战机飞越方格纸上的海岸、峡谷和雪峰。七项任务，从起降训练到双机空战和无尽突围。支持键鼠和触屏。 | Three.js + WebGL 2 + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [峡谷穿环](https://shfzhangjian.github.io/AI_GTA/pencil-sky/?mission=canyon) · [20 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4) · [离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [源码](./pencil-sky/_source/) |
+| [`pencil-sky/`](./pencil-sky/) | **彩铅空战 · PENCIL SKY**　驾驶三款彩铅战机，在方格纸上低空穿环、拦截轰炸机、迎战王牌。七项任务支持键鼠和触屏。 | Three.js + WebGL 2 + Canvas 2D + Web Audio | [立即试玩](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [峡谷穿环](https://shfzhangjian.github.io/AI_GTA/pencil-sky/?mission=canyon) · [60 秒有声集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d) · [离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [源码](./pencil-sky/_source/) |
 | [`meridian/`](./meridian/) | **经纬纪元 · MERIDIAN 三军版**　经营城市、研发卫星，在山地、平原与海湾指挥三军作战。195 个国家、1,345 座城市，中美俄共 18 款装备。 | Three.js + WebGL 2 + Blender + Web Audio | [在线试玩](https://shfzhangjian.github.io/AI_GTA/meridian/) · [重庆演习](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=chongqing) · [旧金山海战](https://shfzhangjian.github.io/AI_GTA/meridian/?demo=bay) · [30 秒实录](https://shfzhangjian.github.io/AI_GTA/meridian/media/gameplay.mp4) · [Windows 离线版](https://shfzhangjian.github.io/AI_GTA/meridian/Meridian-Forces-Windows-x64.zip) · [源码](./meridian/_source/) |
 | [`sky-raid-3d/`](./sky-raid-3d/) | **坦克大战 3D · STEEL GUARD**　驾驶轻坦、主战坦克或双炮重坦，打穿砖墙、引爆油桶，在六张战场上守住金星基地。支持 2–4 人局域网合作。 | Three.js + WebGPU / WebGL 2 + Web Audio + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/?tank) · [实机预览](https://shfzhangjian.github.io/AI_GTA/hub/previews/steel-guard.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/SkyRaid3D-Windows.zip) · [源码](./sky-raid-3d/) |
 | [`sky-raid-3d/`](./sky-raid-3d/) | **空袭先锋 3D · SKY RAID 3D**　驾驶固定翼、武装直升机和喷气机，掠过港湾、油田和雪原，摧毁雷达，护送车队突围。支持 2–4 人局域网合作。 | Three.js + WebGPU / WebGL 2 + Web Audio + WebRTC | [立即试玩](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/) · [实机预览](https://shfzhangjian.github.io/AI_GTA/hub/previews/sky-raid-3d.mp4) · [Windows 联机版](https://shfzhangjian.github.io/AI_GTA/sky-raid-3d/SkyRaid3D-Windows.zip) · [源码](./sky-raid-3d/) |
@@ -114,7 +114,7 @@ AI 生成的游戏、交互实验与动画短片合集。每个项目独立目�
 项目由 **AI 辅助生成、迭代与验证**。已有项目包含 `unsloth/Qwen3.8-Flash-Next-GGUF` / DeepSeek Harness 工作流，Tilt Lab、雨山湖夜游和漫步外滩由 Codex 协助开发；具体实现与使用方式见各自文档：
 
 - mech-tactics → [战术手册](./mech-tactics/README.md) · [战棋规则与电脑对手](./mech-tactics/_source/src/rules.js) · [镜头操作](./mech-tactics/_source/src/navigation.js) · [血条定位](./mech-tactics/_source/src/nameplates.js) · [Blender 模型与动画](./mech-tactics/_source/blender/)
-- pencil-sky → [飞行手册](./pencil-sky/README.md) · [飞行模型](./pencil-sky/_source/src/airframe.js) · [武器系统](./pencil-sky/_source/src/combat.js) · [任务与评分](./pencil-sky/_source/src/sim.js) · [手绘战机](./pencil-sky/_source/src/jets.js)
+- pencil-sky → [飞行手册](./pencil-sky/README.md) · [60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d) · [飞行模型](./pencil-sky/_source/src/airframe.js) · [武器系统](./pencil-sky/_source/src/combat.js) · [任务与评分](./pencil-sky/_source/src/sim.js) · [手绘战机](./pencil-sky/_source/src/jets.js)
 - tide-volley → [操作与截图](./tide-volley/README.md) · [28 组搭档](./tide-volley/art/partners.md) · [球路与计分](./tide-volley/src/match.js) · [Blender 双人动画](./tide-volley/art/Partners.blend)
 - fire-mission → [操作与截图](./fire-mission/README.md) · [任务与回放](./fire-mission/src/game.js) · [战役与史料](./fire-mission/战役与史料.md) · [Blender 工程](./fire-mission/art/) · [武器照片参考](./fire-mission/art/REFERENCES.md)
 - wingfall → [操作与试飞](./wingfall/README.md) · [飞行模型](./wingfall/src/flight.mjs) · [角色动作](./wingfall/src/aero.js) · [重庆、香港与深圳](./wingfall/src/ports.js) · [Blender 建模](./wingfall/source/) · [实机剪辑](./wingfall/video/reel.mjs)
@@ -480,7 +480,7 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 
 ## 彩铅空战 · PENCIL SKY
 
-[打开机库](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [20 秒实机预览](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [飞行手册](./pencil-sky/README.md) · [完整源码](./pencil-sky/_source/)
+[打开机库](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [观看 60 秒实机集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [飞行手册](./pencil-sky/README.md) · [完整源码](./pencil-sky/_source/)
 
 从方格纸上的跑道起飞。选轻巧的 Quill 在峡谷里贴着河道穿环，换上 Compass 和僚机搭档，或用重型 Ruler 拦截轰炸机。每项任务有三档难度，战斗结束后飞回本场着陆可加 500 分。
 
@@ -489,7 +489,9 @@ cd mo-ran-wushuang-3d && node server.js   # http://127.0.0.1:8420/game.html
 - [峡谷穿环](https://shfzhangjian.github.io/AI_GTA/pencil-sky/?mission=canyon)　保持在 425 米以下，穿过七道圆环，再追击侦察机。按住 H 可辅助飞行，开火由你控制。
 - [雪山自由飞行](https://shfzhangjian.github.io/AI_GTA/pencil-sky/?mission=free)　武器已锁定为安全模式，沿冰谷飞越黎明雪峰，随时按 Enter 结算。
 
-[![彩铅战机在日落海岸转弯，点击观看 20 秒实机预览](./hub/art/pencil-sky.webp)](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4)
+**七项任务的精彩瞬间**　从海岸跑道起飞，切进座舱穿过峡谷，再到日落海面迎战敌机。首页背景默认静音循环，点击「有声集锦」可听到引擎、航炮和导弹锁定提示音。
+
+[![彩铅战机在日落海岸转弯，点击观看 60 秒有声实机集锦](./hub/art/pencil-sky.webp)](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d)
 
 ## 经纬纪元 · MERIDIAN 三军版
 

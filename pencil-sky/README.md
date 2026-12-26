@@ -1,12 +1,27 @@
 # PENCIL SKY · 方格纸上的缠斗
 
-[立即试玩](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [20 秒实机](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [游戏源码](./_source/) · [返回游戏库](https://shfzhangjian.github.io/AI_GTA/)
+[立即试玩](https://shfzhangjian.github.io/AI_GTA/pencil-sky/) · [60 秒有声集锦](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d) · [下载离线版](https://shfzhangjian.github.io/AI_GTA/pencil-sky/PencilSky.zip) · [游戏源码](./_source/) · [返回游戏库](https://shfzhangjian.github.io/AI_GTA/)
 
 驾驶彩铅战机从海岸机场起飞，在红色峡谷穿环，或在雪山上空迎击敌机。三张 41 × 41 公里地图、七项任务与三种视角均可在浏览器中直接体验。
 
 [![彩铅空战机库，点击进入游戏](./previews/hangar.jpg)](https://shfzhangjian.github.io/AI_GTA/pencil-sky/)
 
 解压离线包后，用 Chrome 或 Edge 打开 **PENCIL SKY.html** 即可离线游玩。需要 WebGL 2 和硬件加速。插画、模型、字体、游戏代码与音效都包含在文件内。分数、星级、机型和设置保存在当前浏览器的本地存储中。更换浏览器、清除站点数据或移动离线文件，都可能影响存档的可见性。
+
+## 60 秒实机集锦
+
+[从起飞看到着陆](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d)，或点击时间跳到想看的片段。游戏库首页静音循环播放，点击「有声集锦」可在播放器里听到引擎、航炮、锁定警报和轮胎触地声。
+
+| 时间 | 画面 |
+| --- | --- |
+| [00:03](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d#t=3) | 从海岸跑道拉起，切入座舱击破训练气球 |
+| [00:12](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d#t=12) | 沿峡谷穿环，侧倾转弯，追击侦察机 |
+| [00:26](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d#t=26) | 日落海面上的二对二，近距离发射红外导弹 |
+| [00:32](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d#t=32) | 雪山上空投放诱饵弹，迎头拦截轰炸机 |
+| [00:40](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d#t=40) | 在风暴中突围，接着用航炮与王牌决斗 |
+| [00:50](https://shfzhangjian.github.io/AI_GTA/hub/previews/pencil-sky.mp4?v=f114d44d#t=50) | 飞越黎明雪峰，返回海岸机场着陆 |
+
+这段视频由七项任务的实机片段剪辑而成。录制使用游戏内辅助飞行和脚本操控，保留游戏原声。视频为 720p、30 帧/秒，约 25.5 MB。
 
 ## 第一次飞行
 
